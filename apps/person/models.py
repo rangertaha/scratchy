@@ -1,5 +1,8 @@
 from django.db import models
+from django.dispatch import receiver
+from django.db.models.signals import post_save
 
+from .tasks import zabasearch
 
 class NationalID(models.Model):
     NID_TYPE = (
@@ -23,10 +26,18 @@ class Email(models.Model):
 
 class Person(models.Model):
     name = models.ForeignKey(Name, on_delete=models.CASCADE)
-    aliases = models.ManyToManyField(Name)
+    aliases = models.ManyToManyField(Name, related_name='alias')
     ids = models.ManyToManyField(NationalID)
     emails = models.ManyToManyField(Email)
 
     # dob = ""
     # usernames = []
+
+
+
+@receiver(post_save, sender=Person)
+def get_emails(sender, instance, **kwargs):
+    # transaction.on_commit(lambda: handle_save_task.apply_async(args=(instance.pk,)))
+    print(zabasearch.delay(instance.host))
+
 

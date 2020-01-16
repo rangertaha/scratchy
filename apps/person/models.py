@@ -22,7 +22,7 @@ class Person(models.Model):
     active = models.BooleanField(default=True)
 
     def full_name(self):
-        return f'{self.first} {self.middle} {self.last}'
+        return f'{self.first_name} {self.middle_name} {self.last_name}'
 
 
 class FamilyMembers(models.Model):
@@ -81,11 +81,11 @@ class Address(models.Model):
     person = models.ForeignKey(Person, blank=True, null=True,
         on_delete=models.DO_NOTHING)
 
-    name = models.CharField(max_length=130)
-    address = models.CharField(max_length=130)
-    # city
-    # state
-    # zipcode
+    name = models.CharField(max_length=130, blank=True)
+    address = models.CharField(max_length=130, blank=True)
+    city = models.CharField(max_length=130, blank=True)
+    state = models.CharField(max_length=130, blank=True)
+    zipcode = models.CharField(max_length=130, blank=True)
     active = models.BooleanField(default=True)
 
 
@@ -99,12 +99,10 @@ class Phone(models.Model):
     active = models.BooleanField(default=True)
 
 
-
-
-
-@receiver(post_save, sender=Person)
-def get_emails(sender, instance, **kwargs):
-    # transaction.on_commit(lambda: handle_save_task.apply_async(args=(instance.pk,)))
-    print(zabasearch.delay(instance.host))
+#
+# @receiver(post_save, sender=Person)
+# def get_emails(sender, instance, **kwargs):
+#     # transaction.on_commit(lambda: handle_save_task.apply_async(args=(instance.pk,)))
+#     print(zabasearch.delay(instance.host))
 
 

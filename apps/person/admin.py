@@ -1,7 +1,22 @@
 from django.contrib import admin
-from .models import Person
+
+from .models import Person, Profile, NationalID
 
 
+class ProfileInline(admin.TabularInline):
+    model = Profile
+    fk_name = "person"
+
+class NationalIDInline(admin.TabularInline):
+    model = NationalID
+    fk_name = "person"
+
+
+@admin.register(Person)
 class PersonAdmin(admin.ModelAdmin):
-    pass
-admin.site.register(Person, PersonAdmin)
+    list_display = ('full_name', 'dob')
+    inlines = [
+        ProfileInline,
+        NationalIDInline,
+    ]
+

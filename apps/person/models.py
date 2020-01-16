@@ -4,34 +4,101 @@ from django.db.models.signals import post_save
 
 from .tasks import zabasearch
 
+
+class Person(models.Model):
+    first_name = models.CharField(max_length=30, blank=True, null=True)
+    middle_name = models.CharField(max_length=30, blank=True, null=True)
+    last_name = models.CharField(max_length=30, blank=True, null=True)
+    dob = models.DateField(blank=True, null=True)
+
+    # Relations
+    aliases = models.ManyToManyField(
+        'self', related_name='aliases', blank=True)
+    family = models.ManyToManyField('self', through='FamilyMembers')
+
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    enabled = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
+
+    def full_name(self):
+        return f'{self.first} {self.middle} {self.last}'
+
+
+class FamilyMembers(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    member = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name='relatives')
+    label = models.CharField(max_length=30)
+
+
+class Profile(models.Model):
+    person = models.ForeignKey(
+        Person, blank=True, null=True, on_delete=models.DO_NOTHING)
+    site = models.ForeignKey(
+        'website.Domain', blank=True, null=True, on_delete=models.DO_NOTHING)
+
+    username = models.CharField(max_length=130)
+    email = models.CharField(max_length=130)
+    url = models.URLField(blank=True)
+
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    enabled = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
+
+
+class Email(models.Model):
+    person = models.ForeignKey(Person, blank=True, null=True,
+        on_delete=models.DO_NOTHING)
+    site = models.ForeignKey('website.Domain', blank=True, null=True,
+        on_delete=models.DO_NOTHING)
+
+    address = models.CharField(max_length=130)
+    password = models.CharField(max_length=130)
+
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    enabled = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
+
+
 class NationalID(models.Model):
+    person = models.ForeignKey(Person, blank=True, null=True,
+        on_delete=models.DO_NOTHING)
+
     NID_TYPE = (
         ('SSN', 'Social Security Number'),
         ('PN', 'Passport Number'),
     )
     number = models.CharField(max_length=60)
     type = models.CharField(max_length=10, choices=NID_TYPE)
+    enabled = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
 
 
-class Name(models.Model):
-    first = models.CharField(max_length=30)
-    middle = models.CharField(max_length=30)
-    last = models.CharField(max_length=30)
+class Address(models.Model):
+    person = models.ForeignKey(Person, blank=True, null=True,
+        on_delete=models.DO_NOTHING)
 
-
-class Email(models.Model):
+    name = models.CharField(max_length=130)
     address = models.CharField(max_length=130)
-    password = models.CharField(max_length=130)
+    # city
+    # state
+    # zipcode
+    active = models.BooleanField(default=True)
 
 
-class Person(models.Model):
-    name = models.ForeignKey(Name, on_delete=models.CASCADE)
-    aliases = models.ManyToManyField(Name, related_name='alias')
-    ids = models.ManyToManyField(NationalID)
-    emails = models.ManyToManyField(Email)
+class Phone(models.Model):
+    person = models.ForeignKey(Person, blank=True, null=True,
+        on_delete=models.DO_NOTHING)
 
-    # dob = ""
-    # usernames = []
+    number = models.CharField(max_length=130)
+
+    enabled = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
+
+
 
 
 

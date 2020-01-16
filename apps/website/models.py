@@ -9,8 +9,5 @@ class Domain(models.Model):
     domain = models.CharField(max_length=30)
     tld = models.CharField(max_length=30)
 
-class URL(models.Model):
-    uri = models.CharField(max_length=30)
-# Domain/Uri/<ID>/
-
+    url = models.URLField(blank=True, null=True)
 

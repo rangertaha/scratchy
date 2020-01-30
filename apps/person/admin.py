@@ -1,11 +1,10 @@
 from django.contrib import admin
 
-from .models import Person, Profile, Address, NationalID
+from .models import Person, Address, NationalID, Email
 
 
-
-class ProfileInline(admin.TabularInline):
-    model = Profile
+class EmailInline(admin.TabularInline):
+    model = Email
     fk_name = "person"
 
 
@@ -22,9 +21,14 @@ class NationalIDInline(admin.TabularInline):
 @admin.register(Person)
 class PersonAdmin(admin.ModelAdmin):
     list_display = ('full_name', 'dob')
+    actions = ['scan']
     inlines = [
-        AddressInline,
-        ProfileInline,
         NationalIDInline,
+        AddressInline,
+        EmailInline,
     ]
 
+    def scan(self, request, queryset):
+        # queryset.save()
+        pass
+    scan.short_description = 'Scan the Internet for user\'s information'

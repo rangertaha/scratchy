@@ -2,7 +2,7 @@
 from __future__ import absolute_import, unicode_literals
 from celery import shared_task
 
-from .sources.search.zabasearch import retrieve
+from .targets.search.zabasearch import retrieve
 
 
 @shared_task

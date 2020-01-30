@@ -1,6 +1,10 @@
 from django.contrib import admin
 
-from .models import Person, Address, NationalID, Email
+from .models import Person, Address, NationalID, Email, Username
+
+class UsernameInline(admin.TabularInline):
+    model = Username
+    fk_name = "person"
 
 
 class EmailInline(admin.TabularInline):
@@ -23,6 +27,7 @@ class PersonAdmin(admin.ModelAdmin):
     list_display = ('full_name', 'dob')
     actions = ['scan']
     inlines = [
+        UsernameInline,
         NationalIDInline,
         AddressInline,
         EmailInline,

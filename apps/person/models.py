@@ -25,7 +25,7 @@ from .tasks import zabasearch
 #
 #     def __str__(self):
 #         return self.first_name
-
+#
 
 class Person(models.Model):
     first_name = models.CharField(max_length=30, blank=True, null=True)
@@ -51,7 +51,7 @@ class Email(models.Model):
         on_delete=models.DO_NOTHING)
 
     address = models.CharField(max_length=130)
-    password = models.CharField(max_length=130)
+    password = models.CharField(max_length=130, blank=True, null=True)
 
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)

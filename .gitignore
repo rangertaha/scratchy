@@ -127,25 +127,6 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
-.idea/.gitignore
-.idea/codeStyles/
-.idea/dataSources.xml
-.idea/inspectionProfiles/
-.idea/misc.xml
-.idea/modules.xml
-.idea/scratchy.iml
-.idea/vcs.xml
-apps/accounts/migrations/0001_initial.py
-apps/accounts/migrations/0002_auto_20200219_2153.py
-apps/accounts/migrations/__init__.py
-apps/people/management/__init__.py
-apps/people/management/commands/testing.py
-apps/people/migrations/0001_initial.py
-apps/people/migrations/0002_auto_20200219_2120.py
-apps/people/migrations/0003_auto_20200219_2153.py
-apps/people/migrations/0004_auto_20200219_2324.py
-apps/services/migrations/0002_auto_20200219_2218.py
-apps/services/migrations/0003_auto_20200219_2235.py
-apps/services/migrations/0004_auto_20200219_2255.py
-apps/services/migrations/0005_auto_20200219_2302.py
+.idea/
+*/migrations/*
 dump.rdb

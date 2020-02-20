@@ -24,12 +24,8 @@ from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
-from apps.person.views import PersonViewSet, AddressViewSet, EmailViewSet, \
+from apps.people.views import PersonViewSet, AddressViewSet, EmailViewSet, \
     NationalIDViewSet, PhoneViewSet, UsernameViewSet
-
-
-
-
 
 
 

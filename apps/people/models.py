@@ -1,41 +1,35 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.dispatch import receiver
-from django.db.models.signals import post_save
-
-from .tasks import zabasearch
 
 
-# class Profile(models.Model):
-#     user = models.ForeignKey(User, on_delete=models.DO_NOTHING)
-#
-#     first_name = models.CharField(max_length=30, blank=True, null=True)
-#     middle_name = models.CharField(max_length=30, blank=True, null=True)
-#     last_name = models.CharField(max_length=30, blank=True, null=True)
-#     dob = models.DateField(blank=True, null=True)
-#
-#     created = models.DateTimeField(auto_now_add=True)
-#     updated = models.DateTimeField(auto_now=True)
-#     active = models.BooleanField(default=True)
-#     deleted = models.BooleanField(default=False)
-#
-#     @property
-#     def full_name(self):
-#         return f'{self.first_name} {self.middle_name} {self.last_name}'
-#
-#     def __str__(self):
-#         return self.first_name
-#
+class Family(models.Model):
+    user = models.ForeignKey(User, on_delete=models.DO_NOTHING)
+
+    name = models.CharField(max_length=120, blank=True, null=True)
+
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    deleted = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f'{self.name}'
+
 
 class Person(models.Model):
+    family = models.ForeignKey(Family, blank=True, null=True,
+                               on_delete=models.DO_NOTHING)
+    # Details
     first_name = models.CharField(max_length=30, blank=True, null=True)
     middle_name = models.CharField(max_length=30, blank=True, null=True)
     last_name = models.CharField(max_length=30, blank=True, null=True)
     dob = models.DateField(blank=True, null=True)
 
+    # Relations
+    relative = models.ManyToManyField('self', blank=True)
+
+    # Metadata
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
-    active = models.BooleanField(default=True)
     deleted = models.BooleanField(default=False)
 
     @property
@@ -55,7 +49,6 @@ class Email(models.Model):
 
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
-    active = models.BooleanField(default=True)
     deleted = models.BooleanField(default=False)
 
     def __str__(self):
@@ -69,7 +62,6 @@ class Username(models.Model):
     name = models.CharField(max_length=130)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
-    active = models.BooleanField(default=True)
     deleted = models.BooleanField(default=False)
 
     def __str__(self):
@@ -89,7 +81,6 @@ class NationalID(models.Model):
 
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
-    active = models.BooleanField(default=True)
     deleted = models.BooleanField(default=False)
 
     @property
@@ -116,7 +107,6 @@ class Address(models.Model):
 
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
-    active = models.BooleanField(default=True)
     valid = models.BooleanField(default=True)
     deleted = models.BooleanField(default=False)
 
@@ -136,7 +126,7 @@ class Phone(models.Model):
 
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
-    active = models.BooleanField(default=True)
+    valid = models.BooleanField(default=True)
     deleted = models.BooleanField(default=False)
 
     def __str__(self):

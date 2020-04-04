@@ -24,9 +24,7 @@ from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
-from apps.people.views import PersonViewSet, AddressViewSet, EmailViewSet, \
-    NationalIDViewSet, PhoneViewSet, UsernameViewSet
-
+from apps.people.views import PersonViewSet, AddressViewSet, PhoneViewSet
 
 
 # Serializers define the API representation.
@@ -50,10 +48,7 @@ router = routers.DefaultRouter()
 router.register(r'users', UserViewSet)
 router.register(r'person', PersonViewSet)
 router.register(r'address', AddressViewSet)
-router.register(r'nid', NationalIDViewSet)
-router.register(r'email', EmailViewSet)
 router.register(r'phone', PhoneViewSet)
-router.register(r'username', UsernameViewSet)
 
 schema_view = get_schema_view(
    openapi.Info(
@@ -71,7 +66,6 @@ schema_view = get_schema_view(
 urlpatterns = [
     # Add Django admin interface
     path('admin/', admin.site.urls),
-    url(r'^account/', include('apps.account.urls')),
 
     # Add rest framework urls
     url(r'^api/', include(router.urls)),

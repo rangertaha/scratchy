@@ -2,7 +2,7 @@ from django.conf.urls import url, include
 from django.contrib.auth.models import User
 from rest_framework import routers, serializers, viewsets
 
-from .models import Person, Address, Email, NationalID, Phone, Username
+from .models import Person, Address, NationalID, Phone
 
 
 class PersonSerializer(serializers.HyperlinkedModelSerializer):
@@ -17,12 +17,6 @@ class AddressSerializer(serializers.HyperlinkedModelSerializer):
         fields = ['name', 'address', 'city', 'state', 'zipcode', 'created', 'updated']
 
 
-class EmailSerializer(serializers.HyperlinkedModelSerializer):
-    class Meta:
-        model = Email
-        fields = ['address', 'created', 'updated']
-
-
 class NationalIDSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = NationalID
@@ -34,8 +28,3 @@ class PhoneSerializer(serializers.HyperlinkedModelSerializer):
         model = Phone
         fields = ['type', 'number', 'created', 'updated']
 
-
-class UsernameSerializer(serializers.HyperlinkedModelSerializer):
-    class Meta:
-        model = Username
-        fields = ['name', 'created', 'updated']

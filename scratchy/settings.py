@@ -35,9 +35,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'drf_yasg',
 
-    'apps.accounts',
     'apps.services',
-    'apps.account',
+    'apps.online',
     'apps.people',
     'apps.brands',
 
@@ -53,9 +52,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-
-    "apps.account.middleware.LocaleMiddleware",
-    "apps.account.middleware.TimezoneMiddleware",
 ]
 
 ROOT_URLCONF = 'scratchy.urls'
@@ -74,10 +70,6 @@ TEMPLATES = [
             ],
         },
     },
-]
-
-TEMPLATE_CONTEXT_PROCESSORS = [
-    "apps.account.context_processors.account",
 ]
 
 WSGI_APPLICATION = 'scratchy.wsgi.application'

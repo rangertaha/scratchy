@@ -91,8 +91,8 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="755" y="190" text-anchor="middle" class="k id">line_framed</text>
 <text x="755" y="210" text-anchor="middle" class="e">→ write \n first, warn</text>
 <line x1="630" y1="80" x2="648" y2="80" class="ln-mut dot"/>
-<text x="20" y="176" class="e m">Pair append with --db and</text>
-<text x="20" y="192" class="e m">a persistent scheduler: a</text>
+<text x="20" y="176" class="e m">Pair append with a</text>
+<text x="20" y="192" class="e m">persistent scheduler: a</text>
 <text x="20" y="208" class="e m">resumed crawl that truncated</text>
 <text x="20" y="224" class="e m">would destroy the saved work.</text>
 </svg>

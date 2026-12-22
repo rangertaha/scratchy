@@ -20,8 +20,7 @@
 //! # How a capture is scoped
 //!
 //! One subscriber, [`Router`], is installed for the whole process the first
-//! time a test calls [`capture`], and nothing else may install one:
-//! `tests/it/captured_logs.rs` fails on any test that does. It tells `tracing`
+//! time a test calls [`capture`], and nothing else may install one. It tells `tracing`
 //! that every statement is wanted *sometimes*, so no statement is ever
 //! remembered as unwanted, and `tracing` asks it again at each event.
 //!
@@ -49,15 +48,8 @@
 //! [`Seen`] it returns has [`Seen::never_contains`]. Neither ever prints a
 //! value that was logged, since the value may be the leak; a failure names the
 //! statements (file and line) instead.
-//!
-//! Unit tests include this file through a `#[path]` in `lib.rs`, integration
-//! tests as `mod logs;` in `tests/it/main.rs`: one file, so both layers route
-//! the same way.
 
-#![allow(
-    dead_code,
-    reason = "unit tests, integration tests and the REST API's tests each use a different part"
-)]
+#![allow(dead_code, reason = "each unit test uses a different part")]
 
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -71,9 +63,6 @@ use tracing::{Metadata, span};
 /// The names of the crawling library's test-only modules. An event from a
 /// module path with any of these as a segment is test code, not the code under
 /// test, and never satisfies [`Capture::expect`].
-///
-/// `tests/it/captured_logs.rs` fails when a `#[cfg(test)]` module in
-/// `crawl/src` is missing from this list.
 pub(crate) const TEST_MODULES: &[&str] = &[
     "conformance",
     "logs",
@@ -84,9 +73,7 @@ pub(crate) const TEST_MODULES: &[&str] = &[
 ];
 
 /// The crates whose own events satisfy [`Capture::expect`]: the crawling
-/// library, and `service`, whose router's tests (`rest/tests/it/auth.rs`) include this
-/// module to prove a token never reaches the log, with the crates split out
-/// of it, `model`, `store` and `series`.
+/// library.
 pub(crate) const LIBRARIES: &[&str] = &["scratchy"];
 
 /// Where a capture listens.
@@ -208,9 +195,8 @@ impl Logged {
             .map(|(_, value)| value.as_str())
     }
 
-    /// Whether this is an event emitted by a library under test itself — the
-    /// crawling library, or the service's crates built on it ([`LIBRARIES`]) —
-    /// not by a test or a test-only module.
+    /// Whether this is an event emitted by the library under test itself
+    /// ([`LIBRARIES`]), not by a test or a test-only module.
     fn by_the_library(&self) -> bool {
         self.kind == Kind::Event
             && self
@@ -252,7 +238,7 @@ impl Visit for Fields {
     }
 
     fn record_error(&mut self, field: &Field, value: &(dyn std::error::Error + 'static)) {
-        // With its sources, as the command line's log prints it: a leak in a
+        // With its sources, as a program's log prints it: a leak in a
         // cause is a leak.
         let mut text = value.to_string();
         let mut source = value.source();
@@ -341,8 +327,7 @@ impl tracing::Subscriber for Router {
 ///
 /// # Panics
 ///
-/// When another subscriber was installed for the process first, which
-/// `tests/it/captured_logs.rs` exists to prevent.
+/// When another subscriber was installed for the process first.
 fn install() {
     static INSTALLED: OnceLock<()> = OnceLock::new();
     INSTALLED.get_or_init(|| {

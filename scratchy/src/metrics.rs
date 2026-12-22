@@ -51,7 +51,7 @@
 //! structurally identical — two segments, no numbers — yet the first is a
 //! whole metric and the second is one of four values (`hit`, `miss`,
 //! `store`, `error`) of an `event` dimension on a single
-//! `gns_httpcache_events_total`. Only a human knows which; so a human wrote
+//! `scratchy_httpcache_events_total`. Only a human knows which; so a human wrote
 //! it down, once, in [`MAPPING`], and everything else in this module is
 //! driven by that table rather than by string surgery. A new counter is one
 //! new row.
@@ -64,7 +64,7 @@
 //! statistics are not:
 //!
 //! * `finish_reason` is text (`finished`, `page_limit`, `cancelled`). It
-//!   becomes `gns_crawl_finish_reason_info{reason="finished"} 1`, the
+//!   becomes `scratchy_crawl_finish_reason_info{reason="finished"} 1`, the
 //!   conventional Prometheus "info" metric: a sample fixed at `1` whose
 //!   whole content is its label. That keeps the text visible and makes it
 //!   joinable onto other series, which dropping it would not.
@@ -75,8 +75,8 @@
 //!
 //! Anything left over — a key with no row in the table, or a row that says
 //! "number" over a value that is not one — is **not dropped silently**. It
-//! is counted in `gns_stats_unexported_keys` and named, up to
-//! [`UNEXPORTED_SAMPLE_LIMIT`] of them, in `gns_stats_unexported_key_info`.
+//! is counted in `scratchy_stats_unexported_keys` and named, up to
+//! [`UNEXPORTED_SAMPLE_LIMIT`] of them, in `scratchy_stats_unexported_key_info`.
 //! A dashboard alerting on that gauge being above zero is how the table
 //! finds out it has fallen behind the crawl, instead of a counter quietly
 //! never appearing.
@@ -122,13 +122,13 @@ use crate::stats::{StatValue, Stats, StatsSnapshot};
 pub enum Shape {
     /// The key names one metric outright and carries no dimension.
     ///
-    /// `item_scraped_count` is the whole of `gns_items_scraped_total`.
+    /// `item_scraped_count` is the whole of `scratchy_items_scraped_total`.
     Bare,
     /// The key is the *stem* of a family: everything after the final `/` is
     /// the value of the named label.
     ///
     /// `downloader/response_status_count/404` becomes
-    /// `gns_downloader_response_status_total{status="404"}`. This is what
+    /// `scratchy_downloader_response_status_total{status="404"}`. This is what
     /// stops one metric per status code.
     ///
     /// The [`Sum`] says what the family's members add up to, so that no
@@ -139,14 +139,14 @@ pub enum Shape {
     /// label pair identifying it.
     ///
     /// `httpcache/hit` and `httpcache/miss` are two values of `event` on one
-    /// `gns_httpcache_events_total`, not two metrics. Nothing in the key
+    /// `scratchy_httpcache_events_total`, not two metrics. Nothing in the key
     /// says so, which is exactly why this case has to be written down.
     Member(&'static str, &'static str),
     /// The statistic's *value* is text, and becomes this label's value on an
     /// "info" series whose sample is always `1`.
     ///
     /// `finish_reason = "page_limit"` becomes
-    /// `gns_crawl_finish_reason_info{reason="page_limit"} 1`.
+    /// `scratchy_crawl_finish_reason_info{reason="page_limit"} 1`.
     Label(&'static str),
 }
 
@@ -253,13 +253,13 @@ pub struct Rule {
 /// holds every row to it. Each row in [`MAPPING`] spells its metric name out
 /// in full rather than being prefixed at run time, so that searching the
 /// codebase for a name seen in a graph finds the row.
-pub const NAMESPACE: &str = "gns_";
+pub const NAMESPACE: &str = "scratchy_";
 
 /// Every statistic key the workspace writes, and what it becomes.
 ///
 /// **A new counter is a new row here.** Adding one to `context.rs` or a
 /// middleware and not here leaves it out of the scrape, which
-/// `gns_stats_unexported_keys` reports at run time and
+/// `scratchy_stats_unexported_keys` reports at run time and
 /// `every_statistic_key_the_source_writes_has_a_prometheus_mapping` fails the
 /// build over. That test reads the key out of the call that writes it, so it
 /// catches a counter only a failing crawl produces, which a test that runs a
@@ -271,7 +271,7 @@ pub const MAPPING: &[Rule] = &[
     // --- Crawl lifecycle, written by `engine.rs` ---------------------------
     Rule {
         key: "start_time",
-        metric: "gns_crawl_start_time_seconds",
+        metric: "scratchy_crawl_start_time_seconds",
         kind: Kind::Gauge,
         // Stored as text because the report prints it; parsed back here.
         shape: Shape::Bare,
@@ -279,21 +279,21 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "finish_time",
-        metric: "gns_crawl_finish_time_seconds",
+        metric: "scratchy_crawl_finish_time_seconds",
         kind: Kind::Gauge,
         shape: Shape::Bare,
         help: "Unix time at which the crawl stopped; absent while it runs.",
     },
     Rule {
         key: "elapsed_time_seconds",
-        metric: "gns_crawl_elapsed_seconds",
+        metric: "scratchy_crawl_elapsed_seconds",
         kind: Kind::Gauge,
         shape: Shape::Bare,
         help: "Wall-clock seconds the crawl took; absent while it runs.",
     },
     Rule {
         key: "finish_reason",
-        metric: "gns_crawl_finish_reason_info",
+        metric: "scratchy_crawl_finish_reason_info",
         kind: Kind::Gauge,
         shape: Shape::Label("reason"),
         help: "Always 1; why the crawl stopped is the `reason` label.",
@@ -301,70 +301,70 @@ pub const MAPPING: &[Rule] = &[
     // --- Engine ------------------------------------------------------------
     Rule {
         key: "engine/worker_failures",
-        metric: "gns_engine_worker_failures_total",
+        metric: "scratchy_engine_worker_failures_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Worker tasks that ended in a panic or an unexpected error.",
     },
     Rule {
         key: "engine/signals_lagged",
-        metric: "gns_engine_signals_lagged_total",
+        metric: "scratchy_engine_signals_lagged_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Signals dropped because a subscriber fell behind the bus.",
     },
     Rule {
         key: "engine/signals_undelivered",
-        metric: "gns_engine_signals_undelivered_total",
+        metric: "scratchy_engine_signals_undelivered_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Signals not given to every extension because the crawl stopped waiting for them.",
     },
     Rule {
         key: "engine/hooks_given_up",
-        metric: "gns_engine_hooks_given_up_total",
+        metric: "scratchy_engine_hooks_given_up_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Plug-in calls the engine stopped waiting for because a limit passed.",
     },
     Rule {
         key: "engine/hook_panics",
-        metric: "gns_engine_hook_panics_total",
+        metric: "scratchy_engine_hook_panics_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Plug-in calls that panicked and have no counter of their own; the crawl carried on or closed.",
     },
     Rule {
         key: "engine/workers_stopped",
-        metric: "gns_engine_workers_stopped_total",
+        metric: "scratchy_engine_workers_stopped_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Workers stopped at shutdown because they did not answer once their plug-ins were given up on.",
     },
     Rule {
         key: "engine/requests_abandoned",
-        metric: "gns_engine_requests_abandoned_total",
+        metric: "scratchy_engine_requests_abandoned_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests given up on after repeatedly panicking a worker.",
     },
     Rule {
         key: "engine/requests_unhandled",
-        metric: "gns_engine_requests_unhandled_total",
+        metric: "scratchy_engine_requests_unhandled_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests left queued because the spider could not handle them.",
     },
     Rule {
         key: "engine/requests_quarantined",
-        metric: "gns_engine_requests_quarantined_total",
+        metric: "scratchy_engine_requests_quarantined_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Unhandled requests the scheduler set aside after repeated runs.",
     },
     Rule {
         key: "engine/scheduler_conflicts",
-        metric: "gns_engine_scheduler_conflicts_total",
+        metric: "scratchy_engine_scheduler_conflicts_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times the scheduler lost a transaction conflict for as long as it retries.",
@@ -373,42 +373,42 @@ pub const MAPPING: &[Rule] = &[
     // shows its quantiles, written by the engine on each heartbeat.
     Rule {
         key: "engine/settles",
-        metric: "gns_engine_settles_total",
+        metric: "scratchy_engine_settles_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Pages the crawl loop settled: what each found enqueued, then the page acknowledged.",
     },
     Rule {
         key: "engine/settle_seconds_p50",
-        metric: "gns_engine_settle_seconds",
+        metric: "scratchy_engine_settle_seconds",
         kind: Kind::Gauge,
         shape: Shape::Member("quantile", "0.5"),
         help: "Seconds one page's settle took, by quantile.",
     },
     Rule {
         key: "engine/settle_seconds_p95",
-        metric: "gns_engine_settle_seconds",
+        metric: "scratchy_engine_settle_seconds",
         kind: Kind::Gauge,
         shape: Shape::Member("quantile", "0.95"),
         help: "Seconds one page's settle took, by quantile.",
     },
     Rule {
         key: "engine/settle_seconds_p99",
-        metric: "gns_engine_settle_seconds",
+        metric: "scratchy_engine_settle_seconds",
         kind: Kind::Gauge,
         shape: Shape::Member("quantile", "0.99"),
         help: "Seconds one page's settle took, by quantile.",
     },
     Rule {
         key: "pipeline/stopped",
-        metric: "gns_pipeline_stopped_total",
+        metric: "scratchy_pipeline_stopped_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times a pipeline asked for the crawl to stop.",
     },
     Rule {
         key: "pipeline/panics",
-        metric: "gns_pipeline_panics_total",
+        metric: "scratchy_pipeline_panics_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times a pipeline panicked on an item; each cost that one item.",
@@ -419,21 +419,21 @@ pub const MAPPING: &[Rule] = &[
     // because the crawl itself carries on.
     Rule {
         key: "exporter/errors",
-        metric: "gns_exporter_errors_total",
+        metric: "scratchy_exporter_errors_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Items an exporter failed to write.",
     },
     Rule {
         key: "exporter/panics",
-        metric: "gns_exporter_panics_total",
+        metric: "scratchy_exporter_panics_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times an exporter panicked while writing an item.",
     },
     Rule {
         key: "exporter/stopped",
-        metric: "gns_exporter_stopped_total",
+        metric: "scratchy_exporter_stopped_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times an exporter asked for the crawl to stop.",
@@ -444,7 +444,7 @@ pub const MAPPING: &[Rule] = &[
     // healthy crawl writes it and the reference table did not list it either.
     Rule {
         key: "extension/panics",
-        metric: "gns_extension_panics_total",
+        metric: "scratchy_extension_panics_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times an extension panicked while handling a signal.",
@@ -452,21 +452,21 @@ pub const MAPPING: &[Rule] = &[
     // --- Scheduler and duplicate filter ------------------------------------
     Rule {
         key: "scheduler/enqueued",
-        metric: "gns_scheduler_enqueued_total",
+        metric: "scratchy_scheduler_enqueued_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests accepted into the queue.",
     },
     Rule {
         key: "scheduler/acks_not_held",
-        metric: "gns_scheduler_acks_not_held_total",
+        metric: "scratchy_scheduler_acks_not_held_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Pages acknowledged after another holder was handed them, so fetched more than once.",
     },
     Rule {
         key: "dupefilter/filtered",
-        metric: "gns_dupefilter_filtered_total",
+        metric: "scratchy_dupefilter_filtered_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped for having been seen before.",
@@ -474,35 +474,35 @@ pub const MAPPING: &[Rule] = &[
     // --- Downloader --------------------------------------------------------
     Rule {
         key: "downloader/request_dropped",
-        metric: "gns_downloader_requests_dropped_total",
+        metric: "scratchy_downloader_requests_dropped_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests a downloader middleware dropped before they were sent.",
     },
     Rule {
         key: "downloader/response_count",
-        metric: "gns_downloader_responses_total",
+        metric: "scratchy_downloader_responses_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Responses downloaded, whatever their status.",
     },
     Rule {
         key: "downloader/response_status_count",
-        metric: "gns_downloader_response_status_total",
+        metric: "scratchy_downloader_response_status_total",
         kind: Kind::Counter,
         shape: Shape::Suffix("status", Sum::Total("downloader/response_count")),
         help: "Responses downloaded, by HTTP status code.",
     },
     Rule {
         key: "downloader/response_bytes",
-        metric: "gns_downloader_response_bytes_total",
+        metric: "scratchy_downloader_response_bytes_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Bytes of response body downloaded.",
     },
     Rule {
         key: "downloader/crawl_delay_ms",
-        metric: "gns_downloader_crawl_delay_ms_total",
+        metric: "scratchy_downloader_crawl_delay_ms_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Milliseconds requests waited for their host's slot past the download delay, kept \
@@ -510,7 +510,7 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "downloader/exception_count",
-        metric: "gns_downloader_exceptions_total",
+        metric: "scratchy_downloader_exceptions_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Downloads that failed before producing a response.",
@@ -518,35 +518,35 @@ pub const MAPPING: &[Rule] = &[
     // --- Responses and items reaching the spider ---------------------------
     Rule {
         key: "response_received_count",
-        metric: "gns_responses_received_total",
+        metric: "scratchy_responses_received_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Responses that reached the spider's callback.",
     },
     Rule {
         key: "response_ignored_count",
-        metric: "gns_responses_ignored_total",
+        metric: "scratchy_responses_ignored_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Responses a spider middleware dropped before the callback.",
     },
     Rule {
         key: "item_scraped_count",
-        metric: "gns_items_scraped_total",
+        metric: "scratchy_items_scraped_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Items the pipelines accepted and at least one exporter wrote.",
     },
     Rule {
         key: "item_dropped_count",
-        metric: "gns_items_dropped_total",
+        metric: "scratchy_items_dropped_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Items a pipeline dropped, or that reached no destination.",
     },
     Rule {
         key: "item_error_count",
-        metric: "gns_item_errors_total",
+        metric: "scratchy_item_errors_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Items whose pipeline processing failed.",
@@ -556,21 +556,21 @@ pub const MAPPING: &[Rule] = &[
     // because "dropped on purpose" and "lost" call for different alerts.
     Rule {
         key: "item_undelivered_count",
-        metric: "gns_items_undelivered_total",
+        metric: "scratchy_items_undelivered_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Items no destination has: every exporter failed, or one was gone.",
     },
     Rule {
         key: "spider_exceptions",
-        metric: "gns_spider_exceptions_total",
+        metric: "scratchy_spider_exceptions_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Errors raised by a spider callback.",
     },
     Rule {
         key: "spider_idle_count",
-        metric: "gns_spider_idle_total",
+        metric: "scratchy_spider_idle_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Times the queue drained and the spider's idle hook ran.",
@@ -578,7 +578,7 @@ pub const MAPPING: &[Rule] = &[
     // --- Reading markup, written by `markup.rs` ----------------------------
     Rule {
         key: "markup/refused_too_deep",
-        metric: "gns_markup_refused_too_deep_total",
+        metric: "scratchy_markup_refused_too_deep_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Markup responses not parsed because parsing them would cost minutes: \
@@ -587,21 +587,21 @@ pub const MAPPING: &[Rule] = &[
     // --- Retry middleware --------------------------------------------------
     Rule {
         key: "retry/count",
-        metric: "gns_retries_total",
+        metric: "scratchy_retries_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests sent again after a failure or an error status.",
     },
     Rule {
         key: "retry/reason_count",
-        metric: "gns_retry_reason_total",
+        metric: "scratchy_retry_reason_total",
         kind: Kind::Counter,
         shape: Shape::Suffix("reason", Sum::Total("retry/count")),
         help: "Retries by what prompted them: a status code or an error kind.",
     },
     Rule {
         key: "retry/max_reached",
-        metric: "gns_retry_max_reached_total",
+        metric: "scratchy_retry_max_reached_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests given up on after exhausting `retry_times`.",
@@ -609,14 +609,14 @@ pub const MAPPING: &[Rule] = &[
     // --- Redirect middleware -----------------------------------------------
     Rule {
         key: "redirect/count",
-        metric: "gns_redirects_total",
+        metric: "scratchy_redirects_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Redirects followed as new requests.",
     },
     Rule {
         key: "redirect/reason_count",
-        metric: "gns_redirect_status_total",
+        metric: "scratchy_redirect_status_total",
         kind: Kind::Counter,
         // The middleware calls this segment a "reason", but a redirect's
         // reason is its 3xx status code, so the label says what it holds.
@@ -625,7 +625,7 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "redirect/max_reached",
-        metric: "gns_redirect_max_reached_total",
+        metric: "scratchy_redirect_max_reached_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Redirects not followed for exceeding `max_redirects`; the 3xx goes on to the spider.",
@@ -633,21 +633,21 @@ pub const MAPPING: &[Rule] = &[
     // --- Meta-refresh middleware -------------------------------------------
     Rule {
         key: "metarefresh/count",
-        metric: "gns_metarefresh_total",
+        metric: "scratchy_metarefresh_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`<meta http-equiv=refresh>` tags followed as redirects.",
     },
     Rule {
         key: "metarefresh/reason_count",
-        metric: "gns_metarefresh_status_total",
+        metric: "scratchy_metarefresh_status_total",
         kind: Kind::Counter,
         shape: Shape::Suffix("status", Sum::Total("metarefresh/count")),
         help: "Meta refreshes followed, by the status of the page carrying the tag.",
     },
     Rule {
         key: "metarefresh/max_reached",
-        metric: "gns_metarefresh_max_reached_total",
+        metric: "scratchy_metarefresh_max_reached_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Meta refreshes not followed for exceeding `max_redirects`; the page goes on to the spider.",
@@ -655,7 +655,7 @@ pub const MAPPING: &[Rule] = &[
     // --- robots.txt middleware ---------------------------------------------
     Rule {
         key: "robotstxt/request_count",
-        metric: "gns_robotstxt_requests_total",
+        metric: "scratchy_robotstxt_requests_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`robots.txt` fetches begun, one per origin each time its verdict runs out; \
@@ -663,7 +663,7 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "robotstxt/response_count",
-        metric: "gns_robotstxt_responses_total",
+        metric: "scratchy_robotstxt_responses_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`robots.txt` fetches that ended in a response, whatever its status, \
@@ -671,14 +671,14 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "robotstxt/response_status_count",
-        metric: "gns_robotstxt_response_status_total",
+        metric: "scratchy_robotstxt_response_status_total",
         kind: Kind::Counter,
         shape: Shape::Suffix("status", Sum::Total("robotstxt/response_count")),
         help: "`robots.txt` fetches that ended in a response, by the HTTP status code of that response.",
     },
     Rule {
         key: "robotstxt/error_count",
-        metric: "gns_robotstxt_errors_total",
+        metric: "scratchy_robotstxt_errors_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`robots.txt` fetches that ended without a response: a download error the retries \
@@ -686,14 +686,14 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "robotstxt/forbidden",
-        metric: "gns_robotstxt_forbidden_total",
+        metric: "scratchy_robotstxt_forbidden_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped because `robots.txt` disallows the URL.",
     },
     Rule {
         key: "robotstxt/crawl_delay_refused",
-        metric: "gns_robotstxt_crawl_delay_refused_total",
+        metric: "scratchy_robotstxt_crawl_delay_refused_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped because their origin's `Crawl-delay` is longer than ten times \
@@ -701,7 +701,7 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "robotstxt/forbidden_undecided",
-        metric: "gns_robotstxt_forbidden_undecided_total",
+        metric: "scratchy_robotstxt_forbidden_undecided_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped because no `robots.txt` verdict could be reached: the file could \
@@ -710,14 +710,14 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "robotstxt/redirect_loop",
-        metric: "gns_robotstxt_redirect_loops_total",
+        metric: "scratchy_robotstxt_redirect_loops_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`robots.txt` fetches abandoned for redirecting more than five times.",
     },
     Rule {
         key: "robotstxt/crawl_delay_ms",
-        metric: "gns_robotstxt_crawl_delay_ms",
+        metric: "scratchy_robotstxt_crawl_delay_ms",
         kind: Kind::Gauge,
         // A high-water mark: the longest asked.
         shape: Shape::Bare,
@@ -726,14 +726,14 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "robotstxt/stale_rules_kept",
-        metric: "gns_robotstxt_stale_rules_kept_total",
+        metric: "scratchy_robotstxt_stale_rules_kept_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`robots.txt` refetches that failed while the origin had rules, which are obeyed still.",
     },
     Rule {
         key: "robotstxt/unreachable_allowed",
-        metric: "gns_robotstxt_unreachable_allowed_total",
+        metric: "scratchy_robotstxt_unreachable_allowed_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "`robots.txt` fetches that got no answer (a network failure) while the origin had no \
@@ -742,7 +742,7 @@ pub const MAPPING: &[Rule] = &[
     // --- Sign-in middleware ------------------------------------------------
     Rule {
         key: "signin/url_credentials_ignored",
-        metric: "gns_signin_url_credentials_ignored_total",
+        metric: "scratchy_signin_url_credentials_ignored_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Request URLs other than start URLs whose user name and password were taken out and not used.",
@@ -750,14 +750,14 @@ pub const MAPPING: &[Rule] = &[
     // --- HTTP error middleware ---------------------------------------------
     Rule {
         key: "httperror/response_ignored_count",
-        metric: "gns_httperror_responses_ignored_total",
+        metric: "scratchy_httperror_responses_ignored_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Non-2xx responses dropped before the spider saw them.",
     },
     Rule {
         key: "httperror/response_ignored_status_count",
-        metric: "gns_httperror_responses_ignored_status_total",
+        metric: "scratchy_httperror_responses_ignored_status_total",
         kind: Kind::Counter,
         shape: Shape::Suffix("status", Sum::Total("httperror/response_ignored_count")),
         help: "Non-2xx responses dropped, by HTTP status code.",
@@ -765,14 +765,14 @@ pub const MAPPING: &[Rule] = &[
     // --- Offsite middleware ------------------------------------------------
     Rule {
         key: "offsite/filtered",
-        metric: "gns_offsite_filtered_total",
+        metric: "scratchy_offsite_filtered_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped for leaving the spider's allowed domains.",
     },
     Rule {
         key: "offsite/seed_allowed",
-        metric: "gns_offsite_seed_allowed_total",
+        metric: "scratchy_offsite_seed_allowed_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Off-site redirects allowed because their chain began at a seed.",
@@ -780,14 +780,14 @@ pub const MAPPING: &[Rule] = &[
     // --- Depth middleware --------------------------------------------------
     Rule {
         key: "depth/filtered",
-        metric: "gns_depth_filtered_total",
+        metric: "scratchy_depth_filtered_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped for exceeding `depth_limit`.",
     },
     Rule {
         key: "request_depth_max",
-        metric: "gns_request_depth_max",
+        metric: "scratchy_request_depth_max",
         kind: Kind::Gauge,
         // A high-water mark, not a count: it rises and then stays.
         shape: Shape::Bare,
@@ -795,7 +795,7 @@ pub const MAPPING: &[Rule] = &[
     },
     Rule {
         key: "request_depth_count",
-        metric: "gns_request_depth_total",
+        metric: "scratchy_request_depth_total",
         kind: Kind::Counter,
         shape: Shape::Suffix(
             "depth",
@@ -809,7 +809,7 @@ pub const MAPPING: &[Rule] = &[
     // --- URL length middleware ---------------------------------------------
     Rule {
         key: "urllength/request_ignored_count",
-        metric: "gns_urllength_requests_ignored_total",
+        metric: "scratchy_urllength_requests_ignored_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Requests dropped for exceeding `urllength_limit`.",
@@ -817,7 +817,7 @@ pub const MAPPING: &[Rule] = &[
     // --- Cookies middleware ------------------------------------------------
     Rule {
         key: "cookies/evicted",
-        metric: "gns_cookies_evicted_total",
+        metric: "scratchy_cookies_evicted_total",
         kind: Kind::Counter,
         shape: Shape::Bare,
         help: "Unexpired cookies evicted to keep the cookie jar within its limits.",
@@ -829,35 +829,35 @@ pub const MAPPING: &[Rule] = &[
     // `event` dimension, and only a reader of the middleware knows that.
     Rule {
         key: "httpcache/hit",
-        metric: "gns_httpcache_events_total",
+        metric: "scratchy_httpcache_events_total",
         kind: Kind::Counter,
         shape: Shape::Member("event", "hit"),
         help: "HTTP cache lookups, by outcome.",
     },
     Rule {
         key: "httpcache/miss",
-        metric: "gns_httpcache_events_total",
+        metric: "scratchy_httpcache_events_total",
         kind: Kind::Counter,
         shape: Shape::Member("event", "miss"),
         help: "HTTP cache lookups, by outcome.",
     },
     Rule {
         key: "httpcache/store",
-        metric: "gns_httpcache_events_total",
+        metric: "scratchy_httpcache_events_total",
         kind: Kind::Counter,
         shape: Shape::Member("event", "store"),
         help: "HTTP cache lookups, by outcome.",
     },
     Rule {
         key: "httpcache/error",
-        metric: "gns_httpcache_events_total",
+        metric: "scratchy_httpcache_events_total",
         kind: Kind::Counter,
         shape: Shape::Member("event", "error"),
         help: "HTTP cache lookups, by outcome.",
     },
     Rule {
         key: "httpcache/full",
-        metric: "gns_httpcache_events_total",
+        metric: "scratchy_httpcache_events_total",
         kind: Kind::Counter,
         shape: Shape::Member("event", "full"),
         help: "HTTP cache lookups, by outcome.",
@@ -865,10 +865,10 @@ pub const MAPPING: &[Rule] = &[
 ];
 
 /// The metric naming every key that [`MAPPING`] does not cover.
-pub const UNEXPORTED_GAUGE: &str = "gns_stats_unexported_keys";
+pub const UNEXPORTED_GAUGE: &str = "scratchy_stats_unexported_keys";
 
 /// The metric that names the unexported keys one by one.
-pub const UNEXPORTED_INFO: &str = "gns_stats_unexported_key_info";
+pub const UNEXPORTED_INFO: &str = "scratchy_stats_unexported_key_info";
 
 /// How many unexported keys are named individually before the list is cut.
 ///
@@ -1050,7 +1050,7 @@ fn families(snapshot: &StatsSnapshot) -> Vec<MetricFamily> {
         UNEXPORTED_GAUGE,
         Kind::Gauge,
         "Statistic keys this build could not express as a metric; a non-zero \
-         value means MAPPING in crawl/src/metrics.rs is behind the crawl.",
+         value means MAPPING in scratchy/src/metrics.rs is behind the crawl.",
         vec![series(Kind::Gauge, unexported.len() as f64, &[])],
     ));
     if !unexported.is_empty() {
@@ -1256,7 +1256,7 @@ impl Extension for PrometheusMetrics {
         // cancelled whenever its parent is, and the crawl's token is
         // cancelled the moment shutdown *starts*; the endpoint then went dark
         // for the whole of the drain and the close, which is exactly when
-        // `gns_exporter_stopped_total` and `finish_reason` appear. Only
+        // `scratchy_exporter_stopped_total` and `finish_reason` appear. Only
         // `close` cancels this one. The engine calls `close` on every path
         // out of `run`, a failed `open` of a later component included, so
         // nothing relied on the parent to stop the server.
@@ -1589,7 +1589,7 @@ mod tests {
     /// **one** metric with a label, not one metric per value.
     ///
     /// Rendered the obvious way, `downloader/response_status_count/200` and
-    /// `/404` would be `gns_downloader_response_status_count_200` and
+    /// `/404` would be `scratchy_downloader_response_status_count_200` and
     /// `..._404`: two metrics that cannot be summed, cannot answer "what
     /// fraction was 5xx", and multiply without bound as sites invent codes.
     #[test]
@@ -1603,26 +1603,26 @@ mod tests {
         let body = exposition(&stats)?;
 
         assert!(
-            body.contains("gns_downloader_response_status_total{status=\"200\"} 7"),
+            body.contains("scratchy_downloader_response_status_total{status=\"200\"} 7"),
             "the status must be a label, not part of the name:\n{body}"
         );
         assert!(
-            body.contains("gns_downloader_response_status_total{status=\"404\"} 2"),
+            body.contains("scratchy_downloader_response_status_total{status=\"404\"} 2"),
             "both statuses belong to the same metric:\n{body}"
         );
         // One `# TYPE` line, which is what proves they are one family.
         assert_eq!(
-            body.matches("# TYPE gns_downloader_response_status_total")
+            body.matches("# TYPE scratchy_downloader_response_status_total")
                 .count(),
             1,
             "the two statuses must share one declaration:\n{body}"
         );
         assert!(
-            body.contains("gns_retry_reason_total{reason=\"timeout\"} 3"),
+            body.contains("scratchy_retry_reason_total{reason=\"timeout\"} 3"),
             "a retry reason is a label too:\n{body}"
         );
         assert!(
-            body.contains("gns_request_depth_total{depth=\"3\"} 5"),
+            body.contains("scratchy_request_depth_total{depth=\"3\"} 5"),
             "so is a depth:\n{body}"
         );
         assert!(
@@ -1644,18 +1644,19 @@ mod tests {
         ]);
         let body = exposition(&stats)?;
         assert!(
-            body.contains("gns_httpcache_events_total{event=\"hit\"} 11")
-                && body.contains("gns_httpcache_events_total{event=\"miss\"} 4"),
+            body.contains("scratchy_httpcache_events_total{event=\"hit\"} 11")
+                && body.contains("scratchy_httpcache_events_total{event=\"miss\"} 4"),
             "the cache outcomes share one metric:\n{body}"
         );
         assert_eq!(
-            body.matches("# TYPE gns_httpcache_events_total").count(),
+            body.matches("# TYPE scratchy_httpcache_events_total")
+                .count(),
             1,
             "and one declaration:\n{body}"
         );
         // The structurally identical key that really is a whole metric.
         assert!(
-            body.contains("gns_downloader_responses_total 15"),
+            body.contains("scratchy_downloader_responses_total 15"),
             "a two-segment key is not automatically a labelled family:\n{body}"
         );
         Ok(())
@@ -1676,15 +1677,15 @@ mod tests {
         ]);
         let body = exposition(&stats)?;
         assert!(
-            body.contains("gns_crawl_finish_reason_info{reason=\"page_limit\"} 1"),
+            body.contains("scratchy_crawl_finish_reason_info{reason=\"page_limit\"} 1"),
             "a text statistic becomes an info series:\n{body}"
         );
         assert!(
-            body.contains("gns_crawl_start_time_seconds 1700000000"),
+            body.contains("scratchy_crawl_start_time_seconds 1700000000"),
             "a timestamp stored as text is parsed back into a number:\n{body}"
         );
         assert!(
-            body.contains("gns_crawl_elapsed_seconds 12.5"),
+            body.contains("scratchy_crawl_elapsed_seconds 12.5"),
             "a float is exposed as it is:\n{body}"
         );
         assert!(
@@ -1725,7 +1726,7 @@ mod tests {
             "so must a key whose value is not the number the table promised:\n{body}"
         );
         assert!(
-            !body.contains("gns_items_scraped_total"),
+            !body.contains("scratchy_items_scraped_total"),
             "and no bogus sample may be invented for it:\n{body}"
         );
         Ok(())
@@ -1795,7 +1796,7 @@ mod tests {
             "the scrape must be a 200 in the exposition content type:\n{body}"
         );
         assert!(
-            body.contains("gns_items_scraped_total 1"),
+            body.contains("scratchy_items_scraped_total 1"),
             "and must carry the live counter:\n{body}"
         );
 

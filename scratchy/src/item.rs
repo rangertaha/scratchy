@@ -184,7 +184,7 @@ mod tests {
         assert_eq!(
             item.to_json()?,
             r#"{"url":"https://example.com/","title":"Home","status":200,"links":3}"#,
-            "keys must come out in the order the item holds them, not sorted: `crawl` must \
+            "keys must come out in the order the item holds them, not sorted: `scratchy` must \
              enable serde_json's `preserve_order` itself rather than rely on a dependency to"
         );
         Ok(())

@@ -7,8 +7,8 @@
 //! destination, and names a destination only once it has been checked.** A
 //! file being appended to may hold anything, a secret pasted into the wrong
 //! file among it, and a destination as written may carry a credential. What
-//! a message holds is printed by `gns`, kept by whatever collects its standard
-//! error, and logged by the engine.
+//! a message holds is printed by the program running the crawl, kept by
+//! whatever collects its standard error, and logged by the engine.
 //!
 //! # Why it is checked by reading the code
 //!

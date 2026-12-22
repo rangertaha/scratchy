@@ -2,13 +2,10 @@
 //! pass.
 //!
 //! This file is compiled only under `cargo test` (see the `#[cfg(test)]` on
-//! its `mod` line in `lib.rs`). The reasons are in
-//! `crawl/tests/it/wait/mod.rs`, which holds the same two functions for the
-//! integration tests: a test that sleeps and then acts, or bounds how long
+//! its `mod` line in `lib.rs`). A test that sleeps and then acts, or bounds how long
 //! something took, fails a working crawler on a loaded machine, so a test
 //! waits for the thing it needs, and the only clock in the wait is
 //! [`DEADLINE`], which ends a test that would otherwise hang.
-//! `tests/it/wall_clock.rs` fails on a test that waits on the clock another way.
 
 use std::time::Duration;
 

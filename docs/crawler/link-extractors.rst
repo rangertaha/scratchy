@@ -14,7 +14,7 @@ Link extractors
 A link extractor pulls the links a crawl cares about out of a page.
 ``Response::links()`` answers a different question — every ``<a href>`` on the
 page — and a real crawl almost never wants all of them. ``LinkExtractor``, in
-``crawl/src/linkextractor.rs``, is where the rules that narrow that list
+``scratchy/src/linkextractor.rs``, is where the rules that narrow that list
 live, so that every spider does not write its own copy of them in ``parse``.
 
 It is modelled on `Scrapy's link extractor

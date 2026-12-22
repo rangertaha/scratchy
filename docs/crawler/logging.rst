@@ -1,7 +1,7 @@
 Logging
 =======
 
-The crawl library logs through the `tracing <https://docs.rs/tracing>`__
+scratchy logs through the `tracing <https://docs.rs/tracing>`__
 crate and installs no subscriber of its own: a program that wants the lines
 installs one in ``main``:
 
@@ -12,11 +12,9 @@ installs one in ``main``:
        .with_writer(std::io::stderr)
        .init();
 
-The ``gns`` binary, one user of the library, installs
-``tracing_subscriber::fmt`` writing to stderr with the filter from ``--log``
-(``GNS_LOG``), through ``tracing_appender::non_blocking``: a thread of its
-own writes the lines from a bounded buffer, and a line is dropped when the
-buffer is full, so a stderr nobody reads never blocks a thread that logs.
+A program that must never block on a stderr nobody reads can write through
+``tracing_appender::non_blocking``: a thread of its own writes the lines from
+a bounded buffer, and a line is dropped when the buffer is full.
 
 ========= ============================================================================================================================================
 Level     What is logged

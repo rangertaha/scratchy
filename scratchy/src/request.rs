@@ -263,8 +263,8 @@ pub const WORKER_PANIC_KEY: &str = "worker_panics";
 ///
 /// The schedulers take the key out of the request they store, so a request
 /// handed out carries none, and its next offer is a new one. Written, not
-/// filled in ([`Request::fill_meta`]), so a scheduler across a pipe (the
-/// service's worker) still reads it.
+/// filled in ([`Request::fill_meta`]), so a scheduler across a pipe still
+/// reads it.
 pub const OFFER_KEY: &str = "offer";
 
 /// Meta key marking a request whose chain began at a start request.
@@ -344,8 +344,6 @@ pub enum Redaction {
 /// now read this table and [`CREDENTIAL_HEADERS`], so they cannot disagree.
 ///
 /// **A meta key that can hold a credential is one row here.**
-/// `tests/it/credentials.rs` fails until it has a case that puts a credential
-/// under the key and finds it in neither form.
 ///
 /// # What it cannot reach
 ///
@@ -415,9 +413,8 @@ pub enum SentBy {
 /// a cross-origin hop removed `Authorization` and `Cookie` by name, so
 /// `Proxy-Authorization` and a sensitive `X-Api-Key` followed a redirect to
 /// another site; and the HTTP cache kept a filter of its own. A new name goes
-/// here, and `tests/it/credential_headers.rs` fails until it has a row saying
-/// what every sink does with it; the same file fails on code elsewhere that
-/// names one of these headers to hide, drop or compare it.
+/// here, and no code elsewhere names one of these headers to hide, drop or
+/// compare it.
 ///
 /// # Why each name
 ///
@@ -742,9 +739,8 @@ pub struct Request {
 /// hands the request over, in a proxy URL, in a link written on a page, in a
 /// request a program sends to a downloader itself. So what is shown to people
 /// is shown through this, whatever URL it is, or through [`RedactedUrlText`]
-/// for one held as text: `tests/it/shown_urls.rs` reads the `src` of every
-/// workspace member, and fails on a log line or a message that formats a URL
-/// any other way.
+/// for one held as text. No log line or message formats a URL any other
+/// way.
 ///
 /// A response's URL, which `HttpDownloader` takes from the HTTP client, has
 /// none, so a link or a redirect resolved against it has none either.
@@ -1703,9 +1699,8 @@ impl Request {
     /// `blake3` is a fast cryptographic hash; the result is 32 bytes and
     /// stable across processes and machines, unlike Rust's `Hash` trait.
     ///
-    /// Stable is a promise, because the value is stored, as the key of the
-    /// `SqliteScheduler` `queue_seen` table and a column of its queue, and as the
-    /// HTTP cache's file names: a change to what this hashes is a change to
+    /// Stable is a promise, because the value is stored, by a persistent
+    /// scheduler's duplicate set and as the HTTP cache's file names: a change to what this hashes is a change to
     /// persisted data, which a store opened afterwards does not recompute.
     /// `fingerprints_are_pinned_because_they_are_persisted` fails on it.
     #[must_use]
@@ -1896,8 +1891,8 @@ mod tests {
             assert_eq!(
                 Request::get(url)?.fingerprint().to_hex().as_str(),
                 expected,
-                "the fingerprint of {url} changed. Fingerprints are persisted (the \
-                 SqliteScheduler queue and seen table, the HTTP cache's file names), so \
+                "the fingerprint of {url} changed. Fingerprints are persisted (a \
+                 persistent scheduler's seen set, the HTTP cache's file names), so \
                  this re-fetches pages after an upgrade. If it is deliberate, say in \
                  CHANGELOG.md what an existing database and cache do, and update this table"
             );

@@ -24,11 +24,10 @@
 //!    the position that matches Scrapy's order (request-side hooks run in
 //!    registration order, response-side hooks in reverse).
 //! 4. Add the setting to `Settings` with a doc comment and a default, a line
-//!    in `crawl/config/settings.default.toml`, and a row in both tables of
+//!    in `config/settings.default.toml`, and a row in both tables of
 //!    `docs/crawler/settings.rst`, which are written by hand.
-//! 5. Record a counter in `Stats` for what it drops or changes, and extend
-//!    the whole-crawl test in `crawl/tests/it/crawl.rs`, which asserts each
-//!    default's counters.
+//! 5. Record a counter in `Stats` for what it drops or changes, and test
+//!    that the counter moves.
 //! 6. Add a row to the built-in table in `docs/crawler/downloader-middleware.rst`
 //!    or `spider-middleware.rst`.
 //!
@@ -130,7 +129,6 @@
 //!
 //! # Default order
 //!
-//! <!-- checked-by: default_middleware_lists_match_the_builder -->
 //! Downloader side, as registered (request hooks run this way, response and
 //! error hooks the other way): `robotstxt`, `signin`, `download_timeout`,
 //! `user_agent`, `random_user_agent`, `retry`, `metarefresh`, `redirect`,

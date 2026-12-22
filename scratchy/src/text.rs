@@ -9,9 +9,8 @@
 //! `S&P 500 < 4,000 for the first time <b>today</b>` lost everything
 //! between the `<` and the next `>`; `strip_html` read a bare `<` as text
 //! but decoded seven entities by name, so `&rsquo;`, `&#8217;`, `&mdash;`
-//! and every other came out raw. One function now does it for both, and
-//! `tests/it/one_markup_text.rs` fails on a tag state or an entity chain
-//! written by hand anywhere else.
+//! and every other came out raw. One function now does it for both; write
+//! no tag state or entity chain by hand anywhere else.
 //!
 //! # Not a parse
 //!

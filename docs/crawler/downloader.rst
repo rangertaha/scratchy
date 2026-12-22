@@ -28,7 +28,7 @@ never exceeding the per-domain concurrency and politeness delay.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/downloader/{mod,http,slots}.rs``; trait
+:Where it lives: ``scratchy/src/downloader/{mod,http,slots}.rs``; trait
    ``Downloader`` at ``mod.rs``.
 :Interface: ``HttpDownloader::new(&Settings)``;
    ``with_client_config(&Settings, configure)`` for the program's own client
@@ -45,8 +45,7 @@ never exceeding the per-domain concurrency and politeness delay.
    one and one through a proxy whose client was evicted are sent with the same
    options. It took a finished ``Client`` before, and a proxied request got a
    client rebuilt from the settings alone, without the program's headers, TLS
-   roots or redirect policy. ``crawl/tests/it/one_client.rs`` checks every path,
-   and that no other code builds a client.
+   roots or redirect policy.
 :Invariants: At most ``concurrent_requests_per_domain`` downloads per host and
    at least ``download_delay_ms`` between two starts on the same host, or the
    request's ``crawl_delay_ms`` meta value when that is longer (the
@@ -64,9 +63,7 @@ never exceeding the per-domain concurrency and politeness delay.
    reserved ahead waited for one delay at most, and the delay after the
    ``robots.txt`` fetch (a request no scheduler handed out) is counted from
    its completion, so the start requests waiting on it are all there when
-   it passes. ``crawl/tests/it/start_order.rs`` crawls eight start URLs with
-   and without a delay, and behind a ``robots.txt`` slower than the delay.
-   The order is per host: start URLs on two hosts are fetched side by side.
+   it passes. The order is per host: start URLs on two hosts are fetched side by side.
 :Failure modes: reqwest errors map to ``Error::Http``; timeouts to
    ``Error::Timeout`` so the retry middleware can tell them apart.
 :Bounds: Per-domain 8, delay 0 ms, timeout 30 s, redirects 10, all from

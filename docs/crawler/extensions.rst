@@ -6,8 +6,6 @@ the data flow, see every signal in order on a dedicated task, and can never
 slow a worker; the price is that a slow extension delays the other extensions
 and, past the buffer, loses events.
 
-.. checked-by: the_stated_signal_order_is_the_order_a_crawl_emits
-
 Nor can one hold ``Crawler::run`` open for long once the crawl has ended.
 ``run`` waits for the signals still queued to reach the extensions for no
 longer than ``engine::SIGNAL_DRAIN_LIMIT``, then for each extension's
@@ -18,8 +16,8 @@ each. A call still running when a limit passes is cancelled at its next
 ``engine/signals_undelivered`` and logged as a warning, and ``run`` returns the
 report; nothing the crawl produced is affected, since the exporters and the
 scheduler have closed by then. Cancelling ``Crawler::cancellation_token``
-during the wait for the signals ends it at once, which is what the first
-Ctrl-C does in the gns CLI, one user of the library. A crawl that was already cancelled when it closed
+during the wait for the signals ends it at once, as a program's Ctrl-C
+handler might. A crawl that was already cancelled when it closed
 still gets the wait, so its extensions are told how it ended.
 
 ``Extension::open`` runs before the crawl fetches anything and has no limit:
@@ -68,9 +66,7 @@ long-lived task per extension delivers it.
 
 .. rst-class:: spec
 
-.. checked-by: stated_setting_defaults_match_settings_default
-
-:Where it lives: ``crawl/src/signals.rs``, ``crawl/src/extension.rs``,
+:Where it lives: ``scratchy/src/signals.rs``, ``scratchy/src/extension.rs``,
    dispatcher in ``engine.rs``.
 :Interface: ``Extension { name, open(&CrawlContext), on_signal(&Signal), close }``.
    ``SignalBus::{subscribe, emit}``; anything can subscribe, not only

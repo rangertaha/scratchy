@@ -4,33 +4,29 @@
 //! URL a schedule fires on, a `robots.txt` origin) used to resolve it
 //! through the system resolver and fetch it: the suite depended on the
 //! network, and sent requests to hosts nobody had asked. With the
-//! `hermetic` cargo feature on, every client the workspace makes can reach
+//! `hermetic` cargo feature on, every client the crate makes can reach
 //! loopback names only, and refuses any other name saying a test tried to
 //! reach the network.
 //!
-//! The feature is for tests alone. Every workspace crate turns it on
-//! through a dev-dependency on `crawl`, which Cargo enables only when it
-//! builds that crate's tests (`tests/it/one_client.rs` fails on a crate that
-//! does not); a program built with it cannot crawl anything but `localhost`.
-//! A build that compiles tests alongside a binary (`cargo build
-//! --all-targets`, `cargo test`) builds that binary with it too, which is
-//! what keeps a `gns` a CLI test spawns hermetic.
+//! The feature is for tests alone. A crate turns it on through a
+//! dev-dependency on `scratchy`, which Cargo enables only when it builds
+//! that crate's tests; a program built with it cannot crawl anything but
+//! `localhost`. A build that compiles tests alongside a binary (`cargo build
+//! --all-targets`, `cargo test`) builds that binary with it too, so a binary
+//! a test spawns is hermetic as well.
 //!
 //! # What it covers
 //!
-//! * Every `reqwest` client the workspace builds: the downloader's
-//!   (`ClientRecipe::client`), the service API's (`client::Client`) and,
-//!   with the `gcs` feature, the Google Cloud Storage feed's
+//! * Every `reqwest` client the crate builds: the downloader's
+//!   (`ClientRecipe::client`) and, with the `gcs` feature, the Google Cloud Storage feed's
 //!   (`GcsConnector`). Each passes its builder through [`guard`], which
-//!   installs [`LoopbackOnly`] as the resolver; `tests/it/one_client.rs` fails
-//!   on a builder that does not.
+//!   installs [`LoopbackOnly`] as the resolver.
 //! * An address written as an IP literal, which no resolver is asked about:
 //!   `http://203.0.113.7/` is refused by [`refuse_ip`], which each of those
 //!   clients asks where it sends a request (the downloader's `fetch`, and a
-//!   redirect it follows itself through [`redirects`]; `client::Client`'s
-//!   `send`; the feed's `GcsConnector`, which is how Google's metadata
-//!   server at `169.254.169.254` stays out of reach). `tests/it/one_client.rs`
-//!   fails on a file that builds a client and never asks it.
+//!   redirect it follows itself through [`redirects`]; the feed's
+//!   `GcsConnector`, which is how Google's metadata
+//!   server at `169.254.169.254` stays out of reach).
 //! * The NATS feed, whose client resolves names itself: it asks
 //!   [`refuse_off_machine`] before it connects.
 //!
@@ -302,13 +298,13 @@ impl object_store::client::HttpService for GcsService {
     }
 }
 
-// `crawl`'s own tests are built hermetic, by its dev-dependency on itself
+// `scratchy`'s own tests are built hermetic, by its dev-dependency on itself
 // with the feature. Without it the tests below would still pass while every
 // other test of the crate resolved names for real, so its absence stops the
 // build instead.
 #[cfg(all(test, not(feature = "hermetic")))]
 compile_error!(
-    "crawl's tests must be built with its `hermetic` feature: crawl/Cargo.toml's \
+    "scratchy's tests must be built with its `hermetic` feature: scratchy/Cargo.toml's \
      dev-dependency on itself turns it on"
 );
 

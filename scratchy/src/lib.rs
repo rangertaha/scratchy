@@ -1,13 +1,12 @@
-//! `crawl` is a modular, asynchronous web crawling library modelled on
+//! `scratchy` is a modular, asynchronous web crawling library modelled on
 //! [Scrapy](https://scrapy.org)'s architecture. It is general-purpose and
 //! stands alone: any program that crawls the web can use it.
 //!
 //! It needs no database. With the default features a crawl runs whole in one
 //! process, on the in-memory [`MemoryScheduler`](scheduler::MemoryScheduler)
 //! and its duplicate filter, the HTTP downloader and file or stream
-//! exporters. Storage is something a program adds when it builds its crawl:
-//! the durable `SqliteScheduler`, behind the `sqlite` feature, is one
-//! scheduler it may choose.
+//! exporters. Storage is something a program adds when it builds its crawl,
+//! by implementing [`Scheduler`](scheduler::Scheduler) over it.
 //!
 //! # Architecture
 //!
@@ -198,18 +197,16 @@ pub mod settings;
 // error, which quotes its input. `Error`'s `Display` and every log line that
 // formats an error go through it; its reasons are in the file. Its trait,
 // `Shown`, and `shown` are public through `error`, so a crate above this one
-// (`service`) shows errors by the same rule and implements it for its own.
+// shows errors by the same rule and implements it for its own.
 mod shown;
 pub mod signals;
 pub mod spider;
 pub mod spiders;
 pub mod stats;
 // The one reading of a fragment of markup as its words, which an
-// extractor's `strip_html` and the service's feed entries share. Its reasons
+// extractor's `strip_html` and a program's feed entries share. Its reasons
 // are in the file.
 pub mod text;
-// The directory lock every program over an embedded database shares: the
-// SQLite queue's and a program's own database alike.
 pub mod url;
 // Not `pub`: the one routine that decides where the crate parses an untrusted
 // response body, off the async worker and within a byte cap. Its callers are
@@ -220,10 +217,8 @@ mod untrusted;
 #[cfg(test)]
 mod wait;
 // Only under `cargo test`: what a unit test's code logs, captured whole while
-// other tests run beside it. The integration tests include the same file; its
-// reasons are in it.
+// other tests run beside it. Its reasons are in the file.
 #[cfg(test)]
-#[path = "../tests/it/logs/mod.rs"]
 mod logs;
 
 // `pub use` re-exports a name at this level so callers can write
@@ -234,8 +229,8 @@ pub use error::{Error, Result};
 // HTML documents this process parsed, which a crawl worker reports.
 pub use markup::html_parses;
 // The two ways into a parsed page that leave a `<template>`'s contents out,
-// re-exported from the private `markup` module for the service's readers of
-// a page; `tests/it/inert_templates.rs` holds every caller to one page.
+// re-exported from the private `markup` module for a program's readers of
+// a page.
 pub use markup::{TreeNode, page_nodes, subtree_nodes};
 
 // The crate README's Rust examples, compiled as doctests. Nothing compiled
@@ -243,9 +238,8 @@ pub use markup::{TreeNode, page_nodes, subtree_nodes};
 // `PrometheusMetrics::new()` long after the constructor took the address to
 // listen on. `cfg(doctest)` keeps the item out of every other build, so it
 // adds nothing to the library or its documentation. The builder example uses
-// `PrometheusMetrics` and the durable one the opt-in `SqliteScheduler`, so
-// they are compiled only with both features on, which `make test CI=1` and
-// the "Prometheus feature" CI job do.
+// `PrometheusMetrics`, so they are compiled only with the `prometheus`
+// feature on.
 #[cfg(all(doctest, feature = "prometheus"))]
 #[doc = include_str!("../README.md")]
 pub struct ReadmeDoctests;

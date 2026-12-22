@@ -2,10 +2,10 @@
 //!
 //! # Why destinations are URIs
 //!
-//! Before this, each destination was its own thing: the command line had
-//! `--output PATH`, the library had `FeedExporter::file` and
+//! Before this, each destination was its own thing: a command line had an
+//! output flag taking a path, the library had `FeedExporter::file` and
 //! `FeedExporter::stdout`, and anything new would have meant another flag,
-//! another constructor, and another branch in the command that wires them
+//! another constructor, and another branch in the code that wires them
 //! together. A settings file could express none of them.
 //!
 //! A URI collapses all of that into one string with a scheme in front:
@@ -382,7 +382,7 @@ fn resolved_file(path: &std::path::Path) -> PathBuf {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Entry {
     /// The feed added at this index with `CrawlerBuilder::feed`, counting
-    /// from zero. `gns crawl start --output` is one of these.
+    /// from zero. A command-line crawler's output flag is one of these.
     Added(usize),
     /// The entry at this index of the `feeds` setting.
     Setting(usize),
@@ -396,7 +396,7 @@ impl fmt::Display for Entry {
                 "the feed added at index {index} with CrawlerBuilder::feed"
             ),
             // The key first, so a refusal of a settings entry begins with the
-            // key it refuses, which is how `gns` finds the file it came from.
+            // key it refuses, which is how a caller finds the file it came from.
             Self::Setting(index) => write!(formatter, "feeds[{index}]"),
         }
     }
@@ -581,9 +581,9 @@ impl Feed {
     ///
     /// # Why the rule is this narrow
     ///
-    /// `--output` took a path for as long as the flag has existed, and scripts
-    /// around the binary are an outward surface this crate does not get to
-    /// change. So a value is a URI only when it plainly names one of the
+    /// An output flag took a path for as long as such flags have existed, and
+    /// scripts around a binary are an outward surface this crate does not get
+    /// to change. So a value is a URI only when it plainly names one of the
     /// destinations this parser knows: it is exactly `stdout:`, or it begins
     /// with `file://`, `gs://` or `nats://` (the scheme in any letter case, as
     /// URL schemes are). **Every other value is a local file of JSON Lines,
@@ -663,16 +663,16 @@ impl Feed {
     ///
     /// # Why every route to a crawl goes through this one rule
     ///
-    /// A feed reaches a crawl through `CrawlerBuilder::feed`, which the
-    /// command line's `--output` uses, or through the `feeds` setting. The
-    /// feature check was once made by `Settings::validate` for the setting
-    /// and by `into_exporter` for everything, and `CrawlerBuilder::check`
-    /// relied on the first: `--output nats://…` passed it in a build without
-    /// `nats`, and `gns crawl start --db` created its database directory before
-    /// `build` refused the feed. Checking the setting as it was read was wrong
-    /// the other way as well, because `--output` replaces every entry: a
-    /// `gs:` entry stopped `--config cfg.toml --output items.jsonl` in a build
-    /// without `gcs`, though the crawl would open no bucket.
+    /// A feed reaches a crawl through `CrawlerBuilder::feed` or through the
+    /// `feeds` setting. The feature check was once made by
+    /// `Settings::validate` for the setting and by `into_exporter` for
+    /// everything, and `CrawlerBuilder::check` relied on the first: a
+    /// `nats://…` feed added in code passed it in a build without `nats`, and
+    /// a caller acted on that check before `build` refused the feed. Checking
+    /// the setting as it was read was wrong the other way as well, because a
+    /// caller may replace every entry: a `gs:` entry stopped a crawl writing
+    /// to a local file in a build without `gcs`, though the crawl would open
+    /// no bucket.
     ///
     /// So `CrawlerBuilder` calls this, for the feeds the crawl will actually
     /// use, whichever route each came by, and nothing else does:
@@ -1272,8 +1272,7 @@ impl fmt::Display for Refusal {
                 write!(
                     formatter,
                     "a {scheme}: feed destination needs the `{feature}` cargo feature, which this \
-                     build was compiled without; rebuild with it enabled (for the gns binary, \
-                     `cargo build -p gns --features {feature}`)"
+                     build was compiled without; rebuild with the `{feature}` feature enabled"
                 )
             }
             Self::SameDestination(shared, earlier, later) => {
@@ -1488,9 +1487,9 @@ fn decode(raw: &str, part: Part) -> Result<String> {
 
 /// Checks a Google Cloud Storage bucket name.
 ///
-/// Checked here rather than left to the service because a bad name is a typo
-/// found by reading the settings, and the service only finds it after a site
-/// has been crawled. The rule: 3 to 222 characters of lowercase letters,
+/// Checked here rather than left to Google Cloud Storage because a bad name
+/// is a typo found by reading the settings, and the bucket only refuses it
+/// after a site has been crawled. The rule: 3 to 222 characters of lowercase letters,
 /// digits, `-`, `_` and `.`, starting and ending with a letter or digit.
 ///
 /// `GcsStorage::new` calls it too, so a bucket named in code is held to the
@@ -2081,14 +2080,14 @@ mod tests {
         assert_eq!(
             parsed("stdout:").into_exporter()?.name(),
             "jsonlines->stdout",
-            "`gns crawl start` with no --output must still be jsonlines->stdout"
+            "stdout: must still be jsonlines->stdout"
         );
         assert_eq!(
             Feed::parse_or_path("/tmp/items.jsonl")?
                 .into_exporter()?
                 .name(),
             "jsonlines->file",
-            "and --output PATH must still be jsonlines->file"
+            "and a bare path must still be jsonlines->file"
         );
         assert_eq!(
             parsed("file:///tmp/items.csv").into_exporter()?.name(),
@@ -2097,11 +2096,11 @@ mod tests {
         Ok(())
     }
 
-    /// Proves a bare path given to `--output` keeps meaning a JSON Lines file,
+    /// Proves a bare path given as an output keeps meaning a JSON Lines file,
     /// whatever its name looks like, while a value that begins with one of the
     /// four known destinations is parsed as a URI.
     ///
-    /// Scripts around the binary pass paths to `--output`; a rule broader than
+    /// Scripts around a binary pass paths to its output flag; a rule broader than
     /// "one of these four" turned `out/a://b.jsonl` and `stdout:items.jsonl`,
     /// both files before feed URIs existed, into errors. A URI of a scheme
     /// this parser does not know was a path before too, and stays one.
@@ -2154,12 +2153,12 @@ mod tests {
         Ok(())
     }
 
-    /// Proves what `--db` does to each destination: a file appends, a stream
+    /// Proves what resuming does to each destination: a file appends, a stream
     /// and a subject are unchanged, and a bucket object is refused.
     ///
     /// Accepting a bucket there would make a resumed crawl overwrite the
-    /// object an interrupted run uploaded — the one thing `--db` exists to
-    /// prevent — while reporting success.
+    /// object an interrupted run uploaded — the one thing a persistent queue
+    /// exists to prevent — while reporting success.
     #[test]
     fn appending_refuses_an_object_and_keeps_a_file() -> Result<()> {
         assert_eq!(
@@ -2258,7 +2257,7 @@ mod tests {
     enum Via {
         /// [`Feed::parse`].
         Parse,
-        /// [`Feed::parse_or_path`], as the command line calls it.
+        /// [`Feed::parse_or_path`], as a command line calls it.
         CommandLine,
         /// [`Feed::parse`], then [`Feed::appending`], as a resumed crawl does.
         Resume,
@@ -2618,7 +2617,7 @@ mod tests {
                 panic!("{first:?} and {second:?} write to one place and must be refused");
             };
             // The message itself, without `Error`'s prefix: it must begin with
-            // the key, which is how `gns` finds the settings file.
+            // the key, which is how a caller finds the settings file.
             let Error::Config(message) = err else {
                 panic!("a refusal of the configuration is a configuration error: {err}");
             };

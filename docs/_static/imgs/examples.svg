@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-label="The seven example programs in reading order, each with what it adds to the ones before and what it prints, run against a local site served with Python, plus the integration tests, and gns as one user of the library">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 398" role="img" aria-label="The six example programs in reading order, each with what it adds to the ones before and what it prints, run against a local site served with Python, and how to run one">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -86,16 +86,7 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="66" y="311" class="k">metadata.rs</text>
 <text x="290" y="311" class="e"><tspan class="k id">MetaSpider</tspan>: what pages publish</text>
 <text x="640" y="311" class="e">one JSON line per page</text>
-<path d="M44 324 L44 330" class="ln-mut"/>
-<rect x="20" y="330" width="840" height="34" rx="5" class="box2"/>
-<g class="badge"><circle cx="44" cy="347" r="10"/><text x="44" y="351" text-anchor="middle">7</text></g>
-<text x="66" y="351" class="k">resumable_crawl.rs</text>
-<text x="290" y="351" class="e"><tspan class="k id">SqliteScheduler</tspan>: the queue on disk</text>
-<text x="640" y="351" class="e">3 pages per run, resumed</text>
-<rect x="20" y="376" width="410" height="46" rx="6" class="ext"/>
-<text x="34" y="396" class="t">The tests are examples too</text>
-<text x="34" y="413" class="k">crawl/tests/it/crawl.rs · robots_through_chain.rs</text>
-<rect x="450" y="376" width="410" height="46" rx="6" class="ext"/>
-<text x="464" y="396" class="t">With gns, a user of the library</text>
-<text x="464" y="413" class="k">gns crawl start URL --db ./crawl.db</text>
+<rect x="20" y="336" width="840" height="46" rx="6" class="ext"/>
+<text x="34" y="356" class="t">Run one</text>
+<text x="34" y="373" class="k">cargo run --example basic_spider -- URL</text>
 </svg>

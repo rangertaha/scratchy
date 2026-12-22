@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 882 264" role="img" aria-label="Entity diagram of the crawl library's data: the durable SQLite tables of the opt-in SqliteScheduler, queue_crawl, queue_request, queue_seen, queue_holder and queue_offer, and the default in-memory MemoryScheduler heap and MemoryDupeFilter map">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 882 150" role="img" aria-label="scratchy's data: the in-memory MemoryScheduler heap, the map and offer set beside it, and the MemoryDupeFilter map">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -43,13 +43,9 @@ svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2
 svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
 svg .lbl-bg { fill: var(--bg); }
 </style>
-<rect x="0" y="0" width="882" height="264" fill="var(--bg)"/>
-<g><rect class="box" x="18" y="18" width="270" height="54" rx="6"/><text class="t" x="28" y="40">queue_crawl</text><text class="p" x="28" y="59">crawl</text></g>
-<g><rect class="box" x="18" y="90" width="270" height="99" rx="6"/><text class="t" x="28" y="112">queue_request</text><text class="p" x="28" y="131">id · crawl · priority · url</text><text class="p" x="28" y="146">payload · fingerprint · pending</text><text class="p" x="28" y="161">claimed · claim · holder</text><text class="p" x="28" y="176">poisoned · unhandled</text></g>
-<g><rect class="box" x="306" y="18" width="270" height="54" rx="6"/><text class="t" x="316" y="40">queue_seen</text><text class="p" x="316" y="59">crawl · fingerprint · url · depth</text></g>
-<g><rect class="box" x="306" y="90" width="270" height="54" rx="6"/><text class="t" x="316" y="112">queue_holder</text><text class="p" x="316" y="131">holder · crawl · expires</text></g>
-<g><rect class="box" x="306" y="162" width="270" height="54" rx="6"/><text class="t" x="316" y="184">queue_offer</text><text class="p" x="316" y="203">crawl · offer</text></g>
-<g><rect class="box2" x="594" y="18" width="270" height="69" rx="6"/><text class="t" x="604" y="40">MemoryScheduler</text><text class="p" x="604" y="59">BinaryHeap of Entry</text><text class="p" x="604" y="74">priority, then insertion order</text></g>
-<g><rect class="box2" x="594" y="105" width="270" height="54" rx="6"/><text class="t" x="604" y="127">MemoryDupeFilter</text><text class="p" x="604" y="146">HashMap of fingerprint to depth</text></g>
-<text class="m" x="18" y="252">Left two columns: durable, with the sqlite feature. Right: in memory, the default.</text>
+<rect x="0" y="0" width="882" height="150" fill="var(--bg)"/>
+<g><rect class="box2" x="18" y="18" width="270" height="84" rx="6"/><text class="t" x="28" y="40">MemoryScheduler</text><text class="p" x="28" y="59">BinaryHeap of Entry</text><text class="p" x="28" y="74">priority · sequence · fingerprint</text><text class="p" x="28" y="89">request</text></g>
+<g><rect class="box2" x="306" y="18" width="270" height="84" rx="6"/><text class="t" x="316" y="40">beside the heap</text><text class="p" x="316" y="59">fingerprint to entries, smallest depth</text><text class="p" x="316" y="74">offer ids of exempt requests</text><text class="p" x="316" y="89">memory.rs</text></g>
+<g><rect class="box2" x="594" y="18" width="270" height="69" rx="6"/><text class="t" x="604" y="40">MemoryDupeFilter</text><text class="p" x="604" y="59">HashMap of fingerprint to depth</text><text class="p" x="604" y="74">and arrival order</text></g>
+<text class="m" x="18" y="136">All in memory, the default. Nothing survives the process.</text>
 </svg>

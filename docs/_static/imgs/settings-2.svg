@@ -74,8 +74,8 @@ svg .lbl-bg { fill: var(--bg); }
 <line x1="220" y1="302" x2="640" y2="284" class="ln dot" marker-end="url(#a-cfg)"/>
 <text x="640" y="80" class="e m">Sources, in override order:</text>
 <text x="640" y="98" class="e">1 Settings::default()  (settings.rs)</text>
-<text x="640" y="114" class="e">2 TOML file  (-c / GNS_CONFIG)</text>
-<text x="640" y="130" class="e">3 CLI flags  (main.rs)</text>
+<text x="640" y="114" class="e">2 TOML file  (Settings::from_file)</text>
+<text x="640" y="130" class="e">3 fields your program sets</text>
 <text x="640" y="150" class="e m">unknown TOML keys are rejected</text>
 <text x="640" y="180" class="e m">read at build time; a running crawl</text>
 <text x="640" y="196" class="e m">cannot be reconfigured</text>

@@ -19,7 +19,7 @@ Creating a project
 .. code:: sh
 
    cargo new headlines && cd headlines
-   cargo add crawl --git https://github.com/Rangertaha/gns
+   cargo add crawl --git https://github.com/rangertaha/scratchy
    cargo add tokio --features rt-multi-thread,macros
    cargo add serde --features derive
 
@@ -94,13 +94,6 @@ JSON object per headline to ``headlines.jsonl``. Logs go to stderr through
 own (:doc:`/crawler/logging`). The program needs nothing else: no database,
 no service, no other binary.
 
-.. note::
-
-   **With gns.** gns is one user of the library, not something a crawl needs.
-   Its ``gns`` binary runs a crawl like this one without code of your own,
-   ``gns crawl start https://example.com/news --output headlines.jsonl --log
-   debug``, but with its own ``LinkSpider`` rather than ``News``.
-
 Following links
 ---------------
 
@@ -173,8 +166,7 @@ end the run:
 Cancelling the crawl interrupts the sleep, because the idle hook is raced
 against cancellation. The program above installs no Ctrl-C handler; to stop it
 cleanly on Ctrl-C, take ``Crawler::cancellation_token`` before ``run`` and
-cancel it from a task awaiting ``tokio::signal::ctrl_c``, as the
-``resumable_crawl`` example does.
+cancel it from a task awaiting ``tokio::signal::ctrl_c``.
 
 With ``run_forever`` set, the in-memory duplicate filter keeps at most
 ``dupefilter_max_fingerprints`` fingerprints and forgets the oldest past
@@ -184,7 +176,6 @@ that, so a page seen long ago can be fetched once more. See
 Next steps
 ----------
 
--  Persist the queue so an interrupted crawl resumes, with the opt-in
-   ``sqlite`` feature's ``SqliteScheduler``: :doc:`/crawler/jobs`.
+-  Stop a crawl and resume it with a queue of your own: :doc:`/crawler/jobs`.
 -  Add a cache, a proxy, or a custom retry policy: :doc:`/crawler/downloader-middleware`.
 -  Export metrics: :doc:`/crawler/extensions`.

@@ -39,8 +39,7 @@
 //! Every call the engine makes into a plug-in (the spider, a middleware, a
 //! pipeline, an exporter, an extension, the scheduler) goes through
 //! `supervised`, which races it against what ends that wait: the crawl being
-//! cancelled, or a limit. Nothing else calls a plug-in, and
-//! `tests/it/hung_plugins.rs` fails on a call that does. The rule for each phase
+//! cancelled, or a limit. Nothing else calls a plug-in. The rule for each phase
 //! is on `Watch`; the limits are [`WORKER_DRAIN_LIMIT`],
 //! [`PLUGIN_CALL_LIMIT`], [`SIGNAL_DRAIN_LIMIT`] and [`EXTENSION_CLOSE_LIMIT`].
 //! Before this, only the download and the idle hook listened for a cancel,
@@ -642,7 +641,6 @@ impl Entry {
 /// `Exporter::abandon` is given only to an exporter whose open began, since
 /// one never opened has nothing to withhold.
 ///
-/// <!-- checked-by: the_stated_signal_order_is_the_order_a_crawl_emits -->
 /// The extensions are the exception the engine has to enforce, because their
 /// signals are delivered on a task of their own from before the first open.
 /// That task delivers nothing until `answered` is cancelled, which `open` does
@@ -1171,11 +1169,9 @@ async fn close_resources(
 /// `Settings::exporter_close_limit_secs`, [`PLUGIN_CALL_LIMIT`] unless the
 /// crawl's builder knows its exporters wait longer on bounds of their own.
 ///
-/// It was always the limit. The service's sink writes its last batches at
-/// close, each one reading its articles' sentiment from a model worker
-/// that may take `[models] request_secs`; at 2,000 pages on a machine at
-/// load 46 that took over a minute, and the crawl failed with "exporter
-/// close failed" over items that were still being written.
+/// It was always the limit. An exporter that writes its last batches at
+/// close can take longer than that, and the crawl then failed with
+/// "exporter close failed" over items that were still being written.
 ///
 /// `close_each` keeps the set's order and error rule and asks the closure
 /// how to close each one, so one exporter that hangs costs the limit and the
@@ -1292,8 +1288,8 @@ fn offer_id() -> String {
 /// ([`Scheduler::enqueue_many`](crate::scheduler::Scheduler::enqueue_many)),
 /// each request stamped with an offer id of its own ([`OFFER_KEY`]), and
 /// answers whether each was accepted, in order. A persistent queue may
-/// store a call in several transactions (`SqliteScheduler`'s chunks): a
-/// failure part way leaves the chunks before it stored.
+/// store a call in several transactions: a failure part way leaves the
+/// transactions before it stored.
 ///
 /// A `false` is a request the duplicate filter rejected; that is not an
 /// error, but callers use it to decide whether new work has appeared. A
@@ -1672,7 +1668,7 @@ impl Settled {
 /// items), so a crash between any two steps still leaves its row claimed
 /// with nothing lost, while different pages' steps interleave. An exporter
 /// that writes in batches answers the flush at once, `Pending` of the batch
-/// it gathers (`SinkExporter` in the service), and the pages of one batch
+/// it gathers, and the pages of one batch
 /// are acknowledged together when it lands (`Landings`). The calls
 /// that offer pages' requests to the scheduler alone go one at a time
 /// (`Waits::scheduling`).
@@ -1714,8 +1710,8 @@ async fn settle_into(
 ///
 /// This wait had no limit, and a spider's `parse` or a pipeline that never
 /// returned kept `run` from returning after a cancel. Measured before: both
-/// were still running ten seconds after the owner cancelled, and `gns` did
-/// nothing on the first Ctrl-C.
+/// were still running ten seconds after the owner cancelled, and a program
+/// cancelling on Ctrl-C did nothing on the first one.
 ///
 /// Once the limit has passed, `waits.pages` is cancelled. Every page hook a
 /// worker is waiting for is then given up on, and the worker hands its request
@@ -2107,8 +2103,7 @@ fn worker_failure(err: tokio::task::JoinError) -> String {
 /// item, never leave them to this function. `supervised` contains every
 /// plug-in call's panic, and only the calls before the first export, in
 /// `download` and `scrape`, hand theirs to this function, with
-/// `Panicked::unwind_worker`; `tests/it/hung_plugins.rs` fails on a call to it
-/// anywhere else. The pipeline chain for the page's later items
+/// `Panicked::unwind_worker`, and nothing else calls it. The pipeline chain for the page's later items
 /// (`process_item`) and the exporters (`export_item`) turn theirs into a
 /// failure of that item. A stage added after the exporters needs the same
 /// treatment, or a panic in it silently duplicates output.
@@ -2631,7 +2626,7 @@ async fn acknowledge(context: &CrawlContext, waits: &Waits, done: &Request) {
     match acked {
         Ok(AckOutcome::Forgotten) => {}
         // Counted, not logged: the scheduler is the one that knows which row
-        // it lost, and `SqliteScheduler` logs it with the row.
+        // it lost, and logs it with the row.
         Ok(AckOutcome::NotHeld) => context.stats.inc(ACKS_NOT_HELD),
         Err(err) => {
             warn!(url = %RedactedUrl(&done.url), error = %shown(&err), "scheduler ack failed");
@@ -3496,8 +3491,8 @@ fn stop_for_a_dead_destination(context: &CrawlContext, counter: &str, reason: &s
 /// # Why there is a limit
 ///
 /// This wait had none. A `parse` or a pipeline that never returned, a webhook
-/// with no timeout say, kept `run` from returning after a cancel; `gns` did
-/// nothing on the first Ctrl-C or SIGTERM, and the second exited without a
+/// with no timeout say, kept `run` from returning after a cancel; a program
+/// cancelling on a signal did nothing on the first Ctrl-C or SIGTERM, and the second exited without a
 /// report or the exporters' buffers. Five seconds is half the ten Docker gives
 /// a container between SIGTERM and SIGKILL, which leaves the rest for the
 /// closes.
@@ -3693,8 +3688,7 @@ impl Waits {
 /// its last answer is not waited for again, as before: otherwise each call
 /// the stop still makes, an acknowledgement for every page settling, would
 /// cost the whole limit until the budget ran out, and a stop the parent of
-/// a worker gives three limits (`STOP_GRACE` in the service) would take
-/// minutes more.
+/// a worker gives three limits would take minutes more.
 struct Silence {
     /// `Settings::scheduler_silence_limit_secs`.
     budget: Duration,
@@ -3909,8 +3903,7 @@ impl Panicked {
     /// Fails the worker this runs in with this panic, for `recover`.
     ///
     /// Only for a hook that runs before a page's first export, where fetching
-    /// the page again is safe; `recover` says why nothing later may, and
-    /// `tests/it/hung_plugins.rs` fails on a call to this anywhere else.
+    /// the page again is safe; `recover` says why nothing later may.
     ///
     /// The worker unwinds with this value as its payload, so the line
     /// `worker_result` logs for the worker still names the hook and the
@@ -3956,8 +3949,7 @@ type Supervised<T> = std::result::Result<std::result::Result<T, Panicked>, GaveU
 /// Waits for one plug-in call, `work`, until it returns or `watch` says to
 /// stop, and answers which.
 ///
-/// **Every call the engine makes into a plug-in goes through here**, which
-/// `tests/it/hung_plugins.rs` holds it to. Before, only the download, the idle
+/// **Every call the engine makes into a plug-in goes through here.** Before, only the download, the idle
 /// hook and extensions were raced against anything, and one plug-in that
 /// never returned from any other hook kept `run` from returning: after the
 /// owner cancelled, a hang in an exporter's `open` or `close`, a pipeline's
@@ -4233,12 +4225,12 @@ struct Listener {
 /// Measured: an extension taking 20 ms per signal on a 151-page crawl, whose
 /// report said 47 ms, held `run` for 13 seconds, and one that never returned
 /// from `EngineStopped` kept `run` from ever returning, with nothing left for
-/// a cancel to stop. `gns` then printed no report, and a second Ctrl-C ended
+/// a cancel to stop. The program running it then printed no report, and a
+/// second Ctrl-C ended
 /// a crawl that had finished with exit status 130.
 ///
 /// # What happens when it gives up
 ///
-/// <!-- checked-by: the_stated_signal_order_is_the_order_a_crawl_emits -->
 /// Each extension's call in progress is cancelled: its future is dropped at
 /// its next `.await`, and it is given none of the signals still queued for
 /// it. An extension that blocked its thread (a `std` mutex, `thread::sleep`,

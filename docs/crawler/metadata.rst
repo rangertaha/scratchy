@@ -13,7 +13,7 @@ Structured metadata
 Pages describe themselves for machines: a title and picture for a link
 preview, an author and date for a search result, a price and stock level for
 a shopping comparison. ``scratchy::metadata`` reads that description, and
-``MetaSpider`` crawls a site collecting it. Both live in ``crawl/src``:
+``MetaSpider`` crawls a site collecting it. Both live in ``scratchy/src``:
 the extractors in ``metadata/``, the spider in ``spiders/meta.rs``.
 
 Four syntaxes, not four vendors
@@ -103,9 +103,7 @@ each would be most of the output; ``LinkSpider`` is the spider that records
 every page. A page whose metadata was all malformed is *not* empty: its
 ``skipped`` entries are reported.
 
-A program uses it through the library like any spider. gns, one user of
-the library, does not offer it from ``gns crawl start``, which always runs
-``LinkSpider``.
+A program uses it through the library like any spider.
 
 The item
 --------

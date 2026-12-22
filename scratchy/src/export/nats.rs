@@ -111,7 +111,7 @@
 //! message, keeps the connection, and goes on to echo the confirmation queued
 //! behind it. An account allowed `_INBOX.>`, as the operator's documentation
 //! asks, but not the feed subject had every item answered `Written`: against
-//! nats-server 2.10.20, `gns crawl start` exited 0 with three items scraped, and a
+//! nats-server 2.10.20, a crawl exited 0 with three items scraped, and a
 //! subscriber connected throughout received none. The only trace was the
 //! client's own log line.
 //!
@@ -520,7 +520,7 @@ impl ClientRuntime {
         let handle = runtime.handle().clone();
         let (stop, stopped) = oneshot::channel::<()>();
         std::thread::Builder::new()
-            .name("gns-nats".to_owned())
+            .name("scratchy-nats".to_owned())
             .spawn(move || {
                 // Runs the client's tasks until `stop` is dropped, which ends
                 // the wait with an error that means exactly that.
@@ -1690,8 +1690,8 @@ mod tests {
     /// hands every published message to the connection before returning.
     ///
     /// Publishing only queues a message for the client's connection task. A
-    /// process that exits as soon as close returns — which is what `gns crawl start`
-    /// does — takes that queue with it unless close waited for it to be
+    /// process that exits as soon as close returns, as a command-line crawler
+    /// does, takes that queue with it unless close waited for it to be
     /// written. So the exporter runs on a runtime of its own, dropped the
     /// moment close returns, to be exactly that process. The client's own
     /// runtime, where its connection task runs, is stopped by close as it
@@ -1971,7 +1971,7 @@ mod tests {
     /// connection, and still echoes the confirmation published after it, which
     /// was all an export waited for. With an account allowed `_INBOX.>` but not
     /// the feed subject, every item was answered written and close succeeded:
-    /// `gns crawl start` exited 0 with three items scraped, and a subscriber
+    /// the crawl exited 0 with three items scraped, and a subscriber
     /// received none.
     #[tokio::test(flavor = "multi_thread")]
     async fn an_item_the_server_refuses_is_never_written() -> Result<()> {

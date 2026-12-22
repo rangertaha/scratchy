@@ -1,8 +1,6 @@
 Downloader middleware
 =====================
 
-.. checked-by: default_middleware_lists_match_the_builder
-
 The downloader middleware is a framework of hooks into the request and
 response processing between the engine and the downloader. Use it to rewrite,
 answer or drop requests before download, and to rewrite, reschedule or drop
@@ -26,8 +24,6 @@ every request URL, and ``signin`` is what sends a start URL's on.
 
 .. _c-dlmw:
 
-.. checked-by: default_middleware_lists_match_the_builder
-
 **Responsibility.** Let plug-ins rewrite, answer, or drop requests before
 download and rewrite, reschedule, or drop responses and errors after it.
 Default members: robots.txt, sign-in (in every crawl), download timeout, user
@@ -46,9 +42,7 @@ agent, random user agent, retry, meta refresh, redirect, cookies.
 
 .. rst-class:: spec
 
-.. checked-by: stated_setting_defaults_match_settings_default
-
-:Where it lives: Trait and chain: ``crawl/src/middleware/downloader.rs``.
+:Where it lives: Trait and chain: ``scratchy/src/middleware/downloader.rs``.
    Built-ins: ``middleware/builtin/`` (also ``DefaultHeadersMiddleware`` in
    ``default_headers.rs``, exported but not installed by default).
 :Interface: ``DownloaderMiddleware { name, process_request, process_response, process_error }``,
@@ -57,9 +51,8 @@ agent, random user agent, retry, meta refresh, redirect, cookies.
    the one walk through it: the engine sends every page through it, and a
    middleware that fetches something of its own sends that through it too, with
    a ``DownloadObserver`` that hears of each download (with its latency),
-   each request dropped, each response ignored, and each final failure. ``tests/it/one_walker.rs`` fails on a call to
-   ``process_request``, ``process_response`` or ``process_error`` anywhere
-   else.
+   each request dropped, each response ignored, and each final failure. Nothing
+   else calls ``process_request``, ``process_response`` or ``process_error``.
 :Invariants: robots.txt is fetched at most once per origin per
    ``robotstxt_cache_secs`` (``OnceCell`` per origin,
    ``builtin/robotstxt.rs``), through every downloader middleware after
@@ -103,8 +96,7 @@ agent, random user agent, retry, meta refresh, redirect, cookies.
    where it was once allowed; each counts in ``robotstxt/forbidden_undecided``.
    A middleware returning ``Err`` from ``process_request`` or
    ``process_response`` is offered to ``process_error``, as a download error
-   is; unclaimed, it ends the request with a ``DownloadError`` signal
-   (``middleware_request_errors_are_offered_to_retry``, ``tests/it/crawl.rs``). A
+   is; unclaimed, it ends the request with a ``DownloadError`` signal. A
    download cancelled with the crawl hands back the request the queue gave out,
    not what the middlewares made of it, so nothing they added for that attempt
    goes back on the queue.
@@ -119,14 +111,13 @@ agent, random user agent, retry, meta refresh, redirect, cookies.
    followed by the robots middleware itself.
 :Extension point: ``CrawlerBuilder::downloader_middleware(impl DownloaderMiddleware)``.
    Registered after defaults, so it sees requests after retry/user agent and
-   responses before them. ``tests/it/crawl.rs`` shows a cache that answers ``/b``
-   without a download.
+   responses before them.
 
 Writing your own
 ----------------
 
 Inside the framework every built-in middleware is one file under
-``crawl/src/middleware/builtin/``, and that module's documentation is the
+``scratchy/src/middleware/builtin/``, and that module's documentation is the
 recipe for adding another: file, export, default registration, setting,
 stats counter, test, and docs row. A middleware in your own crate needs only
 the first step and a builder call.
@@ -238,6 +229,6 @@ jar's cookies fill the room it leaves under the bound, and those that do not
 fit are left out of that request rather than evicted.
 
 Unexpired cookies evicted are counted in the ``cookies/evicted`` statistic
-(``gns_cookies_evicted_total``). A value that keeps climbing means a site
+(``scratchy_cookies_evicted_total``). A value that keeps climbing means a site
 sets cookies faster than the limits keep them; the crawl carries on. Cookie
 names and values are never logged.

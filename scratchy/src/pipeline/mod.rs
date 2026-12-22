@@ -72,8 +72,8 @@ pub enum PipelineFlow {
     /// For a destination that cannot take any more items, as opposed to an
     /// item this stage does not want. The difference matters: a crawl whose
     /// output has gone is doing no useful work, and without a way to say so
-    /// it kept fetching. `gns crawl start … | head -1` closes the pipe after one
-    /// line and the crawler went on to download every remaining page of the
+    /// it kept fetching. A program piping its items into `head -1` had the
+    /// pipe closed after one line, and the crawler went on to download every remaining page of the
     /// site, spending the operator's bandwidth and the site's, with nobody
     /// left to read a single item.
     ///

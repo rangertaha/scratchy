@@ -17,8 +17,6 @@ spider's raw output before depth or offsite touch it.
 
 .. _c-spmw:
 
-.. checked-by: default_middleware_lists_match_the_builder
-
 **Responsibility.** Filter what reaches the spider and what leaves it.
 Defaults: HTTP error filtering on the way in; offsite, referer, URL length and
 depth on the way out.
@@ -34,7 +32,7 @@ depth on the way out.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/middleware/spider.rs``; built-ins one per file
+:Where it lives: ``scratchy/src/middleware/spider.rs``; built-ins one per file
    under ``middleware/builtin/``.
 :Interface: ``SpiderMiddleware { name, process_input, process_output, process_start_requests }``.
 :Invariants: Every request leaving a spider carries a depth (depth middleware
@@ -52,7 +50,7 @@ Writing your own
 ----------------
 
 Inside the framework every built-in middleware is one file under
-``crawl/src/middleware/builtin/``, and that module's documentation is the
+``scratchy/src/middleware/builtin/``, and that module's documentation is the
 recipe for adding another: file, export, default registration, setting,
 stats counter, test, and docs row. A middleware in your own crate needs only
 the first step and a builder call.

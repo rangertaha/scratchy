@@ -18,10 +18,8 @@
 //! the raw bytes as RSS 2.0, Atom, RDF or JSON Feed with `feed-rs`.
 //!
 //! `feed`, unlike `html`, is never called automatically: nothing here
-//! sniffs a response's `Content-Type` or body to guess it is a feed, the
-//! same "no auto-inference" rule `service`'s own domain schema holds
-//! itself to elsewhere. A caller that already knows a URL is a feed (a
-//! `service::model::Path` marked as one, say) calls this directly.
+//! sniffs a response's `Content-Type` or body to guess it is a feed. A
+//! caller that already knows a URL is a feed calls this directly.
 //!
 //! Every response also carries the `Request` that produced it, so spiders can
 //! read the request's `meta` (depth, retries, custom values) while parsing.

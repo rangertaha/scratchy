@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="The Scheduler trait and its two implementations, the default memory heap and the opt-in SQLite tables of the sqlite feature, with enqueue and next paths">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="The Scheduler trait, its default implementation, the in-memory heap and duplicate filter, and a scheduler a program writes over a store that outlives the process, with enqueue and next paths">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -54,7 +54,7 @@ svg .lbl-bg { fill: var(--bg); }
 <line x1="380" y1="106" x2="200" y2="150" class="ln dash" marker-end="url(#a-sch)"/>
 <line x1="500" y1="106" x2="680" y2="150" class="ln dash" marker-end="url(#a-sch)"/>
 <text x="236" y="134" text-anchor="end" class="e m">default, needs nothing</text>
-<text x="644" y="134" text-anchor="start" class="e m">opt-in, sqlite feature</text>
+<text x="644" y="134" text-anchor="start" class="e m">written by a program</text>
 <!-- memory -->
 <rect x="20" y="150" width="380" height="250" rx="6" class="box2"/>
 <text x="32" y="172" class="t">MemoryScheduler</text><text x="300" y="172" class="p">scheduler/memory.rs</text>
@@ -74,23 +74,16 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="32" y="352" class="e">next: pop → O(log n) · infallible</text>
 <text x="32" y="369" class="e">lifetime: the process · lost on exit</text>
 <text x="32" y="388" class="e m">the default when nothing is passed to the builder</text>
-<!-- sqlite -->
+<!-- your own -->
 <rect x="480" y="150" width="380" height="250" rx="6" class="box2" stroke-dasharray="6 4"/>
-<text x="492" y="172" class="t">SqliteScheduler</text><text x="740" y="172" class="p">scheduler/sqlite/</text>
-<rect x="500" y="190" width="160" height="120" rx="4" class="ext"/>
-<text x="580" y="210" text-anchor="middle" class="k">queue_request</text>
-<text x="580" y="228" text-anchor="middle" class="e">id · priority · url · payload</text>
-<text x="580" y="243" text-anchor="middle" class="e">index queue_request_next</text>
-<text x="580" y="262" text-anchor="middle" class="p">table.rs</text>
-<text x="580" y="282" text-anchor="middle" class="e m">payload = Request as JSON</text>
-<rect x="680" y="190" width="160" height="120" rx="4" class="ext"/>
-<text x="760" y="210" text-anchor="middle" class="k">queue_seen</text>
-<text x="760" y="228" text-anchor="middle" class="e">crawl · fingerprint</text>
-<text x="760" y="243" text-anchor="middle" class="e">url · depth</text>
-<text x="760" y="262" text-anchor="middle" class="p">table.rs</text>
-<text x="760" y="282" text-anchor="middle" class="e m">never pruned (F2)</text>
-<text x="492" y="335" class="e">enqueue: one transaction a chunk — record seen, insert both</text>
-<text x="492" y="352" class="e">next: one UPDATE ... RETURNING claims the head; ack deletes</text>
-<text x="492" y="369" class="e">lifetime: the directory · <tspan class="k">open()</tspan> resumes the queue</text>
-<text x="492" y="388" class="e m">a user adds it: .scheduler(Arc::new(..)) · open · memory · with_db</text>
+<text x="492" y="172" class="t">a scheduler of your own</text><text x="848" y="172" text-anchor="end" class="p">not in scratchy</text>
+<rect x="500" y="190" width="340" height="120" rx="4" class="ext"/>
+<text x="670" y="214" text-anchor="middle" class="k">a store that outlives the process</text>
+<text x="670" y="236" text-anchor="middle" class="e">queued requests · seen fingerprints</text>
+<text x="670" y="256" text-anchor="middle" class="e">offer ids of exempt requests</text>
+<text x="670" y="282" text-anchor="middle" class="e m">store each Request as JSON</text>
+<text x="492" y="335" class="e">enqueue: record seen, store the request</text>
+<text x="492" y="352" class="e">next: hand out the head; ack forgets it</text>
+<text x="492" y="369" class="e">lifetime: the store · <tspan class="k">persistent()</tspan> answers true</text>
+<text x="492" y="388" class="e m">a program adds it: .scheduler(Arc::new(..))</text>
 </svg>

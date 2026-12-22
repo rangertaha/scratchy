@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="Idle decision tree and the resume path: a crawl with --db stops, the queue and seen tables persist, the next process reopens them and continues">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="Idle decision tree and the resume path: a crawl over a scheduler that persists stops, its queue and seen set outlive the process, the next process reopens them and continues">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -58,17 +58,16 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="430" y="104" text-anchor="middle" class="e">Continue → pending = true → next() again</text>
 <!-- resume -->
 <rect x="20" y="150" width="840" height="230" rx="6" class="grp"/>
-<text x="32" y="170" class="e m">resume across processes (verified 2026-09-10 with two runs on one queue: second run fetched 9 pages, 0 overlap)</text>
-<rect x="40" y="190" width="220" height="70" rx="5" class="box2"/><text x="150" y="212" text-anchor="middle" class="t">process 1</text><text x="150" y="230" text-anchor="middle" class="e">crawl … --db X --max-pages 5</text><text x="150" y="247" text-anchor="middle" class="e m">exits: PageLimit (or Ctrl-C)</text>
-<rect x="330" y="180" width="220" height="90" rx="5" class="ext"/><text x="440" y="202" text-anchor="middle" class="t">directory X</text><text x="440" y="220" text-anchor="middle" class="e">request: 44 rows left</text><text x="440" y="236" text-anchor="middle" class="e">seen: 49 fingerprints</text><text x="440" y="256" text-anchor="middle" class="e m">released after the last handle drops</text>
+<text x="32" y="170" class="e m">resume across processes, with a scheduler of the program's own that persists (MemoryScheduler does not)</text>
+<rect x="40" y="190" width="220" height="70" rx="5" class="box2"/><text x="150" y="212" text-anchor="middle" class="t">process 1</text><text x="150" y="230" text-anchor="middle" class="e">crawl, page limit 5</text><text x="150" y="247" text-anchor="middle" class="e m">exits: PageLimit (or Ctrl-C)</text>
+<rect x="330" y="180" width="220" height="90" rx="5" class="ext"/><text x="440" y="202" text-anchor="middle" class="t">stored queue</text><text x="440" y="220" text-anchor="middle" class="e">pending requests</text><text x="440" y="236" text-anchor="middle" class="e">seen fingerprints</text><text x="440" y="256" text-anchor="middle" class="e m">outlives the process</text>
 <rect x="620" y="190" width="220" height="70" rx="5" class="box2"/><text x="730" y="212" text-anchor="middle" class="t">process 2 (later)</text><text x="730" y="230" text-anchor="middle" class="e">same command</text><text x="730" y="247" text-anchor="middle" class="e m">seed enqueued (dont_filter), then pops</text>
 <line x1="260" y1="225" x2="330" y2="225" class="ln-acc" marker-end="url(#a-f4)"/>
 <text x="295" y="218" text-anchor="middle" class="e">rows</text>
 <line x1="550" y1="225" x2="620" y2="225" class="ln-acc" marker-end="url(#a-f4)"/>
 <text x="585" y="218" text-anchor="middle" class="e">open()</text>
-<text x="40" y="300" class="e">In flight when process 1 stopped: returned to the queue on a graceful stop, and kept as claimed rows that the next open releases after a hard kill.</text>
-<text x="40" y="320" class="e">Not shared: two processes on the same directory at the same time corrupt reads; nothing prevents it (F7). Multi-instance operation needs <tspan class="k">with_db(remote)</tspan>, which is untested (section 9).</text>
-<text x="40" y="340" class="e">Seeds: start requests are <tspan class="k">dont_filter</tspan>, so every run fetches its start URLs once more; their links are then filtered by <tspan class="k">seen</tspan>. That is how a news poller with <tspan class="k">--forever</tspan> sees new headlines.</text>
+<text x="40" y="300" class="e">In flight when process 1 stopped: never acknowledged, so a scheduler that persists can hand them out again.</text>
+<text x="40" y="340" class="e">Seeds: start requests are <tspan class="k">dont_filter</tspan>, so every run fetches its start URLs once more; their links are then filtered by <tspan class="k">seen</tspan>. That is how a news poller with <tspan class="k">run_forever</tspan> sees new headlines.</text>
 <text x="40" y="358" class="e">The engine also marks them <tspan class="k">seed</tspan> in meta, and that mark rides the whole redirect chain, so a feed whose canonical URL takes two hops is still re-fetched to the content page on every round.</text>
 <text x="40" y="381" class="e m">Ordering caveat: the seed's new seq is higher than every persisted row, so it is fetched after the backlog at equal priority. Give seeds a positive priority to fetch them first.</text>
 </svg>

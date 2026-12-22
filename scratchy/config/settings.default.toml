@@ -1,30 +1,27 @@
 # The crawl settings, every one at its default.
 #
-# Two things read these keys: `gns crawl start --config FILE`, as a file of
-# its own, and `gns service run`, as the `[crawl]` section of its config
-# file, where they shape every scheduled crawl. The service writes this
-# section into the config file it creates on first start.
+# A program reads these keys with `Settings::from_toml`, as a file of its
+# own or as a section of its own config file.
 #
 # Every key is commented out and shows its default, so uncommenting one as
 # it stands changes nothing: a key left commented follows the default of
 # the build that runs it. Unknown keys are rejected, so a misspelling cannot
-# pass silently. Command-line flags override values from this file.
+# pass silently.
 #
 # A polite, bounded crawl, for example, uncomments and changes three: four
 # requests in flight per domain, a quarter of a second between them, and
 # links followed three deep.
 #
-# checked-by: stated_setting_defaults_match_settings_default
 
 # Name of the bot: the token matched against `User-agent` groups in
 # robots.txt. Empty derives the token from `user_agent` (everything before
 # the first `/`, space, or `(`), so changing the user agent changes the
 # robots identity with it. Set it only to pin a token that differs from the
-# user agent, for example `bot_name = "gns"`.
+# user agent, for example `bot_name = "mybot"`.
 #bot_name = ""
 
 # `User-Agent` header sent with every request.
-#user_agent = "crawl/0.0.0 (+https://github.com/Rangertaha/gns)"
+#user_agent = "scratchy/0.0.1 (+https://github.com/rangertaha/scratchy)"
 
 # `User-Agent` strings sent in place of `user_agent`, one drawn at random by
 # the `random_user_agent` middleware; empty sends `user_agent`. Each must be
@@ -83,7 +80,7 @@
 # request for the same URL; where the cache lives; and how many seconds an
 # entry stays valid (0 = forever).
 #httpcache_enabled = false
-#httpcache_dir = ".gns-cache"
+#httpcache_dir = ".scratchy-cache"
 #httpcache_expiration_secs = 0
 
 # Whether a request the cache cannot answer is dropped instead of fetched,
@@ -224,6 +221,5 @@
 #
 # Never put a credential in a URI; one is refused. Credentials are read from
 # the environment: GOOGLE_APPLICATION_CREDENTIALS for a bucket, and NATS_CREDS,
-# NATS_TOKEN, or NATS_USER with NATS_PASSWORD for NATS. `gns crawl start` writes to
-# standard output when this is empty, and `--output` replaces it.
+# NATS_TOKEN, or NATS_USER with NATS_PASSWORD for NATS. Empty means no feed from the settings.
 #feeds = []

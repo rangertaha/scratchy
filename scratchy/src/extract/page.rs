@@ -9,7 +9,7 @@
 //! ([`is_template_content`]), and text is read through
 //! `markup::subtree_nodes` and `markup::page_nodes`, which do not descend
 //! into one. A selector a spider author runs in code still sees template
-//! contents (`crawl/tests/it/inert_templates.rs`); one an extractor names is
+//! contents; one an extractor names is
 //! configuration, and reads the rendered page.
 //!
 //! # Bounded by the budget, not by the page

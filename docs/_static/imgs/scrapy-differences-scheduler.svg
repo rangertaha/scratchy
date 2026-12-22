@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 312" role="img" aria-label="Requests pushed at one priority come out last-first from Scrapy's LIFO queues and first-first from crawl's heap; Scrapy's JOBDIR adds a disk tier beside memory where a program swaps the whole scheduler for SqliteScheduler">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 312" role="img" aria-label="Requests pushed at one priority come out last-first from Scrapy's LIFO queues and first-first from scratchy's heap; Scrapy's JOBDIR adds a disk tier beside memory where a program would swap the whole scheduler for one of its own">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -97,13 +97,13 @@ svg .lbl-bg { fill: var(--bg); }
 <rect x="690" y="150" width="32" height="24" rx="5" class="acc"/>
 <text x="706" y="166" text-anchor="middle" class="k">C</text>
 <text x="740" y="166" text-anchor="start" class="e m">breadth-first</text>
-<text x="470" y="204" text-anchor="start" class="e">--<tspan class="id">db</tspan> replaces the whole scheduler:</text>
+<text x="470" y="204" text-anchor="start" class="e">persistence replaces the whole scheduler:</text>
 <rect x="470" y="214" width="170" height="40" rx="5" class="box2"/>
 <text x="555" y="230" text-anchor="middle" class="k"><tspan class="id">MemoryScheduler</tspan></text>
 <text x="555" y="246" text-anchor="middle" class="p">the default</text>
 <path d="M640 234 L666 234" class="ln" marker-end="url(#a-sd-sched)"/>
 <rect x="670" y="214" width="170" height="40" rx="5" class="acc"/>
-<text x="755" y="230" text-anchor="middle" class="k"><tspan class="id">SqliteScheduler</tspan></text>
-<text x="755" y="246" text-anchor="middle" class="p">survives a restart</text>
-<text x="470" y="282" text-anchor="start" class="e m">seen set: table <tspan class="k">seen</tspan>, only grows</text>
+<text x="755" y="230" text-anchor="middle" class="k">your <tspan class="id">Scheduler</tspan></text>
+<text x="755" y="246" text-anchor="middle" class="p">not part of scratchy</text>
+<text x="470" y="282" text-anchor="start" class="e m">seen set: wherever your scheduler keeps it</text>
 </svg>

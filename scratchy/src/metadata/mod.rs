@@ -628,8 +628,7 @@ fn record(
 /// [`Refused::record`], or [`OrRecord::or_record`] on the charge. Ignoring a
 /// charge is an unused-`must_use` error under `-D warnings`; dropping a
 /// refusal some other way (`.is_err()`, `let _ =`) panics in this crate's
-/// tests; and `crawl/tests/it/metadata_skips.rs` fails on a charge consumed any
-/// way but those, so the ones no test reaches are caught too.
+/// tests.
 #[derive(Debug)]
 struct Budget {
     /// The syntax this budget is spent on, which is what a refusal is
@@ -672,8 +671,7 @@ impl Refused {
 /// A refusal dropped without being recorded fails the test that dropped it.
 ///
 /// Test builds only: on a crawl it would be a panic on a hostile page, and
-/// the `must_use` lint and the scan in `crawl/tests/it/metadata_skips.rs`
-/// already hold every build.
+/// the `must_use` lint already holds every build.
 #[cfg(test)]
 impl Drop for Refused {
     fn drop(&mut self) {

@@ -28,10 +28,9 @@
 //! checking a URL against parsed rules. **A new place that parses a body calls
 //! [`parse`]**, inside whatever guard of its own it needs: `markup.rs` runs
 //! its guarded parse, which stops a document too deep or too costly, inside
-//! the call. `tests/it/markup_sites.rs` reads the source and fails on a known
-//! parser, the guarded parse included, called anywhere but inside a call to
-//! `untrusted::parse`, apart from the public primitives it lists, which a
-//! spider author calls by hand.
+//! the call. No known parser, the guarded parse included, is called anywhere
+//! but inside a call to `untrusted::parse`, apart from the public primitives
+//! a spider author calls by hand.
 //!
 //! # A panic is an error the caller must answer
 //!

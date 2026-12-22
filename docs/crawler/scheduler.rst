@@ -5,55 +5,36 @@ The scheduler decides which request is downloaded next and refuses ones
 already seen. It is a trait with three required methods, so a queue can live
 outside the process. The default, ``MemoryScheduler``, keeps a priority heap
 in memory and needs nothing else. A program that wants a queue that survives
-restarts gives the builder another; the library's own is
-``SqliteScheduler``, behind the ``sqlite`` feature, which is off by
-default:
+restarts writes its own and gives it to the builder:
 
 .. code:: rust
 
    Crawler::builder(spider)
-       .scheduler(Arc::new(SqliteScheduler::open("crawl.db").await?))
+       .scheduler(Arc::new(BrokerQueue::new()))
 
 .. _c-scheduler:
 
 **Responsibility.** Decide which request is fetched next and refuse ones
-already seen. Two implementations: a process-local heap, the default, and an
-opt-in SQLite scheduler that survives restarts.
+already seen. One implementation, a process-local heap; a queue that survives
+restarts is a ``Scheduler`` a program writes.
 
 .. figure:: ../_static/imgs/scheduler.svg
-   :alt: The Scheduler trait and its two implementations, the default memory heap and the opt-in SQLite tables of the sqlite feature, with enqueue and next paths
+   :alt: The Scheduler trait and its implementation, the default memory heap, beside a scheduler a program writes, with enqueue and next paths
    :figclass: dgm
    :target: ../_static/imgs/scheduler.svg
 
-   **Same contract, different lifetimes.** Both record a fingerprint on every
-   enqueue and reject only when the request is not marked ``dont_filter``. The
-   SQLite variant pays a transaction per chunk of requests for the ability to stop the
-   process and pick the queue up later.
+   **Same contract, different lifetimes.** Every scheduler records a fingerprint
+   on every enqueue and rejects only when the request is not marked
+   ``dont_filter``. One that stores its queue outside the process pays for each
+   write with the ability to stop the process and pick the queue up later.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/scheduler/{mod,memory,dupefilter}.rs`` and
-   ``crawl/src/scheduler/sqlite/``, the last only with feature ``sqlite``.
+:Where it lives: ``scratchy/src/scheduler/{mod,memory,dupefilter}.rs``.
 :Interface: The trait above.
    ``MemoryScheduler::with_filter(Arc<dyn DupeFilter>)`` swaps the filter.
-   ``SqliteScheduler::{open, memory, with_db, share, with_claim_lease, clear, seen_len, db, crawl}``,
-   and over a database rather than a scheduler
-   ``SqliteScheduler::{define, crawls, purge}``.
-:Crawls: One database holds any number of crawls. Every row carries the key
-   of its crawl in a ``crawl`` column, every index leads with it, and every
-   query is scoped by it, so the schedulers of one crawl share a queue and a
-   duplicate set and those of two never see each other's rows.
-   ``with_db(db, crawl)`` names the crawl; ``open`` and ``memory`` use
-   ``DEFAULT_CRAWL``, so a crawl started again on a directory, as
-   ``gns crawl start --db`` does, resumes. ``SqliteScheduler::purge`` deletes
-   one crawl's rows a bounded batch at a time, and ``crawls`` lists the crawls
-   a database holds rows of (the ``queue_crawl`` table, a row per crawl). A
-   program running many crawls can keep every crawl's queue in one database
-   this way, keyed by the crawl, and purge its rows at its end, as the gns
-   service does with its runs.
 :Inputs and outputs: In: ``Request``\ s from the engine's ``schedule()``. Out:
-   one request per ``next()``. Persists: the SQLite variant writes its
-   tables on every call; the memory variant persists nothing.
+   one request per ``next()``. Persists: nothing.
 :Invariants it owns: No URL is fetched twice unless a request asks
    (``dont_filter``), or it is offered again at a strictly smaller depth than
    it was recorded at. The duplicate record keeps the smallest depth a URL was
@@ -68,56 +49,19 @@ opt-in SQLite scheduler that survives restarts.
    behind deeper work, kept the longer depth, and under ``depth_limit`` the
    links the shortest path reaches were cut. The depth only goes down, so a URL
    is accepted again at most once per level it improves by, and never past the
-   limit. In SQLite the record is the ``queue_seen`` row's ``depth``,
-   lowered by one conditional write in the enqueue, never a read and then a
-   write; the claim hands a request out at it. An offer is stored once: the
+   limit. An offer is stored once: the
    engine writes an offer id on each request it enqueues
    (``request::OFFER_KEY``) and keeps it when it offers a call it gave up on
    again, and a scheduler stores nothing for an exempt request whose offer it
-   stored before (the ``queue_offer`` table in SQLite, a set beside the heap
-   in memory), where the duplicate set refuses an ordinary one. A
-   ``SqliteScheduler`` call is a transaction a chunk of requests, not one for
-   the call, so a call that fails part way leaves the chunks before it
-   stored, and the offer again stores none of them twice. Higher priority
-   pops first; equal priority is FIFO. In SQLite, a fingerprint is never
-   recorded without its request (one transaction), and insertion order is the
-   ``queue_request`` row's ``id`` (``AUTOINCREMENT``, never reused), so it
-   carries across restarts and across schedulers sharing one database. A
-   request is handed to one holder at a time: every write goes through the
-   database's one writer, so a claim's read and its write are never split by
-   another. Every claim names its scheduler's row in the ``queue_holder``
-   table, which holds that scheduler's lease; each scheduler renews its own at
-   open, with a claim a third of the lease after the last renewal, and, while
-   a crawl has it open, every third of the lease from a heartbeat task. On the
-   same heartbeat, and at open, any scheduler over the database reaps the
-   holders whose lease has run out: their claims go back to the queue and
-   their rows are deleted. A scheduler lets go of its own claims when the
-   last crawl open on it closes, or when it is dropped without closing.
-   Whether a claim is held is therefore always the database's answer, never a
-   list one process keeps, so schedulers in one process and in several are
-   treated alike, and a second crawl sharing a scheduler is never handed the
-   page the first is downloading. Opening a directory forgets every holder
-   before anything else, since its lock proves no other process is using it,
-   so the first open after a crash puts back every claim the dead run left at
-   once rather than after a lease.
-:Failure modes: Memory: infallible. SQLite: one writer takes no write
-   conflict, so nothing is retried; an error of the database becomes
-   ``Error::Scheduler`` and ends the crawl once in-flight workers drain: the
-   part of finding :finding-closed:`F5` its resolution left in place.
-   ``len()`` swallows errors and reports 0. Opening a directory another
-   process holds is refused with ``Error::Scheduler`` ("already in use by
-   another process"), because ``open`` takes an advisory lock on the
-   directory first (finding :finding-closed:`F7`, resolved): the lock is
-   ``scratchy::lock::lock_directory``, shared by any program that keeps an
-   embedded database of its own.
-:Bounds: Both queues are unbounded, and so is the SQLite ``queue_seen`` table. The
-   in-memory seen set is unbounded too, except under ``run_forever``, where the
-   builder caps it at ``dupefilter_max_fingerprints``. ``next()`` on SQLite
-   reads the first pending row of its crawl in the ``queue_request_next``
-   index, which holds each crawl's rows in pop order, so a pop costs the same
-   at any depth and beside any number of crawls. Before, a pop of the first
-   queue sorted every pending row: 1.06 s a pop at 16,000 rows, which closed
-   finding :finding-closed:`F8` once an index served it.
+   stored before (a set beside the heap in memory), where the duplicate set
+   refuses an ordinary one. Higher priority pops first; equal priority is
+   FIFO.
+:Failure modes: Memory: infallible. A scheduler of a program's own reports
+   an error of its store as ``Error::Scheduler``, which ends the crawl once
+   in-flight workers drain.
+:Bounds: The queue is unbounded. The in-memory seen set is unbounded too,
+   except under ``run_forever``, where the builder caps it at
+   ``dupefilter_max_fingerprints``.
 :Extension point: Implement ``Scheduler`` (three required methods: ``enqueue``,
    ``next``, ``len``) and pass it with ``CrawlerBuilder::scheduler``. Keep
    ``Request`` JSON as the stored form so retries and depth survive. See
@@ -169,24 +113,18 @@ request out of the queue with nobody to hand it to. A ``None`` from ``next()``
 while a request is in flight may mean "nothing to hand out now": the engine
 asks again each time a request it handed out is settled, and finishes a
 crawl only when nothing is in flight and ``next()`` answers ``None``, so a
-scheduler may hold a request back until one it handed out is settled (the
-service's per-host budget does, while its own crawl holds a host's
-permits). A request the engine is done with but does not acknowledge now,
+scheduler may hold a request back until one it handed out is settled. A request the engine is done with but does not acknowledge now,
 because its acknowledgement waits for the exporters to close, or for the
 batch holding its items to land, or its row is left claimed, is reported
 through ``ack_deferred`` (a no-op by default), so what a scheduler holds for
 it is given up when it is settled, not at a close that may be far off. The
 pages of one batch, and those held for the close, are acknowledged in one
-``ack_many`` (by default ``ack_outcome`` for each), which
-``SqliteScheduler`` answers with one statement. With nothing in flight, a ``None`` is a drained
+``ack_many`` (by default ``ack_outcome`` for each), which a scheduler over
+a store can answer with one statement. With nothing in flight, a ``None`` is a drained
 queue only when ``len()`` answers 0: while ``len()`` is above 0 the engine
 waits ``idle_poll_interval_ms`` and asks ``next()`` again, so a scheduler
 whose ``len()`` stays above 0 and that never hands anything out keeps its
-crawl waiting until it is stopped. ``SqliteScheduler`` claims in a task
-of its own, which hands a request back to the queue when the call that asked
-for it is gone, releasing only the claim it was given; before, the claim
-committed all the same and the request stayed claimed by nobody until a later
-open.
+crawl waiting until it is stopped.
 
 Requests the spider could not handle
 ------------------------------------
@@ -198,8 +136,7 @@ it hands it out. A queue that keeps the request for a later run should count
 the runs that could not handle it, and after a few stop handing it out and
 answer ``Disposition::Quarantined``; otherwise a request no build handles fails
 every resume for ever. The engine counts that answer in
-``engine/requests_quarantined`` and logs the URL. ``SqliteScheduler``
-quarantines on the third run (:doc:`jobs`).
+``engine/requests_quarantined`` and logs the URL (:doc:`jobs`).
 
 Say whether the queue persists
 ------------------------------
@@ -216,5 +153,4 @@ appended to and a resumed crawl would replace what the earlier run uploaded.
 Any other scheduler has its files emptied at open. Answering ``false`` for a
 store that does persist is the costly mistake: the resumed crawl empties the
 file, and the pages whose items it held are not fetched again.
-``MemoryScheduler`` answers ``false``; ``SqliteScheduler`` answers ``true``,
-except for ``SqliteScheduler::memory``.
+``MemoryScheduler`` answers ``false``.

@@ -1,17 +1,9 @@
-gns at a glance
-===============
+scratchy at a glance
+====================
 
-gns is a crawl service and a command-line crawler built on ``crawl``, a
-modular, asynchronous web crawling library for Rust modelled on
-`Scrapy <https://scrapy.org>`__'s architecture. The library stands alone:
-any program can use it, it needs no database, and gns uses it as any other
-program would, through its extension points. The workspace's main crates
-(beside the test site, the end-to-end tests and the benchmark) are
-``crawl``, the library; ``service``, the long-running service that schedules
-crawls and stores what they collect, with the crates split out of it
-(``model``, ``store``, ``series``, ``ta`` and ``wire``) and its APIs
-(``rest`` and ``grpc``); ``client``, a typed HTTP client for the service's
-API; and ``gns``, the binary.
+scratchy is a modular, asynchronous web crawling library for Rust modelled on
+`Scrapy <https://scrapy.org>`__'s architecture. Any program can use it, and it
+needs no database.
 
 Walk-through of an example spider
 ---------------------------------
@@ -62,8 +54,6 @@ and prints one JSON line per quote.
 What just happened?
 ~~~~~~~~~~~~~~~~~~~
 
-.. checked-by: default_middleware_lists_match_the_builder
-
 ``Crawler::builder`` wired the spider to the default components: an in-memory
 priority scheduler, an HTTP downloader with per-domain throttling, the
 robots.txt, sign-in, download-timeout, user-agent, random-user-agent, retry,
@@ -80,15 +70,6 @@ printed at the end is the statistics snapshot.
 What else?
 ----------
 
--  A command-line crawler, ``gns``, that runs a generic link-following spider
-   with no code at all (:doc:`/cli/commands`).
--  An opt-in SQLite scheduler, ``SqliteScheduler`` behind the
-   ``sqlite`` feature, that a program adds to make its crawls resumable
-   (:doc:`/crawler/jobs`). Without it a crawl needs no database.
--  A service, ``gns service run``, that crawls configured domains on a
-   schedule and stores the items they yield, behind a token-authenticated
-   REST API, served over HTTPS
-   when it is given a certificate (:doc:`/service/account-tables`).
 -  Every component behind a trait, with a default that needs nothing else,
    replaceable on the builder (:ref:`plugs-in`).
 

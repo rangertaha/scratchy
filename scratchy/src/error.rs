@@ -24,8 +24,8 @@
 //! from one shows it through `shown.rs`, which keeps a kind, a position and
 //! fixed words and leaves the input out, and `Debug` is written by hand to do
 //! the same. Only `Error::Url` keeps its inner error as the `source`, since
-//! that one's text is fixed; `tests/it/shown_errors.rs` fails on a conversion or a
-//! message that shows another crate's error any other way.
+//! that one's text is fixed. No conversion or message shows another crate's
+//! error any other way.
 //!
 //! # Retry decisions
 //!
@@ -179,10 +179,10 @@ pub enum Error {
     ///
     /// The engine reports each one to
     /// [`Scheduler::unhandled`](crate::scheduler::Scheduler::unhandled), and
-    /// `SqliteScheduler` quarantines a row on the third run that cannot
-    /// handle it: kept on disk, never handed out again, its URL logged once
-    /// and counted in `engine/requests_quarantined`. That run still fails;
-    /// later ones never meet the row. That is the trade: a few fetches and
+    /// a persistent scheduler may quarantine a request on the third run that
+    /// cannot handle it: kept on disk, never handed out again, its URL logged
+    /// once and counted in `engine/requests_quarantined`. That run still
+    /// fails; later ones never meet the request. That is the trade: a few fetches and
     /// failed runs that say loudly the code is wrong, in place of pages lost
     /// without a trace, and then no charge on every later run for a request
     /// that is never handled, such as one built with a misspelt callback name.

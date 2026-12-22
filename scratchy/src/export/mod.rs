@@ -71,7 +71,7 @@
 //! Every destination can be named by a URI — `stdout:`, `file:///items.csv`,
 //! `gs://bucket/items.jsonl`, `nats://host/subject` — which `uri.rs` parses
 //! into a [`Feed`] and builds into the right exporter. That is what lets the
-//! `feeds` setting and the command line's `--output` name any of them. The
+//! `feeds` setting and a command-line crawler's output flag name any of them. The
 //! bucket and the subject need credentials, which are only ever read from the
 //! environment by name (`creds.rs`); a URI that carries one is refused.
 //!

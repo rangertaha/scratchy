@@ -153,7 +153,7 @@ use crate::spider::{Output, Spider};
 /// When a response comes back, the spider has to know whether the rule that
 /// produced it said `follow`. Scrapy stores the rule's *index* in the request
 /// and looks the rule up again on the way back. That cannot work here: the
-/// scheduler can persist requests (see `scheduler/sqlite/`), so a crawl
+/// scheduler can persist requests ([`Scheduler::persistent`](crate::scheduler::Scheduler::persistent)), so a crawl
 /// resumed after the rule list was edited would read index `2` and find a
 /// different rule, or none. A plain boolean means the same thing whenever it
 /// is read back.

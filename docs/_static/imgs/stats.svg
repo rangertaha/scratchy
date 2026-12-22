@@ -58,5 +58,5 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="430" y="186" text-anchor="middle" class="e">all direct, synchronous, exact</text>
 <rect x="340" y="190" width="240" height="46" rx="5" class="box" stroke-dasharray="4 3"/><text x="460" y="210" text-anchor="middle" class="t">extensions via the signal bus</text><text x="460" y="226" text-anchor="middle" class="e">read only · may miss signals</text>
 <line x1="240" y1="213" x2="340" y2="213" class="ln dot" marker-end="url(#a-st)"/>
-<text x="20" y="248" class="e m">StatValue: Int(i64) · Float(f64) · Text · serde untagged. Snapshot printed by CrawlReport::Display; gns, a user of the library, prints it to stderr.</text>
+<text x="20" y="248" class="e m">StatValue: Int(i64) · Float(f64) · Text · serde untagged. Snapshot printed by CrawlReport::Display.</text>
 </svg>

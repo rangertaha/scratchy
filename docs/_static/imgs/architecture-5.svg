@@ -57,7 +57,7 @@ svg .lbl-bg { fill: var(--bg); }
 <g class="e">
 <line x1="80" y1="60" x2="228" y2="60" class="ln-acc" marker-end="url(#a-f3)"/><text x="155" y="53" text-anchor="middle">1 spawn_dispatcher</text>
 <line x1="80" y1="90" x2="378" y2="90" class="ln-acc" marker-end="url(#a-f3)"/><text x="230" y="83" text-anchor="middle">2 open(&amp;ctx) each · EngineStarted</text>
-<line x1="80" y1="120" x2="518" y2="120" class="ln-acc" marker-end="url(#a-f3)"/><text x="300" y="113" text-anchor="middle">3 open() — an opt-in SqliteScheduler: DEFINE tables, release old claims</text>
+<line x1="80" y1="120" x2="518" y2="120" class="ln-acc" marker-end="url(#a-f3)"/><text x="300" y="113" text-anchor="middle">3 open() — a scheduler that persists: recover unfinished work</text>
 <line x1="80" y1="150" x2="653" y2="150" class="ln-acc" marker-end="url(#a-f3)"/><text x="367" y="143" text-anchor="middle">4 open(spider) each: pipelines, then exporters</text>
 <line x1="80" y1="180" x2="798" y2="180" class="ln-acc" marker-end="url(#a-f3)"/><text x="440" y="173" text-anchor="middle">5 opened() · SpiderOpened · start_requests() → process_start_requests → schedule()</text>
 <rect x="60" y="200" width="40" height="40" rx="4" class="acc"/><text x="80" y="224" text-anchor="middle" class="k">loop</text>
@@ -65,7 +65,6 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="110" y="264" class="m">7 cancel.cancel(); the loop has joined its workers or handed their pages back</text>
 <line x1="80" y1="300" x2="653" y2="300" class="ln" marker-end="url(#a-f3)"/><text x="365" y="293" text-anchor="middle">8 close(spider) each, reverse order: exporters (they flush), then pipelines</text>
 <line x1="80" y1="330" x2="518" y2="330" class="ln" marker-end="url(#a-f3)"/><text x="300" y="323" text-anchor="middle">9 close()</text>
-<!-- checked-by: the_stated_signal_order_is_the_order_a_crawl_emits -->
 <line x1="80" y1="360" x2="798" y2="360" class="ln" marker-end="url(#a-f3)"/><text x="440" y="353" text-anchor="middle">10 Spider::closed(reason) · SpiderClosed · EngineStopped</text>
 <line x1="80" y1="390" x2="228" y2="390" class="ln" marker-end="url(#a-f3)"/><text x="155" y="383" text-anchor="middle">11 stop(): cancel</text>
 <line x1="230" y1="420" x2="378" y2="420" class="ln dash" marker-end="url(#a-f3)"/><text x="305" y="413" text-anchor="middle">drain try_recv → on_signal</text>

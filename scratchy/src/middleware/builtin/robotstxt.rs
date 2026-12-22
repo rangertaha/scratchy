@@ -62,7 +62,6 @@
 //! (right host, `https` unless allowed otherwise), deciding afresh for each
 //! redirect hop.
 //!
-//! <!-- checked-by: default_middleware_lists_match_the_builder -->
 //! The spider middlewares (`httperror`, `offsite`, `referer`, `urllength`,
 //! `depth`) never see it: it is not something the spider produced, and its
 //! status is judged here.
@@ -1356,7 +1355,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             DownloaderMiddlewareChain::new(),
             downloader,
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             Some(lifetime),
         );
@@ -1421,7 +1420,7 @@ mod tests {
     /// parsing needs no async runtime.
     #[test]
     fn robots_matches_the_agent_token() {
-        let txt = b"User-agent: crawl\nDisallow: /\n\nUser-agent: *\nAllow: /\n";
+        let txt = b"User-agent: scratchy\nDisallow: /\n\nUser-agent: *\nAllow: /\n";
         let for_token = Robot::new(Settings::default().robots_agent(), txt).ok();
         let for_header = Robot::new(&Settings::default().user_agent, txt).ok();
         // `is_some_and` fails the assertion both when parsing failed and
@@ -1503,7 +1502,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             DownloaderMiddlewareChain::new(),
             Arc::clone(&downloader) as Arc<dyn Downloader>,
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             lifetime,
         );
@@ -1770,7 +1769,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             DownloaderMiddlewareChain::new(),
             Arc::new(RedirectsToPrivate),
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             None,
         );
@@ -1958,7 +1957,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             DownloaderMiddlewareChain::new(),
             Arc::clone(&downloader) as Arc<dyn Downloader>,
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             Some(lifetime),
         );
@@ -2084,7 +2083,7 @@ mod tests {
                 answers: std::sync::Mutex::new([(http::StatusCode::OK, body)].into()),
                 calls: AtomicUsize::new(0),
             }),
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             Some(Duration::from_hours(1)),
         )
@@ -2099,7 +2098,7 @@ mod tests {
     async fn the_crawl_delay_of_the_agents_group_reaches_the_downloader() -> Result<()> {
         let delay = |request: &Request| request.meta_value::<u64>(CRAWL_DELAY_KEY);
         let middleware = serving(
-            "User-agent: gns\nCrawl-delay: 2.5\nDisallow: /private\n\n\
+            "User-agent: scratchy\nCrawl-delay: 2.5\nDisallow: /private\n\n\
              User-agent: *\nCrawl-delay: 1\n",
         );
         let request = passed(&middleware, "https://example.com/open").await?;
@@ -2201,7 +2200,7 @@ mod tests {
             RobotsTxtMiddleware::with_lifetime(
                 DownloaderMiddlewareChain::new(),
                 Arc::clone(self) as Arc<dyn Downloader>,
-                "gns",
+                "scratchy",
                 Arc::new(Stats::new()),
                 Some(Duration::from_hours(1)),
             )
@@ -2347,7 +2346,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             DownloaderMiddlewareChain::new(),
             Arc::clone(&downloader) as Arc<dyn Downloader>,
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             Some(Duration::from_hours(1)),
         );
@@ -2410,7 +2409,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             chain,
             Arc::clone(&downloader) as Arc<dyn Downloader>,
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             Some(Duration::from_hours(1)),
         );
@@ -2455,7 +2454,7 @@ mod tests {
         let middleware = RobotsTxtMiddleware::with_lifetime(
             chain,
             Arc::clone(&downloader) as Arc<dyn Downloader>,
-            "gns",
+            "scratchy",
             Arc::new(Stats::new()),
             Some(Duration::from_hours(1)),
         );

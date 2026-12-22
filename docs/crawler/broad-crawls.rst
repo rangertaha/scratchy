@@ -34,8 +34,8 @@ Tuning for a broad crawl
 Tuning for a long-running crawl
 -------------------------------
 
--  Use the durable scheduler (:doc:`jobs`) so a restart does not refetch
-   everything.
+-  ``MemoryScheduler`` loses the queue with the process, so a restart refetches
+   everything. A scheduler of your own that persists avoids that (:doc:`jobs`).
 -  Know what bounds each long-lived structure and what reaching the bound
    costs. The defaults are generous enough that a crawl which ends never
    reaches them, and ``0`` turns each bound off.
@@ -58,9 +58,8 @@ Tuning for a long-running crawl
       gone unrequested for another ``robotstxt_cache_secs`` past expiry, so
       the cache holds the rules of the origins requested within about two
       intervals.
-   -  The queue itself has no bound: a heap in memory, or the ``request``
-      table on disk.
+   -  The queue itself has no bound: a heap in memory.
 
 -  ``idle`` is raced against cancellation: cancelling the crawl's token (as
-   gns's ``gns crawl start`` does on Ctrl-C) drops the hook wherever it is waiting and ends the crawl, so a hook should not leave work half done
+   a program's Ctrl-C handler might) drops the hook wherever it is waiting and ends the crawl, so a hook should not leave work half done
    across an ``.await``.

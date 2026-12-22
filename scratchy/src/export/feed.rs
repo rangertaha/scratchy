@@ -285,7 +285,7 @@ impl Exporter for FeedExporter {
             opening.push(b'\n');
         }
         opening.extend(prologue);
-        // Known only now: `--output /dev/stdout` is a path until it is
+        // Known only now: `/dev/stdout` is a path until it is
         // opened. See `Opened::stream`.
         state.flush_per_item = opened.stream;
         // Stored under the same lock as the writer, so no item can reach the
@@ -298,8 +298,8 @@ impl Exporter for FeedExporter {
     /// Encodes the item and writes it, as one indivisible step.
     async fn export(&self, item: &Item, _spider: &dyn Spider) -> Result<ExportFlow> {
         let mut guard = self.state.lock().await;
-        // Once the destination has failed, stop trying: `gns crawl start | head -1`
-        // closes the pipe after one line, and without this the exporter
+        // Once the destination has failed, stop trying: output piped into
+        // `head -1` has the pipe closed after one line, and without this the exporter
         // attempted a write for every remaining item and logged a warning
         // for each.
         if let Some(reason) = &guard.broken {
@@ -625,7 +625,7 @@ mod tests {
     }
 
     /// Proves the difference between `file` and `append`, which is what
-    /// `gns crawl start --db … --output FILE` depends on: the first exporter
+    /// a resumed crawl writing to a file depends on: the first exporter
     /// creates the file with one line, the second adds a second line rather
     /// than wiping the first. Then a fresh `file` exporter that writes
     /// nothing leaves the file empty: the file is emptied when the new
@@ -761,7 +761,7 @@ mod tests {
     /// columns are a statement about the file and this one is false.
     ///
     /// Keys came out sorted in a build without `serde_json`'s `preserve_order`
-    /// feature, which `crawl` now enables itself. The item is written
+    /// feature, which `scratchy` now enables itself. The item is written
     /// `title` first, so the inferred header is `title,url` either way and the
     /// test reproduces the defect whatever the key order.
     #[tokio::test]
@@ -1452,7 +1452,7 @@ mod tests {
     /// Proves a destination that fails is reported once and turns the crawl's
     /// verdict, rather than being warned about per item and then forgotten.
     ///
-    /// `gns crawl start | head -1` closes the pipe after one line. Every later write
+    /// Output piped into `head -1` has the pipe closed after one line. Every later write
     /// then failed, each one only a warning, and the crawl still ended
     /// reporting success with every remaining item lost. The engine already
     /// treats a failed close as a failed crawl, precisely because it means
@@ -1665,13 +1665,13 @@ mod tests {
     /// quoted it: the header's names beside the declared columns, a preview
     /// of a first record that was not a header, and a column named twice. A
     /// file whose first line was `api_key=…` put the key in the error
-    /// `gns crawl start` prints and in the engine's log. The marker here stands in
+    /// a caller prints and in the engine's log. The marker here stands in
     /// for such a key.
     ///
     /// # How it reaches every refusal
     ///
     /// Each witness is a real file, appended to through [`FileStorage`] and
-    /// [`FeedExporter`], the path `gns crawl start --db` takes. A refused one must
+    /// [`FeedExporter`], the path a resumed crawl takes. A refused one must
     /// produce exactly the refusal it names; an accepted one exports an item
     /// and closes. The marker must then be absent from every error's
     /// `Display` and `Debug` and from everything logged meanwhile, which the
@@ -1769,7 +1769,8 @@ mod tests {
     /// Proves a path naming a stream receives each item when it is exported,
     /// not when the crawl closes, in both modes.
     ///
-    /// `gns crawl start --forever … --output /dev/stdout | jq` is a news poller.
+    /// A crawl that runs for ever, writing to `/dev/stdout` piped into `jq`,
+    /// is a news poller.
     /// The exporter decided whether to flush per item when it was built, by
     /// asking the storage, and a file storage cannot know before opening
     /// that its path is a stream. So each item waited in an eight-kilobyte
@@ -2109,7 +2110,7 @@ mod tests {
 
     /// Proves a feed never reports an item delivered that its destination
     /// refused, in every format, into a full disk, a closed pipe, and
-    /// `/dev/full` opened by path as `--output` opens it, and that a crawl
+    /// `/dev/full` opened by path, and that a crawl
     /// over a persistent queue keeps the item's page; see
     /// `export::conformance`.
     #[tokio::test(flavor = "multi_thread")]

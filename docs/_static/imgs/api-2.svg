@@ -94,7 +94,6 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="672" y="264" class="e">cancel.cancel()</text>
 <text x="672" y="282" class="e">drain workers</text>
 <text x="672" y="300" class="e">close(): exporters, pipelines,</text>
-<!-- checked-by: the_stated_signal_order_is_the_order_a_crawl_emits -->
 <text x="672" y="316" class="e">  scheduler, spider, SpiderClosed, EngineStopped</text>
 <text x="672" y="334" class="e">dispatcher.stop(): drain, ext.close()</text>
 <text x="672" y="352" class="e">CrawlReport{reason, elapsed, stats}</text>

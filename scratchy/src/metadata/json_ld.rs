@@ -39,8 +39,7 @@
 //! and templates escape what they paste in all the same: a headline reads
 //! `What&#x27;s happened`. Every string of a parsed block is
 //! entity-decoded once, here ([`decode_entities`]), the one place JSON-LD
-//! is read; the guard `crawl/tests/it/one_json_ld.rs` refuses another
-//! reader of `application/ld+json`.
+//! is read. There is no other reader of `application/ld+json`.
 //!
 //! # Bounds
 //!

@@ -58,9 +58,8 @@
 //!
 //! # What changing this does to stored data
 //!
-//! Fingerprints are persisted: as the key of the `queue_seen` table and a
-//! column of the `queue_request` table in `SqliteScheduler`, and as the file names of the
-//! HTTP cache. Any change to what this function returns changes the
+//! Fingerprints are persisted: by any persistent scheduler's duplicate set,
+//! and as the file names of the HTTP cache. Any change to what this function returns changes the
 //! fingerprint of every URL whose canonical string changes, so it must come
 //! with a changelog entry saying what an existing database does. The test
 //! `fingerprints_are_pinned_because_they_are_persisted` in `request.rs`

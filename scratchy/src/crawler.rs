@@ -56,7 +56,6 @@ use crate::stats::Stats;
 
 /// Builds a [`Crawler`] from a spider and optional components.
 ///
-/// <!-- checked-by: default_middleware_lists_match_the_builder -->
 /// Default components mirror Scrapy's: the `robots.txt`, sign-in, download
 /// timeout, user agent, random user agent, retry, meta refresh, redirect,
 /// cookies and, when enabled, HTTP cache downloader middlewares; the HTTP
@@ -205,7 +204,7 @@ impl CrawlerBuilder {
     /// Adds a destination described by a [`Feed`].
     ///
     /// The same thing a `feeds` entry in the settings does, for code that has
-    /// already parsed a destination; the command line's `--output` is one.
+    /// already parsed a destination, such as a command-line crawler's output flag.
     /// The exporter is built in [`CrawlerBuilder::build`], but a destination
     /// this build cannot serve is refused by [`CrawlerBuilder::check`] as
     /// well, exactly as a `feeds` entry is, alongside every other
@@ -324,7 +323,6 @@ impl CrawlerBuilder {
 
     /// The spider middlewares Scrapy would install, in Scrapy's order.
     ///
-    /// <!-- checked-by: default_middleware_lists_match_the_builder -->
     /// These filter responses on the way into the spider (HTTP error) and
     /// requests on the way out (offsite, referer, URL length, depth).
     fn default_spider_middlewares(
@@ -355,16 +353,15 @@ impl CrawlerBuilder {
     /// the settings, without building anything.
     ///
     /// For a program that must say no before it acquires something `build`
-    /// needs: `gns crawl start --db` would otherwise create a database directory
-    /// for a crawl it then refuses.
+    /// needs, such as the storage behind a persistent scheduler, for a crawl
+    /// it then refuses.
     ///
     /// # Why `resuming` is still an argument
     ///
     /// `build` asks the scheduler whether it is
     /// [persistent](Scheduler::persistent). A program calling this has often
     /// not made its scheduler yet, because making it is the very thing it
-    /// wants to avoid for a refused crawl: `gns crawl start --db` would create the
-    /// database directory by opening its `SqliteScheduler`. So `resuming`
+    /// wants to avoid for a refused crawl. So `resuming`
     /// carries the answer the scheduler will give once it is supplied.
     ///
     /// A scheduler already supplied is asked too, and the crawl is checked
@@ -392,8 +389,7 @@ impl CrawlerBuilder {
     /// # Why the scheduler is asked, and not guessed about
     ///
     /// A crawl resumes when its queue outlives the process, which is what a
-    /// persistent scheduler such as `SqliteScheduler` is for and what
-    /// `gns crawl start --db` selects. A scheduler arrives here as
+    /// persistent scheduler is for. A scheduler arrives here as
     /// `Arc<dyn Scheduler>`, a *trait object* whose concrete type has been
     /// erased, so the builder cannot tell a database from a heap by looking;
     /// the scheduler has to say, through [`Scheduler::persistent`].
@@ -414,28 +410,27 @@ impl CrawlerBuilder {
     ///
     /// # Why this is the one place the resume decision is made
     ///
-    /// A feed reaches a crawl two ways — [`CrawlerBuilder::feed`], which the
-    /// command line's `--output` and any program use, and the `feeds`
-    /// setting — and the decision to append rather than truncate, or to
-    /// refuse a bucket object that cannot be appended to, was once made in
-    /// the command line for `--output` alone. A `feeds` entry in a settings
-    /// file then emptied its file at the start of a resumed crawl, losing the
-    /// first run's items for good because the database would not fetch those
-    /// pages again. Making the decision here, where both routes meet, is what
+    /// A feed reaches a crawl two ways — [`CrawlerBuilder::feed`] and the
+    /// `feeds` setting — and the decision to append rather than truncate, or
+    /// to refuse a bucket object that cannot be appended to, was once made by
+    /// the caller for the feeds it added. A `feeds` entry in a settings file
+    /// then emptied its file at the start of a resumed crawl, losing the
+    /// first run's items for good because the persistent queue would not
+    /// fetch those pages again. Making the decision here, where both routes meet, is what
     /// keeps a third route from missing it.
     ///
     /// The same holds for whether this build can serve a feed at all. That
     /// was checked for a `feeds` entry by [`Settings::validate`], and for a
     /// feed from [`CrawlerBuilder::feed`] only when `build` made its exporter,
-    /// so [`CrawlerBuilder::check`] passed `--output nats://…` in a build
-    /// without `nats`, and `gns crawl start --db` created its database directory
-    /// before `build` refused it. Every feed from either route is now held to
+    /// so [`CrawlerBuilder::check`] passed a `nats://…` feed in a build
+    /// without `nats`, and a caller acted on that check before `build`
+    /// refused it. Every feed from either route is now held to
     /// `Feed::for_crawl`, the one rule, which appends for a crawl that
     /// resumes and then checks the feature, in that order: a feed from code
     /// directly, and the `feeds` setting, whose refused entry is named by its
     /// index.
-    /// Only the feeds this crawl uses are checked, so an entry the command
-    /// line's `--output` replaced is never asked about.
+    /// Only the feeds this crawl uses are checked, so an entry the caller
+    /// replaced is never asked about.
     ///
     /// # Why the feeds are compared here, as a set
     ///
@@ -764,9 +759,8 @@ mod tests {
 
     /// A scheduler that says it persists, over a queue that does not.
     ///
-    /// The builder only reads the answer, so a database would add nothing
-    /// but the `sqlite` feature to these tests. `SqliteScheduler`'s own
-    /// tests prove it gives this answer for a store on disk.
+    /// The builder only reads the answer, so a real store would add nothing
+    /// to these tests.
     #[derive(Default)]
     struct Persistent(MemoryScheduler);
 
@@ -886,7 +880,7 @@ mod tests {
     /// Truncating a file at the start of a resumed crawl destroys the items
     /// the interrupted run wrote, and the persistent queue will not fetch
     /// those pages again, so they are gone for good. The decision was once
-    /// made for the command line's `--output` alone.
+    /// made for the feeds added in code alone.
     #[test]
     fn a_crawl_that_may_resume_appends_to_a_file_from_either_route() -> Result<()> {
         let settings = Settings {
@@ -933,8 +927,8 @@ mod tests {
             let Err(err) = given.check(resuming) else {
                 panic!(
                     "a feed {route} that needs the `{feature}` feature must be refused by check \
-                     (resuming: {resuming}): a caller acts on a check that passes, as \
-                     `gns crawl start --db` creates its database directory, before build refuses it"
+                     (resuming: {resuming}): a caller acts on a check that passes, before \
+                     build refuses it"
                 );
             };
             assert!(
@@ -956,8 +950,8 @@ mod tests {
     /// either route, for a crawl that resumes and one that does not.
     ///
     /// The feature was once checked for a `feeds` entry alone, through
-    /// `Settings::validate`, so `gns crawl start --db DIR --output nats://…` passed
-    /// `check`, created `DIR`, and was refused only by `build`.
+    /// `Settings::validate`, so a `nats://…` feed added in code passed
+    /// `check` and was refused only by `build`.
     #[cfg(not(feature = "nats"))]
     #[test]
     fn a_nats_feed_without_its_feature_is_refused_alike_from_either_route() -> Result<()> {
@@ -977,8 +971,8 @@ mod tests {
     }
 
     /// Proves a program that supplies a persistent scheduler gets the same
-    /// refusal of a bucket feed as `gns crawl start --db`, from either route, both
-    /// when it asks early and when it builds.
+    /// refusal of a bucket feed as one that says it will resume, from either
+    /// route, both when it asks early and when it builds.
     ///
     /// A resumed crawl uploading to an object replaces what the earlier run
     /// uploaded. A persistent scheduler is the only thing that makes a crawl
@@ -1018,8 +1012,8 @@ mod tests {
         };
         assert!(err.to_string().contains("cannot be appended"), "{err}");
 
-        // A program that has not made its scheduler yet, as `gns crawl start --db`
-        // has not when it checks, says with `true` that it will be persistent.
+        // A program that has not made its scheduler yet says with `true` that
+        // it will be persistent.
         let Err(err) = builder()?.feed(Feed::parse(bucket)?).check(true) else {
             panic!("a bucket must be refused when the caller says the crawl will resume");
         };
@@ -1125,7 +1119,7 @@ mod tests {
 
     /// A relative file name, resolved against the working directory. The
     /// tests that use it open nothing, so the file is never made.
-    const NEVER_WRITTEN: &str = "gns-never-written.jsonl";
+    const NEVER_WRITTEN: &str = "scratchy-never-written.jsonl";
 
     /// Two feeds on one destination, configured one way, and how the refusal
     /// must name them.
@@ -1210,8 +1204,8 @@ mod tests {
                     );
                 };
                 // The message itself, without `Error`'s prefix: a refusal of
-                // a `feeds` entry must begin with the key, which is how `gns`
-                // finds the settings file it came from.
+                // a `feeds` entry must begin with the key, which is how a
+                // caller finds the settings file it came from.
                 let crate::Error::Config(message) = err else {
                     panic!("{what}: a refusal of the feeds is a configuration error: {err}");
                 };

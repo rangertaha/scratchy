@@ -11,9 +11,9 @@ Selectors
    elements whose text and attributes are the values; XPath, JSON and links
    are methods on the response itself.
 
-The crawl library parses HTML with the `scraper <https://docs.rs/scraper>`__ crate
+scratchy parses HTML with the `scraper <https://docs.rs/scraper>`__ crate
 (html5ever underneath) and exposes a thin layer over it in
-``crawl/src/selector.rs``.
+``scratchy/src/selector.rs``.
 
 Pages are parsed with scripting disabled, as a browser without JavaScript
 parses them, since the crawler runs none: the contents of ``<noscript>`` are

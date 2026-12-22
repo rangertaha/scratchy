@@ -23,8 +23,8 @@ items and follow-up requests, and what to do when the queue runs dry.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/spider.rs`` (trait, ``Output``, ``CloseReason``),
-   ``crawl/src/spiders/link.rs``, ``crawl/src/spiders/rule.rs``.
+:Where it lives: ``scratchy/src/spider.rs`` (trait, ``Output``, ``CloseReason``),
+   ``scratchy/src/spiders/link.rs``, ``scratchy/src/spiders/rule.rs``.
 :Interface: Required: ``name``, ``start_requests``, ``parse``. Optional:
    ``allowed_domains``, ``idle``, ``opened``, ``closed``. Output helpers:
    ``Output::item(&T)``, ``From<Request>``, ``From<Item>``.
@@ -58,7 +58,7 @@ A crawl usually wants different things from different links on the same page:
 follow the paging, scrape the products, ignore the rest. Written by hand in
 ``parse``, that is an ``if`` per kind of link, and a link two of the branches
 accept is requested once per branch. ``RuleSpider``, in
-``crawl/src/spiders/rule.rs``, turns the branches into data. It is the
+``scratchy/src/spiders/rule.rs``, turns the branches into data. It is the
 equivalent of Scrapy's `CrawlSpider
 <https://docs.scrapy.org/en/latest/topics/spiders.html#crawlspider>`__ and uses
 its vocabulary.
@@ -163,7 +163,7 @@ callback followed one link by hand. ``parse_start_url`` is optional; without it
 a start page yields no items and is still run through the rules.
 
 A request naming a callback nothing is registered under is refused with
-``Error::Unhandled``. ``build`` cannot catch every such name, because the
+``Error::Unhandled``. ``build`` cannot catch every such name, because a
 persistent queue stores the name with each request: a crawl interrupted with
 requests naming ``product``, and resumed after that callback was renamed, pops
 requests nothing in the new build can parse. The engine counts each one in
@@ -171,9 +171,8 @@ requests nothing in the new build can parse. The engine counts each one in
 and closes the crawl with an error, so putting the name back and resuming
 fetches those pages. A refused response does not count against
 ``close_spider_page_count``. A request no build handles costs one download and
-a failed run per resume, until the third such run, when the persistent queue
-quarantines it; :doc:`jobs` shows how to return quarantined requests to the
-queue, or forget them so a corrected request is accepted.
+a failed run per resume, until a persistent queue that counts them quarantines it
+(:doc:`jobs`).
 
 The rules run only on markup, and not on a page nested too deeply to parse
 safely, using the same two guards as ``LinkSpider``, ``MetaSpider`` and the

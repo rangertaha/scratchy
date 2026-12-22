@@ -133,13 +133,6 @@ read as, by type:
      - each value; a list value (a regular expression's unnamed groups) in a
        list of scalars is taken element by element
 
-In the service, seven prop names fill an item's fixed fields rather than its
-``props``, and each has one type an extractor may declare it with: ``image``,
-``title`` and ``description`` a ``string``, ``body`` and
-``keywords`` a ``list(string)``, ``published`` and ``modified`` a ``date``.
-An extractor declaring one of them with another type is refused when it is written
-(:ref:`s-item`).
-
 A prop that is not a list takes the first value that fits, from the first
 stage, by priority, that yields one. Empty text, an empty object and ``null``
 are no value; any other value its type cannot hold is dropped and counted.
@@ -192,10 +185,9 @@ blocks of the block Mozilla's Readability (``dom_smoothie``) keeps as the
 article, not its headings, captions or the page around it, a template's
 contents left out. Readability works in a DOM of its own (``dom_query``),
 which is given a copy of the page's tree rather than the page to parse again
-(``crawl/src/extract/readable.rs``), and the paragraphs are read from the
+(``scratchy/src/extract/readable.rs``), and the paragraphs are read from the
 document Readability leaves the article in. It is computed once, when first
-asked; the service's generic ``article`` extractor reads it for its ``body``
-when the page's JSON-LD states none.
+asked.
 
 A stage's value is its matches, each run through its ``then`` stages in
 order, each value one finds feeding the next; then its ``transforms`` run, in
@@ -366,9 +358,8 @@ once, when the extractor is compiled, and nothing else names one.
        28 2026``, ``Sept 28, 2026``, ``Wednesday, 28th October 2026``:
        any case, a weekday's name, an ordinal's suffix, commas and dots
        left out). Numbers in an order two conventions read two ways
-       (``09/10/2026``) and text around a date are no date. It is the one
-       date reader (``scratchy::extract::date``) the service's training and
-       checks compare a stated date with.
+       (``09/10/2026``) and text around a date are no date. It is the
+       library's one date reader (``scratchy::extract::date``).
    * - ``number``
      - ``decimal``?, ``thousands``?
      - text to its first number: the ``thousands`` separator (``,``) left
@@ -509,16 +500,14 @@ error or a warning (``Level``), at a path rooted at the schema:
 
 A stage that does not compile never matches, rather than failing a crawl
 over one bad value someone wrote; an extractor's write refuses it first.
-``crawl/src/extract/compile.rs`` is the one file of ``scratchy::extract`` that
-compiles a pattern, which ``crawl/tests/it/spider_source.rs`` holds.
+``scratchy/src/extract/compile.rs`` is the one file of ``scratchy::extract`` that
+compiles a pattern.
 
 What a page may cost
 --------------------
 
 Everything read is the page's to decide, so every read is charged to the
 page's one ``Budget``, shared by every schema extracted from it.
-
-.. checked-by: stated_bounds_match_the_code
 
 A nested stage runs on every value the stage it is nested in found, so
 nesting multiplies: three ``css div`` stages nested in each other over 511
@@ -537,8 +526,7 @@ Besides, at most
 value, ``MAX_PAGE_TEXT_BYTES`` of the page's text for a ``regex`` on the page,
 and ``MAX_NODE_VISITS`` nodes walked to read text. What a ``<template>`` holds
 is not read: a browser keeps it out of the document until a script copies it
-in, and extraction reads the page a browser shows
-(``crawl/tests/it/inert_templates.rs``).
+in, and extraction reads the page a browser shows.
 
 In a spider of your own
 -----------------------
@@ -547,20 +535,12 @@ In a spider of your own
 into the page's item, under ``props`` and the schema's name (its one
 record, or the list of them for a root taking every match), over the one
 parse the spider makes of the page. A program builds the schemas in code and
-hands them to the spider; nothing else is needed. gns, one user of the
-library, runs it from the command line with ``gns crawl start --extractor
-<FILE>``, reading extractor files in HCL or JSON as its service's
-``gns crawl extractor apply`` reads them, each validated before anything is
-fetched:
-
-.. code-block:: sh
-
-   gns crawl start https://news.example/ --extractor article.hcl -o items.jsonl
+hands them to the spider; nothing else is needed.
 
 One stage on its own
 --------------------
 
 ``Trial`` compiles one stage, and ``Page::trial`` runs it over a page as a
-crawl would, answering the first values it finds as text: what gns's
-``gns crawl train`` checks a proposed selector with, so what it proposes
-behaves the same once a crawl runs it.
+crawl would, answering the first values it finds as text. A tool that
+proposes selectors can check each with it, so what it proposes behaves the
+same once a crawl runs it.

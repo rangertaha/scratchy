@@ -27,9 +27,7 @@
 //! A type reaches `shown` only by an `impl Shown` written here, beside the
 //! reason its text is safe, so the compiler refuses an error nobody has
 //! examined. `Error`'s own `Display` is built the same way, which is what lets
-//! `shown(&err)` take the crate's `Error` too. `tests/it/shown_errors.rs` reads
-//! `crawl/src` and `cli/src` and fails on an error formatted any other way
-//! that its list does not excuse.
+//! `shown(&err)` take the crate's `Error` too.
 //!
 //! # What is shown of a message that quotes values
 //!
@@ -253,7 +251,7 @@ pub(crate) fn part<P: Part + ?Sized>(part: &P) -> &P {
 }
 
 /// The text [`shown_text!`] formatted. Called only by the macro, which has
-/// checked every part; `tests/it/shown_errors.rs` fails on a call anywhere else.
+/// checked every part.
 pub(crate) fn assemble_shown_text(text: fmt::Arguments<'_>) -> ShownText {
     ShownText(text.to_string())
 }
@@ -798,11 +796,6 @@ impl Shown for libxml::parser::XmlParseError {
         fmt::Display::fmt(self, f)
     }
 }
-
-
-
-
-
 
 /// An object store's error.
 ///

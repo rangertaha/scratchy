@@ -24,11 +24,11 @@
 //! The `Crawler` builder installs a `MemoryScheduler` unless the user
 //! supplies another one, and the engine calls `enqueue`, `next` and `ack`
 //! from several worker tasks at once. Everything lives in this process, so
-//! stopping the crawl discards the queue; the `SqliteScheduler` in
-//! `sqlite/` exists for crawls that must survive a restart.
+//! stopping the crawl discards the queue; a crawl that must survive a
+//! restart needs a persistent scheduler.
 //!
 //! Read `dupefilter.rs` first if you have not, then `mod.rs` for the trait
-//! this file implements, then `sqlite/` for the persistent variant.
+//! this file implements.
 
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};

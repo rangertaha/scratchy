@@ -130,8 +130,8 @@
 //! * **Nothing writes or prints them.** The header is marked sensitive, which
 //!   `Request` never serialises and `Debug` prints as `Sensitive`, and the URL
 //!   no longer holds them. A persistent queue stores neither, so a resumed
-//!   crawl signs in again from its start URLs: `gns crawl start --db` gives them
-//!   again on every run. A program resuming from the queue alone gives the
+//!   crawl signs in again from its start URLs, given again on every run.
+//!   A program resuming from the queue alone gives the
 //!   credentials again before it runs, in any start request's URL (one the
 //!   duplicate filter rejects still signs in) or with
 //!   `crawler.context().sign_ins.take_from(&mut url)`. A row a queue from an

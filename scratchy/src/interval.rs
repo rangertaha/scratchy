@@ -7,8 +7,7 @@
 //! at once, each loading the store again with no rest between. Every loop
 //! here builds its interval through [`every`] or [`every_from`], which
 //! wait a whole period after a late tick
-//! (`MissedTickBehavior::Delay`); `tests/it/one_interval.rs` fails on an
-//! interval built any other way.
+//! (`MissedTickBehavior::Delay`). Build no interval any other way.
 
 use std::time::Duration;
 

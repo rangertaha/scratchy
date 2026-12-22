@@ -123,17 +123,15 @@ prometheus = [
 ]
 ## Tests only: every client reaches loopback names and addresses alone, so
 ## a test that names a real host or address fails saying so instead of
-## reaching the network (see `src/hermetic.rs`). Every workspace crate turns
-## it on through its dev-dependency on `crawl`, which Cargo enables only for
-## that crate's tests; `tests/it/one_client.rs` fails on one that does not. A
+## reaching the network (see `src/hermetic.rs`). The crate turns it on for
+## its own tests through its dev-dependency on itself. A
 ## program must never enable it: it could then crawl nothing but `localhost`.
 ## It also gives tests `mock_site::MockSite`, the wiremock server they start
 ## (see `src/mock_site.rs`).
 hermetic = ["dep:wiremock"]
 
 [dev-dependencies]
-anyhow.workspace = true
-# This crate itself with `hermetic`, so its unit and integration tests reach
+# This crate itself with `hermetic`, so its unit tests reach
 # loopback names only (see `src/hermetic.rs`).
 scratchy = { path = ".", features = ["hermetic"] }
 bytes.workspace = true
@@ -146,7 +144,6 @@ tempfile.workspace = true
 # reached at once instead of waited out.
 tokio = { workspace = true, features = ["net", "test-util"] }
 wiremock.workspace = true
-yaml-rust2.workspace = true
 
 
 [lints]

@@ -10,7 +10,7 @@ Signals
    the plain ones are the plug-ins' ``open`` and ``close`` hooks, which fall
    between them. :ref:`signal-order` lists the same order as text.
 
-The crawl library uses signals to notify when certain events occur. Every component
+scratchy uses signals to notify when certain events occur. Every component
 emits ``Signal`` values through the ``SignalBus``, a tokio broadcast channel with
 capacity ``signal_buffer``; extensions and anything else that subscribes
 observe them. Emitting never blocks. Signals carry only cheap data (URLs,
@@ -84,7 +84,7 @@ middleware that drops a request sends no signal and counts it instead: a link
 to another host in ``offsite/filtered``, one past the depth limit in
 ``depth/filtered``, one with a URL too long in
 ``urllength/request_ignored_count``. An extension that wants the whole number
-reads those from the statistics, as ``crawl/examples/extension_signals.rs``
+reads those from the statistics, as ``scratchy/examples/extension_signals.rs``
 does.
 
 .. _signal-order:
@@ -97,8 +97,6 @@ Signals come in the order the crawl reaches them, and the ``open`` and
 yields one item and links nowhere, with ``robots.txt`` not obeyed so that it
 adds no download, goes as below. ``Heartbeat`` is left out: it comes on a
 clock, wherever the crawl is.
-
-.. checked-by: the_stated_signal_order_is_the_order_a_crawl_emits
 
 .. code:: text
 

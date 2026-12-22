@@ -1,17 +1,14 @@
-//! The one way the workspace writes a file: whole or not at all
+//! The one way the crate writes a file: whole or not at all
 //! ([`AtomicFile`]).
 //!
 //! `fs::write` truncates the file and then writes, so a write cut short (a
 //! full disk, a crash, a power loss) leaves neither the old contents nor the
 //! new, and a reader that comes while it runs reads half of it; and a
 //! rename made before the bytes reach the disk can leave the new name over
-//! an empty file. Both crates wrote that way in several places, each its
-//! own. In `crawl`, the HTTP cache wrote a response's body and then its
+//! an empty file. The HTTP cache once wrote a response's body and then its
 //! metadata in place, so a crash or a second crawl reading the same
 //! directory could find a truncated body or metadata cut short, and one
-//! entry's metadata beside another response's body. In the service, the
-//! first start's config file, created and then written, could be left cut
-//! short and was never written again.
+//! entry's metadata beside another response's body.
 //!
 //! [`AtomicFile`] writes beside the file, at `<name>.part` ([`part`]),
 //! flushes it to disk, renames it over the file and flushes the directory,
@@ -22,15 +19,9 @@
 //! [`AtomicFile::commit`], it removes the part. So one path has one writer
 //! at a time: two writing the same path at once share its part.
 //!
-//! It lives here, in the crate every other one depends on, so there is one
-//! of it: the service writes through it too (`scratchy::files`), and names
-//! nothing of its own crate in doing so, so every layer of it may use it.
-//! The CLI has its own, `cli/src/files.rs`, which names its failures for a
-//! person at a terminal and sets who may read the file.
-//! `every_file_is_written_whole` in `crawl/tests/it/whole_files.rs` fails on
-//! a file written any other way in the `src` of `crawl`, `service`,
-//! `client` or the test site: write a new kind of file through here, not
-//! beside it.
+//! It is public (`scratchy::files`), so a program built on the crate can
+//! write its own files the same way. Write a new kind of file through here,
+//! not beside it.
 
 use std::ffi::OsString;
 use std::fs::{self, File};

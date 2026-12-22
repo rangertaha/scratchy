@@ -96,8 +96,7 @@ impl SpiderMiddleware for OffsiteMiddleware {
 }
 
 // The rule it applies lives in `crate::host` and is tested there, once,
-// alongside the redirect middleware's use of the same function;
-// `crawl/tests/it/crawl.rs` covers the filtering end to end. What is this
+// alongside the redirect middleware's use of the same function. What is this
 // middleware's own is the `allow_offsite` exemption.
 #[cfg(test)]
 mod tests {

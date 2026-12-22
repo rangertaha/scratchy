@@ -25,8 +25,8 @@
 //! uses a `MockServer` (`Mock::mount(&site)`, `site.uri()`), and dropped on
 //! a thread of its own, outside every runtime, where no budget applies. A
 //! mock's expectation that fails still fails the test that dropped it.
-//! Tests start their servers with [`MockSite::start`]: a test that names
-//! `MockServer` fails `crawl/tests/it/mock_sites.rs`.
+//! Tests start their servers with [`MockSite::start`], never with
+//! `MockServer` directly.
 
 use std::ops::Deref;
 

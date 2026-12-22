@@ -238,9 +238,7 @@ pub enum ErrorFlow {
 /// through the chain before to still carry it. `HttpAuthMiddleware` and
 /// `CookiesMiddleware` do both, and `HttpProxyMiddleware` does the same for
 /// the credentials in its proxy URL. Without the rule the queue stored
-/// session cookies, basic credentials and proxy passwords in plain text;
-/// `crawl/tests/it/credentials.rs` sends a request through every built-in
-/// that adds one and fails if any survives serialisation.
+/// session cookies, basic credentials and proxy passwords in plain text.
 #[async_trait]
 pub trait DownloaderMiddleware: Send + Sync {
     /// Name used in logs.
@@ -419,8 +417,7 @@ impl DownloaderMiddlewareChain {
     /// here**: the engine's pages, and anything a middleware fetches on the
     /// side. A new fetch routes through this method with an observer, and does
     /// not call `process_request`, `process_response` or `process_error` on a
-    /// chain itself; `crawl/tests/it/one_walker.rs` reads the source and fails
-    /// on such a call anywhere else.
+    /// chain itself.
     ///
     /// There were two walks, and they drifted. The engine had its own, which
     /// emitted the signals the `downloader/*` statistics count. A second was

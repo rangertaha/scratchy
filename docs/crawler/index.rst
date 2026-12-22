@@ -1,8 +1,8 @@
-The crawl library
-=================
+scratchy
+========
 
 .. figure:: ../_static/imgs/architecture-1.svg
-   :alt: The crawl library's architecture in the style of the Scrapy overview: the engine in the centre, scheduler on the left, downloader above, spiders on the right, item pipelines below, with the eight numbered data-flow steps, and SqliteScheduler as an opt-in scheduler a user adds
+   :alt: scratchy's architecture in the style of the Scrapy overview: the engine in the centre, scheduler on the left, downloader above, spiders on the right, item pipelines below, with the eight numbered data-flow steps
    :figclass: dgm
    :target: ../_static/imgs/architecture-1.svg
 
@@ -11,21 +11,14 @@ The crawl library
    item pipelines.** The numbered steps are one request's path; the pages below
    take each component in turn.
 
-The ``crawl`` library is a standalone, general-purpose crawling library,
+scratchy is a standalone, general-purpose crawling library,
 modelled on Scrapy, that any Rust program can use: an engine, a scheduler, a
 downloader, middleware, spiders, item pipelines, exporters, signals and
 extensions. It needs no database: with its default features a crawl runs
 whole in one process, on an in-memory scheduler and duplicate filter, writing
 its items to files or streams. Every part is pluggable, with a default that
 needs nothing else (:ref:`plugs-in`); storage is something a program adds
-when it builds its crawl, such as the durable ``SqliteScheduler`` behind the
-``sqlite`` feature.
-
-gns is one user of the library. Its service builds its crawler and spiders
-on it and extends the engine only through the library's extension points,
-and ``gns crawl start`` runs it directly, as a one-off crawl with no service.
-To run the service and watch it crawl instead, the :doc:`../quickstart`
-takes five steps.
+when it builds its crawl.
 
 First steps
 -----------
@@ -40,9 +33,9 @@ First steps
    examples
 
 :doc:`overview`
-   Understand what the crawl library is and how it can help you.
+   Understand what scratchy is and how it can help you.
 :doc:`install`
-   Add the crawl library to your crate, or install the gns binary that uses it.
+   Add scratchy to your crate.
 :doc:`tutorial`
    Write your first spider with the library alone.
 :doc:`examples`
@@ -117,17 +110,17 @@ Solving specific problems
    practices
 
 :doc:`jobs`
-   Learn how to pause and resume crawls with the durable scheduler.
+   Learn how a crawl stops and how to resume one.
 :doc:`broad-crawls`
    Tune a crawl for long-running and broad crawls, and know its bounds.
 :doc:`practices`
    Get familiar with common practices: stopping, retries, choosing a plug-in.
 
-Extending crawl
----------------
+Extending scratchy
+------------------
 
 .. toctree::
-   :caption: Extending crawl
+   :caption: Extending scratchy
    :hidden:
 
    architecture
@@ -143,7 +136,7 @@ Extending crawl
    extending
 
 :doc:`architecture`
-   Understand the crawl library's architecture, diagram by diagram.
+   Understand scratchy's architecture, diagram by diagram.
 :doc:`scrapy-differences`
    Where crawl follows Scrapy and where it deliberately does not.
 :doc:`downloader-middleware`
@@ -159,7 +152,7 @@ Extending crawl
 :doc:`downloader`
    Replace the transport.
 :doc:`data-model`
-   The durable tables and in-memory structures.
+   The in-memory structures behind the scheduler.
 :doc:`api`
    Use crawl in your own crate through the builder and engine API.
 :doc:`extending`

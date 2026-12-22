@@ -24,7 +24,7 @@ outside the process.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/request.rs``, ``response.rs``, ``item.rs``, plus
+:Where it lives: ``scratchy/src/request.rs``, ``response.rs``, ``item.rs``, plus
    ``selector.rs`` (the ``css()`` helper and ``ElementExt``).
 :Interface: Builders ``Request::get/post/new/from_url`` and ``with_*`` setters;
    typed meta accessors ``depth()``, ``retries()``, ``meta_flag()``.
@@ -38,12 +38,12 @@ outside the process.
    ``Request::post`` are the fallible constructors, and both fail only on
    parsing the URL; ``new`` and ``from_url`` take a parsed ``Url``. Depth and
    retry counts live in ``meta`` as JSON numbers, so they survive serialisation
-   to a store. ``fingerprint()`` is persisted by the SQLite scheduler (the
-   keys of ``queue_seen``) and as the HTTP cache's file names, and nothing recomputes
+   to a store. ``fingerprint()`` is persisted as the HTTP cache's file names,
+   and by any scheduler of a program's own that stores its seen set, and nothing recomputes
    a stored one, so a change to what it hashes re-fetches pages after an
    upgrade; ``fingerprints_are_pinned_because_they_are_persisted`` fails on
-   one, and the change must say in the changelog what an existing database and
-   cache do. Its canonical form is one routine, ``canonical.rs``, shared with
+   one, and the change must say in the changelog what an existing
+   cache does. Its canonical form is one routine, ``canonical.rs``, shared with
    ``LinkExtractor::canonicalize``.
 :Failure modes: Bad URL → ``Error::Url``. Bad header → ``Error::Header``. Bad
    selector → ``Error::Selector``. Undecodable body never fails: replacement
@@ -55,7 +55,7 @@ outside the process.
    <c-downloader>`). A URL built from page input goes through ``host::join``,
    which refuses a result longer than ``host::MAX_URL_BYTES`` (8 KiB), checked
    on the base and the reference before the join and on the result after it;
-   ``crawl/clippy.toml`` refuses ``Url::join`` anywhere else in the crate. A
+   ``scratchy/clippy.toml`` refuses ``Url::join`` anywhere else in the crate. A
    link's text is cut at ``linkextractor::MAX_LINK_TEXT_BYTES`` (1 KiB), at a
    character boundary.
 :Extension point: Add a new meta key as a ``pub const`` next to ``DEPTH_KEY``
@@ -96,8 +96,8 @@ should store.
        queue holds neither them nor the ``Authorization`` header a sign-in is
        sent as, and a resumed crawl signs in again from its start URLs (see
        :doc:`jobs <jobs>`). Serialisation leaves them out of a URL that still
-       holds them. A row an earlier release wrote with them is read back with
-       them, and the engine takes them out when the scheduler hands it out,
+       holds them. A request a queue reads back with them keeps them, and the
+       engine takes them out when the scheduler hands it out,
        without using them. ``Debug`` of the request, of its response, of a
        signal and of every other type holding a URL, every log line and every
        item a built-in spider exports show any URL without them, through
@@ -163,8 +163,7 @@ should store.
 
 .. rst-class:: note
 
-Round trip is covered by ``request.rs`` (JSON) and ``sqlite/tests.rs`` test
-``round_trips_every_request_field`` (through the table). The body is stored as
+Round trip is covered by ``request.rs`` (JSON). The body is stored as
 a JSON array of numbers, which is roughly four times its size; a binary column
 would be smaller, but nothing today sends bodies through the queue except
 ``POST`` requests a custom spider creates.
@@ -172,7 +171,7 @@ would be smaller, but nothing today sends bodies through the queue except
 .. rst-class:: note
 
 **A secret does not belong in a query string.** The URL is the page's identity:
-it is written to the queue and the ``seen`` table, hashed into the fingerprint
+it is written to any queue that stores requests, hashed into the fingerprint
 that names an HTTP cache entry, printed by ``Debug``, logged and exported as it
 is, less a user name and password and the ``utm_*`` and ``strip_query``
 keys, and nothing else takes a token out of ``?api_key=…``. Send a token in a header the spider marks sensitive, or as the

@@ -1,10 +1,9 @@
 //! Request queues and duplicate filters.
 //!
 //! The [`Scheduler`] decides which request is downloaded next. The default
-//! [`MemoryScheduler`] keeps a priority queue in process.
-//! `SqliteScheduler` (feature `sqlite`) keeps the queue and the duplicate
-//! set in SQLite so an interrupted crawl resumes where it stopped; over one
-//! database, several crawls share its tables, each its own queue.
+//! [`MemoryScheduler`] keeps a priority queue in process. A program that
+//! needs an interrupted crawl to resume where it stopped implements the
+//! trait over a store of its own.
 //!
 //! A request enqueued with `dont_filter` is never rejected, but its
 //! fingerprint is still recorded, so a start URL seen later through a link
@@ -49,11 +48,6 @@
 //! 2. `memory.rs`: `MemoryScheduler`, a `BinaryHeap` behind a `Mutex`. This
 //!    is the simplest complete scheduler and the one to read to learn the
 //!    trait.
-//! 3. `sqlite/`: `SqliteScheduler`, the persistent variant (feature
-//!    `sqlite`). It does the same two jobs in SQLite transactions, plus
-//!    claiming and leasing so a crash does not lose work; its tables are
-//!    `SeaORM` entities and every claim a plain transaction on the
-//!    database's one writer.
 //!
 //! # Rust notes for newcomers
 //!
@@ -160,7 +154,7 @@ pub trait Scheduler: Send + Sync {
     /// answers what `enqueue` would have answered for each, in the same
     /// order. The engine offers a settled page's links through this, so a
     /// queue that can store several requests at once (one transaction, one
-    /// round trip) saves a call per link; `SqliteScheduler` does.
+    /// round trip) saves a call per link.
     ///
     /// # The default
     ///
@@ -252,7 +246,7 @@ pub trait Scheduler: Send + Sync {
     /// what the engine assumed of every scheduler before this method existed,
     /// and is true of a queue that forgets a request as it hands it out, such
     /// as [`MemoryScheduler`]. A scheduler that can lose a claim implements
-    /// this and has `ack` call it, as `SqliteScheduler` does. A scheduler
+    /// this and has `ack` call it. A scheduler
     /// that wraps another delegates this method as well as `ack`, or the
     /// answer of the one it wraps is lost.
     async fn ack_outcome(&self, request: &Request) -> Result<AckOutcome> {
@@ -499,8 +493,8 @@ pub(crate) mod conformance {
     /// and its items exported twice. A durable queue once handed some requests
     /// to both of two schedulers sharing its database, with no error. That
     /// case needs two instances over one store, which this body cannot build
-    /// for an arbitrary implementation, so `sqlite/tests.rs` tests it; this is the
-    /// part every scheduler can be held to.
+    /// for an arbitrary implementation, so a persistent scheduler's own tests
+    /// cover it; this is the part every scheduler can be held to.
     async fn hands_each_request_out_once_to_callers_asking_at_once(
         scheduler: &dyn Scheduler,
     ) -> Result<()> {
@@ -573,7 +567,7 @@ pub(crate) mod conformance {
     /// Whether a persistent scheduler quarantines a request after enough runs
     /// could not handle it. That needs the store closed and opened again,
     /// which this body cannot do for an arbitrary implementation, so
-    /// `sqlite/tests.rs` tests it for `SqliteScheduler`. `MemoryScheduler` has no
+    /// a persistent scheduler's own tests cover it. `MemoryScheduler` has no
     /// attempts to count at all: `next` removes the request from the heap and
     /// the process holds the only run there will ever be, so it keeps the
     /// trait's default, which does nothing and answers `Kept`.
@@ -758,8 +752,8 @@ pub(crate) mod conformance {
     /// The same offer made again stores nothing, `dont_filter` or not, and
     /// even once what the first stored has been handed out and acknowledged:
     /// the engine offers again a call it gave up on, which may have stored
-    /// it. Over a hundred requests, so a queue storing a call in chunks
-    /// (`SqliteScheduler`'s) is offered several again.
+    /// it. Over a hundred requests, so a queue storing a call in chunks is
+    /// offered several again.
     async fn stores_an_offer_once(scheduler: &dyn Scheduler) -> Result<()> {
         let offered = |at: usize| -> Result<Request> {
             let mut request =

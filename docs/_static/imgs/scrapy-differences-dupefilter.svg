@@ -50,7 +50,7 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="418" y="36" text-anchor="end" class="p">scheduler.py</text>
 <rect x="450" y="14" width="410" height="270" rx="6" class="grp"/>
 <text x="464" y="36" class="t">crawl</text>
-<text x="848" y="36" text-anchor="end" class="p">memory.rs · sqlite/</text>
+<text x="848" y="36" text-anchor="end" class="p">memory.rs · dupefilter.rs</text>
 <rect x="40" y="46" width="200" height="30" rx="5" class="ext"/>
 <text x="140" y="65" text-anchor="middle" class="k">enqueue_request</text>
 <path d="M140 76 L140 92" class="ln" marker-end="url(#a-sd-dupe)"/>

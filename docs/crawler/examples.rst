@@ -2,19 +2,18 @@ Examples
 ========
 
 .. figure:: ../_static/imgs/examples.svg
-   :alt: The seven example programs in reading order, each with what it adds to the ones before and what it prints, run against a local site served with Python, plus the integration tests, and gns as one user of the library
+   :alt: The six example programs in reading order, each with what it adds to the ones before and what it prints, run against a local site served with Python, and how to run one
    :figclass: dgm
    :target: ../_static/imgs/examples.svg
 
-   **Seven programs, each adding one thing.** Read them top to bottom: the
+   **Six programs, each adding one thing.** Read them top to bottom: the
    middle column is what each introduces that the ones above did not, the right
    one what it prints. All of them take the local site's address as their first
    argument.
 
-``crawl/examples/`` holds small, complete programs, each showing one part of
+``scratchy/examples/`` holds small, complete programs, each showing one part of
 the crate. Each needs only the library: no database, no service, no other
-binary (the one that keeps its queue on disk turns on the opt-in
-``sqlite`` feature). Read them in the order below: each introduces one thing the ones
+binary. Read them in the order below: each introduces one thing the ones
 before it did not. Every file opens with a comment saying what it shows, how to
 run it and what it prints.
 
@@ -27,7 +26,7 @@ directory of HTML pages and pass its address.
 .. code:: sh
 
    python3 -m http.server --bind 127.0.0.1 8000
-   cargo run -p crawl --example basic_spider -- http://127.0.0.1:8000/
+   cargo run -p scratchy --example basic_spider -- http://127.0.0.1:8000/
 
 The output below comes from a small made-up shop: two category pages of
 widgets and one of gadgets, each listing its products as
@@ -47,7 +46,7 @@ JSON lines, and the crawl report goes to standard error.
 
 .. code:: sh
 
-   cargo run -p crawl --example basic_spider -- http://127.0.0.1:8000/
+   cargo run -p scratchy --example basic_spider -- http://127.0.0.1:8000/
 
 .. code:: text
 
@@ -83,7 +82,7 @@ led to it, which the rule stored on the request.
 
 .. code:: sh
 
-   cargo run -p crawl --example link_rules -- http://127.0.0.1:8000/
+   cargo run -p scratchy --example link_rules -- http://127.0.0.1:8000/
 
 .. code:: text
 
@@ -110,7 +109,7 @@ example prints the file. The second argument names it.
 
 .. code:: sh
 
-   cargo run -p crawl --example item_pipeline -- http://127.0.0.1:8000/ items.csv
+   cargo run -p scratchy --example item_pipeline -- http://127.0.0.1:8000/ items.csv
 
 .. code:: text
 
@@ -146,9 +145,7 @@ the crawl's statistics, so ``main`` gives it ``Crawler::stats`` between
 
 .. code:: sh
 
-   cargo run -p crawl --example downloader_middleware -- http://127.0.0.1:8000/
-
-.. checked-by: default_middleware_lists_match_the_builder
+   cargo run -p scratchy --example downloader_middleware -- http://127.0.0.1:8000/
 
 .. code:: text
 
@@ -177,7 +174,7 @@ it cannot change the crawl, and a slow one does not hold it up.
 
 .. code:: sh
 
-   cargo run -p crawl --example extension_signals -- http://127.0.0.1:8000/
+   cargo run -p scratchy --example extension_signals -- http://127.0.0.1:8000/
 
 .. code:: text
 
@@ -207,74 +204,8 @@ yields no item.
 
 .. code:: sh
 
-   cargo run -p crawl --example metadata -- http://127.0.0.1:8000/
+   cargo run -p scratchy --example metadata -- http://127.0.0.1:8000/
 
 .. code:: text
 
    {"url":"http://127.0.0.1:8000/product/widget-1.html","meta":[{"vocabulary":"opengraph","property":"og:title","content":"Widget 1","structured":{}},…],"json_ld":[{"@context":"https://schema.org","@type":"Product","name":"Widget 1",…}],"microdata":[],"rdfa":[],"skipped":[]}
-
-A crawl that resumes
---------------------
-
-.. figure:: ../_static/imgs/examples-resume.svg
-   :alt: In resumable_crawl each run opens a SqliteScheduler on the same directory, fetches three pages and stops at its page limit or on Ctrl-C, leaving the queue and the seen set on disk, so the next run continues from the queue and fetches none of the pages an earlier run fetched
-   :figclass: dgm
-   :target: ../_static/imgs/examples-resume.svg
-
-   **The queue lives in the directory, not the process.** Each run fetches
-   three pages and stops; the next run over the same directory starts from the
-   queue the last one left and skips every URL in the seen set.
-
-``resumable_crawl.rs`` gives the crawl a ``SqliteScheduler`` opened on a
-directory, so the queue and the set of URLs already seen outlive the process.
-Each run fetches three pages and stops. Running the same command again
-continues from the queue and fetches none of the pages an earlier run fetched;
-Ctrl-C stops a run the same way. It needs the ``sqlite`` feature, and the
-second argument names the directory.
-
-.. code:: sh
-
-   cargo run -p crawl --features sqlite --example resumable_crawl -- http://127.0.0.1:8000/ crawl.db
-
-.. code:: text
-
-   crawl.db: 0 requests queued and 0 URLs seen by earlier runs
-   {"url":"http://127.0.0.1:8000/","title":"Tiny Shop"}
-   {"url":"http://127.0.0.1:8000/category/widgets.html","title":"Widgets - Tiny Shop"}
-   {"url":"http://127.0.0.1:8000/category/gadgets.html","title":"Gadgets - Tiny Shop"}
-   crawl page_limit in 353.35ms; run it again to continue (9 requests queued)
-
-   crawl.db: 9 requests queued and 12 URLs seen by earlier runs
-   {"url":"http://127.0.0.1:8000/about.html","title":"About - Tiny Shop"}
-   {"url":"http://127.0.0.1:8000/category/widgets.html?sort=price","title":"Widgets - Tiny Shop"}
-   {"url":"http://127.0.0.1:8000/product/widget-1.html","title":"Widget 1 - Tiny Shop"}
-   crawl page_limit in 346.77ms; run it again to continue (6 requests queued)
-
-The second run fetched none of the first run's pages, and later runs go on
-until the crawl ends with ``crawl finished``.
-
-The tests are examples too
---------------------------
-
-The integration tests in ``crawl/tests/`` are complete programs as well,
-each running whole crawls against a local mock server and checking what came
-out, and they cover what the examples leave out. ``tests/it/crawl.rs`` has a
-pipeline that collects items, a downloader middleware that answers from a
-cache without touching the network, and a spider whose ``idle`` hook re-seeds
-the crawl; ``tests/it/robots_through_chain.rs`` follows the ``robots.txt`` fetch
-through the middleware chain.
-
-With gns: the command line
---------------------------
-
-gns is one user of the library, and its ``gns`` binary runs a crawl of the
-library's ``LinkSpider`` without any code of your own:
-
-.. code:: sh
-
-   gns crawl start https://example.com/ --depth 2 --output pages.jsonl
-   gns crawl start https://example.com/ --db ./crawl.db --forever          # resumable, long-lived
-   gns crawl start https://example.com/ --config crawl/config/settings.default.toml --concurrency 4
-
-A crawl with ``--db`` resumes the same way the example does: stop it with
-Ctrl-C and run the same command again.

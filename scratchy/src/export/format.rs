@@ -140,7 +140,7 @@ pub trait ItemFormat: Send {
 
 /// One compact JSON object per line, the `.jsonl` format.
 ///
-/// The default for `gns crawl start` because it streams: a reader can act on line
+/// The usual default for a crawler's output because it streams: a reader can act on line
 /// one without waiting for the crawl to end, a crash loses only the tail
 /// rather than the file, and a resumed crawl can append to it safely. There
 /// is no prologue and no trailer, which is exactly what makes those three
@@ -883,8 +883,8 @@ pub(super) const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 /// **A refusal never quotes the document it refuses.** The file belongs to
 /// whoever wrote it, and what it holds is not this crate's to repeat: the
 /// "header" of a file of credentials given the wrong name, or an API key
-/// pasted into the wrong file, would otherwise be printed by `gns crawl start`,
-/// kept by whatever collects its standard error, and logged by the engine
+/// pasted into the wrong file, would otherwise be printed by the program
+/// running the crawl, kept by whatever collects its standard error, and logged by the engine
 /// when the crawl fails to open.
 ///
 /// The refusals used to be `format!` strings, and the rule lived in a comment
@@ -1168,7 +1168,7 @@ mod tests {
     }
 
     /// Proves JSON lines is one compact object per line, which is the whole
-    /// contract `gns crawl start | jq` and every resumed crawl depend on.
+    /// contract a crawler piping into `jq` and every resumed crawl depend on.
     #[test]
     fn json_lines_writes_one_compact_object_per_line() -> Result<()> {
         let mut format = JsonLinesFormat::new();
@@ -1573,7 +1573,7 @@ mod tests {
         ];
         // The object is filled in sorted order, so the expected element order
         // is the same whether it iterates as inserted (serde_json's
-        // `preserve_order`, which `crawl` enables) or sorted.
+        // `preserve_order`, which `scratchy` enables) or sorted.
         names.sort_unstable();
         let mut fields = serde_json::Map::new();
         for (key, _) in &names {

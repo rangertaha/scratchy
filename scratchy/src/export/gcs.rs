@@ -39,8 +39,8 @@
 //! as storage, until something removes them. Give the bucket a lifecycle rule
 //! that deletes incomplete multipart uploads after a day or so.
 //!
-//! **There is no append.** `?append=true` on a `gs:` URI, and `--db` with a
-//! `gs:` `--output`, are refused: a resumed crawl would replace the object an
+//! **There is no append.** `?append=true` on a `gs:` URI, and a `gs:` feed
+//! on a crawl with a persistent scheduler, are refused: a resumed crawl would replace the object an
 //! earlier run uploaded, destroying exactly the work a persistent queue exists
 //! to keep. Give each run its own object name instead.
 //!
@@ -1113,7 +1113,7 @@ mod tests {
     ///
     /// The client's decode error is `serde_json`'s message, which quotes the
     /// value it did not expect, so a private key pasted into the file as a
-    /// JSON string came back in full in an error the command line prints.
+    /// JSON string came back in full in an error a caller prints.
     #[tokio::test]
     async fn an_undecodable_credentials_file_is_refused_without_quoting_it() -> Result<()> {
         let s = super::super::creds::generated_secret();

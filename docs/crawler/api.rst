@@ -4,7 +4,7 @@ Core API
 This section documents the assembly and engine API: how a crawl is put
 together, what the engine guarantees, and every public item a program uses.
 The generated rustdoc for each signature is at
-`rustdoc/crawl <../rustdoc/crawl/index.html>`__.
+`rustdoc/scratchy <../rustdoc/scratchy/index.html>`__.
 
 .. _i-sdk:
 
@@ -12,19 +12,16 @@ The generated rustdoc for each signature is at
 The library surface
 -------------------
 
-The ``crawl`` crate is the SDK. There are no endpoints to map methods onto; the
+scratchy is the SDK. There are no endpoints to map methods onto; the
 table lists the public surface a program uses and what each call reaches.
 
 .. rst-class:: spec
 
-.. checked-by: stated_setting_defaults_match_settings_default
-
 :Constructor: ``Crawler::builder(spider)`` → ``CrawlerBuilder``; configure;
    ``build()?`` → ``Crawler``; ``run().await?`` → ``CrawlReport``.
 :Configuration: ``Settings`` (:ref:`3.2 <c-settings>`), passed with
-   ``.settings(…)``. Feature ``sqlite`` adds ``SqliteScheduler``, an
-   opt-in scheduler given with ``.scheduler(…)``; with default features the
-   library needs no database.
+   ``.settings(…)``. A scheduler of the program's own is given with
+   ``.scheduler(…)``; the library needs no database.
 :Error type: ``scratchy::Error``, ``#[non_exhaustive]``; ``scratchy::Result<T>``.
 :Retry behaviour: Inside the crawl only, by ``RetryMiddleware``
    (:ref:`5.2 <f-retry>`). ``run()`` asks a scheduler again after a conflict
@@ -113,14 +110,6 @@ table lists the public surface a program uses and what each call reaches.
      -
      - :ref:`3.2 <c-settings>`
      - ``settings.rs``
-   * - ``SqliteScheduler::{open, memory, with_db, define, clear, seen_len, purge, crawls}``
-     - feature ``sqlite``
-     - :ref:`3.3 <c-scheduler>`
-     - ``sqlite/``
-   * - ``lock::lock_directory``
-     - feature ``sqlite``
-     - :ref:`3.3 <c-scheduler>`
-     - ``lock.rs``
    * - ``LinkSpider::{new, with_allowed_domains, with_follow}``
      -
      - :ref:`3.6 <c-spider>`
@@ -210,7 +199,7 @@ The shortest complete program, from ``lib.rs`` and compiled as a doc test:
 Reference material here is hand-maintained; rustdoc (``make docs``, warnings as
 errors) is the generated source of truth for signatures. Checks that failed
 while writing this section: none of the three (no unreachable endpoint, no
-method to a missing route, no CLI path writing storage around the API) apply,
+method to a missing route, no path writing storage around the API) apply,
 because there is no API layer to go around.
 
 .. _i-api:
@@ -222,8 +211,7 @@ HTTP or RPC API
 .. rst-class:: absent
 
 Absent. The system exposes no HTTP, RPC, MCP, webhook, or event-subscription
-surface. A program drives it by linking the library (:ref:`6.3 <i-sdk>`) or by
-spawning the CLI. The ``SignalBus`` is in-process only.
+surface. A program drives it by linking the library (:ref:`6.3 <i-sdk>`). The ``SignalBus`` is in-process only.
 
 .. _c-crawler:
 
@@ -245,8 +233,8 @@ immutable ``CrawlContext``, installing the Scrapy-like defaults first.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/crawler.rs``: ``CrawlerBuilder``, ``Crawler``;
-   ``CrawlContext`` in ``crawl/src/context.rs``.
+:Where it lives: ``scratchy/src/crawler.rs``: ``CrawlerBuilder``, ``Crawler``;
+   ``CrawlContext`` in ``scratchy/src/context.rs``.
 :Interface: ``Crawler::builder(spider)`` then ``settings``, ``scheduler``,
    ``downloader``, ``downloader_middleware``, ``spider_middleware``,
    ``pipeline``, ``extension``, ``without_defaults``, ``build()``. On the
@@ -269,9 +257,8 @@ immutable ``CrawlContext``, installing the Scrapy-like defaults first.
    one whose exporter cannot be built), invalid settings, an unbuildable
    reqwest client, or an invalid user agent header value.
 :Extension point: A new default component is one more ``push`` inside the
-   ``if self.defaults`` block, gated on a setting. The whole-crawl test in
-   ``tests/it/crawl.rs`` asserts every default's counters, so a new default that
-   records nothing goes unnoticed.
+   ``if self.defaults`` block, gated on a setting. No test asserts a
+   default's counters, so a new default that records nothing goes unnoticed.
 
 .. _c-engine:
 
@@ -290,14 +277,11 @@ four reasons.
 
    **One task owns the loop; up to** ``concurrent_requests`` **own the work.**
    Every scheduler call happens on the loop task, which is what lets the memory
-   scheduler be a plain mutex and keeps the SQLite variant free of write
-   contention.
+   scheduler be a plain mutex.
 
 .. rst-class:: spec
 
-.. checked-by: stated_setting_defaults_match_settings_default
-
-:Where it lives: ``crawl/src/engine.rs``: ``run``, ``open``, ``close``,
+:Where it lives: ``scratchy/src/engine.rs``: ``run``, ``open``, ``close``,
    ``schedule``, ``crawl_loop``, ``idle``, ``process``, and the dispatcher,
    ``spawn_dispatcher`` and ``Dispatcher::stop``.
 :Interface: One public function,
@@ -320,4 +304,4 @@ four reasons.
    ``idle_poll_interval_ms`` 1000.
 :Extension point: None by design. New behaviour goes into a plug-in; the engine
    only grows when a new hook is needed in the protocol, and then every chain
-   and the whole-crawl test change with it.
+   and their tests change with it.

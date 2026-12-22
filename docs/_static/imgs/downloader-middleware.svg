@@ -61,7 +61,6 @@ svg .lbl-bg { fill: var(--bg); }
 <rect x="370" y="394" width="140" height="26" rx="4" class="box"/>
 <rect x="370" y="428" width="140" height="26" rx="4" class="box" stroke-dasharray="4 3"/>
 <rect x="370" y="468" width="140" height="32" rx="5" class="box2"/><text x="440" y="489" text-anchor="middle" class="t">Downloader</text>
-<!-- checked-by: default_middleware_lists_match_the_builder -->
 <text text-anchor="middle" class="t"><tspan x="440" y="106">robotstxt</tspan> <tspan x="440" y="140">signin</tspan> <tspan x="440" y="174">download_timeout</tspan> <tspan x="440" y="208">user_agent</tspan> <tspan x="440" y="242">random_user_agent</tspan> <tspan x="440" y="276">retry</tspan> <tspan x="440" y="310">metarefresh</tspan> <tspan x="440" y="344">redirect</tspan> <tspan x="440" y="378">cookies</tspan> <tspan x="440" y="412">httpcache</tspan></text>
 <text x="440" y="446" text-anchor="middle" class="t">yours, appended</text>
 <!-- what each does to the request, and to the response or error -->

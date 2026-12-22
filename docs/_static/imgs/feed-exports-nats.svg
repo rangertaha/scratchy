@@ -48,7 +48,7 @@ svg .lbl-bg { fill: var(--bg); }
 <!-- lifelines -->
 <rect x="80" y="14" width="200" height="44" rx="5" class="acc"/>
 <text x="180" y="34" text-anchor="middle" class="t id">NatsExporter</text>
-<text x="180" y="50" text-anchor="middle" class="p">thread gns-nats</text>
+<text x="180" y="50" text-anchor="middle" class="p">thread scratchy-nats</text>
 <rect x="420" y="14" width="160" height="44" rx="5" class="ext"/>
 <text x="500" y="34" text-anchor="middle" class="t">nats-server</text>
 <text x="500" y="50" text-anchor="middle" class="p">reads in order</text>

@@ -78,7 +78,7 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="677" y="130" class="e">(60 s). A failure downgrades</text>
 <text x="677" y="146" class="e">the close reason: exit non-zero</text>
 <!-- page acknowledgement -->
-<text x="20" y="202" class="p">a page of a persistent crawl (--db) whose items were accepted</text>
+<text x="20" y="202" class="p">a page of a persistent crawl whose items were accepted</text>
 <line x1="542" y1="166" x2="542" y2="226" class="ln" marker-end="url(#a-feed-exports-guarantees)"/>
 <rect x="407" y="228" width="270" height="40" rx="5" class="box2"/>
 <text x="542" y="253" text-anchor="middle" class="e">what did every exporter answer?</text>
@@ -98,7 +98,7 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="725" y="342" text-anchor="middle" class="e">held until every exporter closes</text>
 <text x="725" y="358" text-anchor="middle" class="e">cleanly; else left for a resumed crawl</text>
 <rect x="590" y="382" width="270" height="60" rx="5" class="bad"/>
-<text x="725" y="402" text-anchor="middle" class="e">with --forever there is no close</text>
+<text x="725" y="402" text-anchor="middle" class="e">with run_forever there is no close</text>
 <text x="725" y="418" text-anchor="middle" class="e">to wait for: the first such page</text>
 <text x="725" y="434" text-anchor="middle" class="e">stops the crawl</text>
 <line x1="725" y1="370" x2="725" y2="380" class="ln-bad"/>

@@ -17,8 +17,8 @@
 //! - [`canonical`] is the URL as the duplicate filter sees it, with the
 //!   `utm_*` keys and the keys a caller names removed. It is what
 //!   [`Request::fingerprint`](crate::request::Request::fingerprint) hashes
-//!   (with no keys named) and what a program storing URLs, the service's
-//!   item `url`s among them, writes, with the keys its crawl strips.
+//!   (with no keys named) and what a program storing URLs
+//!   writes, with the keys its crawl strips.
 //! - [`strip_query`] removes the same keys from a URL in place and leaves
 //!   everything else as it was. The engine runs it on every request it
 //!   queues, with [`Settings::strip_query`](crate::settings::Settings),

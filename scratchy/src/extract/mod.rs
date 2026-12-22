@@ -1,8 +1,7 @@
 //! Declarative extraction: typed props found on a page by stages and
 //! transforms, compiled once and run on every page.
 //!
-//! A [`Schema`] is a named set of props (the service's extractor converts into
-//! one). Each [`PropSpec`] has a type expression ([`PropType`]: `string`,
+//! A [`Schema`] is a named set of props. Each [`PropSpec`] has a type expression ([`PropType`]: `string`,
 //! `number`, `bool`, `date`, `object`, `dict` or `list(<type>)`) and the
 //! [`Stage`]s that find its value, tried highest `priority` first. A stage
 //! finds values on the page (a CSS selector, an attribute, a regular

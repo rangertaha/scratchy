@@ -2,7 +2,7 @@ Extension points
 ================
 
 For the two middleware traits the framework's own implementations, one file
-each under ``crawl/src/middleware/builtin/``, double as templates, and that
+each under ``scratchy/src/middleware/builtin/``, double as templates, and that
 module's documentation lists the steps.
 
 .. _extending:
@@ -12,7 +12,7 @@ what a human adds, and which test notices if a step is skipped. Where no test
 notices, that is said. Each trait has a default in the library that needs
 nothing else, a database included; :ref:`plugs-in` lists them with their
 builder methods. A program that wants storage adds it through these same
-doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
+doors, a durable queue through ``scheduler`` for one.
 
 .. figure:: ../_static/imgs/extending.svg
    :alt: Extension points on the architecture map, each with the builder method that registers it
@@ -34,8 +34,8 @@ doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
      - A new site or content type
      - A struct with ``name``, ``start_requests``, ``parse``; optionally
        ``allowed_domains``, ``idle``. Mark re-seeds ``without_filter()``.
-     - Nothing in the framework. Write a whole-crawl test against wiremock like
-       ``tests/it/crawl.rs``. If ``allowed_domains`` is empty, offsite is
+     - Nothing in the framework. Write a whole-crawl test against a mock
+       server. If ``allowed_domains`` is empty, offsite is
        disabled: the crawl leaves the site.
    * - ``Scheduler`` :mark:`scheduler/mod.rs`
      - A broker, a different store, a different order
@@ -48,11 +48,10 @@ doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
        because another holder has the row; ``ack_many`` if a batch of
        acknowledgements can be one call to the store (the default calls
        ``ack_outcome`` for each). Register with ``.scheduler(Arc::new(..))``.
-     - The contract is ``assert_contract`` in ``scheduler/mod.rs``, which both
-       built-in schedulers run from their tests; it is crate-private, so copy
+     - The contract is ``assert_contract`` in ``scheduler/mod.rs``, which
+       ``MemoryScheduler`` runs from its tests; it is crate-private, so copy
        its assertions into a test of your scheduler. If ``dont_filter`` is
-       ignored, retries and re-seeds are silently rejected and
-       ``idle_hook_can_reseed_the_crawl``-style tests fail. Left at its
+       ignored, retries and re-seeds are silently rejected. Left at its
        default, ``ack_outcome`` answers ``Forgotten`` for every
        acknowledgement, so a page fetched twice goes uncounted in
        ``scheduler/acks_not_held``; a scheduler wrapping another that delegates
@@ -71,20 +70,18 @@ doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
      - ``fetch(&Request) → Result<Response>``; map timeouts to
        ``Error::Timeout`` so retry works; keep per-domain limits yourself or
        reuse ``SlotManager``.
-     - Retry stops retrying timeouts if they are not ``Error::Timeout``;
-       ``full_crawl_applies_default_middlewares`` asserts ``retry/count == 2``
-       and would catch it only if the test used your downloader.
+     - Retry stops retrying timeouts if they are not ``Error::Timeout``, and
+       no test of the library notices.
    * - ``DownloaderMiddleware`` :mark:`middleware/downloader.rs`
      - Caching, signing, proxies, custom retry
      - Implement the hooks you need (all default to pass-through). Registered
        last, so it runs after retry on requests and before it on responses.
-     - ``custom_middleware_can_short_circuit_downloads`` (``tests/it/crawl.rs``)
-       is the template. A middleware that returns ``Err`` on either path is
+     - Nothing. A middleware that returns ``Err`` on either path is
        offered to ``process_error``, as a download error is, so retry can act
-       on it (``middleware_request_errors_are_offered_to_retry``). A middleware
+       on it. A middleware
        that fetches something of its own sends it through
-       ``DownloaderMiddlewareChain::download`` with a ``DownloadObserver``;
-       ``tests/it/one_walker.rs`` fails on any other walk through the hooks.
+       ``DownloaderMiddlewareChain::download`` with a ``DownloadObserver``
+       rather than walking the hooks itself.
    * - ``SpiderMiddleware`` :mark:`middleware/spider.rs`
      - Filtering outputs, annotating requests, rate-limiting per page
      - ``process_input`` (Err drops the page) and/or ``process_output`` (return
@@ -96,14 +93,12 @@ doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
      - Validation, dedupe, enrichment
      - ``process_item``; ``open``/``close`` for resources. Return
        ``Drop{reason}`` to reject.
-     - Nothing; the ``Collect`` pipeline in ``tests/it/crawl.rs`` is the smallest
-       test double. A pipeline that writes items out through a buffer must
+     - Nothing. A pipeline that writes items out through a buffer must
        flush it in ``close``, or the output is truncated with no error. No test
        can hold a pipeline to that: the buffer is inside the pipeline, where
        the engine never looks, and a flush left out is code that is not there.
-       What the engine owes it is tested: every pipeline is closed, and a close
-       that fails fails the crawl
-       (``a_pipeline_that_fails_to_close_fails_the_crawl``). A pipeline also
+       What the engine owes it: every pipeline is closed, and a close that
+       fails fails the crawl. A pipeline also
        has no ``flush`` for a persistent crawl to wait on, so the page whose
        items it holds is acknowledged before they are written; write items out
        through an ``Exporter`` instead.
@@ -141,12 +136,8 @@ doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
        leaving it out does not compile; it used to answer ``Durable``, which
        lost exactly those items. An exporter that publishes at close and leaves
        ``abandon`` at its default publishes an empty result over the last one
-       when the crawl never started. Templates:
-       ``a_failing_or_panicking_exporter_costs_only_itself``,
-       ``an_exporter_that_fails_to_close_fails_the_crawl`` and
-       ``an_exporter_can_stop_a_crawl_whose_output_is_gone`` in
-       ``tests/it/crawl.rs``, and the two refusal checks every built-in exporter
-       runs, ``a_refused_item_is_never_delivered`` and
+       when the crawl never started. Templates: the two refusal checks every
+       built-in exporter runs, ``a_refused_item_is_never_delivered`` and
        ``a_refused_items_page_is_never_acknowledged`` in ``export/mod.rs``;
        they are crate-private, so copy them into a test of your exporter with a
        destination that refuses.
@@ -180,17 +171,17 @@ doors (``SqliteScheduler`` through ``scheduler``), and so does gns.
      - Making a plug-in part of the standard set
      - One ``push`` in the ``if self.defaults`` block, gated on a new setting;
        a stat key; a line in the README table.
-     - ``full_crawl_applies_default_middlewares`` asserts each default's
-       counter; extend it or the new default is untested.
+     - Nothing. No test asserts a default's counters, so test the new default
+       in its own file.
    * - Settings key :mark:`settings.rs`
      - Configuring any of the above
      - Field with doc, default in ``Default``, check in ``validate()`` if zero
        is meaningless, exactly one reader, a commented-out line at its default
-       in ``crawl/config/settings.default.toml`` (``DEFAULT_TOML``), and, for a
+       in ``scratchy/config/settings.default.toml`` (``DEFAULT_TOML``), and, for a
        duration, a place in the ten-year bound of ``validate()``.
      - Nothing fails for a setting nothing reads, as ``bot_name`` was until
        :finding-closed:`F12`; a key missing from
-       ``crawl/config/settings.default.toml`` or the settings reference fails
+       ``scratchy/config/settings.default.toml`` or the settings reference fails
        ``every_setting_is_in_the_example_file_and_the_reference``, a line there
        at another value than the default fails
        ``the_defaults_file_is_every_default_commented_out``, and a duration
@@ -202,12 +193,6 @@ defaults thoroughly and tests nothing about what a user adds, which is correct
 for a library. The one structural risk is the settings row: a new key with no
 reader compiles, validates, documents itself, and does nothing.
 
-**gns builds on these.** gns, one user of the library, plugs its spiders,
-scheduler wrappers and store sink into the doors above, and has extension
-points of its own, such as its CLI commands and its pipeline stages. Those
-are gns's, not the library's: :doc:`../service/architecture` and
-:doc:`../cli/commands` describe them.
-
 .. _hook-lifetimes:
 
 How long the engine waits for a hook
@@ -216,8 +201,7 @@ How long the engine waits for a hook
 A plug-in that never returns cannot keep a cancelled crawl from ending. Every
 call the engine makes into a ``Spider``, a middleware, an ``ItemPipeline``, an
 ``Exporter``, an ``Extension`` or the ``Scheduler`` goes through one routine,
-``supervised`` in ``engine.rs``, and ``tests/it/hung_plugins.rs`` fails on a call
-that does not. What a hook may rely on, and what it must not:
+``supervised`` in ``engine.rs``. What a hook may rely on, and what it must not:
 
 .. list-table::
    :header-rows: 1
@@ -294,10 +278,8 @@ A panic in a plug-in never ends ``Crawler::run`` without closing the crawl.
 inline or in a task of its own, and the panic becomes what a failure of that
 call already means. The crawl then closes as usual: every exporter, every
 pipeline, the scheduler and every extension is closed, what the exporters
-accepted is flushed, and ``run`` returns the report. ``tests/it/hung_plugins.rs``
-panics in every hook in turn and holds the crawl to the table below, and its
-source scan fails on a plug-in call made anywhere but inside ``supervised``.
-Before this, a panic in ``Spider::idle`` or in a call to the scheduler unwound
+accepted is flushed, and ``run`` returns the report, as the table below
+says. Before this, a panic in ``Spider::idle`` or in a call to the scheduler unwound
 ``run``, and a file feed lost every item it had counted as scraped. What a
 plug-in may rely on:
 
@@ -361,6 +343,6 @@ poisoned for its next call.
 
 .. rst-class:: mut
 
-Source of truth: the ``crawl`` and ``cli`` crates in this repository. File
+Source of truth: the ``scratchy`` crate in this repository. File
 paths in the diagrams name the module that owns each mechanism; open the file
 for the current line.

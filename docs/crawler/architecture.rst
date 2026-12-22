@@ -1,23 +1,21 @@
 Architecture overview
 =====================
 
-This document describes the architecture of the ``crawl`` library and how
+This document describes the architecture of scratchy and how
 its components interact. The picture is Scrapy's, drawn for this codebase:
 the engine in the middle, every other component behind a trait with a
-default, and requests circulating clockwise. The library needs no database;
-the one store drawn, ``SqliteScheduler``, is a scheduler a program opts
-into.
+default, and requests circulating clockwise. The library needs no database.
 
 .. figure:: ../_static/imgs/architecture-1.svg
-   :alt: The crawl library's architecture in the style of the Scrapy overview: the engine in the centre, scheduler on the left, downloader above, spiders on the right, item pipelines below, with the eight numbered data-flow steps, and SqliteScheduler as an opt-in scheduler a user adds
+   :alt: scratchy's architecture in the style of the Scrapy overview: the engine in the centre, scheduler on the left, downloader above, spiders on the right, item pipelines below, with the eight numbered data-flow steps
    :figclass: dgm arch-overview
    :target: ../_static/imgs/architecture-1.svg
 
    **The crawl data flow, drawn as Scrapy draws its own.** Requests circulate
    engine → scheduler → engine → downloader → engine → spider → engine; items
    leave through the pipelines. Extensions watch the whole loop through signals
-   without touching it. The dashed scheduler above is opt-in: a program gives
-   it to the builder in place of the in-memory default.
+   without touching it. The dashed scheduler above is one a program writes
+   and gives to the builder in place of the in-memory default.
 
 Data flow
 ---------
@@ -57,30 +55,23 @@ bus is one-way and never blocks a worker.
 Context
 -------
 
-One process, one crawl: this page is the ``crawl`` library, embedded in a
-program of its user's own or in a one-off ``gns crawl start``. The gns
-service, which schedules crawls and serves an HTTP API, is another user of
-the library (:doc:`/service/index`). The operator drives a crawl from a
-shell; a Rust developer embeds it as a library. Everything it talks to
-outside the process is drawn with a dashed border.
+One process, one crawl: this page is scratchy, embedded in a
+program of its user's own. The operator runs that program from a shell; a
+Rust developer embeds the library in it. Everything it talks to outside the
+process is drawn with a dashed border.
 
 .. figure:: ../_static/imgs/architecture-2.svg
-   :alt: One crawling process, the gns CLI or a program of your own over the crawl library, with its actors and external systems; SQLite is opt-in
+   :alt: One crawling process, a program of your own over scratchy, with its actors and external systems
    :figclass: dgm
    :target: ../_static/imgs/architecture-2.svg
 
-   **Who talks to what.** For a one-off crawl the CLI is the operator's entry; a
-   developer's own binary replaces it and calls the same builder. SQLite is
-   opt-in: a directory the process owns only when a program gives the crawl a
-   ``SqliteScheduler`` (``gns crawl start --db`` does), and what then lets a
-   crawl be interrupted and resumed.
+   **Who talks to what.** The operator runs the developer's binary, which
+   calls the builder.
 
-A one-off crawl has no daemon, no HTTP API and, by default, no database.
-State that outlives a run lives in at most three places: the embedded
-SQLite database directory (queue and seen set, only when a ``SqliteScheduler`` is
-given, as ``--db`` does), the HTTP cache directory (only with ``httpcache_enabled``), and the
-JSON lines file the crawl writes. The first and the last are described in
-:ref:`section 4 <data>`.
+A crawl has no daemon, no HTTP API and no database. State that outlives a
+run lives in at most two places: the HTTP cache directory (only with
+``httpcache_enabled``) and the files the crawl writes. The queue and seen set
+are in memory (:ref:`section 4 <data>`).
 
 .. _architecture:
 
@@ -89,7 +80,7 @@ Layers and dependencies
 -----------------------
 
 Six bands, dependency pointing down. Each band is a directory or a small set of
-modules in ``crawl/src``. The engine sits in the middle and is the only place
+modules in ``scratchy/src``. The engine sits in the middle and is the only place
 the plug-in traits are called; everything below it is a trait or a plain data
 type.
 
@@ -143,7 +134,7 @@ builder method, never a setting the engine reads.
    * - Scheduler
      - ``Scheduler``
      - ``scheduler(Arc<dyn Scheduler>)``
-     - ``MemoryScheduler``; ``SqliteScheduler`` (``sqlite``) is opt-in
+     - ``MemoryScheduler``
    * - Duplicate filter
      - ``DupeFilter``
      - ``MemoryScheduler::with_filter``
@@ -177,21 +168,10 @@ builder method, never a setting the engine reads.
 and extension, so a program assembles the chain itself. :doc:`extending` says what each
 trait asks of an implementation.
 
-**SQLite is opt-in.** It is reached only through the ``sqlite``
-feature, which is off by default, and today only the scheduler uses it:
-``SqliteScheduler``, a durable queue, duplicate set and claims that let a
-crawl resume and several schedulers share one queue (:doc:`jobs`). An
-item pipeline, a duplicate filter and extensions that
-keep a crawl's state and stats there are planned, not built; each will be a
-part a program adds the same way. Nothing in the engine knows a store
-exists.
-
-**gns is one user.** The gns service builds its crawler and spiders on the
-library and plugs its own parts into these doors: its spiders, scheduler
-wrappers such as the per-host budget, and its store's sink as an exporter,
-with the model worker's sentiment plugged into that sink. It never adds a
-branch to the engine; what it needs that any crawler would want is added
-to ``crawl`` as a general extension point first.
+**Storage is a program's.** The library has no store. A durable queue,
+an item pipeline or an extension that keeps a crawl's state in a database is
+a part a program adds through these doors. Nothing in the engine knows a
+store exists.
 
 .. _components:
 
@@ -200,7 +180,7 @@ Components
 ----------
 
 In dependency order: the data types first, then the plug-ins the engine calls,
-then the engine, the assembly, and the binary. Every subsection follows the
+then the engine and the assembly. Every subsection follows the
 same template so a reader can compare bounds and failure modes across
 components.
 
@@ -218,7 +198,6 @@ Item pipelines             :doc:`item-pipeline`
 Signals and extensions     :doc:`extensions`, :doc:`signals`
 Stats                      :doc:`stats`
 CrawlerBuilder and Engine  :doc:`api`
-gns CLI                    :doc:`../cli/commands`
 ========================== =============================================
 
 .. _flows:
@@ -275,8 +254,6 @@ One page, end to end
 
 Startup and shutdown
 --------------------
-
-.. checked-by: the_stated_signal_order_is_the_order_a_crawl_emits
 
 .. figure:: ../_static/imgs/architecture-5.svg
    :alt: Lifecycle sequence: run spawns the dispatcher, open calls extensions, scheduler, pipelines, exporters, then the spider, and schedules start requests; the loop runs; close calls exporters, pipelines, scheduler, then the spider; dispatcher drains and closes extensions

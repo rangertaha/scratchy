@@ -92,7 +92,11 @@ impl ItemPipeline for DropDuplicates {
         "drop_duplicates"
     }
 
-    async fn process_item(&self, item: Item, _spider: &dyn Spider) -> scratchy::Result<PipelineFlow> {
+    async fn process_item(
+        &self,
+        item: Item,
+        _spider: &dyn Spider,
+    ) -> scratchy::Result<PipelineFlow> {
         let url = item
             .get("url")
             .and_then(Value::as_str)

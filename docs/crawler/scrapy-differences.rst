@@ -7,10 +7,10 @@ Differences from Scrapy
    :target: ../_static/imgs/scrapy-differences.svg
 
    **Every mechanism, side by side.** Each row is a section below: what
-   Scrapy does, what ``crawl`` does, and whether the two are the same, differ, or
+   Scrapy does, what scratchy does, and whether the two are the same, differ, or
    one has what the other lacks.
 
-The ``crawl`` library follows Scrapy's architecture closely enough that Scrapy's documentation
+scratchy follows Scrapy's architecture closely enough that Scrapy's documentation
 is a useful second reference. This page lists, mechanism by mechanism, where
 the two behave the same and where they differ, with the Scrapy source the
 comparison was checked against.
@@ -24,7 +24,7 @@ Duplicate filtering
    :target: ../_static/imgs/scrapy-differences-dupefilter.svg
 
    **Who gets recorded.** Scrapy skips the filter for a ``dont_filter``
-   request; ``crawl`` asks it for every request, so an exempt request still leaves
+   request; scratchy asks it for every request, so an exempt request still leaves
    its fingerprint behind.
 
 **Scrapy.** ``Scheduler.enqueue_request`` calls ``RFPDupeFilter.request_seen``
@@ -32,10 +32,10 @@ only when ``dont_filter`` is unset; a duplicate is logged, ``enqueue_request``
 returns ``False``, and the engine fires ``request_dropped``. A ``dont_filter``
 request is never recorded.
 
-**crawl.** ``Scheduler::enqueue`` always calls ``DupeFilter::seen``, then rejects
+**scratchy.** ``Scheduler::enqueue`` always calls ``DupeFilter::seen``, then rejects
 only when the request was seen *and* is not ``dont_filter``.
 
-**Why it matters.** ``crawl`` records the fingerprints of unfiltered requests too.
+**Why it matters.** scratchy records the fingerprints of unfiltered requests too.
 A re-seeded start URL therefore blocks later links back to itself, and a
 resumed crawl re-checks its seeds without refetching their children
 (:doc:`jobs`).
@@ -47,7 +47,7 @@ Both copy the request, increment ``retry_times`` in meta, adjust the priority,
 and set ``dont_filter``. Without that flag the duplicate filter would reject
 every retry, because the original request's fingerprint is already recorded.
 Source: ``scrapy/downloadermiddlewares/retry.py``, ``get_retry_request``;
-``crawl/src/middleware/builtin/``, ``RetryMiddleware::retry``.
+``scratchy/src/middleware/builtin/``, ``RetryMiddleware::retry``.
 
 Redirects and start requests
 ----------------------------
@@ -58,7 +58,7 @@ Redirects and start requests
    :target: ../_static/imgs/scrapy-differences-redirects.svg
 
    **A flag inherited against a fact recorded.** Scrapy's exemption is
-   ``dont_filter``, copied to each hop. ``crawl`` clears the hop's state in
+   ``dont_filter``, copied to each hop. scratchy clears the hop's state in
    ``reset_for_hop`` and keeps only what belongs to the request, the seed
    mark among it.
 
@@ -71,7 +71,7 @@ out where the chain came from. Source:
 ``scrapy/downloadermiddlewares/redirect.py``, ``_build_redirect_request`` and
 ``_redirect``.
 
-**crawl.** The next hop is derived by ``Request::reset_for_hop``, which clears
+**scratchy.** The next hop is derived by ``Request::reset_for_hop``, which clears
 the state belonging to the hop just completed: ``retry_times``, the cache
 marker, the ``Cookie`` header the cookie jar filled in (a header the spider set
 comes back), the ``Referer`` on an https-to-http downgrade, and, when the
@@ -86,17 +86,17 @@ excluded from ``PER_HOP_META`` so it survives every hop.
 
 **Why it matters.** The behaviour ends up matching Scrapy's -- a seed's
 whole redirect chain stays re-fetchable and exempt from the offsite check --
-but ``crawl`` arrives at it by recording a fact rather than by inheriting a flag.
+but scratchy arrives at it by recording a fact rather than by inheriting a flag.
 Four separate defects came from earlier attempts to infer it from
 ``dont_filter``, ``depth`` and the hop count instead; the consequence in each
-case was a ``--forever`` poller that silently stopped seeing new pages.
+case was a ``run_forever`` poller that silently stopped seeing new pages.
 
 Two consequences follow, and both match Scrapy. A redirect loop between two
 start URLs is stopped by ``max_redirects`` rather than by the duplicate
 filter. And a seed's chain is exempt from the offsite check for its whole
 length, so a start URL may resolve through a consent page on somebody
 else's domain; Scrapy's offsite check exempts ``dont_filter`` requests, which
-its redirects inherit, and arrives at the same place. ``crawl`` counts each such
+its redirects inherit, and arrives at the same place. scratchy counts each such
 hop as ``offsite/seed_allowed``, so a crawl that came back with pages from an
 unexpected site says so in its report rather than leaving the operator to
 notice from the item URLs.
@@ -119,19 +119,19 @@ Middleware order
 ``process_exception`` in descending order. Spider middleware input runs
 ascending, output descending.
 
-**crawl.** Registration order, defaults first; request-side hooks run forward,
+**scratchy.** Registration order, defaults first; request-side hooks run forward,
 response-side hooks in reverse. The same onion without numbers
 (:doc:`downloader-middleware`, :doc:`spider-middleware`).
 
 **Why it matters.** Current Scrapy runs ``OffsiteMiddleware`` as a *downloader*
 middleware at order 50, so an offsite request is scheduled and dropped only
-when it comes up for download. ``crawl`` keeps offsite as a spider middleware, the
+when it comes up for download. scratchy keeps offsite as a spider middleware, the
 pre-2.11 placement, which drops it on its way out of the spider, before the
 scheduler sees it.
 Redirects are handled the same way in both: a ``RedirectMiddleware`` turns the
 3xx response into a new request, so the target passes ``robots.txt`` and the
 rest of the chain, rather than the HTTP client following it silently.
-Depth (order 900 in Scrapy, last-registered in ``crawl``) runs its output hook
+Depth (order 900 in Scrapy, last-registered in scratchy) runs its output hook
 before offsite in both, which is why depth statistics count requests that
 offsite then drops.
 
@@ -141,7 +141,7 @@ Selectors
 **Scrapy.** ``Selector`` offers ``.css()``, ``.xpath()``, ``.re()`` and
 chaining, over lxml.
 
-**crawl.** CSS through ``scraper``. XPath through libxml2, the same engine lxml
+**scratchy.** CSS through ``scraper``. XPath through libxml2, the same engine lxml
 uses, behind the optional ``xpath`` feature. ``JSONPath`` over a JSON body
 through ``Response::json_path``. No ``re()`` helper: the ``regex`` crate
 applies to the text a selector returns.
@@ -158,7 +158,7 @@ Content encodings
 **Scrapy.** ``HttpCompressionMiddleware`` handles gzip, deflate, brotli and
 zstd.
 
-**crawl.** No compression middleware: the HTTP client negotiates and decodes,
+**scratchy.** No compression middleware: the HTTP client negotiates and decodes,
 which is the one place it should happen. It asks for ``zstd,gzip,br`` and
 decodes all three.
 
@@ -185,7 +185,7 @@ Generic spiders
 built from ``LinkExtractor``, each with its own callback and ``follow`` flag),
 ``XMLFeedSpider``, ``CSVFeedSpider`` and ``SitemapSpider``.
 
-**crawl.** Ships the ``Spider`` trait and three implementations. ``LinkSpider``
+**scratchy.** Ships the ``Spider`` trait and three implementations. ``LinkSpider``
 follows every ``<a href>``, bounded by ``allowed_domains`` and the depth limit,
 and ``with_follow(false)`` turns following off. ``RuleSpider`` is the
 ``CrawlSpider`` equivalent (:doc:`spiders`): an ordered list of ``Rule`` values,
@@ -229,7 +229,7 @@ Structured metadata
 spider's ``parse``, which reads JSON-LD, microdata, RDFa, Open Graph,
 microformats and Dublin Core into a dictionary keyed by syntax.
 
-**crawl.** ``scratchy::metadata::Metadata`` reads prefixed ``<meta>`` tags (Open
+**scratchy.** ``scratchy::metadata::Metadata`` reads prefixed ``<meta>`` tags (Open
 Graph, Twitter Cards, Dublin Core), JSON-LD, microdata and RDFa Lite, and
 ``MetaSpider`` runs it on every page of a crawl (:doc:`metadata`). The item is
 likewise grouped by syntax. It differs from extruct's output in three ways:
@@ -237,39 +237,37 @@ every key is always present; microdata and RDFa share one shape, the JSON the
 WHATWG microdata specification defines; and a ``skipped`` list records what
 was found and not kept, and why.
 
-**Why it matters.** extruct reads microformats, which ``crawl`` does not, and runs
-full RDFa through rdflib, where ``crawl`` reads RDFa Lite. In the other direction,
-``crawl`` caps what one page can make it allocate, per syntax, and says so in the
+**Why it matters.** extruct reads microformats, which scratchy does not, and runs
+full RDFa through rdflib, where scratchy reads RDFa Lite. In the other direction,
+scratchy caps what one page can make it allocate, per syntax, and says so in the
 item when a cap is reached, which a crawl of pages nobody vetted needs.
 
 Middleware coverage
 -------------------
 
-.. checked-by: default_middleware_lists_match_the_builder omits signin random_user_agent
-
-Every middleware Scrapy installs by default has a ``crawl`` counterpart:
+Every middleware Scrapy installs by default has a scratchy counterpart:
 robots.txt, download timeout, user agent, retry, meta refresh, redirect,
 cookies and HTTP cache on the downloader side; HTTP error, offsite, referer,
 URL length and depth on the spider side. Scrapy's ``HttpAuthMiddleware`` and
-``HttpProxyMiddleware`` are inert without configuration, so ``crawl`` ships them as
+``HttpProxyMiddleware`` are inert without configuration, so scratchy ships them as
 opt-in types rather than defaults; ``HttpCompressionMiddleware`` is the HTTP
 client's own decompression; Scrapy's ``DownloaderStats`` counters are recorded by the engine itself; the deprecated
 ``AjaxCrawlMiddleware`` has no counterpart.
 
-``crawl`` adds a rotating user agent, which Scrapy leaves to third-party packages;
+scratchy adds a rotating user agent, which Scrapy leaves to third-party packages;
 it is inert until ``user_agents`` lists strings.
 
 Scheduler ordering and persistence
 ----------------------------------
 
 .. figure:: ../_static/imgs/scrapy-differences-scheduler.svg
-   :alt: Requests pushed at one priority come out last-first from Scrapy's LIFO queues and first-first from crawl's heap; Scrapy's JOBDIR adds a disk tier beside memory where a program swaps the whole scheduler for SqliteScheduler
+   :alt: Requests pushed at one priority come out last-first from Scrapy's LIFO queues and first-first from scratchy's heap; Scrapy's JOBDIR adds a disk tier beside memory where a program would swap the whole scheduler for one of its own
    :figclass: dgm
    :target: ../_static/imgs/scrapy-differences-scheduler.svg
 
    **Last in first out, against first in first out.** Three requests at one
-   priority leave Scrapy's queue newest first and ``crawl``'s heap oldest first;
-   persistence is a second tier in Scrapy and a different scheduler in ``crawl``.
+   priority leave Scrapy's queue newest first and scratchy's heap oldest first;
+   persistence is a second tier in Scrapy and a different scheduler in scratchy.
 
 **Scrapy.** ``DownloaderAwarePriorityQueue`` chooses among per-domain queues by
 downloader load. Within one priority the default disk queue is LIFO, so a
@@ -277,12 +275,11 @@ crawl proceeds depth-first. ``JOBDIR`` adds a disk queue beside the memory
 queue; ``next_request`` drains memory first, then disk, and the dupefilter's
 seen set is written to ``requests.seen``.
 
-**crawl.** One heap ordered by priority then FIFO, so breadth-first within a
-priority. Persistence replaces the whole scheduler with the opt-in
-``SqliteScheduler`` instead of adding a disk tier (:doc:`scheduler`, :doc:`data-model`).
+**scratchy.** One heap ordered by priority then FIFO, so breadth-first within a
+priority. There is no disk tier: persistence means replacing the whole
+scheduler with one of the program's own (:doc:`scheduler`, :doc:`data-model`).
 
 **Why it matters.** LIFO versus FIFO decides what a partial crawl contains.
-Both persistent modes keep a seen set that only grows.
 
 Engine loop and idle
 --------------------
@@ -293,7 +290,7 @@ Engine loop and idle
    :target: ../_static/imgs/scrapy-differences-engine-loop.svg
 
    **What holds the loop back.** Scrapy's backout counts parsing as well as
-   downloading; ``crawl`` caps the number of workers, each of which fetches,
+   downloading; scratchy caps the number of workers, each of which fetches,
    parses and runs the pipelines for one request.
 
 **Scrapy.** ``_start_scheduled_requests`` pulls from the scheduler while
@@ -302,13 +299,13 @@ When ``spider_is_idle`` it fires ``spider_idle``; a handler that raises
 ``DontCloseSpider``, usually after scheduling more requests, keeps the spider
 open.
 
-**crawl.** ``crawl_loop`` spawns while the ``JoinSet`` is below
+**scratchy.** ``crawl_loop`` spawns while the ``JoinSet`` is below
 ``concurrent_requests``; when the queue is empty and nothing is in flight,
 ``Spider::idle`` is called and any requests it returns keep the crawl alive.
 ``run_forever`` is the standing form of that (:doc:`architecture`).
 
 **Why it matters.** Scrapy's backout also counts responses waiting in the
-scraper, so a slow ``parse`` throttles downloading. ``crawl`` counts workers only.
+scraper, so a slow ``parse`` throttles downloading. scratchy counts workers only.
 
 .. _page-limit:
 
@@ -321,18 +318,18 @@ Page limit
    :target: ../_static/imgs/scrapy-differences-page-limit.svg
 
    **A limit of four pages.** Scrapy counts responses and asks to close, so
-   what is already in flight lands after the limit; ``crawl`` counts what is in
+   what is already in flight lands after the limit; scratchy counts what is in
    flight before it starts another request.
 
 Scrapy's ``CloseSpider`` extension counts ``response_received`` signals and asks
 the engine to close; its documentation warns the limit is exceeded by
-requests already in flight. ``crawl`` counts requests in flight against
+requests already in flight. scratchy counts requests in flight against
 ``close_spider_page_count``: it starts a request only while the pages already
 scraped plus the requests in flight are fewer than the limit, so the crawl
 stops at exactly that many pages. A request that ends without a response,
 such as a failed download, a dropped request or a retry, does not count, nor
 does one the spider refuses as unhandled, and another request is started in
-its place. The ``crawl`` limit is a hard cap; Scrapy's is not.
+its place. The scratchy limit is a hard cap; Scrapy's is not.
 
 Shutdown and in-flight work
 ---------------------------
@@ -342,7 +339,7 @@ Shutdown and in-flight work
    :figclass: dgm
    :target: ../_static/imgs/scrapy-differences-shutdown.svg
 
-   **Finish, or hand back.** Scrapy lets in-flight downloads complete; ``crawl``
+   **Finish, or hand back.** Scrapy lets in-flight downloads complete; scratchy
    aborts them and returns their requests to the queue, while a worker
    already past its fetch finishes.
 
@@ -350,12 +347,12 @@ Shutdown and in-flight work
 ``inprogress`` to empty, so in-flight downloads finish and are processed. A
 second Ctrl-C forces the stop.
 
-**crawl.** Cancelling the token aborts in-flight fetches and hands their
+**scratchy.** Cancelling the token aborts in-flight fetches and hands their
 requests back to the scheduler; workers already past the fetch finish their
 parse and pipelines.
 
 **Why it matters.** With a persistent queue neither loses a request on a
-graceful stop. Scrapy finishes the downloads in flight; ``crawl`` abandons them and
+graceful stop. Scrapy finishes the downloads in flight; scratchy abandons them and
 fetches those URLs again when the crawl resumes.
 
 Stats and signals
@@ -367,13 +364,13 @@ Stats and signals
    :target: ../_static/imgs/scrapy-differences-signals.svg
 
    **Where the engine waits.** Both count exactly; Scrapy by running every
-   handler before it goes on, ``crawl`` by counting at the emit and leaving
+   handler before it goes on, scratchy by counting at the emit and leaving
    delivery to a task of its own.
 
 **Scrapy.** Signals dispatch synchronously through ``send_catch_log``, so the
 core counters are exact and a slow handler blocks the engine.
 
-**crawl.** Signals go through a broadcast channel to a dispatcher task, so a
+**scratchy.** Signals go through a broadcast channel to a dispatcher task, so a
 handler never blocks the engine. The core counters are exact all the same:
 the engine records each one synchronously where it emits the signal, not
 where the signal is received, so an extension that lags behind the channel
@@ -383,7 +380,7 @@ Defaults that differ
 --------------------
 
 ============================== ============= ====================================
-Setting                        Scrapy        ``crawl``
+Setting                        Scrapy        scratchy
 ============================== ============= ====================================
 Download timeout               180 s         30 s
 robots.txt obeyed              false         true
@@ -397,6 +394,6 @@ status list are identical.
 
 The last row is a deliberate departure. Scrapy's ``HttpAuthMiddleware``
 matches on the domain alone, so a redirect from ``https`` to ``http`` on the
-same host sends the password in a form anyone on the path can read; ``crawl``
+same host sends the password in a form anyone on the path can read; scratchy
 withholds it and logs a warning instead. A host that really has no TLS opts
 back in with one method call.

@@ -12,7 +12,7 @@ their own stage now, running after this one and concurrently with each
 other — see :doc:`feed-exports`. A pipeline that writes somewhere as a side
 effect is still fine; one that only writes items out belongs there instead.
 Such side effects are outside the crawl's delivery guarantee: on a persistent
-queue (``--db``) the engine flushes the exporters, not the pipelines, before it
+queue the engine flushes the exporters, not the pipelines, before it
 acknowledges a page, so what a pipeline writes on its own can be lost if the
 crawl is killed. Anything that must survive that goes through an exporter.
 
@@ -34,8 +34,8 @@ is done with them. Exporting is the separate stage that runs next.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/pipeline/mod.rs`` (trait, chain,
-   ``PipelineFlow``). Exporters live in ``crawl/src/export/``.
+:Where it lives: ``scratchy/src/pipeline/mod.rs`` (trait, chain,
+   ``PipelineFlow``). Exporters live in ``scratchy/src/export/``.
 :Interface: ``ItemPipeline { name, open(spider), close(spider), process_item }``,
    registered with ``CrawlerBuilder::pipeline``.
 :Invariants: Every item that passes the last pipeline reaches every exporter.
@@ -63,5 +63,4 @@ is done with them. Exporting is the separate stage that runs next.
    half-way through writing an item. Each ``close`` gets
    ``engine::PLUGIN_CALL_LIMIT`` = 60 s, cancelled or not; one that outlasts
    it, or panics, is a failed close, and the next pipeline is still closed.
-:Extension point: ``CrawlerBuilder::pipeline``. ``tests/it/crawl.rs`` has the
-   smallest useful one: a collector.
+:Extension point: ``CrawlerBuilder::pipeline``.

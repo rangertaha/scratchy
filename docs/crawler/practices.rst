@@ -53,8 +53,7 @@ Running several spiders
 
 A ``Crawler`` runs one spider once. To run several, build several crawlers and
 ``tokio::join!`` their ``run()`` futures; each has its own scheduler, stats and
-signal bus. Crawls may share one database, each under its own crawl key
-(:doc:`jobs`).
+signal bus.
 
 Choosing where a behaviour goes
 -------------------------------

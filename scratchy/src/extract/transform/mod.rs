@@ -34,9 +34,7 @@
 //! untouched rather than to its transform, so `absolute_url` never makes
 //! the page's own URL of `content=""`, nor `replace` a word of nothing,
 //! and the prop's next selector is tried. `default` alone makes a value
-//! of none ([`Transform::makes_from_nothing`]); `crawl`'s test
-//! `no_transform_makes_a_value_of_a_blank_one` holds every transform the
-//! catalogue lists to this.
+//! of none ([`Transform::makes_from_nothing`]).
 
 pub(crate) mod date;
 mod sequence;

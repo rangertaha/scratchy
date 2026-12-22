@@ -11,7 +11,6 @@ repository = "https://github.com/rangertaha/scratchy"
 authors = ["Rangertaha"]
 
 [workspace.dependencies]
-anyhow = "1"
 async-trait = "0.1"
 base64 = "0.23"
 blake3 = "1"
@@ -28,16 +27,13 @@ encoding_rs = "0.8"
 # one, and the same one across every format so a new feed type its
 # maintainers add costs nothing here.
 feed-rs = "2.4"
-# Every time and duration gns works with: `Timestamp` for an instant,
-# `civil::Date` for a day, `SignedDuration` for a span, and the "friendly"
-# duration format a person writes (`15m`, `1h 30m`, `30d`) for `@every`
-# schedules, a ttl and a token's expiry. The mainstream successor to
+# Every time and duration the crate works with: `Timestamp` for an instant,
+# `SignedDuration` for a span, and the "friendly" duration format a person
+# writes (`15m`, `1h 30m`) in settings. The mainstream successor to
 # `chrono`, which is unmaintained; `chrono` stays in the tree only through
-# arrow, DataFusion, object_store, croner, feed-rs and others,
-# and each crate converts at its one edge (`service::time`). `serde` for the
-# API's bodies.
+# object_store, feed-rs and others. `serde` for settings and items.
 jiff = { version = "1.0", features = ["serde"] }
-# A run's download latency percentiles (`run.stats.latency_ms`, p50 and p95):
+# The engine's settle-time percentiles (`engine/settle_seconds_*`):
 # every page's latency in a histogram of fixed size, however long the crawl,
 # rather than a list of them kept to sort at the end. The mainstream port of
 # HdrHistogram; without its default features (serialisation and its
@@ -51,8 +47,7 @@ futures = "0.3"
 # types differ and the build carries two parsers; so it moves only with
 # `scraper` (dependabot ignores it).
 html5ever = "0.40"
-# `gns crawl train` compares what a user typed with what a page holds as
-# normalised text, and a JSON-LD value or a typed value may still carry an
+# Extraction compares text as normalised text, and a JSON-LD value or a typed value may still carry an
 # HTML entity (`&amp;`) the markup parser never saw. A decoder rather than a
 # hand-written entity table: HTML5 names over two thousand of them.
 html-escape = "0.2"
@@ -89,20 +84,7 @@ psl = "2"
 # is required to sign service-account tokens: `aws-lc-rs`, because reqwest's
 # rustls already builds it unconditionally, so it adds no C build the release
 # cross-compile does not already do, where `ring` would be a second crypto
-# library for the same job. The service's `timeseries` feature adds `fs` and
-# `aws-base` for the series store (`service::series::store`): a local
-# directory by default, S3 or GCS by URL.
-#
-# object_store 0.13 is in the tree too, through DataFusion below, which
-# 55.2 (the latest) builds on it, with arrow 59. Both stay rather than
-# aligning on one: 0.14 is what writes every object (the crawl's export,
-# and the series' Parquet files, which go up as bytes, so they need no
-# trait of DataFusion's), and 0.13 has only its `fs` backend compiled, which
-# DataFusion reads a local series with. 0.13's cloud backends would bring
-# reqwest 0.12 and `ring`, a second TLS crypto provider, which breaks
-# rustls' process default (see `async-nats` below); no crate turns them on.
-# Drop the duplicate when DataFusion moves to 0.14. `cargo deny` warns on
-# it; it is not an error.
+# library for the same job.
 object_store = { version = "0.14", default-features = false, features = ["gcp-base", "reqwest", "aws-lc-rs"] }
 # The NATS client. `async-nats` is the officially maintained one and the only
 # live option: 46.9M downloads against the deprecated synchronous `nats`
@@ -154,11 +136,8 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "g
 # against the XML 1.0 productions. A parser that accepts anything proves
 # nothing.
 roxmltree = "0.21"
-# `gns mcp`'s tool-parameter schemas. `rmcp` re-exports the crate
-# (`rmcp::schemars`) for the trait `use`, but its `#[derive(JsonSchema)]`
-# still generates code that names the crate literally as `schemars`, so a
-# crate deriving it needs this as a direct dependency too, matching
-# `rmcp`'s own pinned version.
+# `JsonSchema` for `settings::Rotation`, behind the `schemars` feature. A
+# crate deriving it needs this as a direct dependency.
 schemars = "1.2"
 scraper = { version = "0.29", features = ["atomic"] }
 serde = { version = "1", features = ["derive"] }
@@ -167,9 +146,8 @@ serde = { version = "1", features = ["derive"] }
 # moment anything round-trips through `Value` (confirmed directly: a
 # struct serialized straight to a string keeps its declared field order
 # either way, but going through `serde_json::to_value` first does not,
-# without this feature) — `cli::commands::print_value`'s table/CSV
-# rendering needs that order, the same order `--format json` (still
-# serialized directly, unaffected either way) already shows.
+# without this feature). An item's JSON keeps its keys in the order the
+# item holds them.
 serde_json = { version = "1", features = ["preserve_order"] }
 tempfile = "3"
 texting_robots = "0.2"
@@ -183,9 +161,6 @@ tracing = "0.1"
 # of every URL it fetches.
 url = { version = "2.5.9", features = ["serde"] }
 wiremock = "0.6"
-# Parses the GitHub workflows and compose files in a test, so one that YAML
-# rejects fails here and not on the first push.
-yaml-rust2 = "0.13"
 # The main text of an article page (`crawl::extract::Page::main_text`), for
 # the generic `article` extractor's `body` when the page's JSON-LD gives none: a
 # port of Mozilla's Readability, the mainstream boilerplate remover, in pure
@@ -224,19 +199,15 @@ codegen-units = 1
 strip = true
 
 # Dev and test builds keep file and line numbers in backtraces, not full
-# debug info: measured on the crawl and service test binaries, an incremental
-# rebuild went from 361s to 189s (crawl) and 309s to 216s (service), the
-# integration-test binaries from 4.0 GB to 0.63 GB, and target/debug from
-# 100G to 8.4G. Stepping through our own code with locals in gdb or lldb
+# debug info: incremental rebuilds take about half the time and the test
+# binaries a sixth of the space. Stepping through our own code with locals in gdb or lldb
 # needs `debug = true` set locally.
 [profile.dev]
 debug = "line-tables-only"
 
 # Dependencies build optimized and without debug info in dev and test
-# builds: SQLite, DataFusion and the models run several times faster, and
-# nothing steps into them. The workspace's own crates stay at opt-level 0 for fast rebuilds.
-# (The slow first start of `gns service` in tests was fsync on a busy disk,
-# not unoptimized code; the Makefile keeps test stores on tmpfs for that.)
+# builds: parsing and TLS run several times faster, and nothing steps into
+# them. The workspace's own crates stay at opt-level 0 for fast rebuilds.
 #
 # And without debug assertions: a dependency's own checks are not ours to
 # pay for in every test. Our own crates keep theirs.

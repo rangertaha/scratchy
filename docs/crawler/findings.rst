@@ -5,9 +5,7 @@ Review findings
 
    This is a design record, not a user guide. It records what the
    architecture review found and what has been fixed since, for whoever
-   works on the code. Its confirmation steps drive the crawl library through
-   the ``gns`` CLI, one user of the library. For how to use the library, start
-   at :doc:`tutorial`; for the gns service, at :doc:`../quickstart`.
+   works on the code. For how to use the library, start at :doc:`tutorial`.
 
 What drawing the system exposed, ranked by consequence. Each names its
 location in the source, what actually goes wrong, and how to confirm it.
@@ -21,8 +19,8 @@ these by number.
    :figclass: dgm
    :target: ../_static/imgs/findings.svg
 
-   **The findings, clustered.** The engine loop and the new scheduler
-   carry most of the consequential ones; the rest are hygiene.
+   **The findings, clustered.** The engine loop carries most of the
+   consequential ones; the rest are hygiene.
 
 .. _f1:
 
@@ -36,13 +34,13 @@ these by number.
 
    Fixed: in-flight workers count against the limit.
 
-   ``crawl/src/engine.rs``. ``close_spider_page_count`` is compared only when a
+   ``scratchy/src/engine.rs``. ``close_spider_page_count`` is compared only when a
    worker joins, and up to ``concurrent_requests`` workers are already running.
-   With the default 16 workers, ``--max-pages 5`` produced 16 pages in one run
-   and 9 in another during this session's smoke test. The existing test only
-   passes because it sets ``concurrent_requests: 1`` (``tests/it/crawl.rs``).
-   **Confirm:** run ``gns crawl https://quotes.toscrape.com -n 5`` and count
-   lines. **Fix shape:** check the limit in the spawn loop against pages plus
+   With the default 16 workers, a page limit of 5 produced 16 pages in one run
+   and 9 in another during this session's smoke test. The test of the time only
+   passed because it set ``concurrent_requests: 1``.
+   **Confirm:** crawl ``https://quotes.toscrape.com`` with
+   ``close_spider_page_count`` set to 5 and count the items. **Fix shape:** check the limit in the spawn loop against pages plus
    in-flight, or stop spawning once ``pages + workers.len() ≥ limit``.
 
 .. _f6:
@@ -57,38 +55,14 @@ these by number.
 
    Fixed: cancelled in-flight requests are returned to the scheduler.
 
-   ``crawl/src/engine.rs`` drops a cancelled download and returns
-   ``Stage::Done``; ``surreal.rs`` already deleted the row when it was popped.
-   Ctrl-C on a ``--db`` crawl therefore loses up to 16 requests silently, and
-   those URLs are also in ``seen``, so they are never fetched by a later run
-   either. **Confirm:** start a crawl with ``--db``, interrupt it mid-run,
-   compare ``seen`` rows against the union of ``request`` rows and output
-   lines. **Fix shape:** on cancel, return the request in
+   ``scratchy/src/engine.rs`` drops a cancelled download and returns
+   ``Stage::Done``; the persistent queue of the time had already deleted the row
+   when it was popped.
+   Ctrl-C on a crawl with that persistent queue therefore lost up to 16
+   requests silently, and those URLs were also in ``seen``, so they were never
+   fetched by a later run either. **Fix shape:** on cancel, return the request in
    ``WorkerResult.requests`` with ``dont_filter`` so the loop re-enqueues it
    before closing; or move to a claim-then-ack model in the scheduler.
-
-.. _f17:
-
-.. container:: finding
-
-   .. rubric:: F17 · A plain ``cargo update`` breaks the build
-
-   :state-prog:`Resolved` :sev-high:`High`
-
-   .. rst-class:: note
-
-   Fixed by raising the minimum supported Rust version to 1.88, which is what
-   the code actually requires. The held-back dependencies were then updated.
-
-   ``Cargo.lock``. SurrealDB depends on ``async-graphql``, whose newest
-   MSRV-compatible release is 7.0.16 (7.0.17 needs Rust 1.86, 7.1+ needs 1.89)
-   while its ``-derive``, ``-parser`` and ``-value`` crates declare no MSRV and
-   resolve to 7.2.1. The mismatch fails compilation inside ``async-graphql``.
-   The lockfile now pins all four to 7.0.16, but nothing in ``Cargo.toml``
-   records why. **Confirm:** ``cargo update -p async-graphql-derive && cargo
-   build``. **Fix shape:** either add the three helper crates as explicit
-   workspace dependencies pinned with ``=7.0.16`` and a comment, or raise the
-   MSRV to 1.89.
 
 .. _f2:
 
@@ -110,14 +84,14 @@ these by number.
    input. Defaults are generous enough that a crawl which ends never reaches
    them.
 
-   The duplicate set (``dupefilter.rs`` or the ``seen`` table, ``surreal.rs``),
+   The duplicate set (``dupefilter.rs``),
    the per-domain slot map (``slots.rs``, one ``String`` plus a semaphore and
    mutex per host ever seen, never evicted), the robots.txt cache
    (``builtin/``) and the stats key space. None expire or cap. For a bounded
-   crawl this is fine; for the stated goal of a ``--forever`` news poller it is
+   crawl this is fine; for the stated goal of a ``run_forever`` news poller it is
    a slow leak, and the robots cache also means a site's changed ``robots.txt``
-   is never re-read. **Confirm:** run ``--forever --allow-offsite`` with an
-   idle hook that re-seeds, and watch RSS. **Fix shape:** a TTL or LRU on the
+   is never re-read. **Confirm:** run with ``run_forever`` and an idle hook
+   that re-seeds across many hosts, and watch RSS. **Fix shape:** a TTL or LRU on the
    slot map and robots cache; a time-bucketed or bloom-style seen set for the
    long-running mode.
 
@@ -161,7 +135,7 @@ these by number.
 
    Fixed: the idle hook is raced against the cancel token.
 
-   ``crawl/src/engine.rs`` awaits ``spider.idle()`` without racing the cancel
+   ``scratchy/src/engine.rs`` awaits ``spider.idle()`` without racing the cancel
    token. The README's own example (``README.md:64``) sleeps 60 s inside
    ``idle``, so Ctrl-C during that sleep waits up to a minute. **Confirm:** run
    the README spider, press Ctrl-C while idle. **Fix shape:**
@@ -178,97 +152,21 @@ these by number.
 
    .. rst-class:: note
 
-   Partly fixed: SurrealScheduler retries write conflicts, and a conflict that
-   outlasts the retries is reported as ``Error::SchedulerConflict``, which the
+   Partly fixed: a scheduler reports a write conflict that outlasts its own
+   retries as ``Error::SchedulerConflict``, which the
    engine asks again after (every call but ``next``, ``open`` and ``close``,
    ``engine::asked_again``) until conflicts alone have come for
    ``SCHEDULER_CONFLICT_LIMIT`` (a minute); other scheduler errors still end
    the crawl.
 
-   ``crawl/src/engine.rs`` and ``:194`` propagate ``next()`` and ``enqueue()``
+   ``scratchy/src/engine.rs`` and ``:194`` propagate ``next()`` and ``enqueue()``
    errors with ``?``, producing ``CloseReason::Error``. The memory scheduler is
-   infallible so this never surfaced; the SurrealDB scheduler can fail
-   transiently (a write conflict, a disk hiccup) and with ``with_db(remote)`` a
-   network blip would stop a service. **Confirm:** make a test scheduler return
+   infallible so this never surfaced; a scheduler over a store can fail
+   transiently (a write conflict, a disk hiccup, a network blip), which would
+   stop a long-running crawl. **Confirm:** make a test scheduler return
    ``Err`` once from ``next()``. **Fix shape:** treat scheduler errors like
    download errors: log, count, back off, and only stop after N consecutive
    failures.
-
-.. _f7:
-
-.. container:: finding med
-
-   .. rubric:: F7 · The embedded store has no lock and releases its directory asynchronously
-
-   :state-prog:`Resolved` :sev-med:`Medium`
-
-   .. rst-class:: note
-
-   Fixed: ``SurrealScheduler::open`` takes an operating-system advisory lock on
-   the directory, so a second process gets a clear error instead of corrupting
-   the store.
-
-   The SurrealDB queue (since deleted). SurrealKV does not lock the directory,
-   and the engine shuts down in a background task after the last handle drops.
-   Opening the same directory from a second handle while the first is still
-   releasing it reads a torn log ("Invalid revision 0"), reproduced in this
-   session and worked around in the test with a delay. Two ``gns crawl --db X``
-   processes at once are not prevented by anything. **Confirm:** run two
-   instances on one directory. **Fix shape:** take an advisory lock file in
-   ``open()``, and document that the process, not the handle, is the unit of
-   ownership.
-
-.. _f8:
-
-.. container:: finding med
-
-   .. rubric:: F8 · Popping from the SurrealDB queue sorts the whole table
-
-   :state-prog:`Resolved` :sev-med:`Medium`
-
-   .. rst-class:: note
-
-   Fixed: the pop reads the first row of the ``request_queue`` index over a
-   computed ``queue_key`` (``WHERE queue_key > '' ORDER BY queue_key ASC
-   LIMIT 1``), so it stops at one row at any depth; a test asserts the plan,
-   because the cost is invisible to a behavioural test. An earlier fix, an
-   index over ``(pending, priority, seq)``, named an index but still sorted
-   every pending row.
-
-   The SurrealDB queue (since deleted) selected ``ORDER BY priority DESC, seq ASC
-   LIMIT 1``. The ``request_order`` index is defined at ``:40``, but nothing
-   verifies the planner uses it for this ordering, and SurrealDB's index
-   support for ``ORDER BY`` is limited. With a 100k-row backlog every pop could
-   be a full sort. **Confirm:** prefix the query with ``EXPLAIN`` on a large
-   table and time ``next()`` against queue size. **Fix shape:** a single
-   computed ``score`` column with a unique index and a range query, or a
-   bucketed queue.
-
-.. _f15:
-
-.. container:: finding med
-
-   .. rubric:: F15 · The new dependency's licence conflicts with the project's stated policy
-
-   :state-prog:`Resolved` :sev-med:`Medium`
-
-   .. rst-class:: note
-
-   Settled by decision, not by code: the project, GPL-3.0-only then and
-   GPL-3.0-or-later since, grants
-   an additional permission under section 7 allowing it to be combined with
-   SurrealDB (at the top of ``LICENSE``). SurrealDB's licence already permits
-   redistribution; the conflict was only that the GPL forbids a distributor
-   attaching the one restriction it carries.
-
-   ``deny.toml``. The workspace is GPL-3.0-only and the config comments say
-   dependencies must be permissive so the combined work is distributable under
-   the GPL. ``surrealdb`` and ``surrealdb-core`` 2.6.5 are Business Source
-   License 1.1, which is neither. An explicit exception was added this session
-   to keep CI green, with a comment saying a licensing review is needed.
-   **Confirm:** ``cargo deny check licenses`` after removing the exception.
-   **Resolution:** a decision, not code: accept BUSL for the embedded feature,
-   or gate the feature off release builds.
 
 .. _f9:
 
@@ -283,20 +181,19 @@ these by number.
    Fixed: the loop re-polls the scheduler on every heartbeat, so rows another
    engine added are picked up even while this one has a slow download in
    flight. One extra ``next`` per heartbeat, which is what lets two engines
-   share a database.
+   share a queue.
 
-   ``crawl/src/engine.rs``. Once ``next()`` returns ``None``, the loop stops
+   ``scratchy/src/engine.rs``. Once ``next()`` returns ``None``, the loop stops
    polling until a local worker schedules something or all workers finish and
    idle runs. Rows added by another producer to a shared scheduler are not
-   noticed while any local download is in flight. Harmless today; matters for
-   ``with_db(remote)``. **Confirm:** two engines on one remote database with
-   slow downloads on one side.
+   noticed while any local download is in flight. Harmless with
+   ``MemoryScheduler``; matters for a queue several engines share.
 
 .. _f13:
 
 .. container:: finding low
 
-   .. rubric:: F13 · ``gns fetch`` bypasses the middleware chain
+   .. rubric:: F13 · A one-off fetch command bypasses the middleware chain
 
    :state-prog:`Resolved` :sev-low:`Low`
 
@@ -305,10 +202,9 @@ these by number.
    Documented: the ``fetch`` help text stated that the command bypasses the
    middleware chain. The command has since been removed.
 
-   ``cli/src/`` constructs ``HttpDownloader`` directly. Robots.txt and retry do
-   not apply, while ``--ignore-robots`` is still accepted for this command and
-   does nothing. Reasonable for a debugging tool; worth saying in ``--help``.
-   **Confirm:** ``gns fetch`` a path that robots.txt disallows.
+   The command constructed ``HttpDownloader`` directly. Robots.txt and retry
+   did not apply, while ``--ignore-robots`` was still accepted for it and did
+   nothing. Reasonable for a debugging tool; worth saying in ``--help``.
 
 .. _f14:
 
@@ -325,7 +221,7 @@ these by number.
    the statistics reference now both say what the counters count, and that the
    gap against ``scheduler/enqueued`` is exactly ``offsite/filtered``.
 
-   ``crawl/src/middleware/builtin/`` runs before ``:321`` on output because the
+   ``scratchy/src/middleware/builtin/`` runs before ``:321`` on output because the
    chain reverses. The smoke crawl showed ``request_depth_count/1: 49`` against
    ``scheduler/enqueued: 47`` and ``offsite/filtered: 2``. This mirrors
    Scrapy's ordering, so it is a documentation point more than a bug.
@@ -344,7 +240,7 @@ these by number.
    Fixed: errors from ``process_request`` and ``process_response`` now go
    through ``process_error``.
 
-   ``crawl/src/middleware/downloader.rs`` says the hook is called "when the
+   ``scratchy/src/middleware/downloader.rs`` says the hook is called "when the
    downloader or an earlier middleware fails"; ``engine.rs`` turns a
    request-side middleware error straight into ``DownloadError`` without
    calling it. Either the doc or the engine should change. **Confirm:** a
@@ -364,7 +260,7 @@ these by number.
    Fixed: ``CrawlContext`` moved to ``context.rs`` and ``CrawlReport`` to
    ``engine.rs``, so no module imports from ``crawler.rs``.
 
-   ``crawl/src/engine.rs`` and ``extension.rs`` import ``CrawlContext`` from
+   ``scratchy/src/engine.rs`` and ``extension.rs`` import ``CrawlContext`` from
    ``crawler.rs``, the assembly module that itself imports ``engine::run``. It
    is the one upward arrow on the map in section 2. **Fix shape:** move
    ``CrawlContext`` to its own ``context.rs``; no behaviour changes.
@@ -381,7 +277,7 @@ these by number.
 
    Fixed: bot_name is the robots.txt agent token.
 
-   ``crawl/src/settings.rs``; the only other mention is
+   ``scratchy/src/settings.rs``; the only other mention is
    ``settings.example.toml:4``. Scrapy uses ``BOT_NAME`` in the default user
    agent; here ``user_agent`` is a separate key. Either wire it into the
    default user agent or drop it.
@@ -402,7 +298,7 @@ these by number.
    order, so the "every popped request is acknowledged or returned" invariant
    now has no holes.
 
-   ``crawl/src/engine.rs``, ``process``. The worker task owns the only copy of
+   ``scratchy/src/engine.rs``, ``process``. The worker task owns the only copy of
    the popped request, so when the task panics the engine substitutes an empty
    result: the request is neither acknowledged nor re-enqueued. **Confirm:** a
    spider whose ``parse`` panics on one page; that URL is gone for the rest of
@@ -428,7 +324,7 @@ these by number.
    percent-encoded into a request for a URL that never existed, so the real
    page was unreachable and nothing said why.
 
-   ``crawl/src/response.rs``, ``text``. The charset comes only from
+   ``scratchy/src/response.rs``, ``text``. The charset comes only from
    ``Content-Type``; without one the body is decoded as UTF-8. **Confirm:**
    serve ``text/html`` with no charset and a windows-1251 body declaring
    ``<meta charset="windows-1251">``; every non-ASCII character becomes U+FFFD
@@ -450,10 +346,10 @@ these by number.
    the item, is finished. The engine cancels the crawl, so in-flight work lands
    and the pipelines still close in order.
 
-   ``crawl/src/pipeline/mod.rs``, ``ItemPipeline``. A pipeline can pass an item
+   ``scratchy/src/pipeline/mod.rs``, ``ItemPipeline``. A pipeline can pass an item
    on, drop it, or fail, but it has no way to say "stop the crawl". So when the
    output destination dies, the exporter can only refuse each remaining item
-   one at a time. ``gns crawl … | head -1`` closes the pipe after one line and
+   one at a time. A crawl piped into ``head -1`` closes the pipe after one line and
    the crawler goes on to fetch every page of the site, spending the operator's
    bandwidth and the site's, with nobody left to read a single item.
    **Confirm:** pipe a crawl into ``head -1`` and watch

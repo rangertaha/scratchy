@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="A feed URI from --output, the feeds setting or the builder is parsed into a Feed: its scheme picks the Destination and the cargo feature it needs, the format comes from ?format= or the file extension, and the builder checks every feed before it becomes an exporter">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="A feed URI from a program's flag, the feeds setting or the builder is parsed into a Feed: its scheme picks the Destination and the cargo feature it needs, the format comes from ?format= or the file extension, and the builder checks every feed before it becomes an exporter">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -48,7 +48,7 @@ svg .lbl-bg { fill: var(--bg); }
 <!-- sources -->
 <text x="20" y="26" class="p">where a feed comes from</text>
 <rect x="20" y="36" width="150" height="34" rx="4" class="box2"/>
-<text x="95" y="57" text-anchor="middle" class="k">--output</text>
+<text x="95" y="57" text-anchor="middle" class="e">a program's flag</text>
 <rect x="20" y="78" width="150" height="34" rx="4" class="box2"/>
 <text x="95" y="99" text-anchor="middle" class="k id">feeds</text>
 <rect x="20" y="120" width="150" height="34" rx="4" class="box2"/>

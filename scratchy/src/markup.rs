@@ -27,8 +27,8 @@
 //! decides on its own to parse a response calls it. **A new such place must
 //! call it too.** It parses a response once: the tree, or the refusal, is
 //! kept with the response (`read_once.rs`), and the next reader, the spider
-//! after the meta-refresh middleware, is handed it rather than parsing again. `tests/it/markup_sites.rs` reads the source and fails on a
-//! call that parses a body anywhere but inside `untrusted::parse`.
+//! after the meta-refresh middleware, is handed it rather than parsing again.
+//! Nothing parses a body anywhere but inside `untrusted::parse`.
 //!
 //! # Counting what is refused
 //!
@@ -93,7 +93,7 @@ pub(crate) fn count_parse() {
 /// crate's parser built, a page's guard measuring its depth included. A
 /// crawl parses an HTML page once, however many readers it has
 /// (`read_once.rs`). A process crawling one crawl at a time
-/// (a service's crawl worker) divides it by its pages for the parses per
+/// divides it by its pages for the parses per
 /// page; crawls sharing a process share the count.
 #[must_use]
 pub fn html_parses() -> u64 {
@@ -335,8 +335,8 @@ pub enum Unread {
 /// guarded one [`parse`] runs, because every reader must see one tree: a
 /// spider author calling [`Response::html`] selects from the tree the crate's
 /// spiders read, and the guard refuses a document by the tree the parser
-/// builds, `<noscript>` contents included. `tests/it/markup_sites.rs` fails on a
-/// call to the parser's own entry points anywhere else.
+/// builds, `<noscript>` contents included. Nothing else calls the parser's
+/// own entry points.
 pub(crate) fn parse_html(text: &str) -> Html {
     nesting::parse(text)
 }
@@ -380,7 +380,7 @@ pub(crate) fn title(doc: &Html) -> Option<String> {
 /// The base every relative reference in `doc`, the page fetched from `url`,
 /// resolves against: `url`, unless the document declares `<base href>`, in
 /// which case the declared value wins, resolved against `url` if it is
-/// itself relative. The one way the crate and the service have a page's
+/// itself relative. The one way the crate has a page's
 /// base: [`Response::base_in`] and `extract::Page::base` call it.
 ///
 /// Only the first HTML `<base>` with an `href` in tree order counts, as in
@@ -397,8 +397,7 @@ pub(crate) fn title(doc: &Html) -> Option<String> {
 /// resolved against the response URL instead, while the links beside them
 /// honoured `<base href>`: on `/dir/page` declaring `<base href="/kept/">`,
 /// its feed `kept.xml` was read as `/dir/kept.xml`, where a browser reads
-/// `/kept/kept.xml`. `tests/it/page_bases.rs` fails on a join against a
-/// page's own URL anywhere else.
+/// `/kept/kept.xml`. Nothing else joins against a page's own URL.
 ///
 /// [`Response::base_in`]: crate::response::Response::base_in
 pub(crate) fn base(doc: &Html, url: &url::Url) -> url::Url {
@@ -455,10 +454,7 @@ pub type TreeNode<'a> = <ElementRef<'a> as std::ops::Deref>::Target;
 ///
 /// So the choice of root is not the caller's. A reader of the page calls this
 /// and nothing else; a reader of one element's contents, such as a property's
-/// text or a link's, calls [`subtree_nodes`]. `tests/it/inert_templates.rs`
-/// reads the source and fails on a walk over a parsed tree anywhere else, but
-/// for the reasoned list it keeps, and holds every caller of either to one
-/// page read by all of them. The selectors a spider author runs, and
+/// text or a link's, calls [`subtree_nodes`]. The selectors a spider author runs, and
 /// `ElementExt::inner_text`, are theirs: they still find what a template
 /// holds when asked to.
 pub fn page_nodes(doc: &Html) -> impl Iterator<Item = TreeNode<'_>> {

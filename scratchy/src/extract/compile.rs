@@ -6,10 +6,9 @@
 //! problems alone, so an extractor's write is refused by the compiler a crawl
 //! uses.
 //!
-//! **This is the one file of `extract/` that compiles a pattern.**
-//! `crawl/tests/it/spider_source.rs` reads the source and fails on
-//! `Regex::new`, `css(`, `parse_json_path(` or a `JSONPath` `.query(`
-//! anywhere else in the directory.
+//! **This is the one file of `extract/` that compiles a pattern.** No other
+//! file in the directory calls `Regex::new`, `css(`, `parse_json_path(` or a
+//! `JSONPath` `.query(`.
 //!
 //! A stage that does not compile never matches, rather than failing the
 //! crawl over one bad value someone wrote; an extractor's write refuses one

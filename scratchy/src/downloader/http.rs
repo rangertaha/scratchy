@@ -30,9 +30,8 @@
 //! configured reached direct requests and silently not proxied ones: a
 //! default header, custom TLS roots, `https_only`, the redirect policy. A
 //! finished `Client` cannot be copied with a proxy added, which is why the
-//! downloader takes the configuration and not the client.
-//! `tests/it/one_client.rs` holds every request path to the program's
-//! configuration, and fails on a client built anywhere else.
+//! downloader takes the configuration and not the client. No client is
+//! built anywhere else.
 //!
 //! # Where this sits in a crawl
 //!

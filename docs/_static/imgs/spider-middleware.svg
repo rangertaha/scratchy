@@ -56,7 +56,6 @@ svg .lbl-bg { fill: var(--bg); }
 <rect x="370" y="224" width="140" height="26" rx="4" class="box"/>
 <rect x="370" y="258" width="140" height="26" rx="4" class="box" stroke-dasharray="4 3"/>
 <rect x="370" y="298" width="140" height="40" rx="5" class="box2"/><text x="440" y="316" text-anchor="middle" class="t">Spider::parse</text><text x="440" y="331" text-anchor="middle" class="p">items + requests</text>
-<!-- checked-by: default_middleware_lists_match_the_builder -->
 <text text-anchor="middle" class="t"><tspan x="440" y="106">httperror</tspan> <tspan x="440" y="140">offsite</tspan> <tspan x="440" y="174">referer</tspan> <tspan x="440" y="208">urllength</tspan> <tspan x="440" y="242">depth</tspan></text>
 <text x="440" y="276" text-anchor="middle" class="t">yours, appended</text>
 <!-- what each does to the response, and to what the spider returns -->

@@ -67,5 +67,5 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="32" y="222" class="e">allowed_domains: hosts of the start URLs ; <tspan class="k">with_allowed_domains(vec![])</tspan> allows any host</text>
 <text x="32" y="240" class="e">parse : one <tspan class="k">PageItem{url, status, title, content_type, depth, links}</tspan> + one <tspan class="k">Output::Request</tspan> per link from <tspan class="k">response.links()</tspan></text>
 <text x="32" y="258" class="e">with_follow(false): fetch only the seeds. Depth and page limits are not its concern; middleware and engine apply them.</text>
-<text x="32" y="276" class="e m">the only spider in the workspace; the CLI can run nothing else</text>
+<text x="32" y="276" class="e m">one of three ready-made spiders, with RuleSpider and MetaSpider</text>
 </svg>

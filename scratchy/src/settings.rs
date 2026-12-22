@@ -28,7 +28,7 @@
 //!
 //! `error.rs` for `Error::Config`, `crawler.rs` for how settings are
 //! attached to a crawl, and [`DEFAULT_TOML`], every key annotated at its
-//! default (`crawl/config/settings.default.toml`).
+//! default (`config/settings.default.toml`).
 
 use std::path::Path;
 use std::time::Duration;
@@ -36,9 +36,9 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 // The derive names the trait bare, so it must be in scope.
 
-/// Every setting, annotated and commented out at its default: what `gns
-/// crawl start --config` reads as a file, and what `gns service run` writes
-/// as the `[crawl]` section of a new config file. Parsed as it stands it is
+/// Every setting, annotated and commented out at its default: a starting
+/// point for a settings file, or for a section of a program's own config
+/// file. Parsed as it stands it is
 /// an empty table, so it sets nothing; uncommented, it is
 /// [`Settings::default`] (`the_defaults_file_is_every_default_commented_out`).
 pub const DEFAULT_TOML: &str = include_str!("../config/settings.default.toml");
@@ -178,7 +178,8 @@ pub struct Settings {
     /// downloader refuses an address written in the URL before sending, and
     /// a name after it resolves to one, each as a dropped request
     /// (`downloader::public`). On by default: a crawl run on one's own
-    /// machine may read it; `gns service` turns it off.
+    /// machine may read it; a crawler running for other people should turn
+    /// it off.
     pub allow_private: bool,
     /// How long a fetched `robots.txt` verdict is kept before it is fetched
     /// again; `0` means for ever. Seconds.
@@ -264,10 +265,8 @@ pub struct Settings {
     /// The default is `engine::PLUGIN_CALL_LIMIT`, longer than any wait a
     /// built-in exporter makes on its own. An exporter whose close waits on
     /// work with bounds of its own that add up to more is given those
-    /// bounds here by whoever builds the crawl: the service's sink writes
-    /// its last batches at close, each reading its articles' sentiment and
-    /// vectors from a model worker that may take `[models] request_secs`
-    /// over each, and under load on the machine that took over a minute.
+    /// bounds here by whoever builds the crawl, such as an exporter that
+    /// writes its last batches at close through a slow service.
     pub exporter_close_limit_secs: u64,
     /// Where finished items are exported, as a list of feed URIs; empty means
     /// none from the settings.
@@ -279,8 +278,8 @@ pub struct Settings {
     /// file also takes `?append=true`. A URI carrying a credential is
     /// refused, because credentials are read from the environment by name.
     /// Every entry is checked by `validate`, so a destination this build
-    /// cannot serve fails before the crawl. The command line's `--output`
-    /// replaces this list.
+    /// cannot serve fails before the crawl. A caller may replace this list,
+    /// as a command-line crawler's output flag does.
     pub feeds: Vec<String>,
 }
 
@@ -288,7 +287,7 @@ pub struct Settings {
 /// [`Settings::user_agents`]: the settings file's `user_agent_rotation`,
 /// written in lower case.
 ///
-/// The `schemars` feature derives `JsonSchema` for it, so the service can
+/// The `schemars` feature derives `JsonSchema` for it, so a program can
 /// describe a spider's own rotation as this type rather than as a copy of
 /// it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -310,7 +309,7 @@ pub enum Rotation {
 /// header that names no client at all.
 ///
 /// The one check of such a list, which `validate`, the `random_user_agent`
-/// middleware and the service's spider settings share, each turning the
+/// middleware and a program's own spider settings share, each turning the
 /// refusal into its own error.
 ///
 /// # Errors
@@ -392,7 +391,7 @@ impl Default for Settings {
             urllength_limit: 2083,
             strip_query: Vec::new(),
             httpcache_enabled: false,
-            httpcache_dir: ".gns-cache".to_owned(),
+            httpcache_dir: ".scratchy-cache".to_owned(),
             httpcache_expiration_secs: 0,
             httpcache_ignore_missing: false,
             httpcache_max_entries: 0,
@@ -493,8 +492,7 @@ impl Settings {
     /// An [`Error::Config`] whose message **begins with the key it refuses**
     /// (`feeds[N]` for a feed entry, named by its index), so a program that
     /// merges settings from several sources and validates the result once can
-    /// say which source set the value. `gns` does that, naming the flag or the
-    /// settings file.
+    /// say which source set the value, naming the flag or the settings file.
     pub fn validate(&self) -> Result<()> {
         // Both ends of every bound, because only the low end was checked and
         // the high end is where the interesting failures live: a value that
@@ -574,10 +572,9 @@ impl Settings {
         //
         // Whether this build can serve the destination is deliberately not
         // asked here. Settings are read before anything says which feeds the
-        // crawl will use, and `gns crawl start --output` replaces every entry: a
-        // `gs:` entry refused here stopped `--config cfg.toml --output
-        // items.jsonl` in a build without `gcs`, though no bucket was to be
-        // opened. The feeds a crawl does use are held to `Feed::for_crawl`,
+        // crawl will use, and a caller may replace every entry: a `gs:` entry
+        // refused here stopped a crawl writing to a local file in a build
+        // without `gcs`, though no bucket was to be opened. The feeds a crawl does use are held to `Feed::for_crawl`,
         // the one place that rule lives, when the crawl is checked or built.
         for (index, uri) in self.feeds.iter().enumerate() {
             Feed::parse(uri).map_err(|err| Self::feed_entry_error(index, err))?;
@@ -599,7 +596,7 @@ impl Settings {
     /// The token matched against `User-agent` groups in `robots.txt`:
     /// [`Settings::bot_name`] when set, otherwise the product token of
     /// [`Settings::user_agent`], everything before the first `/`, space, or
-    /// `(`, for example `crawl` for `crawl/0.1.0 (+https://…)`.
+    /// `(`, for example `scratchy` for `scratchy/0.0.1 (+https://…)`.
     ///
     /// Returns `&str` borrowed from `self`, so no allocation happens on this
     /// hot path (it runs for every request when `robotstxt_obey` is on).
@@ -715,8 +712,8 @@ mod tests {
     /// limit panicked every download while the crawl still reported success
     /// and exited zero, and a mistyped signal buffer aborted the process
     /// trying to allocate its channel. Both named neither the setting nor the
-    /// file it came from. The key comes first because `gns` reads it there to
-    /// say whether a flag or the settings file set the value.
+    /// file it came from. The key comes first because a caller reads it there
+    /// to say whether a flag or the settings file set the value.
     #[test]
     fn validate_rejects_both_ends_of_every_bound() {
         let bad = [
@@ -986,7 +983,7 @@ mod tests {
     /// the crawl that uses the feed does, when it is checked or built.
     ///
     /// Settings are read before anything says which feeds a crawl will use,
-    /// and `gns crawl start --output` replaces them all: `validate` refusing a `gs:`
+    /// and a caller may replace them all: `validate` refusing a `gs:`
     /// entry in a build without `gcs` stopped a crawl that would never have
     /// opened the bucket.
     #[cfg(not(feature = "gcs"))]
@@ -1002,7 +999,7 @@ mod tests {
         if let Err(err) = settings.validate() {
             panic!(
                 "validate must not refuse a feed for a feature the crawl may never need, since \
-                 `--output` replaces the feeds: {err}"
+                 a caller may replace the feeds: {err}"
             );
         }
     }

@@ -22,10 +22,7 @@ a Google Cloud Storage bucket). ``FeedExporter`` pairs one of each, so a new
 format works over every sink and a new sink works with every format. That split is why adding CSV and XML cost
 a serialiser apiece rather than another copy of the file handling.
 
-Everything here is the library's and needs nothing beyond it. Where this page
-runs ``gns crawl start``, it is gns, one user of the library: its ``--output``
-is one feed string and its ``--db`` a ``SqliteScheduler``, so what it shows
-holds for any program that builds its crawl the same way.
+Everything here is the library's and needs nothing beyond it.
 
 .. code:: rust
 
@@ -46,7 +43,7 @@ Destinations as URIs
 --------------------
 
 .. figure:: ../_static/imgs/feed-exports-uris.svg
-   :alt: A feed URI from --output, the feeds setting or the builder is parsed into a Feed: its scheme picks the Destination and the cargo feature it needs, the format comes from ?format= or the file extension, and the builder checks every feed before it becomes an exporter
+   :alt: A feed URI from the feeds setting or the builder is parsed into a Feed: its scheme picks the Destination and the cargo feature it needs, the format comes from ?format= or the file extension, and the builder checks every feed before it becomes an exporter
    :figclass: dgm
    :target: ../_static/imgs/feed-exports-uris.svg
 
@@ -57,7 +54,7 @@ Destinations as URIs
 
 Every destination can be named by one string, which is what lets a settings
 file configure exports. The ``feeds`` setting is a list of them, the shape of
-Scrapy's ``FEEDS``, and gns's ``gns crawl start --output`` takes one:
+Scrapy's ``FEEDS``:
 
 .. code:: toml
 
@@ -118,11 +115,9 @@ silently or only once a site has been crawled:
   token, whitespace or a wildcard are refused;
 * a scheme whose cargo feature the build lacks is refused, naming the feature,
   by ``CrawlerBuilder::check`` and when the crawl is built, for every feed the
-  crawl uses, whichever route it came by: ``--output``, ``feeds`` or
-  ``CrawlerBuilder::feed``. So ``gns crawl start --db`` refuses it before the
-  database directory is created. It is never dropped from the crawl. A
-  ``feeds`` entry the crawl does not use, because ``--output`` replaced it, is
-  not asked about: ``Settings::validate`` (and so reading a settings file) only
+  crawl uses, whichever route it came by: ``feeds`` or
+  ``CrawlerBuilder::feed``. It is never dropped from the crawl.
+  ``Settings::validate`` (and so reading a settings file) only
   requires an entry to parse. A program that wants to ask before it builds a
   crawl calls ``CrawlerBuilder::check``.
 
@@ -229,9 +224,8 @@ A bucket is not a disk, and each difference is a decision:
   multipart upload. Give the bucket a lifecycle rule that aborts incomplete
   multipart uploads after a day.
 * **There is no append.** ``?append=true`` on a ``gs:`` URI is refused, and so
-  is a ``gs:`` feed on any crawl that can resume — ``gns crawl start --db`` with the
-  bucket in ``--output`` or in ``feeds``, or a program that gives the builder
-  a persistent scheduler — because a resumed crawl would replace the object
+  is a ``gs:`` feed on any crawl that can resume, one whose builder was given
+  a persistent scheduler, because a resumed crawl would replace the object
   the earlier run uploaded. Give each run its own object name.
 
 NATS
@@ -315,24 +309,24 @@ and never finishes cleanly when an item may be missing.
   "<subject>"'``, drops the message, keeps the connection and still echoes the
   confirmation behind it. Before this was accounted for, an account allowed
   ``_INBOX.>`` but not the feed subject had every item counted as written:
-  ``gns crawl start`` exited 0 with three items scraped and a subscriber received
+  the crawl exited 0 with three items scraped and a subscriber received
   none. Now any error from the server, other than a refused confirmation,
   between an item's publish and its echo means the item is not confirmed: the
   export answers ``ExportFlow::Stop``, the crawl stops, and close fails
   counting the items published, confirmed and refused, with the server's first
   error. To see every such error in order with the echoes, the client runs on
-  a single-threaded runtime of its own, on a thread named ``gns-nats``, and at
+  a single-threaded runtime of its own, on a thread named ``scratchy-nats``, and at
   most 64 items are published and waiting for their confirmation at once; the
   module documentation of ``export/nats.rs`` has the reasons.
 * **A reconnect loses only what was not yet confirmed.** An item the server
   confirmed was read on the connection it went out on, so a reconnect after
   it changes nothing: exports carry on over the new connection and close
-  succeeds. A server restarted between items does not end a ``gns crawl start
-  --forever`` feed.
+  succeeds. A server restarted between items does not end the feed of a crawl
+  that runs for ever.
 * **An item in flight when the connection is lost stops the crawl.** It
   answers ``ExportFlow::Stop``, and so does every export that starts after
   it. That is counted as ``exporter/stopped``, and the engine leaves those
-  pages claimed, so ``gns crawl start --db`` run again fetches them. Some of those
+  pages claimed, so a resumed crawl over a persistent queue fetches them. Some of those
   items did reach the server on the new connection, so the resumed crawl may
   publish them a second time. A duplicate is visible; a gap is not.
 * **Close then fails, and the process exits non-zero.** The error says how
@@ -361,9 +355,7 @@ Both backends are optional, because each is a client a local crawl has no use
 for: ``gcs`` adds ``object_store`` with its Google Cloud Storage backend, and
 ``nats`` adds ``async-nats``. They reuse the TLS stack and the ``aws-lc-rs``
 cryptography the HTTP client already builds, so neither needs a new C
-toolchain. gns, one user of the library, forwards both from its ``gns``
-crate (``cargo build -p gns --features gcs,nats``), and its release binaries
-are built with them.
+toolchain.
 
 What the stage guarantees
 -------------------------
@@ -386,10 +378,10 @@ What the stage guarantees
 * **A destination that is gone can end the crawl.** An exporter returns
   ``ExportFlow::Stop``, the engine counts ``exporter/stopped`` and cancels, so
   in-flight work lands and everything closes in order. This is what stops
-  ``gns crawl start … | head -1`` from downloading the whole site with nobody left
+  a crawl piped into ``head -1`` from downloading the whole site with nobody left
   to read it, and it is the same mechanism as ``PipelineFlow::Stop``. The
   item is not counted as scraped, even if another exporter wrote it, and the page it came from is left claimed
-  in a persistent queue (``--db``) rather than acknowledged, so a crawl
+  in a persistent queue rather than acknowledged, so a crawl
   resumed once the destination is back fetches that page again instead of
   finishing without its items.
 * **An item no exporter accepted is not scraped.** If every exporter failed
@@ -404,23 +396,23 @@ What the stage guarantees
   everything an exporter accepted reached its destination is decided when it
   closes, and a close that cannot confirm it fails the crawl.
 * **A persistent crawl forgets a page only once its items are durable.** With
-  a persistent queue (``--db``), acknowledging a page deletes its row, the
-  only record that the page still owes output. So before it acknowledges a
+  a persistent queue, acknowledging a page forgets it, and nothing else
+  records that the page still owes output. So before it acknowledges a
   page whose items an exporter accepted, the engine calls ``Exporter::flush``
   on every exporter. A file or a stream hands what it has buffered to the
   operating system; the NATS exporter has the server's confirmation already;
   a bucket, which publishes only at close, answers ``Durability::AtClose``.
   The page is acknowledged at once when every exporter has its items durable.
   When one answers ``Durability::Pending``, its items are in a batch it has
-  still to write, as the service's store gathers what many pages gave into
-  one transaction: the page is settled at once, its place going to the next
+  still to write, as a store that gathers what many pages gave into one
+  transaction does: the page is settled at once, its place going to the next
   page, and acknowledged when the batch lands, together with the batch's
   other pages in one ``Scheduler::ack_many``; a batch that fails holds its
   pages as ``AtClose`` does.
   When one answers ``AtClose``, or its flush fails, the page is acknowledged
   only after every exporter has closed successfully, and is left for a
   resumed crawl to fetch again otherwise, a flush that failed at close on a
-  full disk among them. A crawl that runs for ever (``--forever``) never
+  full disk among them. A crawl that runs for ever (``run_forever``) never
   reaches that close on its own, so it keeps no page for it: the first such
   page stops the crawl with an error, and the close decides at once. A
   crawl whose queue does not persist flushes nothing
@@ -456,9 +448,8 @@ What the stage guarantees
   outlasts it is aborted and is a failed close, and the next exporter is
   still closed. Sixty seconds is longer than any wait the built-in exporters
   make on their own, so it only catches an exporter with no timeout; a
-  crawl whose exporter waits on longer bounds of its own is given their sum
-  (the service gives its sink two writes of two model requests each,
-  ``[models] request_secs``, and the store's call). Each ``flush`` round gets the same, and one that outlasts it
+  crawl whose exporter waits on longer bounds of its own is given their sum.
+  Each ``flush`` round gets the same, and one that outlasts it
   holds the page until close, as a failed flush does. ``open`` has no limit
   and ends at a cancel; that crawl never started, so every exporter is
   abandoned. ``export`` has no limit while the crawl runs; once the crawl
@@ -500,23 +491,23 @@ ran and produced nothing, which leaves an empty file rather than the previous
 run's contents. A crawl that never started leaves the file exactly as it was;
 emptying it at open used to destroy the previous run's output when a later
 exporter then failed to open. ``FeedExporter::append`` keeps what is there.
-Pair append with ``--db`` and a persistent scheduler: a resumed crawl that
+Pair append with a persistent scheduler: a resumed crawl that
 truncated would destroy exactly the work the persistent queue exists to save.
 
 A path that is not a regular file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``/dev/stdout``, ``/dev/null``, a FIFO made with ``mkfifo`` and a terminal are
-paths, so ``--output`` and ``FileStorage`` accept them, but they are streams:
+paths, so a ``file`` feed and ``FileStorage`` accept them, but they are streams:
 they cannot be emptied, have no start to read and no end to seek to. Such a
 destination is written as a stream in both modes. Nothing is emptied, nothing
 is read, and there is no existing document, so CSV writes its header and XML
-its prologue, as on standard output. ``gns crawl start URL --output /dev/stdout | jq``
-and ``--output /dev/null`` work with or without ``--db``; both used to fail,
-without ``--db`` on the first item and with it at open.
+its prologue, as on standard output. A feed to ``/dev/stdout`` piped into
+``jq``, and one to ``/dev/null``, work whether the crawl can resume or not;
+both used to fail, a fresh crawl on the first item and a resuming one at open.
 
 Such a destination is also flushed after every item, as ``stdout:`` is, so a
-``jq`` reading ``--output /dev/stdout`` or a FIFO sees each item as it is
+``jq`` reading ``/dev/stdout`` or a FIFO sees each item as it is
 scraped. Only the opened handle can tell ``/dev/stdout`` from a file, so the
 storage reports it when it opens (``Opened::stream``). The exporter used to
 decide when it was built, before anything was open, so a path naming a stream
@@ -563,17 +554,16 @@ The formats
 
 **JSON lines** (``.jsonl``) is one compact JSON object per line. It streams,
 so a reader can act on line one before the crawl ends; a crash loses only the
-tail; and a resumed run can append to it. It is what ``gns crawl start`` writes,
-and what its command-line contract promises on standard output.
+tail; and a resumed run can append to it.
 
 **An item's keys are written in the order the item holds them**, in every
 format and every build: a struct's fields in the order they are declared,
 ``Item::insert`` in the order of insertion, and a value parsed from JSON as it
-was written. ``crawl`` enables ``serde_json``'s ``preserve_order`` feature
+was written. scratchy enables ``serde_json``'s ``preserve_order`` feature
 itself for this. Before it did, only a build that also compiled a database
-dependency got it, through that crate's own dependencies, so the released
-``gns`` binary kept the order while a program using the library without it had
-its keys sorted, and its inferred CSV header with them.
+dependency got it, through that crate's own dependencies, so a program using
+the library without one had its keys sorted, and its inferred CSV header with
+them.
 
 **XML** wraps the items in one root element, each item an element and each
 field an element inside it; an object nests elements, and a list is its
@@ -597,20 +587,6 @@ than committed incomplete.
 **CSV** needs a header, and that is the one place a format and a storage are
 not independent.
 
-With gns: the command line
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-``gns crawl start --output`` takes a bare path or a URI. A value is a URI only when
-it is exactly ``stdout:`` or begins with ``file://``, ``gs://`` or ``nats://``,
-in any letter case, and it may then choose any format and destination. Every
-other value is a path and means exactly what it always has — a local file of
-JSON lines, whatever its extension — so scripts are unaffected. That includes
-``out/a://b.jsonl``, ``stdout:items.jsonl``, ``-`` and
-``s3://bucket/items.jsonl``. Standard output in another format is a ``feeds``
-entry such as ``stdout:?format=csv``: the same text given to ``--output``
-names a file, as it always did. ``--output`` replaces the ``feeds`` setting;
-with neither, items go to standard output as JSON lines.
-
 Resuming
 ~~~~~~~~
 
@@ -621,22 +597,18 @@ cannot be added to, so an XML feed to a regular file is refused too, while
 XML on standard output, or to a path that names a stream such as
 ``/dev/null``, has nothing to add to and is accepted. JSON lines and CSV are
 accepted everywhere a file is. ``CrawlerBuilder`` decides this for every feed, whether it came from
-``--output``, from ``feeds`` or from code, so no route can miss it; with
-``gns crawl start --db``, a file in ``feeds`` is appended to exactly as ``--output``
-is.
+``feeds`` or from code, so no route can miss it.
 
 A crawl can resume when its scheduler is persistent: its queue and seen set
-outlive the process, which is what ``--db`` gives it. The builder asks the
-scheduler, through ``Scheduler::persistent``, rather than guessing from the
-fact that one was supplied. ``SqliteScheduler`` answers yes for a directory
-or a handle given to ``with_db``, and no for ``SqliteScheduler::memory``; a
-program that passes an in-memory scheduler explicitly has its files emptied at
+outlive the process. The builder asks the scheduler, through
+``Scheduler::persistent``, rather than guessing from the fact that one was
+supplied. ``MemoryScheduler`` answers no; a program that passes an in-memory scheduler explicitly has its files emptied at
 open, like any fresh crawl, and may export to a bucket.
 
 ``CrawlerBuilder::check`` makes the same decision without building, for a
 program that wants to refuse before it opens a database. Such a program has
-not made its scheduler yet, so it passes the answer the scheduler will give;
-``gns crawl start`` passes whether ``--db`` was given. A scheduler already supplied
+not made its scheduler yet, so it passes the answer the scheduler will give.
+A scheduler already supplied
 is asked too, so ``check`` never passes a feed ``build`` would refuse. The
 decision covers the cargo feature a destination needs as well as appending,
 for every feed from every route, and is made in one place that both ``check``
@@ -649,7 +621,7 @@ Every feed is its own exporter over its own handle. Two feeds on one file
 each empty it and write it from its start, so one feed's items overwrite the
 other's; two on one object are two uploads, the later replacing the earlier;
 two ``stdout:`` feeds interleave their documents in one stream. So a crawl is
-refused, by ``CrawlerBuilder::check`` and ``build``, when two of its feeds, from ``feeds``, ``--output`` or code, write to one
+refused, by ``CrawlerBuilder::check`` and ``build``, when two of its feeds, from ``feeds`` or code, write to one
 destination. The refusal names both by position, ``feeds[1] writes to the
 same file as feeds[0]``, or by their index among the feeds added with
 ``CrawlerBuilder::feed``, and quotes neither.
@@ -717,7 +689,7 @@ field. If neither loss is acceptable, use JSON lines: it has no fixed schema.
 Appending CSV
 ~~~~~~~~~~~~~
 
-When ``FeedExporter::append`` (or ``--db`` with a ``.csv`` output) adds to a
+When ``FeedExporter::append`` (or a crawl that resumes, with a ``.csv`` feed) adds to a
 file that already has a header, **the file's header wins**: every row already
 in the file was written under it.
 
@@ -740,8 +712,7 @@ column name holding a comma or a line break is read correctly. Then:
 **No refusal quotes the file.** A refusal says where the problem is (a column
 position, how many columns each side has) and never what the file holds. The
 file may not be a CSV at all, and its first line may be a secret pasted into
-the wrong file; three refusals used to quote it, into the error ``gns crawl start``
-prints and the log. A test reads every file of the exporter for a message
+the wrong file; three refusals used to quote it, into the error and the log. A test reads every file of the exporter for a message
 that interpolates anything not listed as safe to show.
 
 The edge cases:
@@ -826,7 +797,7 @@ What ``LinkSpider`` writes
 .. _d-pageitem:
 
 What ``LinkSpider`` writes, one JSON object per line, from
-``spiders/link.rs``; gns's ``gns crawl start`` runs it. A custom spider writes whatever its own item type
+``spiders/link.rs``. A custom spider writes whatever its own item type
 serialises to.
 
 .. list-table::

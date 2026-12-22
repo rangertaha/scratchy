@@ -159,8 +159,8 @@ pub struct Opened {
     /// and a FIFO are paths as much as `items.jsonl` is, and only the opened
     /// handle can tell them apart. This used to be `Storage::flush_per_item`,
     /// a question put to the storage when the exporter was built, before
-    /// anything was open. A file storage could only answer no, so `gns crawl start
-    /// --output /dev/stdout | jq` got its items in eight-kilobyte blocks, or
+    /// anything was open. A file storage could only answer no, so a crawl
+    /// writing to `/dev/stdout` piped into `jq` got its items in eight-kilobyte blocks, or
     /// all at the end, while `stdout:` got one per item. Reported here, the
     /// answer cannot be asked for before the destination exists.
     pub stream: bool,
@@ -327,10 +327,10 @@ pub trait Storage: Send + Sync {
 
 /// The process's standard output.
 ///
-/// The default destination for `gns crawl start`, so that the command composes:
-/// items on standard output, logs and the report on standard error.
+/// The usual default destination for a command-line crawler, so that it
+/// composes: items on standard output, logs and the report on standard error.
 ///
-/// A write that fails because the reader went away (`gns crawl start | head`)
+/// A write that fails because the reader went away (output piped into `head`)
 /// is remembered for the process, and [`StdoutStorage::closed`] reports it,
 /// so a command line can end the way a Unix tool killed by a closed pipe
 /// does (141) rather than as a failed crawl. The feed itself still fails as
@@ -414,7 +414,7 @@ impl Storage for StdoutStorage {
 
 /// A file on the local disk.
 ///
-/// The two constructors are the whole of the difference that `gns crawl start --db`
+/// The two constructors are the whole of the difference a resumed crawl
 /// depends on: a resumed crawl must keep the items the interrupted run
 /// already wrote, so it appends, while an ordinary run starts a fresh file.
 ///
@@ -425,8 +425,8 @@ impl Storage for StdoutStorage {
 /// streams. A stream cannot be emptied (`set_len` fails with `EINVAL`), and
 /// has no start to read and no end to seek to (seeking fails with `ESPIPE`,
 /// and reading a pipe's head waits for data that may never come). Both
-/// constructors used to try, so `gns crawl start --output /dev/stdout | jq` failed
-/// on its first item, and with `--db` failed to open.
+/// constructors used to try, so a crawl writing to `/dev/stdout` piped into
+/// `jq` failed on its first item, and a resumed one failed to open.
 ///
 /// Such a destination is written as a stream whichever constructor made the
 /// storage: nothing is emptied, nothing is read, [`Opened::existing`] is
@@ -739,7 +739,7 @@ mod tests {
 
     /// Proves `truncate` empties the file and `append` does not.
     ///
-    /// This is the behaviour `gns crawl start --db … --output FILE` rests on: a
+    /// This is the behaviour a resumed crawl writing to a file rests on: a
     /// resumed crawl that truncated would destroy the items the interrupted
     /// run wrote, which is the one thing the persistent queue exists to
     /// prevent.
@@ -930,10 +930,9 @@ mod tests {
     /// a stream in both modes: nothing emptied, nothing read, no existing
     /// document reported, and every byte delivered.
     ///
-    /// `--output /dev/stdout` and `--output /dev/null` are paths. Emptying
-    /// them failed with `EINVAL` on the first write, so a crawl without
-    /// `--db` lost its items and exited non-zero. With `--db`, opening them to
-    /// append read the head of a pipe, which waits for ever, and once the end
+    /// `/dev/stdout` and `/dev/null` are paths. Emptying them failed with
+    /// `EINVAL` on the first write, so a fresh crawl lost its items and exited
+    /// non-zero. In a resumed crawl, opening them to append read the head of a pipe, which waits for ever, and once the end
     /// was found by seeking, failed with `ESPIPE`.
     #[cfg(unix)]
     #[tokio::test]
@@ -979,8 +978,8 @@ mod tests {
     /// Proves a FIFO being appended to is opened for writing only, so a
     /// write after its reader has gone fails instead of being taken in.
     ///
-    /// A handle opened for reading as well is itself a reader. `gns crawl start
-    /// --db … --output FIFO` read by `head -1` would then never see the
+    /// A handle opened for reading as well is itself a reader. A resumed
+    /// crawl appending to a FIFO read by `head -1` would then never see the
     /// reader leave: writes fill the pipe's buffer, then wait for ever. What
     /// is written here, a byte at a time, stays far below that buffer, so
     /// such a handle takes it all and the test fails rather than hangs.
@@ -1039,12 +1038,12 @@ mod tests {
 
     /// Proves standard output and a device named by a path are reported as
     /// streams, and a regular file as not one in either mode. Get this
-    /// backwards and either `gns crawl start | jq` stalls until the crawl ends, or
+    /// backwards and either a crawl piped into `jq` stalls until it ends, or
     /// every item costs a system call.
     ///
     /// Asked of what `open` returns, because only an opened path can say
     /// which it is. It used to be asked of the storage before opening, where a
-    /// file storage could only say no, so `--output /dev/stdout` was buffered
+    /// file storage could only say no, so a feed to `/dev/stdout` was buffered
     /// like a file. What reaches a reader is proved in `feed.rs`.
     #[tokio::test]
     async fn only_a_stream_is_flushed_per_item() -> Result<()> {

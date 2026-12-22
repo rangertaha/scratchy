@@ -16,17 +16,17 @@
 //! request.
 //!
 //! Nothing here outlives the process, so a release that changes how
-//! fingerprints are computed costs this filter nothing. The persistent
-//! duplicate set in `sqlite/` is the one that has to cope with that.
+//! fingerprints are computed costs this filter nothing. A persistent
+//! duplicate set is the one that has to cope with that.
 //!
 //! # Where this sits in a crawl
 //!
 //! Only schedulers call this trait, from inside `enqueue`. The
 //! `MemoryScheduler` in `memory.rs` holds a `MemoryDupeFilter` (or any other
-//! implementation) behind an `Arc<dyn DupeFilter>`. The `SqliteScheduler`
-//! in `sqlite/` does not use this trait at all: its duplicate set lives in
-//! a database table so that it survives restarts, and the check runs inside
-//! the same transaction as the insert. Both apply one rule, [`Sighting::of`].
+//! implementation) behind an `Arc<dyn DupeFilter>`. A persistent scheduler
+//! may keep its duplicate set in its own store instead, so that it survives
+//! restarts, and check it in the same transaction as the insert. Either way
+//! the rule is [`Sighting::of`].
 //!
 //! Read `memory.rs` next to see the filter being consulted.
 
@@ -68,9 +68,8 @@ impl Sighting {
     /// The verdict for a request at `depth` against a record holding
     /// `recorded`, or no record at all.
     ///
-    /// The one rule both duplicate sets apply: [`MemoryDupeFilter`] here,
-    /// and the `queue_seen` table's conditional update in `sqlite/`,
-    /// whose depth comparison is this one.
+    /// The one rule every duplicate set applies: [`MemoryDupeFilter`] here,
+    /// and a persistent scheduler's own store.
     #[must_use]
     pub fn of(recorded: Option<u32>, depth: u32) -> Self {
         match recorded {

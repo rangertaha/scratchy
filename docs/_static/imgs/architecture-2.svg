@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="One crawling process, the gns CLI or a program of your own over the crawl library, with its actors and external systems; SQLite is opt-in">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="One crawling process, a program of your own over scratchy, with its actors and external systems; a store is only there when the program adds one">
 <style>
 svg {
 --bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
@@ -58,11 +58,11 @@ svg .lbl-bg { fill: var(--bg); }
 <rect x="300" y="60" width="280" height="270" rx="10" class="acc"/>
 <text x="440" y="92" text-anchor="middle" class="t" style="font-size:16px">one crawling process</text>
 <rect x="330" y="112" width="220" height="56" rx="6" class="box2"/>
-<text x="440" y="134" text-anchor="middle" class="t">gns CLI, or your binary</text>
-<text x="440" y="152" text-anchor="middle" class="p">cli/src/</text>
+<text x="440" y="134" text-anchor="middle" class="t">your binary</text>
+<text x="440" y="152" text-anchor="middle" class="p">src/main.rs</text>
 <rect x="330" y="196" width="220" height="110" rx="6" class="box2"/>
-<text x="440" y="220" text-anchor="middle" class="t">crawl library</text>
-<text x="440" y="238" text-anchor="middle" class="p">crawl/src/lib.rs</text>
+<text x="440" y="220" text-anchor="middle" class="t">scratchy</text>
+<text x="440" y="238" text-anchor="middle" class="p">scratchy/src/lib.rs</text>
 <text x="440" y="262" text-anchor="middle" class="e">engine · scheduler · downloader</text>
 <text x="440" y="280" text-anchor="middle" class="e">middleware · pipelines · signals</text>
 <line x1="440" y1="168" x2="440" y2="196" class="ln" marker-end="url(#a-ctx)"/>
@@ -74,8 +74,8 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="780" y="133" text-anchor="middle" class="t">robots.txt</text>
 <text x="780" y="151" text-anchor="middle" class="p">one fetch per origin</text>
 <rect x="700" y="190" width="160" height="56" rx="6" class="ext" stroke-dasharray="6 4"/>
-<text x="780" y="213" text-anchor="middle" class="t">SQLite (opt-in)</text>
-<text x="780" y="231" text-anchor="middle" class="p">sqlite feature</text>
+<text x="780" y="213" text-anchor="middle" class="t">your store (optional)</text>
+<text x="780" y="231" text-anchor="middle" class="p">a Scheduler you write</text>
 <rect x="700" y="270" width="160" height="56" rx="6" class="ext"/>
 <text x="780" y="293" text-anchor="middle" class="t">Filesystem</text>
 <text x="780" y="311" text-anchor="middle" class="p">settings.toml · items.jsonl</text>
@@ -83,7 +83,7 @@ svg .lbl-bg { fill: var(--bg); }
 <text x="780" y="375" text-anchor="middle" class="t">stdout · stderr</text>
 <!-- edges -->
 <line x1="170" y1="100" x2="330" y2="130" class="ln" marker-end="url(#a-ctx)"/>
-<text x="240" y="100" text-anchor="middle" class="e">crawl / fetch / settings</text>
+<text x="240" y="100" text-anchor="middle" class="e">run · Ctrl-C</text>
 <line x1="170" y1="280" x2="330" y2="262" class="ln" marker-end="url(#a-ctx)"/>
 <text x="245" y="286" text-anchor="middle" class="e">Crawler::builder(spider)</text>
 <line x1="580" y1="230" x2="700" y2="58" class="ln" marker-end="url(#a-ctx)"/>

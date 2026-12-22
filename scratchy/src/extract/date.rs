@@ -1,7 +1,6 @@
 //! The one reader of dates: what the `date` transform and a `date` prop's
-//! type read a value with, and what the service's training and checks
-//! compare a value a person stated with (`model::text::value`), so a date
-//! training accepts is one the crawl reads, to the same instant.
+//! type read a value with. A program comparing a value a person stated
+//! with what the crawl reads calls it too, so both agree to the instant.
 //!
 //! Given a `format` (`jiff`'s `strftime` syntax), a value must be in it:
 //! with an offset in the format, the instant it names; without one, a time

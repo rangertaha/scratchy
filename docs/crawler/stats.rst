@@ -25,7 +25,7 @@ snapshotted into the final report.
 
 .. rst-class:: spec
 
-:Where it lives: ``crawl/src/stats.rs``. Shared as ``Arc<Stats>`` in
+:Where it lives: ``scratchy/src/stats.rs``. Shared as ``Arc<Stats>`` in
    ``CrawlContext``, readable during a run through ``Crawler::stats()``.
 :Invariants: ``add`` on a non-integer key overwrites it with the delta; ``max``
    likewise. Keys are free strings; nothing checks spelling.
@@ -212,8 +212,7 @@ exactly: ``downloader/response_status_count/*`` to
 ``httperror/response_ignored_status_count/*`` to
 ``httperror/response_ignored_count``. ``request_depth_count/*`` is the one
 breakdown with no counter of its whole. Each family's ``Sum`` in ``MAPPING``
-declares this, and ``every_breakdown_adds_up_to_its_total`` runs a crawl that
-reaches each family and fails if one does not add up.
+declares this.
 ``robotstxt/response_status_count/<n>`` counts every ``robots.txt`` fetch that
 ended in a response, 200 included, by the status of the response it ended in,
 its redirects followed; it once left out the successes. A fetch that timed out
@@ -246,7 +245,7 @@ settled, and a page's time includes waiting for an exporter's write that
 another page's flush began. ``engine/settle_seconds_p50``, ``_p95`` and ``_p99``
 are the percentiles of the time one settle took, from a histogram kept at two
 significant figures, written on each heartbeat and as the loop ends; the
-Prometheus endpoint shows them as ``gns_engine_settle_seconds`` with a
+Prometheus endpoint shows them as ``scratchy_engine_settle_seconds`` with a
 ``quantile`` label. ``make bench`` reports them (see ``CONTRIBUTING.rst``).
 
 .. rst-class:: note
@@ -260,9 +259,9 @@ callback was renamed between runs of a persistent crawl. Each of those is left
 queued rather than acknowledged, so restoring the callback and resuming fetches
 it; until then it is fetched and counted again on every open, without counting
 against ``close_spider_page_count``. ``engine/requests_quarantined`` counts the
-unhandled requests the scheduler gave up on in this run: ``SqliteScheduler``
-quarantines a row on the third run that cannot handle it, and no later run is
-handed it (:doc:`Jobs <jobs>` shows how to list and clear them). It is also
+unhandled requests the scheduler gave up on in this run: a persistent
+scheduler of a program's own may quarantine a request after a few runs that
+cannot handle it, so no later run is handed it (:doc:`jobs`). It is also
 counted in ``engine/requests_unhandled``. Either of the first two counters
 above zero closes the crawl with an error rather than ``finished``.
 ``engine/scheduler_conflicts`` counts the times the scheduler answered a
@@ -273,9 +272,8 @@ in a row (``engine::SCHEDULER_CONFLICT_LIMIT``) with no other answer between
 them gives up: on ``next`` that closes the crawl with an error. ``scheduler/acks_not_held`` counts pages the engine acknowledged that
 the scheduler no longer held: the claim on the page's row had lapsed and
 another holder was handed the same request, so the page was fetched, and its
-items exported, more than once. ``SqliteScheduler`` answers so and logs the
-row; ``MemoryScheduler``, and a scheduler of your own that implements only
-``ack``, never count it.
+items exported, more than once. ``MemoryScheduler``, and a scheduler of your
+own that implements only ``ack``, never count it.
 
 .. rst-class:: note
 
@@ -402,7 +400,7 @@ system to poll:
 
 The feature is off by default because it opens a listening socket, which a
 batch crawl has no use for. Enable it with
-``crawl = { git = "https://github.com/Rangertaha/gns", features = ["prometheus"] }``.
+``crawl = { git = "https://github.com/rangertaha/scratchy", features = ["prometheus"] }``.
 
 The listen address is a constructor argument rather than a setting. Every key
 in :doc:`settings` changes what a default crawl does; a ``metrics_address``
@@ -428,18 +426,18 @@ they are one metric at two values of one dimension. Which part of a key names
 a metric and which part is a dimension cannot be worked out from the string —
 ``downloader/response_count`` and ``httpcache/hit`` are structurally identical
 and mean different things — so the whole mapping is a table, ``MAPPING`` in
-``crawl/src/metrics.rs``, with one row per key. Four shapes cover every key:
+``scratchy/src/metrics.rs``, with one row per key. Four shapes cover every key:
 
 =================== ===================================================================== =============================================================
 Shape               Example key                                                           Becomes
 =================== ===================================================================== =============================================================
-``Bare``            ``item_scraped_count``                                                ``gns_items_scraped_total``
-``Suffix(l, sum)``  ``downloader/response_status_count/404``                               ``gns_downloader_response_status_total{status="404"}``
-``Member(l, v)``    ``httpcache/hit``                                                     ``gns_httpcache_events_total{event="hit"}``
-``Label(label)``    ``finish_reason`` (a *text* value)                                    ``gns_crawl_finish_reason_info{reason="finished"} 1``
+``Bare``            ``item_scraped_count``                                                ``scratchy_items_scraped_total``
+``Suffix(l, sum)``  ``downloader/response_status_count/404``                               ``scratchy_downloader_response_status_total{status="404"}``
+``Member(l, v)``    ``httpcache/hit``                                                     ``scratchy_httpcache_events_total{event="hit"}``
+``Label(label)``    ``finish_reason`` (a *text* value)                                    ``scratchy_crawl_finish_reason_info{reason="finished"} 1``
 =================== ===================================================================== =============================================================
 
-Every name starts with ``gns_``, the library's ``metrics::NAMESPACE``,
+Every name starts with ``scratchy_``, the library's ``metrics::NAMESPACE``,
 whichever program runs the crawl.
 
 A ``Suffix`` row also declares its ``Sum``: the bare counter its members add
@@ -452,28 +450,19 @@ Values that are not numbers are handled rather than dropped. ``finish_reason``
 is text and becomes the conventional Prometheus "info" series: a sample fixed
 at ``1`` whose content is its label, which keeps it visible and joinable onto
 other series. ``start_time`` and ``finish_time`` are text holding Unix seconds
-and are parsed back into ``gns_crawl_start_time_seconds`` and
-``gns_crawl_finish_time_seconds`` gauges.
+and are parsed back into ``scratchy_crawl_start_time_seconds`` and
+``scratchy_crawl_finish_time_seconds`` gauges.
 
 Anything left over — a key with no row, or a row promising a number over a
-value that is not one — is counted in ``gns_stats_unexported_keys`` and named,
-up to twenty of them, in ``gns_stats_unexported_key_info``. Alert on that gauge
+value that is not one — is counted in ``scratchy_stats_unexported_keys`` and named,
+up to twenty of them, in ``scratchy_stats_unexported_key_info``. Alert on that gauge
 being above zero: it is how the table says it has fallen behind the crawl,
-instead of a metric quietly never appearing. Tests hold the line as well.
+instead of a metric quietly never appearing.
 ``the_table_is_internally_consistent`` checks the table against itself.
-``every_statistic_a_crawl_produces_reaches_the_exporter`` runs a real crawl and
-fails if that gauge is not zero, which covers the keys a healthy crawl writes.
-``every_statistic_key_the_source_writes_is_documented`` and
-``every_statistic_key_the_source_writes_has_a_prometheus_mapping`` start from
-the code instead: they read every call that writes a statistic under
-``crawl/src`` and fail if its key is missing from the table above or from
-``MAPPING``. That catches the keys only a failing crawl writes, such as
-``extension/panics``, which went unlisted in both places because nothing that
-started from the documentation or from a healthy crawl could see it.
 
 **Adding a counter means adding a row.** A new key written in ``context.rs`` or
 a middleware needs an entry in the table above this section *and* a row in
-``MAPPING``; the tests named above fail otherwise.
+``MAPPING``, or the key is counted as unexported.
 
 How long the endpoint answers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -484,7 +473,7 @@ Stopping any earlier would hide the part of the run most worth watching. After
 Ctrl-C, or after a pipeline or exporter asks the crawl to stop, the in-flight
 work drains, the exporters and pipelines flush and close, and only then are
 ``finish_reason``, ``finish_time`` and ``elapsed_time_seconds`` written; all of
-it can be scraped. ``gns_exporter_stopped_total`` in particular is written the
+it can be scraped. ``scratchy_exporter_stopped_total`` in particular is written the
 moment a destination gives up, and is readable for as long as that destination
 takes to close.
 

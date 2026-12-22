@@ -22,7 +22,6 @@
 //! It prints the middleware names, then the report, which includes lines such
 //! as:
 //!
-//! <!-- checked-by: default_middleware_lists_match_the_builder -->
 //! ```text
 //! downloader middlewares: robotstxt, signin, download_timeout, user_agent, random_user_agent, retry, metarefresh, redirect, cookies, accept_language
 //! crawl finished in 1.53s

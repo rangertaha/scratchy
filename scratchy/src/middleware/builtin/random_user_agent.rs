@@ -16,7 +16,7 @@
 //!
 //! The `host` and `crawl` draws are per crawl identity, shared by every
 //! instance and every resume of one crawl. The identity is
-//! `Settings::crawl_key` (the service's run id): the host key and the crawl
+//! `Settings::crawl_key`: the host key and the crawl
 //! pick are derived from it with `blake3::derive_key`, so several instances
 //! working one queue, and a crawl resumed after its instance died, send a
 //! host the same string. Without one, both are drawn from the operating
@@ -52,11 +52,11 @@ use crate::spider::Spider;
 
 /// The `blake3::derive_key` context the host key is derived under from a
 /// crawl key.
-const HOST_KEY_CONTEXT: &str = "gns crawl random_user_agent host key";
+const HOST_KEY_CONTEXT: &str = "scratchy random_user_agent host key";
 
 /// The `blake3::derive_key` context the crawl pick is derived under from a
 /// crawl key.
-const CRAWL_PICK_CONTEXT: &str = "gns crawl random_user_agent crawl pick";
+const CRAWL_PICK_CONTEXT: &str = "scratchy random_user_agent crawl pick";
 
 /// Sets `User-Agent` to a string drawn from a list, by a [`Rotation`].
 pub struct RandomUserAgentMiddleware {

@@ -1,5 +1,7 @@
 # scratchy
 
+![Scratchy](docs/scratchy.jpeg)
+
 A modular, asynchronous web crawling library for Rust, modelled on
 [Scrapy](https://docs.scrapy.org/en/latest/topics/architecture.html):
 engine, scheduler, downloader, middleware chains, item pipelines and

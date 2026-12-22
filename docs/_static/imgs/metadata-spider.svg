@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" role="img" aria-label="MetaSpider reads each response through the guarded parse, extracts metadata and links from one tree, emits an item only when the page published something, and requests every kept link either way">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>MetaSpider parse</title>
+<defs><marker id="a-mspider" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="40" width="140" height="100" rx="5" class="box2"/>
+<text x="90" y="62" text-anchor="middle" class="t id">MetaSpider</text>
+<text x="90" y="82" text-anchor="middle" class="k id">start_requests</text>
+<text x="90" y="100" text-anchor="middle" class="e m">seeds, unfiltered</text>
+<text x="90" y="122" text-anchor="middle" class="e m">allowed: seeds’ hosts</text>
+<line x1="160" y1="90" x2="218" y2="90" class="ln" marker-end="url(#a-mspider)"/>
+<text x="189" y="82" text-anchor="middle" class="p">Response</text>
+<rect x="220" y="40" width="196" height="100" rx="5" class="acc"/>
+<text x="318" y="62" text-anchor="middle" class="k id">markup::read</text>
+<text x="318" y="82" text-anchor="middle" class="e">markup Content-Type only</text>
+<text x="318" y="100" text-anchor="middle" class="e">nesting guard</text>
+<text x="318" y="118" text-anchor="middle" class="e">on the blocking pool</text>
+<line x1="318" y1="140" x2="318" y2="188" class="ln-bad" marker-end="url(#a-mspider)"/>
+<rect x="220" y="190" width="196" height="64" rx="5" class="bad"/>
+<text x="318" y="211" text-anchor="middle" class="p">WrongType · TooDeep · Failed</text>
+<text x="318" y="230" text-anchor="middle" class="e">nothing emitted:</text>
+<text x="318" y="245" text-anchor="middle" class="e">no item, no links</text>
+<rect x="430" y="22" width="206" height="158" rx="5" class="grp"/>
+<text x="442" y="38" class="p">one Html, read once</text>
+<rect x="442" y="48" width="182" height="50" rx="5" class="box"/>
+<text x="533" y="68" text-anchor="middle" class="k id">Metadata::extract_in</text>
+<text x="533" y="86" text-anchor="middle" class="e m">every page</text>
+<rect x="442" y="112" width="182" height="58" rx="5" class="box"/>
+<text x="533" y="132" text-anchor="middle" class="k id">LinkExtractor</text>
+<text x="533" y="150" text-anchor="middle" class="e m">only when with_follow(true)</text>
+<path d="M416 80 L440 73" class="ln" marker-end="url(#a-mspider)"/>
+<path d="M416 104 L440 138" class="ln" marker-end="url(#a-mspider)"/>
+<rect x="670" y="48" width="190" height="50" rx="5" class="box2"/>
+<text x="765" y="68" text-anchor="middle" class="k id">Output::item</text>
+<text x="765" y="86" text-anchor="middle" class="e m">only if !is_empty()</text>
+<line x1="624" y1="73" x2="668" y2="73" class="ln-acc" marker-end="url(#a-mspider)"/>
+<rect x="670" y="112" width="190" height="58" rx="5" class="box2"/>
+<text x="765" y="132" text-anchor="middle" class="k id">Output::Request</text>
+<text x="765" y="150" text-anchor="middle" class="e m">per kept link, either way</text>
+<line x1="624" y1="141" x2="668" y2="141" class="ln-acc" marker-end="url(#a-mspider)"/>
+<rect x="440" y="206" width="420" height="48" rx="5" class="ext"/>
+<text x="452" y="226" class="e">a page of only skipped metadata is not empty; its item reports them</text>
+<text x="452" y="244" class="e m">the offsite and depth middlewares still apply to the requests</text>
+</svg>

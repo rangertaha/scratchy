@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lemon drizzle cake – Example Bakes</title>
+  <meta property="og:title" content="Lemon drizzle cake">
+
+  <!-- A recipe plugin that writes a trailing comma: not JSON. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Recipe",
+    "name": "Lemon drizzle cake",
+    "recipeIngredient": [
+      "225g unsalted butter",
+      "225g caster sugar",
+      "4 eggs",
+    ]
+  }
+  </script>
+
+  <!-- An SEO plugin that hides its block in a comment and pastes the
+       description in with its line break intact. -->
+  <script type="application/ld+json">
+  <!--
+  {"@context": "https://schema.org", "@type": "WebPage", "name": "Lemon drizzle cake",
+   "description": "A classic bake.
+Ready in an hour."}
+  -->
+  </script>
+
+  <!-- An old theme that still wraps scripts for XHTML. -->
+  <script type="application/ld+json">
+  //<![CDATA[
+  {"@context": "https://schema.org", "@type": "Organization", "name": "Example Bakes", "url": "https://bakes.example.com/"}
+  //]]>
+  </script>
+
+  <!-- A theme from the days of hiding scripts from old browsers, which
+       closes its comment behind a line comment. -->
+  <script type="application/ld+json">
+  <!--
+  {"@context": "https://schema.org", "@type": "WebSite", "name": "Example Bakes", "url": "https://bakes.example.com/"}
+  //-->
+  </script>
+
+  <!-- WordPress's spaced CDATA wrapper. -->
+  <script type="application/ld+json">
+  /* <![CDATA[ */
+  {"@context": "https://schema.org", "@type": "Person", "name": "Ada Baker"}
+  /* ]]> */
+  </script>
+
+  <!-- Drupal's wrapper, which hides a block from HTML and XHTML at once. -->
+  <script type="application/ld+json">
+  <!--//--><![CDATA[//><!--
+  {"@context": "https://schema.org", "@type": "ImageObject", "contentUrl": "https://bakes.example.com/lemon.jpg"}
+  //--><!]]>
+  </script>
+</head>
+<body>
+  <h1>Lemon drizzle cake</h1>
+  <ul>
+    <li>225g unsalted butter</li>
+    <li>225g caster sugar</li>
+    <li>4 eggs</li>
+  </ul>
+</body>
+</html>

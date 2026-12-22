@@ -1,2 +1,0 @@
-from splinter import Browser
-

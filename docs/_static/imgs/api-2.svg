@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" role="img" aria-label="crawl_loop state machine: spawn while pending and under the concurrency cap, select on cancel, heartbeat, or worker completion, idle handling, and the four close reasons">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>Engine loop</title>
+<defs><marker id="a-eng" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<!-- spawn -->
+<rect x="20" y="30" width="270" height="80" rx="6" class="acc"/>
+<text x="155" y="52" text-anchor="middle" class="t">spawn phase</text>
+<text x="155" y="70" text-anchor="middle" class="k">while pending ∧ workers.len() &lt; 16</text>
+<text x="155" y="88" text-anchor="middle" class="e">scheduler.next()? → JoinSet.spawn(process)</text>
+<text x="155" y="103" text-anchor="middle" class="e m">None → pending = false   (engine.rs)</text>
+<!-- select -->
+<rect x="340" y="30" width="270" height="130" rx="6" class="box2"/>
+<text x="475" y="52" text-anchor="middle" class="t">select! (biased)</text>
+<text x="352" y="74" class="k">1 cancel.cancelled()</text><text x="600" y="74" text-anchor="end" class="e">→ Cancelled</text>
+<text x="352" y="94" class="k">2 heartbeat.tick()</text><text x="600" y="94" text-anchor="end" class="e">→ emit Heartbeat</text>
+<text x="352" y="114" class="k">3 workers.join_next()</text><text x="600" y="114" text-anchor="end" class="e">→ pages += responses</text>
+<text x="352" y="132" class="e m">   schedule(each returned request) → pending = true</text>
+<text x="352" y="150" class="e m">   pages ≥ close_spider_page_count → PageLimit (F1)</text>
+<line x1="290" y1="70" x2="340" y2="70" class="ln" marker-end="url(#a-eng)"/>
+<path d="M 475 160 L 475 190 L 155 190 L 155 110" class="ln" marker-end="url(#a-eng)"/>
+<text x="315" y="184" text-anchor="middle" class="e">loop</text>
+<!-- idle -->
+<rect x="660" y="30" width="200" height="130" rx="6" class="box"/>
+<text x="760" y="52" text-anchor="middle" class="t">idle()</text>
+<text x="760" y="70" text-anchor="middle" class="e m">workers empty ∧ ¬pending</text>
+<text x="672" y="92" class="e">emit SpiderIdle</text>
+<text x="672" y="108" class="e">spider.idle().await  under cancel</text>
+<text x="672" y="124" class="e">scheduled any? → Continue</text>
+<text x="672" y="140" class="e">run_forever? sleep(1 s) → Continue</text>
+<text x="672" y="156" class="e">else → Finished</text>
+<path d="M 155 30 C 155 10 760 10 760 30" class="ln dash" marker-end="url(#a-eng)"/>
+<text x="460" y="18" text-anchor="middle" class="e">nothing to spawn, nothing running</text>
+<!-- workers -->
+<rect x="20" y="220" width="590" height="150" rx="6" class="grp"/>
+<text x="32" y="240" class="e m">JoinSet&lt;WorkerResult&gt; — one task per request, cap concurrent_requests (16)</text>
+<g class="k">
+<rect x="32" y="252" width="120" height="44" rx="4" class="box"/><text x="92" y="271" text-anchor="middle">download()</text><text x="92" y="287" text-anchor="middle" class="p">middlewares, fetch</text>
+<rect x="172" y="252" width="140" height="44" rx="4" class="box"/><text x="242" y="271" text-anchor="middle">scrape()</text><text x="242" y="287" text-anchor="middle" class="p">input, parse, output</text>
+<rect x="332" y="252" width="120" height="44" rx="4" class="box"/><text x="392" y="271" text-anchor="middle">process_outputs()</text><text x="392" y="287" text-anchor="middle" class="p">each Output</text>
+<rect x="472" y="252" width="120" height="44" rx="4" class="box"/><text x="532" y="271" text-anchor="middle">process_item()</text><text x="532" y="287" text-anchor="middle" class="p">pipelines, export</text>
+</g>
+<line x1="152" y1="274" x2="172" y2="274" class="ln" marker-end="url(#a-eng)"/>
+<line x1="312" y1="274" x2="332" y2="274" class="ln" marker-end="url(#a-eng)"/>
+<line x1="452" y1="274" x2="472" y2="274" class="ln" marker-end="url(#a-eng)"/>
+<text x="32" y="320" class="e">Stage::Response → scrape · Stage::Reschedule(req) → returned to loop · Stage::Done → nothing</text>
+<text x="32" y="338" class="e">fetch is <tspan class="k">select!</tspan>-ed against cancel : a cancelled download is dropped, its request is <tspan fill="var(--warn)">not</tspan> re-enqueued (F6)</text>
+<text x="32" y="356" class="e m">WorkerResult{requests, responses}: requests go back through schedule() on the loop task, never straight to the scheduler</text>
+<!-- close -->
+<rect x="660" y="220" width="200" height="150" rx="6" class="box2"/>
+<text x="760" y="242" text-anchor="middle" class="t">after the loop</text>
+<text x="672" y="264" class="e">cancel.cancel()</text>
+<text x="672" y="282" class="e">drain workers</text>
+<text x="672" y="300" class="e">close(): exporters, pipelines,</text>
+<!-- checked-by: the_stated_signal_order_is_the_order_a_crawl_emits -->
+<text x="672" y="316" class="e">  scheduler, spider, SpiderClosed, EngineStopped</text>
+<text x="672" y="334" class="e">dispatcher.stop(): drain, ext.close()</text>
+<text x="672" y="352" class="e">CrawlReport{reason, elapsed, stats}</text>
+<text x="20" y="400" class="e m">CloseReason: Finished (queue drained, idle gave nothing) · Cancelled (token) · PageLimit · Error(msg) (scheduler or open failed)</text>
+<text x="20" y="420" class="e m">"pending" is a local flag: cleared when next() returns None, set again by a scheduled request, by idle(), and by each heartbeat tick.</text>
+<text x="20" y="440" class="e m">A next() conflict is counted (engine/scheduler_conflicts) and retried; a minute of them, or any other scheduler error, → CloseReason::Error.</text>
+</svg>

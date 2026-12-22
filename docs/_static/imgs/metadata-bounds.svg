@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" role="img" aria-label="Each syntax gets its own Budget of entries, bytes and work plus a nesting limit; a charge that does not fit is refused before anything is copied and recorded in skipped under that syntax and reason">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>Metadata bounds</title>
+<defs><marker id="a-mbound" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<rect x="190" y="20" width="160" height="42" rx="5" class="box"/>
+<text x="270" y="38" text-anchor="middle" class="k id">entries</text>
+<text x="270" y="54" text-anchor="middle" class="p">over it: too_many</text>
+<rect x="360" y="20" width="160" height="42" rx="5" class="box"/>
+<text x="440" y="38" text-anchor="middle" class="k id">bytes</text>
+<text x="440" y="54" text-anchor="middle" class="p">over it: too_large</text>
+<rect x="530" y="20" width="160" height="42" rx="5" class="box"/>
+<text x="610" y="38" text-anchor="middle" class="k id">work</text>
+<text x="610" y="54" text-anchor="middle" class="p">over it: too_large</text>
+<rect x="700" y="20" width="160" height="42" rx="5" class="box"/>
+<text x="780" y="38" text-anchor="middle" class="k">depth</text>
+<text x="780" y="54" text-anchor="middle" class="p">over it: too_deep</text>
+<rect x="20" y="74" width="160" height="42" rx="5" class="acc"/>
+<text x="32" y="92" class="t">meta tags</text>
+<text x="32" y="108" class="p id">Syntax::Meta</text>
+<rect x="190" y="74" width="160" height="42" rx="5" class="box2"/>
+<text x="270" y="92" text-anchor="middle" class="k id">MAX_META_TAGS</text>
+<text x="270" y="108" text-anchor="middle" class="p">1,000 tags</text>
+<rect x="360" y="74" width="160" height="42" rx="5" class="box2"/>
+<text x="440" y="92" text-anchor="middle" class="k id">MAX_BYTES</text>
+<text x="440" y="108" text-anchor="middle" class="p">1 MiB of text</text>
+<rect x="530" y="74" width="160" height="42" rx="5" class="ext"/>
+<text x="610" y="100" text-anchor="middle" class="e m">not charged</text>
+<rect x="700" y="74" width="160" height="42" rx="5" class="ext"/>
+<text x="780" y="100" text-anchor="middle" class="e m">not charged</text>
+<rect x="20" y="124" width="160" height="42" rx="5" class="acc"/>
+<text x="32" y="142" class="t">JSON-LD</text>
+<text x="32" y="158" class="p id">Syntax::JsonLd</text>
+<rect x="190" y="124" width="160" height="42" rx="5" class="box2"/>
+<text x="270" y="142" text-anchor="middle" class="k id">MAX_JSON_LD_BLOCKS</text>
+<text x="270" y="158" text-anchor="middle" class="p">100 blocks</text>
+<rect x="360" y="124" width="160" height="42" rx="5" class="box2"/>
+<text x="440" y="142" text-anchor="middle" class="k id">MAX_BYTES</text>
+<text x="440" y="158" text-anchor="middle" class="p">1 MiB of text</text>
+<rect x="530" y="124" width="160" height="42" rx="5" class="box2"/>
+<text x="610" y="142" text-anchor="middle" class="k id">MAX_JSON_TOKENS</text>
+<text x="610" y="158" text-anchor="middle" class="p">100,000 values</text>
+<rect x="700" y="124" width="160" height="42" rx="5" class="box2"/>
+<text x="780" y="142" text-anchor="middle" class="k id">MAX_JSON_DEPTH</text>
+<text x="780" y="158" text-anchor="middle" class="p">64 levels</text>
+<rect x="20" y="174" width="160" height="42" rx="5" class="acc"/>
+<text x="32" y="192" class="t">microdata</text>
+<text x="32" y="208" class="p id">Syntax::Microdata</text>
+<rect x="190" y="174" width="160" height="42" rx="5" class="box2"/>
+<text x="270" y="192" text-anchor="middle" class="k id">MAX_ENTRIES</text>
+<text x="270" y="208" text-anchor="middle" class="p">10,000</text>
+<rect x="360" y="174" width="160" height="42" rx="5" class="box2"/>
+<text x="440" y="192" text-anchor="middle" class="k id">MAX_BYTES</text>
+<text x="440" y="208" text-anchor="middle" class="p">1 MiB of text</text>
+<rect x="530" y="174" width="160" height="42" rx="5" class="box2"/>
+<text x="610" y="192" text-anchor="middle" class="k id">MAX_VISITS</text>
+<text x="610" y="208" text-anchor="middle" class="p">1,000,000 visits</text>
+<rect x="700" y="174" width="160" height="42" rx="5" class="box2"/>
+<text x="780" y="192" text-anchor="middle" class="k id">MAX_ENTITY_DEPTH</text>
+<text x="780" y="208" text-anchor="middle" class="p">16 deep</text>
+<rect x="20" y="224" width="160" height="42" rx="5" class="acc"/>
+<text x="32" y="242" class="t">RDFa Lite</text>
+<text x="32" y="258" class="p id">Syntax::Rdfa</text>
+<rect x="190" y="224" width="160" height="42" rx="5" class="box2"/>
+<text x="270" y="242" text-anchor="middle" class="k id">MAX_ENTRIES</text>
+<text x="270" y="258" text-anchor="middle" class="p">10,000</text>
+<rect x="360" y="224" width="160" height="42" rx="5" class="box2"/>
+<text x="440" y="242" text-anchor="middle" class="k id">MAX_BYTES</text>
+<text x="440" y="258" text-anchor="middle" class="p">1 MiB of text</text>
+<rect x="530" y="224" width="160" height="42" rx="5" class="box2"/>
+<text x="610" y="242" text-anchor="middle" class="k id">MAX_VISITS</text>
+<text x="610" y="258" text-anchor="middle" class="p">1,000,000 visits</text>
+<rect x="700" y="224" width="160" height="42" rx="5" class="box2"/>
+<text x="780" y="242" text-anchor="middle" class="k id">MAX_ENTITY_DEPTH</text>
+<text x="780" y="258" text-anchor="middle" class="p">16 deep</text>
+<rect x="20" y="290" width="250" height="64" rx="5" class="box2"/>
+<text x="32" y="310" class="e">a block, tag, value, type, id,</text>
+<text x="32" y="326" class="e">name or declaration is charged</text>
+<text x="32" y="344" class="e m">before it is copied</text>
+<line x1="270" y1="322" x2="318" y2="322" class="ln-bad" marker-end="url(#a-mbound)"/>
+<rect x="320" y="290" width="240" height="64" rx="5" class="warn"/>
+<text x="332" y="310" class="k id">Refused</text>
+<text x="332" y="328" class="e">must be recorded: it names</text>
+<text x="332" y="344" class="e">its syntax and its reason</text>
+<line x1="560" y1="322" x2="608" y2="322" class="ln-bad" marker-end="url(#a-mbound)"/>
+<rect x="610" y="290" width="250" height="64" rx="5" class="box"/>
+<text x="622" y="310" class="k id">Skipped</text>
+<text x="622" y="328" class="e">one entry per syntax and reason;</text>
+<text x="622" y="344" class="e">the other syntaxes read on</text>
+<line x1="145" y1="270" x2="145" y2="288" class="ln-mut" marker-end="url(#a-mbound)"/>
+</svg>

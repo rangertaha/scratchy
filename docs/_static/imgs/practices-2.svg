@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="Two retry triggers: a transport error handled by process_error, and a retryable status handled by process_response; both reschedule with incremented retry count until the limit, then fall through">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>Retry paths</title>
+<defs><marker id="a-f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="40" width="160" height="60" rx="5" class="box"/><text x="100" y="64" text-anchor="middle" class="t">fetch() → Err</text><text x="100" y="82" text-anchor="middle" class="p">Timeout · Http(connect…)</text>
+<rect x="20" y="200" width="160" height="60" rx="5" class="box"/><text x="100" y="224" text-anchor="middle" class="t">fetch() → 503 / 429 …</text><text x="100" y="242" text-anchor="middle" class="p">status ∈ retry_http_codes</text>
+<rect x="240" y="40" width="200" height="60" rx="5" class="box2"/><text x="340" y="64" text-anchor="middle" class="t">chain.process_error (rev)</text><text x="340" y="82" text-anchor="middle" class="p">chain → retry.rs</text>
+<rect x="240" y="200" width="200" height="60" rx="5" class="box2"/><text x="340" y="224" text-anchor="middle" class="t">chain.process_response (rev)</text><text x="340" y="242" text-anchor="middle" class="p">chain → retry.rs</text>
+<line x1="180" y1="70" x2="240" y2="70" class="ln-acc" marker-end="url(#a-f2)"/>
+<line x1="180" y1="230" x2="240" y2="230" class="ln-acc" marker-end="url(#a-f2)"/>
+<rect x="500" y="110" width="200" height="80" rx="5" class="acc"/>
+<text x="600" y="132" text-anchor="middle" class="t">RetryMiddleware::retry</text>
+<text x="600" y="148" text-anchor="middle" class="p">builtin/</text>
+<text x="600" y="166" text-anchor="middle" class="e">retries+1 ≤ retry_times (2)?</text>
+<text x="600" y="182" text-anchor="middle" class="e">priority −1 · dont_filter = true</text>
+<line x1="440" y1="70" x2="500" y2="130" class="ln-acc" marker-end="url(#a-f2)"/>
+<line x1="440" y1="230" x2="500" y2="170" class="ln-acc" marker-end="url(#a-f2)"/>
+<rect x="760" y="60" width="100" height="50" rx="5" class="box"/><text x="810" y="80" text-anchor="middle" class="t">Reschedule</text><text x="810" y="98" text-anchor="middle" class="p">→ enqueue</text>
+<line x1="700" y1="135" x2="760" y2="90" class="ln-acc" marker-end="url(#a-f2)"/>
+<text x="740" y="102" text-anchor="middle" class="e">yes</text>
+<rect x="760" y="190" width="100" height="50" rx="5" class="box"/><text x="810" y="210" text-anchor="middle" class="t">give up</text><text x="810" y="228" text-anchor="middle" class="p">retry/max_reached</text>
+<line x1="700" y1="165" x2="760" y2="210" class="ln" marker-end="url(#a-f2)"/>
+<text x="740" y="200" text-anchor="middle" class="e">no</text>
+<text x="20" y="300" class="e">After give-up on an <b>error</b>: <tspan class="k">ErrorFlow::Continue</tspan> → <tspan class="k">download_failed</tspan> → DownloadError signal, request gone (engine.rs).</text>
+<text x="20" y="320" class="e">After give-up on a <b>status</b>: response continues to the spider middlewares, where httperror drops non-2xx → ResponseIgnored (builtin/).</text>
+<text x="20" y="340" class="e">Non-retryable errors (<tspan class="k">is_retryable() == false</tspan>: bad URL, decode, redirect loop) skip the retry logic and go straight to DownloadError.</text>
+<text x="20" y="370" class="e m">Budget: worst case per URL = (1 + retry_times) × download_timeout_secs = 3 × 30 s = 90 s of wall clock, spread across three separate pops from the queue. Retries re-run robots.txt (cached) and user agent.</text>
+</svg>

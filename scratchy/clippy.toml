@@ -1,0 +1,5 @@
+# `crate::host::join` is the one bounded way to resolve a reference a page or
+# a response gives; see its documentation for the 20 GB page that made it so.
+disallowed-methods = [
+    { path = "url::Url::join", reason = "resolve through crate::host::join, which bounds the URL it builds" },
+]

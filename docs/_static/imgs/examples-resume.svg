@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 276" role="img" aria-label="In resumable_crawl each run opens a SqliteScheduler on the same directory, fetches three pages and stops at its page limit or on Ctrl-C, leaving the queue and the seen set on disk, so the next run continues from the queue and fetches none of the pages an earlier run fetched">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>The resumable_crawl example</title>
+<defs><marker id="a-examples-resume" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<!-- db -->
+<rect x="300" y="16" width="280" height="164" rx="6" class="acc"/>
+<text x="314" y="38" class="t">crawl.db</text>
+<text x="400" y="38" class="k"><tspan class="id">SqliteScheduler</tspan>::<tspan class="id">open</tspan></text>
+<rect x="314" y="50" width="120" height="64" rx="4" class="ext"/>
+<text x="324" y="70" class="k">table <tspan class="id">request</tspan></text>
+<text x="324" y="88" class="e">the queue</text>
+<text x="324" y="104" class="e m">outlives the process</text>
+<rect x="446" y="50" width="120" height="64" rx="4" class="ext"/>
+<text x="456" y="70" class="k">table <tspan class="id">seen</tspan></text>
+<text x="456" y="88" class="e">URLs already</text>
+<text x="456" y="104" class="e">scheduled</text>
+<text x="314" y="138" class="e">on open: in-flight claims of a</text>
+<text x="314" y="154" class="e">stopped run go back on the queue</text>
+<text x="314" y="170" class="e m">a second process is refused</text>
+<!-- run 1 -->
+<rect x="20" y="16" width="250" height="164" rx="6" class="box2"/>
+<g class="badge"><circle cx="40" cy="36" r="10"/><text x="40" y="40" text-anchor="middle">1</text></g>
+<text x="58" y="41" class="t">first run</text>
+<text x="34" y="64" class="e">0 queued, 0 seen</text>
+<text x="34" y="84" class="e">fetches /, widgets, gadgets:</text>
+<text x="34" y="100" class="e">3 pages, one at a time</text>
+<text x="34" y="124" class="k">crawl page_limit</text>
+<text x="34" y="142" class="e">9 requests left queued</text>
+<path d="M270 90 L296 90" class="ln-acc" marker-end="url(#a-examples-resume)"/>
+<!-- run 2 -->
+<rect x="610" y="16" width="250" height="164" rx="6" class="box2"/>
+<g class="badge"><circle cx="630" cy="36" r="10"/><text x="630" y="40" text-anchor="middle">2</text></g>
+<text x="648" y="41" class="t">same command again</text>
+<text x="624" y="64" class="e">9 queued, 12 seen</text>
+<text x="624" y="84" class="e">fetches the next 3 from the</text>
+<text x="624" y="100" class="e">queue, none run 1 fetched</text>
+<text x="624" y="124" class="k">crawl page_limit</text>
+<text x="624" y="142" class="e">6 left · later runs: finished</text>
+<path d="M580 90 L606 90" class="ln-acc" marker-end="url(#a-examples-resume)"/>
+<!-- notes -->
+<rect x="20" y="198" width="410" height="62" rx="6" class="box"/>
+<text x="34" y="220" class="e">Ctrl-C stops a run the same way as the page limit:</text>
+<text x="34" y="236" class="k"><tspan class="id">cancellation_token</tspan>() · tokio::signal::ctrl_c</text>
+<text x="34" y="252" class="e m">pages in flight finish or go back on the queue</text>
+<rect x="450" y="198" width="410" height="62" rx="6" class="box"/>
+<text x="464" y="220" class="e">the start URL is a plain request, filtered like</text>
+<text x="464" y="236" class="e">any other: already seen, so not fetched again</text>
+<text x="464" y="252" class="e m">needs --features sqlite</text>
+</svg>

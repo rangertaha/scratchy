@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 464" role="img" aria-label="The tutorial's six steps, each what the reader writes on the left and what it produces on the right, from a new cargo project to a spider that polls a news page for ever">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>The tutorial's steps</title>
+<defs><marker id="a-tutorial" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="20" width="430" height="62" rx="6" class="box2"/>
+<g class="badge"><circle cx="42" cy="39" r="11"/><text x="42" y="43" text-anchor="middle">1</text></g>
+<text x="62" y="44" class="t">Creating a project</text>
+<text x="36" y="62" class="k">cargo new headlines</text>
+<text x="36" y="76" class="k">cargo add crawl · tokio · serde</text>
+<path d="M450 51 L500 51" class="ln" marker-end="url(#a-tutorial)"/>
+<rect x="504" y="20" width="356" height="62" rx="6" class="box"/>
+<text x="518" y="55" class="e">Cargo.toml with the three dependencies</text>
+<rect x="20" y="94" width="430" height="62" rx="6" class="acc"/>
+<g class="badge"><circle cx="42" cy="113" r="11"/><text x="42" y="117" text-anchor="middle">2</text></g>
+<text x="62" y="118" class="t">Our first spider</text>
+<text x="36" y="136" class="k">struct News; impl <tspan class="id">Spider</tspan> for News</text>
+<text x="36" y="150" class="k"><tspan class="id">name</tspan> · <tspan class="id">start_requests</tspan> · <tspan class="id">parse</tspan></text>
+<path d="M450 125 L500 125" class="ln" marker-end="url(#a-tutorial)"/>
+<rect x="504" y="94" width="356" height="62" rx="6" class="box"/>
+<text x="518" y="121" class="e">parse: a Response → Vec&lt;Output&gt;: one</text>
+<text x="518" y="137" class="e">Output::item per headline</text>
+<rect x="20" y="168" width="430" height="62" rx="6" class="box2"/>
+<g class="badge"><circle cx="42" cy="187" r="11"/><text x="42" y="191" text-anchor="middle">3</text></g>
+<text x="62" y="192" class="t">Running it</text>
+<text x="36" y="210" class="k">Crawler::<tspan class="id">builder</tspan>(News)</text>
+<text x="36" y="224" class="k">.<tspan class="id">exporter</tspan>(FeedExporter::file(…)).run()</text>
+<path d="M450 199 L500 199" class="ln" marker-end="url(#a-tutorial)"/>
+<rect x="504" y="168" width="356" height="62" rx="6" class="box"/>
+<text x="518" y="187" class="e">robots.txt fetched once, the page downloaded,</text>
+<text x="518" y="203" class="e">one JSON line per headline in headlines.jsonl,</text>
+<text x="518" y="219" class="e">logs to stderr through tracing</text>
+<rect x="20" y="242" width="430" height="62" rx="6" class="box2"/>
+<g class="badge"><circle cx="42" cy="261" r="11"/><text x="42" y="265" text-anchor="middle">4</text></g>
+<text x="62" y="266" class="t">Following links</text>
+<text x="36" y="284" class="k">Output::Request from parse</text>
+<text x="36" y="298" class="k"><tspan class="id">allowed_domains</tspan> → example.com</text>
+<path d="M450 273 L500 273" class="ln" marker-end="url(#a-tutorial)"/>
+<rect x="504" y="242" width="356" height="62" rx="6" class="box"/>
+<text x="518" y="269" class="e">more pages: depth annotated, other hosts</text>
+<text x="518" y="285" class="e">dropped, URLs already seen refused</text>
+<rect x="20" y="316" width="430" height="62" rx="6" class="box2"/>
+<g class="badge"><circle cx="42" cy="335" r="11"/><text x="42" y="339" text-anchor="middle">5</text></g>
+<text x="62" y="340" class="t">Storing the scraped data</text>
+<text x="36" y="358" class="k">any Serialize type → Item</text>
+<text x="36" y="372" class="k">format × storage per exporter</text>
+<path d="M450 347 L500 347" class="ln" marker-end="url(#a-tutorial)"/>
+<rect x="504" y="316" width="356" height="62" rx="6" class="box"/>
+<text x="518" y="343" class="e">every exporter gets every item; changing</text>
+<text x="518" y="359" class="e">or dropping one is an item pipeline's job</text>
+<rect x="20" y="390" width="430" height="62" rx="6" class="box2"/>
+<g class="badge"><circle cx="42" cy="409" r="11"/><text x="42" y="413" text-anchor="middle">6</text></g>
+<text x="62" y="414" class="t">Keeping it running</text>
+<text x="36" y="432" class="k"><tspan class="id">idle</tspan> re-seeds with <tspan class="id">without_filter</tspan></text>
+<text x="36" y="446" class="k">and turns <tspan class="id">run_forever</tspan> on</text>
+<path d="M450 421 L500 421" class="ln" marker-end="url(#a-tutorial)"/>
+<rect x="504" y="390" width="356" height="62" rx="6" class="box"/>
+<text x="518" y="417" class="e">a poller: re-fetches the page each time</text>
+<text x="518" y="433" class="e">the queue drains, until cancelled</text>
+<path d="M235 82 L235 94" class="ln-mut"/>
+<path d="M235 156 L235 168" class="ln-mut"/>
+<path d="M235 230 L235 242" class="ln-mut"/>
+<path d="M235 304 L235 316" class="ln-mut"/>
+<path d="M235 378 L235 390" class="ln-mut"/>
+</svg>

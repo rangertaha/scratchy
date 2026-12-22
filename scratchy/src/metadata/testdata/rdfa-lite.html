@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <title>Dr Hannah Lee – Department of Hydrology</title>
+  <meta property="og:title" content="Dr Hannah Lee">
+  <meta property="og:type" content="profile">
+</head>
+<body vocab="https://schema.org/">
+  <nav><a href="/staff/">All staff</a></nav>
+
+  <div class="profile" typeof="Person" resource="#hannah-lee">
+    <h1 property="name">Dr Hannah Lee</h1>
+    <p property="jobTitle">Senior Lecturer in Hydrology</p>
+    <img property="image" src="/people/hannah-lee.jpg" alt="Portrait of Hannah Lee">
+    <p>Email: <a property="email" href="mailto:h.lee@uni.example.ac.uk">h.lee@uni.example.ac.uk</a></p>
+
+    <div property="address" typeof="PostalAddress">
+      <span property="streetAddress">1 College Road</span>,
+      <span property="addressLocality">Exampleton</span>
+      <span property="postalCode">EX1 2AB</span>
+    </div>
+
+    <p>Works for
+      <span property="worksFor" typeof="CollegeOrUniversity" resource="https://uni.example.ac.uk/">
+        <span property="name">University of Example</span>
+      </span>
+    </p>
+    <meta property="knowsAbout" content="Chalk streams">
+    <meta property="knowsAbout" content="Groundwater">
+  </div>
+
+  <section prefix="bibo: http://purl.org/ontology/bibo/"
+           typeof="bibo:AcademicArticle schema:ScholarlyArticle"
+           resource="https://doi.example.org/10.1234/low-flows">
+    <h2 property="headline">Low flows in chalk streams</h2>
+    <p>Published <time property="datePublished" datetime="2025-03-14">March 2025</time></p>
+  </section>
+</body>
+</html>

@@ -1,93 +1,17 @@
-# Scratchy
+# scratchy
 
+A modular, asynchronous web crawling library for Rust, modelled on
+[Scrapy](https://docs.scrapy.org/en/latest/topics/architecture.html):
+engine, scheduler, downloader, middleware chains, item pipelines and
+signals. The crate is in [`scratchy/`](scratchy/README.md) and the guide
+is in [`docs/crawler/`](docs/crawler/index.rst).
 
-![Scratchy](docs/scratchy.jpeg)
+## License
 
-I am a tool that can help you monitor and remove your personal information from various web sites. 
+Copyright (C) 2026 Rangertaha
 
-## Features
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-* Restfull API for web frontend
-* Modular and extensible architecture for adding new features
-* Admin backend
-    * Administering users, groups, permissions and credentials
-    * Create, retrieve, update, and delete database objects
-* Web automation and orchestration tasks
-    * Easy to troubleshoot issues
-    * Track task execution and state
-    * Unit tests for tasks
-* User scalability
-    
-    
-## Prerequisites
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
-* *Python3* This application is writen in Python 
-* Redis Server* is used to scale the backend task workers
-* Chrome & Chrome web driver
-
-
-## Setup
-
-### Python
-Clone repo locally and change into the top level directory
-```bash
-git clone git@github.com:rangertaha/scratchy.git
-cd scratchy
-```
-
-Setup local Python3 virtual environment in `.env` directory
-```bash
-python3 -m venv .env
-```
-
-Activate the virtual environment and install required packages
-```bash
-source .env/bin/activate
-pip install -r requirements.txt
-```
-
-
-### Redis
-
-### Web Driver
-
-
-
-## Local Execution
-
-To run the application do the following:
-```bash
-python manage.py runserver
-```
-* [API](http://127.0.0.1:8000) swagger docs
-* [Admin UI](http://127.0.0.1:8000/admin) 
-    * Username: admin
-    * Password: admin
-
-## Tooling
-
-To view the list of available commands:
-```bash
-python manage.py
-```
-
-
-
-
-
-
-
-
-## Considerations
-* Web Automation
-    * Number of requests per domain
-    * Dynamic delay between requests
-    * Number of requests per IP
-    * User verification
-    * Storing scraped records for orchestration and caching.
-    * UI driven web automation task definition
-        * Allow python backend execute tasks
-        * Allow web browser extension to execute tasks
-
-    
-    
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="The Scheduler trait and its two implementations, the default memory heap and the opt-in SQLite tables of the sqlite feature, with enqueue and next paths">
+<style>
+svg {
+--bg: #f3f5f7; --surface: #ffffff; --fill: #e9eef2; --fill-2: #dde4ea;
+  --fg: #17202a; --muted: #5b6874; --line: #c9d2da; --line-2: #a9b6c2;
+  --accent: #0f766e; --accent-soft: #d5ece8; --warn: #b45309; --warn-soft: #fbe9d2;
+  --bad: #b91c1c; --bad-soft: #f9dcdc; --good: #1d6f42; --good-soft: #d9efe1;
+  --ov-eng: #d5ece8; --ov-eng-line: #0f766e;
+  --ov-sch: #dbe7f6; --ov-sch-line: #2f5f9e;
+  --ov-dl: #fbe3d3; --ov-dl-line: #b45309;
+  --ov-sp: #fdf1c7; --ov-sp-line: #a16207;
+  --ov-pl: #e9defa; --ov-pl-line: #6d3fb8;
+  --ov-mw: #f3f5f7; --ov-mw-line: #7c8a97;
+  --ov-net: #eef2f6; --ov-net-line: #a9b6c2;
+  --ov-chip: #ffffff;
+  --sans: "Lato", "proxima-nova", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+}
+svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 12px/1.3 var(--sans); }
+svg text { fill: currentColor; }
+svg .m { fill: var(--muted); }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .p { font-size: 10.5px; font-family: var(--mono); fill: var(--muted); }
+svg .e { font-size: 11px; }
+svg .k { font-size: 11px; font-family: var(--mono); }
+svg .box { fill: var(--fill); stroke: var(--line-2); }
+svg .box2 { fill: var(--surface); stroke: var(--line-2); }
+svg .ext { fill: var(--surface); stroke: var(--line-2); stroke-dasharray: 4 3; }
+svg .grp { fill: none; stroke: var(--line-2); stroke-dasharray: 4 4; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+svg .warn { fill: var(--warn-soft); stroke: var(--warn); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+svg .ln-bad { stroke: var(--bad); stroke-width: 1.6; fill: none; }
+svg .ln-mut { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .dot { stroke-dasharray: 2 3; }
+svg .life { stroke: var(--line-2); stroke-dasharray: 3 4; stroke-width: 1; }
+svg .pin circle { fill: var(--bad); stroke: var(--surface); stroke-width: 1.5; }
+svg .pin text { fill: #fff; font-size: 10px; font-weight: 600; }
+svg .badge circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+svg .badge text { fill: #fff; font-size: 12px; font-weight: 700; }
+svg .lbl-bg { fill: var(--bg); }
+</style>
+<title>Scheduler implementations</title>
+<defs><marker id="a-sch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<!-- trait -->
+<rect x="300" y="20" width="280" height="86" rx="5" class="acc"/>
+<text x="440" y="40" text-anchor="middle" class="t">trait Scheduler</text>
+<text x="440" y="56" text-anchor="middle" class="p">scheduler/mod.rs</text>
+<text x="440" y="76" text-anchor="middle" class="k">open · close · enqueue(Request) → bool</text>
+<text x="440" y="94" text-anchor="middle" class="k">next() → Option&lt;Request&gt; · ack(&amp;Request) · len</text>
+<line x1="380" y1="106" x2="200" y2="150" class="ln dash" marker-end="url(#a-sch)"/>
+<line x1="500" y1="106" x2="680" y2="150" class="ln dash" marker-end="url(#a-sch)"/>
+<text x="236" y="134" text-anchor="end" class="e m">default, needs nothing</text>
+<text x="644" y="134" text-anchor="start" class="e m">opt-in, sqlite feature</text>
+<!-- memory -->
+<rect x="20" y="150" width="380" height="250" rx="6" class="box2"/>
+<text x="32" y="172" class="t">MemoryScheduler</text><text x="300" y="172" class="p">scheduler/memory.rs</text>
+<rect x="40" y="190" width="160" height="120" rx="4" class="box"/>
+<text x="120" y="210" text-anchor="middle" class="k">BinaryHeap&lt;Entry&gt;</text>
+<text x="120" y="228" text-anchor="middle" class="e">priority DESC,</text>
+<text x="120" y="243" text-anchor="middle" class="e">then sequence ASC</text>
+<text x="120" y="262" text-anchor="middle" class="p">memory.rs · Entry</text>
+<text x="120" y="282" text-anchor="middle" class="e m">Mutex&lt;…&gt; · unbounded</text>
+<rect x="220" y="190" width="160" height="120" rx="4" class="box"/>
+<text x="300" y="210" text-anchor="middle" class="k">MemoryDupeFilter</text>
+<text x="300" y="228" text-anchor="middle" class="e">HashSet&lt;blake3::Hash&gt;</text>
+<text x="300" y="243" text-anchor="middle" class="e">32 bytes per URL</text>
+<text x="300" y="262" text-anchor="middle" class="p">dupefilter.rs</text>
+<text x="300" y="282" text-anchor="middle" class="e m">never pruned (F2)</text>
+<text x="32" y="335" class="e">enqueue: <tspan class="k">seen()</tspan> always records; rejects only if seen ∧ ¬dont_filter</text>
+<text x="32" y="352" class="e">next: pop → O(log n) · infallible</text>
+<text x="32" y="369" class="e">lifetime: the process · lost on exit</text>
+<text x="32" y="388" class="e m">the default when nothing is passed to the builder</text>
+<!-- sqlite -->
+<rect x="480" y="150" width="380" height="250" rx="6" class="box2" stroke-dasharray="6 4"/>
+<text x="492" y="172" class="t">SqliteScheduler</text><text x="740" y="172" class="p">scheduler/sqlite/</text>
+<rect x="500" y="190" width="160" height="120" rx="4" class="ext"/>
+<text x="580" y="210" text-anchor="middle" class="k">queue_request</text>
+<text x="580" y="228" text-anchor="middle" class="e">id · priority · url · payload</text>
+<text x="580" y="243" text-anchor="middle" class="e">index queue_request_next</text>
+<text x="580" y="262" text-anchor="middle" class="p">table.rs</text>
+<text x="580" y="282" text-anchor="middle" class="e m">payload = Request as JSON</text>
+<rect x="680" y="190" width="160" height="120" rx="4" class="ext"/>
+<text x="760" y="210" text-anchor="middle" class="k">queue_seen</text>
+<text x="760" y="228" text-anchor="middle" class="e">crawl · fingerprint</text>
+<text x="760" y="243" text-anchor="middle" class="e">url · depth</text>
+<text x="760" y="262" text-anchor="middle" class="p">table.rs</text>
+<text x="760" y="282" text-anchor="middle" class="e m">never pruned (F2)</text>
+<text x="492" y="335" class="e">enqueue: one transaction a chunk — record seen, insert both</text>
+<text x="492" y="352" class="e">next: one UPDATE ... RETURNING claims the head; ack deletes</text>
+<text x="492" y="369" class="e">lifetime: the directory · <tspan class="k">open()</tspan> resumes the queue</text>
+<text x="492" y="388" class="e m">a user adds it: .scheduler(Arc::new(..)) · open · memory · with_db</text>
+</svg>

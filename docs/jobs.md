@@ -504,7 +504,7 @@ topics = ["economy, business and finance", "tennis"]
 ```
 
 Each site of the job is tagged with them and shows the levels above: tennis is under
-competition discipline, under sport. A site also gets the topics that at least 3 and
+competitive sport, under sport. A site also gets the topics that at least 3 and
 5% of its items name, in props such as `section` and `topics` or as the first part of
 the URL. `politics`, `Politik` and `Politique` all count as the same topic.
 
@@ -517,6 +517,22 @@ scratchy sites --topic sport             # about sport or anything under it
 ```
 
 What you say with `tag` overrules everything else.
+
+The topics are those of IPTC and your own, which only a file can add:
+
+```hcl
+# /etc/scratchy/topics.d/local.hcl
+topic "local-news" {
+  name   = "local news"
+  parent = "society"
+  labels = { de = "Lokalnachrichten" }
+}
+```
+
+The folder is read once, when scratchy starts, not on a reload. Neither the API nor the
+CLI, an agent or a job can add a topic: a job that names an unknown one is not saved. A
+topic stays when its file is gone. If one of the files has a mistake, none of them is
+used and the log says why. `configs/topics.d/example.hcl` shows all there is to set.
 
 ## Following items
 

@@ -22,8 +22,7 @@ var about = []string{"section", "topics", "topic", "category", "categories", "ta
 
 // SiteTopics tells what sites are about by the topics that their items name, in
 // their props or as the first part of the URL.
-func SiteTopics(items []Item) map[string][]model.SiteTopic {
-	list := topics.IPTC()
+func SiteTopics(items []Item, list *topics.List) map[string][]model.SiteTopic {
 	total, count := map[string]int{}, map[string]map[string]int{}
 	for _, it := range items {
 		site := weburl.Site(weburl.Host(it.URL))

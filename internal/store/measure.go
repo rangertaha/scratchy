@@ -16,15 +16,6 @@ import (
 // metricDays is how long the numbers of a day are kept.
 const metricDays = 90
 
-// domainMetricRow is what happened on a site in one day, by UTC.
-type domainMetricRow struct {
-	Domain           string `gorm:"primaryKey"`
-	Day              string `gorm:"primaryKey;size:10;index"`
-	model.SiteCounts `gorm:"embedded"`
-}
-
-func (domainMetricRow) TableName() string { return "domain_metric" }
-
 var countColumns = []string{"fetches", "cache_hits", "files", "rendered", "bytes", "millis", "ok", "redirects", "client_errors", "server_errors", "throttled", "failed", "skipped", "items", "rejected"}
 
 // Measure adds to the numbers of sites today, and drops those that are too old.

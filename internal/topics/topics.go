@@ -26,10 +26,15 @@ type List struct {
 
 // IPTC returns the topics.
 var IPTC = sync.OnceValue(func() *List {
-	l := &List{byCode: map[string]int{}, byName: map[string]string{}, children: map[string][]string{}}
+	l := &List{}
 	if err := json.Unmarshal(iptc, l); err != nil {
 		panic("topics: " + err.Error())
 	}
+	return index(l)
+})
+
+func index(l *List) *List {
+	l.byCode, l.byName, l.children = map[string]int{}, map[string]string{}, map[string][]string{}
 	add := func(name, code string) {
 		if k := key(name); k != "" && l.byName[k] == "" {
 			l.byName[k] = code
@@ -45,7 +50,7 @@ var IPTC = sync.OnceValue(func() *List {
 	// "politics" and "business" are what sites call "politics and government"
 	// and "economy, business and finance".
 	for _, t := range l.Topics {
-		if t.Level == 1 {
+		if t.Level == 1 && !strings.HasPrefix(t.Code, model.OwnTopic) {
 			for _, part := range strings.Split(strings.ReplaceAll(t.Name, " and ", ","), ",") {
 				add(part, t.Code)
 			}
@@ -72,7 +77,7 @@ var IPTC = sync.OnceValue(func() *List {
 		}
 	}
 	return l
-})
+}
 
 func key(s string) string {
 	return strings.Join(strings.Fields(strings.ToLower(strings.NewReplacer("-", " ", "_", " ", "&", " and ").Replace(s))), " ")

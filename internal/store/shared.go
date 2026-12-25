@@ -14,51 +14,8 @@ import (
 	"github.com/rangertaha/scratchy/internal/standards"
 )
 
-// sharedRow is a pattern set, a set of selectors or an extractor that jobs share.
-type sharedRow struct {
-	Name     string `gorm:"primaryKey"`
-	Revision int64
-	Created  int64
-	Updated  int64
-	By       *string
-	Body     string
-}
-
-type (
-	patternRow struct {
-		Row sharedRow `gorm:"embedded"`
-	}
-	selectorRow struct {
-		Row sharedRow `gorm:"embedded"`
-	}
-	extractorRow struct {
-		Row sharedRow `gorm:"embedded"`
-	}
-
-	// These say which jobs use which.
-	jobPatternRow struct {
-		Job     string `gorm:"primaryKey;size:32"`
-		Pattern string `gorm:"primaryKey;index"`
-	}
-	jobSelectorRow struct {
-		Job      string `gorm:"primaryKey;size:32"`
-		Selector string `gorm:"primaryKey;index"`
-	}
-	jobExtractorRow struct {
-		Job       string `gorm:"primaryKey;size:32"`
-		Extractor string `gorm:"primaryKey;index"`
-	}
-)
-
-func (patternRow) TableName() string      { return "pattern" }
-func (selectorRow) TableName() string     { return "selector" }
-func (extractorRow) TableName() string    { return "extractor" }
-func (jobSelectorRow) TableName() string  { return "job_selector" }
-func (jobPatternRow) TableName() string   { return "job_pattern" }
-func (jobExtractorRow) TableName() string { return "job_extractor" }
-
-// tables are where a kind is kept, and its links to jobs.
-var tables = map[string]struct{ table, links, column string }{
+// sharedTables are where a kind is kept, and its links to jobs.
+var sharedTables = map[string]struct{ table, links, column string }{
 	model.SharedPatterns:  {"pattern", "job_pattern", "pattern"},
 	model.SharedSelectors: {"selector", "job_selector", "selector"},
 	model.SharedExtractor: {"extractor", "job_extractor", "extractor"},
@@ -74,7 +31,7 @@ func link(tx *gorm.DB, id string, spec *model.Spec) error {
 	}
 	patterns, selectors, extractors := spec.Uses()
 	for i, names := range [][]string{patterns, selectors, extractors} {
-		t := tables[kinds[i]]
+		t := sharedTables[kinds[i]]
 		for _, n := range names {
 			if err := tx.Table(t.links).Create(map[string]any{"job": id, t.column: n}).Error; err != nil {
 				return err
@@ -210,7 +167,7 @@ func saveShared(tx *gorm.DB, kind, name string, v any) error {
 	if err != nil {
 		return err
 	}
-	t := tables[kind].table
+	t := sharedTables[kind].table
 	now := time.Now().UnixMicro()
 	r := sharedRow{Name: name, Created: now}
 	if err := tx.Table(t).Where("name = ?", name).Take(&r).Error; err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
@@ -231,7 +188,7 @@ func saveShared(tx *gorm.DB, kind, name string, v any) error {
 func (s *Store) Shared(ctx context.Context) ([]model.Shared, error) {
 	out := []model.Shared{}
 	for _, kind := range kinds {
-		t := tables[kind]
+		t := sharedTables[kind]
 		var rows []sharedRow
 		if err := s.db.WithContext(ctx).Table(t.table).Order("name").Find(&rows).Error; err != nil {
 			return nil, err
@@ -271,7 +228,7 @@ func (s *Store) Shared(ctx context.Context) ([]model.Shared, error) {
 
 // DeleteShared removes something that no job or shared extractor uses.
 func (s *Store) DeleteShared(ctx context.Context, kind, name string) error {
-	t, ok := tables[kind]
+	t, ok := sharedTables[kind]
 	if !ok {
 		return model.Invalid("%q should be patterns, selectors or extractor", kind)
 	}

@@ -69,6 +69,9 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 			return err
 		}
 		defer func() { _ = db.Close() }()
+		if err := db.AddTopics(ctx, cfg.TopicsDir); err != nil {
+			log.Error("read the topics; none was added", "dir", cfg.TopicsDir, "error", err)
+		}
 	}
 	embedding, err := embed.Open(cfg.Embedding)
 	if err != nil {

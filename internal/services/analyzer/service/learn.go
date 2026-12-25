@@ -14,6 +14,7 @@ import (
 	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
 	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
+	"github.com/rangertaha/scratchy/internal/topics"
 )
 
 // maxPages is how many pages of a run are kept in memory to learn from.
@@ -89,7 +90,11 @@ func improve(ctx context.Context, env *micro.Env, job model.Job, n *notes) ([]st
 	if err != nil {
 		return nil, err
 	}
-	if err := db.TagByItems(ctx, learn.SiteTopics(items)); err != nil {
+	own, err := db.OwnTopics(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := db.TagByItems(ctx, learn.SiteTopics(items, topics.With(own))); err != nil {
 		env.Log.Warn("tag the sites of a job with their topics", "name", spec.Name, "error", err)
 	}
 	fixes, err := db.CorrectionsOf(ctx, job.ID, maxItems)

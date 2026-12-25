@@ -22,34 +22,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/model"
 )
 
-// correctionRow is a value that was extracted wrongly from a page and what it
-// should have been, in JSON. The id is of the page, the extractor, the prop and
-// the wrong value, so the next run that reads the same gets it right.
-type correctionRow struct {
-	ID      string `gorm:"primaryKey;size:64"`
-	Job     string `gorm:"index;size:32"`
-	Item    string
-	URL     string
-	Prop    string
-	Was     string
-	Now     string
-	By      *string
-	Created int64 `gorm:"index"`
-}
-
-func (correctionRow) TableName() string { return "correction" }
-
-// verdictRow is what was said of an item, by its page, extractor and values. It
-// goes for the same item in later runs too.
-type verdictRow struct {
-	ID      string `gorm:"primaryKey;size:64"`
-	Status  string
-	By      *string
-	Created int64
-}
-
-func (verdictRow) TableName() string { return "verdict" }
-
 func hash(parts ...string) string {
 	h := sha256.New()
 	for _, p := range parts {

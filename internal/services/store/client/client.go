@@ -38,6 +38,7 @@ const (
 	MethodModels             = "models"
 	MethodFileAt             = "file_at"
 	MethodTopics             = "topics"
+	MethodOwnTopics          = "own_topics"
 	MethodFeed               = "feed"
 	MethodMeasure            = "measure"
 	MethodSiteDays           = "site_days"
@@ -622,6 +623,11 @@ type TagSite struct {
 // their name.
 func (c *Client) Topics(ctx context.Context, parent, search string, limit int) ([]model.Topic, error) {
 	return ask[[]model.Topic](ctx, c, MethodTopics, FindTopics{parent, search, limit})
+}
+
+// OwnTopics lists the topics that are not from IPTC.
+func (c *Client) OwnTopics(ctx context.Context) ([]model.Topic, error) {
+	return ask[[]model.Topic](ctx, c, MethodOwnTopics, None{})
 }
 
 // TagSite says which topics a site is about, and which not.

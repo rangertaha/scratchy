@@ -5,6 +5,7 @@
 # data_dir  = "/var/lib/scratchy"
 # jobs_dir  = "/etc/scratchy/jobs.d"
 # types_dir = "/etc/scratchy/types.d"
+# topics_dir = "/etc/scratchy/topics.d"
 # log_level = "info"
 
 # The services this process runs. Running fewer than all of them needs a NATS

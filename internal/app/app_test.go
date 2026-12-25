@@ -191,7 +191,7 @@ type daemonProc struct {
 func settings(t *testing.T) *config.Config {
 	dir := t.TempDir()
 	return &config.Config{
-		DataDir: dir, JobsDir: filepath.Join(dir, "jobs.d"), TypesDir: filepath.Join(dir, "types.d"), NATS: &config.NATS{Listen: freeAddr(t)},
+		DataDir: dir, JobsDir: filepath.Join(dir, "jobs.d"), TypesDir: filepath.Join(dir, "types.d"), TopicsDir: filepath.Join(dir, "topics.d"), NATS: &config.NATS{Listen: freeAddr(t)},
 		API: &config.API{Listen: freeAddr(t)}, Downloader: &config.Downloader{AllowPrivate: true, UserAgent: "test/1"},
 	}
 }
@@ -589,6 +589,27 @@ func TestJobFiles(t *testing.T) {
 	}
 	write("typed.hcl", "job \"gadgets\" {\n  enabled = false\n  start_urls = [\"https://g.example/\"]\n  extractor \"g\" {\n    item_type = \"gadget\"\n    selector {\n      prop  = \"label\"\n      kind  = \"css\"\n      value = \"b\"\n    }\n  }\n}\n")
 	write("notes.txt", "not a job")
+	topic := func(name string) {
+		if err := os.MkdirAll(cfg.TopicsDir, 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(cfg.TopicsDir, name+".hcl"), []byte("topic \""+name+"\" {\n  name = \"my "+name+"\"\n  parent = \"society\"\n}\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mine := func(d *daemonProc) (out []string) {
+		l, err := d.Topics(t.Context(), "", "my ", 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, x := range l {
+			if strings.HasPrefix(x.Code, model.OwnTopic) {
+				out = append(out, x.Name)
+			}
+		}
+		return out
+	}
+	topic("first")
 	count := func(d *daemonProc) int { l, _ := d.Jobs(t.Context(), "", 100); return len(l) }
 
 	d := start(t, cfg)
@@ -604,9 +625,13 @@ func TestJobFiles(t *testing.T) {
 	if n := count(d); n != 1 {
 		t.Fatalf("%d jobs after a restart", n)
 	}
+	topic("second")
 	write("shop.hcl", s.spec("from-file-2", ""))
 	d.reload <- struct{}{}
 	eventually(t, "the changed file's job", func() bool { return count(d) == 2 })
+	if l := mine(d); !slices.Equal(l, []string{"my first"}) {
+		t.Errorf("a reload read the topics again, or the start did not: %v", l)
+	}
 
 	// The job lives in the database: what is changed there stays until the
 	// file changes again.

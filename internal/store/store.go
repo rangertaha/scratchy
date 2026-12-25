@@ -20,58 +20,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/model"
 )
 
-// runRow is one crawl of a job. Data, Progress and Report are copies of what
-// NATS holds; the other columns are taken from them, to query by.
-type runRow struct {
-	ID          string `gorm:"primaryKey;size:32"`
-	Job         string `gorm:"index;size:32"`
-	Revision    int64
-	Status      string `gorm:"index"`
-	Trigger     string
-	Started     int64 `gorm:"index"`
-	Finished    *int64
-	Pages       int64
-	Items       int64
-	PageLimit   int64
-	Error       *string
-	Data        string
-	DataRev     uint64
-	Progress    string
-	ProgressRev uint64
-	Report      string
-	ReportRev   uint64
-}
-
-func (runRow) TableName() string { return "run" }
-
-type itemRow struct {
-	Seq       uint64    `gorm:"primaryKey;autoIncrement;index:idx_items_job_seq,priority:2"`
-	UID       string    `gorm:"uniqueIndex;size:64;not null"`
-	Job       string    `gorm:"index:idx_items_job_seq,priority:1;size:32;not null"`
-	Item      string    `gorm:"not null"`
-	URL       string    `gorm:"not null"`
-	FetchedAt time.Time `gorm:"not null"`
-	Data      string    `gorm:"not null"`
-	// Domain is the site of the URL.
-	Domain string `gorm:"index;not null;default:''"`
-	Vector []byte
-	// Embedding is the model that made the vector, or found nothing to make one
-	// of. It is empty while the item waits.
-	Embedding string `gorm:"index;not null;default:''"`
-	// Status is what a reviewer said, and Fixes the corrections, in JSON.
-	Status     string `gorm:"not null;default:''"`
-	ReviewedBy *string
-	Reviewed   int64  `gorm:"not null;default:0"`
-	Fixes      string `gorm:"not null;default:''"`
-	// Type is the kind of item, Problems what it lacks for one, and Typed the
-	// version of the types that this goes by.
-	Type     string `gorm:"index;not null;default:''"`
-	Problems string `gorm:"not null;default:''"`
-	Typed    int64  `gorm:"index;not null;default:0"`
-}
-
-func (itemRow) TableName() string { return "items" }
-
 // Store is the database.
 type Store struct{ db *gorm.DB }
 
@@ -107,7 +55,10 @@ func Open(cfg *config.Backend, dataDir string) (*Store, error) {
 	sql.SetMaxOpenConns(maxConns)
 	// Two instances may create the tables at the same moment.
 	for try := range 5 {
-		if err = db.AutoMigrate(&jobRow{}, &jobTopicRow{}, &jobRuleRow{}, &patternRow{}, &selectorRow{}, &extractorRow{}, &jobPatternRow{}, &jobSelectorRow{}, &jobExtractorRow{}, &lessonRow{}, &revisionRow{}, &runRow{}, &itemRow{}, &domainRow{}, &jobDomainRow{}, &urlPatternRow{}, &correctionRow{}, &verdictRow{}, &itemTypeRow{}, &selectorFitRow{}, &modelRow{}, &fileRow{}, &fileURLRow{}, &itemFileRow{}, &topicRow{}, &domainTopicRow{}, &domainMetricRow{}, &standardRow{}, &standardTypeRow{}, &standardParentRow{}, &standardPropRow{}, &standardTypePropRow{}, &settingRow{}); err == nil {
+		if err = db.AutoMigrate(tables...); err == nil {
+			err = dropUnused(db)
+		}
+		if err == nil {
 			err = firstTypes(db)
 		}
 		if err == nil {
@@ -126,6 +77,32 @@ func Open(cfg *config.Backend, dataDir string) (*Store, error) {
 	}
 	_ = sql.Close()
 	return nil, fmt.Errorf("create the tables: %w", err)
+}
+
+// dropUnused removes what older versions made and nothing used. The rules are in
+// the job's spec.
+func dropUnused(db *gorm.DB) error {
+	have, err := db.Migrator().ColumnTypes(&jobRow{})
+	if err != nil {
+		return err
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec("DROP TABLE IF EXISTS job_rule").Error; err != nil {
+			return err
+		}
+		for _, c := range have {
+			if !slices.Contains([]string{"ttl", "runs_scored", "dirty", "stats", "score", "budget", "restarts"}, c.Name()) {
+				continue
+			}
+			// SQLite keeps a column that has an index.
+			for _, q := range []string{"DROP INDEX IF EXISTS idx_job_" + c.Name(), "ALTER TABLE job DROP COLUMN " + c.Name()} {
+				if err := tx.Exec(q).Error; err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
 }
 
 // Close closes the database.
@@ -293,14 +270,6 @@ func (r itemRow) record() (model.Record, error) {
 	}
 	return rec, json.Unmarshal([]byte(r.Data), &rec.Data)
 }
-
-// settingRow is something the database knows about itself.
-type settingRow struct {
-	Name  string `gorm:"primaryKey"`
-	Value string
-}
-
-func (settingRow) TableName() string { return "setting" }
 
 // Local reports whether the database is a file that only this server has.
 func (s *Store) Local() bool { return s.db.Name() == "sqlite" }

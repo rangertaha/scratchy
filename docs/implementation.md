@@ -301,24 +301,68 @@ settings chooses another.
 ## The database
 
 `internal/store` is the only package that uses GORM, and `internal/services/store` the only
-service that uses `internal/store`. The tables:
+service that uses `internal/store`. All tables are in `internal/store/tables.go`.
 
-| Table | Holds |
-|-------|-------|
-| `job`, `job_rule`, `job_topic`, `revision` | Saved jobs and every version of them |
-| `run` | Crawls, with their progress and report |
-| `items` | Items, with their type, problems and vector |
-| `item_type` | Item types |
-| `correction`, `verdict` | What reviewers said |
-| `pattern`, `selector`, `extractor` | What jobs share, with `job_pattern`, `job_selector` and `job_extractor` for who uses it |
-| `domain`, `job_domain`, `url_pattern` | Sites, their jobs and their kinds of URL |
-| `lesson`, `selector_fit` | What the analyzer learned |
-| `standard`, `standard_type`, `standard_type_parent`, `standard_prop`, `standard_type_prop` | The metadata standards |
-| `domain_metric` | What happened on each site each day |
-| `topic`, `domain_topic` | The IPTC topics, and what sites are about |
-| `file`, `file_url`, `item_file` | Downloaded files, where from, and whose |
-| `model` | Changed values of the models that decisions are made by |
-| `setting` | The database's own id, the model of the vectors |
+**Jobs**
+
+| Table | One row is |
+|-------|------------|
+| `job` | A saved job: its spec as JSON, when it runs next, how its last runs went, and why it is disabled |
+| `job_topic` | A topic that a job names, to list jobs by topic |
+| `revision` | An older or the current version of a job or a shared part, for `revert` |
+
+**What jobs share**
+
+| Table | One row is |
+|-------|------------|
+| `pattern`, `selector`, `extractor` | A named part that any job can use, one table for each kind. The extractors of the built-in types are here too |
+| `job_pattern`, `job_selector`, `job_extractor` | A job that uses such a part, so that a change to it reaches the job and one in use is not deleted |
+
+**Runs and items**
+
+| Table | One row is |
+|-------|------------|
+| `run` | One crawl of a job: its state, progress and report, each with the revision it had in NATS |
+| `items` | An item from a page: its values, type, what is wrong with it, its review and its vector |
+| `item_type` | A type such as `article`: its properties, which are required, and a vector to rank pages by |
+| `correction` | A value that a reviewer changed, before and after. The analyzer learns from it, and it is applied again when the page is crawled again |
+| `verdict` | Whether a reviewer approved or rejected an item, kept for the next crawl |
+
+**Sites**
+
+| Table | One row is |
+|-------|------------|
+| `domain` | A site, with the vector of what it is about |
+| `job_domain` | A site of a job |
+| `url_pattern` | A kind of URL on a site, such as `/news/*`: how many pages and items it gave, and its vector |
+| `domain_metric` | What a site did on one day: requests, bytes, time, errors and items. Kept for 90 days |
+| `topic` | A topic under its parent: those of IPTC, and those of `topics.d` with codes that start with `own:` |
+| `domain_topic` | Someone's word that a site is about a topic, or is not: a job, its items, an agent or a person |
+
+**Files**
+
+| Table | One row is |
+|-------|------------|
+| `file` | A stored file by the hash of its content, so the same one is stored once |
+| `file_url` | An address a file came from, so it is not downloaded again too soon |
+| `item_file` | A file that an item points to, or why it could not be had |
+
+**What was learned**
+
+| Table | One row is |
+|-------|------------|
+| `lesson` | Something the analyzer changed in a job, which it may try on other sites |
+| `selector_fit` | How often a selector found its property on a kind of URL. The better ones are tried first |
+| `model` | Values of a decision model that differ from the built-in ones |
+
+**Reference**
+
+| Table | One row is |
+|-------|------------|
+| `standard` | A metadata standard, such as Open Graph or schema.org |
+| `standard_type`, `standard_type_parent` | A type of a standard, and the types above it |
+| `standard_prop`, `standard_type_prop` | A property of a standard, and the types that have it |
+| `setting` | A value about the database itself: its id, the model of its vectors and the release of the topics |
 
 Runs live in NATS while they go on. The store service watches three buckets and
 copies every change (`mirror`), with the bucket's revision, so an older copy never

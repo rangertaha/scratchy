@@ -19,16 +19,6 @@ const (
 	Agent    = model.ByAgent
 )
 
-// lessonRow is something the analyzer learned about a job's site.
-type lessonRow struct {
-	Job   string `gorm:"primaryKey;size:32"`
-	Kind  string `gorm:"primaryKey;size:16;index:idx_lesson_what,priority:1"`
-	Prop  string `gorm:"primaryKey;index:idx_lesson_what,priority:2"`
-	Value string `gorm:"primaryKey"`
-}
-
-func (lessonRow) TableName() string { return "lesson" }
-
 // Lessons lists what was learned about at least so many jobs, the most common
 // first.
 func (s *Store) Lessons(ctx context.Context, jobs, limit int) (out []learn.Lesson, err error) {

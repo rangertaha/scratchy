@@ -12,17 +12,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/model"
 )
 
-// modelRow is a model whose values were changed from the built-in ones.
-type modelRow struct {
-	Name     string `gorm:"primaryKey"`
-	Revision int64
-	Updated  int64
-	By       *string
-	Body     string
-}
-
-func (modelRow) TableName() string { return "model" }
-
 func modelOf(db *gorm.DB, name string) (model.Statistical, error) {
 	m, err := learn.Model(name)
 	if err != nil {

@@ -12,46 +12,9 @@ import (
 	"github.com/rangertaha/scratchy/internal/weburl"
 )
 
-// fileRow is a downloaded file. What it holds is in the file store.
-type fileRow struct {
-	ID          string `gorm:"primaryKey;size:64"`
-	ContentType string `gorm:"not null;default:''"`
-	Size        int64  `gorm:"not null"`
-	Created     int64  `gorm:"index;not null"`
-	Width       int    `gorm:"not null;default:0"`
-	Height      int    `gorm:"not null;default:0"`
-	Thumbnail   bool   `gorm:"not null;default:false"`
-}
-
-func (fileRow) TableName() string { return "file" }
-
 func (r fileRow) file() *model.File {
 	return &model.File{ID: r.ID, ContentType: r.ContentType, Size: r.Size, Created: time.UnixMicro(r.Created).UTC(), Width: r.Width, Height: r.Height, Thumbnail: r.Thumbnail}
 }
-
-// fileURLRow is what a URL held when it was last downloaded.
-type fileURLRow struct {
-	FP      string `gorm:"primaryKey;size:64"`
-	URL     string `gorm:"not null"`
-	File    string `gorm:"index;size:64;not null"`
-	Fetched int64  `gorm:"not null"`
-}
-
-func (fileURLRow) TableName() string { return "file_url" }
-
-// itemFileRow links an item to its files, many to many.
-type itemFileRow struct {
-	Seq   uint64 `gorm:"primaryKey;autoIncrement"`
-	Item  string `gorm:"uniqueIndex:idx_item_file,priority:1;size:64;not null"`
-	Prop  string `gorm:"uniqueIndex:idx_item_file,priority:2;not null"`
-	FP    string `gorm:"uniqueIndex:idx_item_file,priority:3;size:64;not null"`
-	URL   string `gorm:"not null"`
-	Job   string `gorm:"index;size:32;not null"`
-	File  string `gorm:"index;size:64;not null;default:''"`
-	Error string `gorm:"not null;default:''"`
-}
-
-func (itemFileRow) TableName() string { return "item_file" }
 
 // FileAt returns the file that a URL held, if that was seen since a time.
 func (s *Store) FileAt(ctx context.Context, url string, since time.Time) (*model.File, error) {

@@ -18,23 +18,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/standards"
 )
 
-// itemTypeRow is a kind of item. Its vector is of what is written about it and
-// its latest items.
-type itemTypeRow struct {
-	Name     string `gorm:"primaryKey"`
-	Revision int64
-	Created  int64
-	Updated  int64
-	By       *string
-	Body     string
-	Vector   []byte
-	// Embedding is the model, and Upto the last item the vector knows of.
-	Embedding string `gorm:"not null;default:''"`
-	Upto      uint64 `gorm:"not null;default:0"`
-}
-
-func (itemTypeRow) TableName() string { return "item_type" }
-
 // firstTypes adds the types that come with scratchy. One that was deleted does
 // not come back: each is added once, when it is new.
 func firstTypes(db *gorm.DB) error {

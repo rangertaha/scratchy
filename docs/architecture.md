@@ -201,9 +201,8 @@ cache "s3" {
 Leases, live instances and metrics are kept in memory, as they are renewed every
 few seconds.
 
-The database has a table `job` of saved jobs, with `job_rule`, `job_topic` and
-`revision`, laid out as the spider tables of gns are. `run` holds each crawl.
-`pattern`,
+The database has a table `job` of saved jobs, with `job_topic` and
+`revision`, whose columns are named as in gns. `run` holds each crawl. `pattern`,
 `selector` and `extractor` are what jobs share, tied to them by `job_pattern`,
 `job_selector` and `job_extractor`. `lesson` holds what the analyzer learned about
 each job that may help others. `item_type` holds the kinds of item, `correction` and

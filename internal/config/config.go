@@ -30,13 +30,16 @@ type Config struct {
 	// JobsDir holds job specs that are submitted when the service starts.
 	JobsDir string `hcl:"jobs_dir,optional"`
 	// TypesDir holds item types, which are read before the jobs.
-	TypesDir string   `hcl:"types_dir,optional"`
-	LogLevel string   `hcl:"log_level,optional"`
-	Services []string `hcl:"services,optional"`
-	API      *API     `hcl:"api,block"`
-	NATS     *NATS    `hcl:"nats,block"`
-	Database *Backend `hcl:"database,block"`
-	Storage  *Backend `hcl:"storage,block"`
+	TypesDir string `hcl:"types_dir,optional"`
+	// TopicsDir holds topics to add to those of IPTC. It is read once, at the
+	// start.
+	TopicsDir string   `hcl:"topics_dir,optional"`
+	LogLevel  string   `hcl:"log_level,optional"`
+	Services  []string `hcl:"services,optional"`
+	API       *API     `hcl:"api,block"`
+	NATS      *NATS    `hcl:"nats,block"`
+	Database  *Backend `hcl:"database,block"`
+	Storage   *Backend `hcl:"storage,block"`
 	// Embedding is what makes vectors of texts.
 	Embedding *Backend `hcl:"embedding,block"`
 	// Cache is where downloaded pages are kept for the next run.
@@ -261,6 +264,9 @@ func (c *Config) Finish(userAgent string) error {
 	}
 	if c.TypesDir == "" {
 		c.TypesDir = filepath.Join(Dirs()[0], "types.d")
+	}
+	if c.TopicsDir == "" {
+		c.TopicsDir = filepath.Join(Dirs()[0], "topics.d")
 	}
 	def(&c.LogLevel, "info")
 	if len(c.Services) == 0 || slices.Contains(c.Services, "all") {

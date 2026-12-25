@@ -3,6 +3,8 @@ package learn
 import (
 	"fmt"
 	"testing"
+
+	"github.com/rangertaha/scratchy/internal/topics"
 )
 
 func TestSiteTopics(t *testing.T) {
@@ -16,7 +18,7 @@ func TestSiteTopics(t *testing.T) {
 	add(6, "x", map[string]any{"topics": []any{"Tennis", "Wimbledon"}})
 	add(2, "health", nil) // too few
 	add(22, "news", nil)
-	got := SiteTopics(items)["n.example"]
+	got := SiteTopics(items, topics.IPTC())["n.example"]
 	if len(got) != 2 || got[0].Share != 0.25 || got[1].Share != 0.15 {
 		t.Errorf("topics %+v", got)
 	}

@@ -174,6 +174,7 @@ sudo systemctl enable --now scratchy
 | Secrets | `/etc/scratchy/scratchy.env` |
 | Jobs | `/etc/scratchy/jobs.d/*.hcl` |
 | Item types | `/etc/scratchy/types.d/*.hcl` |
+| Topics besides those of IPTC | `/etc/scratchy/topics.d/*.hcl` |
 | Data | `/var/lib/scratchy` |
 
 Run by a user, scratchy reads `~/.config/scratchy` first and keeps its data in

@@ -16,20 +16,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/topics"
 )
 
-// topicRow is one of the IPTC Media Topics, under its parent.
-type topicRow struct {
-	Code       string  `gorm:"primaryKey;size:32"`
-	Name       string  `gorm:"index;not null"`
-	Definition string  `gorm:"not null;default:''"`
-	Parent     *string `gorm:"index;size:32"`
-	Level      int     `gorm:"not null"`
-	Retired    string  `gorm:"not null;default:''"`
-	// Labels are its names in other languages, in JSON.
-	Labels string `gorm:"not null;default:'{}'"`
-}
-
-func (topicRow) TableName() string { return "topic" }
-
 func (r topicRow) topic() (model.Topic, error) {
 	t := model.Topic{Code: r.Code, Name: r.Name, Definition: r.Definition, Level: r.Level, Retired: r.Retired}
 	if r.Parent != nil {
@@ -37,19 +23,6 @@ func (r topicRow) topic() (model.Topic, error) {
 	}
 	return t, json.Unmarshal([]byte(r.Labels), &t.Labels)
 }
-
-// domainTopicRow says that a site is about a topic, or that it is not. Source is
-// who says so: job:<id>, items, agent or person.
-type domainTopicRow struct {
-	Domain  string  `gorm:"primaryKey"`
-	Topic   string  `gorm:"primaryKey;size:32;index"`
-	Source  string  `gorm:"primaryKey;size:40;index"`
-	Share   float64 `gorm:"not null;default:0"`
-	Not     bool    `gorm:"column:denied;not null;default:false"`
-	Updated int64
-}
-
-func (domainTopicRow) TableName() string { return "domain_topic" }
 
 const jobSource = "job:"
 
@@ -63,15 +36,7 @@ func firstTopics(db *gorm.DB) error {
 		return err
 	}
 	return db.Transaction(func(tx *gorm.DB) error {
-		rows := make([]topicRow, len(l.Topics))
-		for i, t := range l.Topics {
-			labels, err := json.Marshal(t.Labels)
-			if err != nil {
-				return err
-			}
-			rows[i] = topicRow{Code: t.Code, Name: t.Name, Definition: t.Definition, Parent: opt(t.Parent), Level: t.Level, Retired: t.Retired, Labels: string(labels)}
-		}
-		if err := tx.Clauses(clause.OnConflict{UpdateAll: true}).CreateInBatches(rows, 200).Error; err != nil {
+		if err := putTopics(tx, l.Topics); err != nil {
 			return err
 		}
 		if have.Value == "" {
@@ -95,12 +60,83 @@ func firstTopics(db *gorm.DB) error {
 	})
 }
 
+// AddTopics adds the topics in a folder's files to those of IPTC. It is only for
+// the start of the program: nothing else can add a topic.
+func (s *Store) AddTopics(ctx context.Context, dir string) error {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		have, err := ownTopics(tx)
+		if err != nil {
+			return err
+		}
+		add, err := topics.Read(dir, have)
+		if err != nil || len(add) == 0 {
+			return err
+		}
+		return putTopics(tx, add)
+	})
+}
+
+// OwnTopics lists the topics that are not from IPTC, parents first.
+func (s *Store) OwnTopics(ctx context.Context) ([]model.Topic, error) {
+	return ownTopics(s.db.WithContext(ctx))
+}
+
+func ownTopics(db *gorm.DB) ([]model.Topic, error) {
+	var rows []topicRow
+	if err := db.Where("code LIKE ?", model.OwnTopic+"%").Order("level, code").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	out := make([]model.Topic, len(rows))
+	for i, r := range rows {
+		var err error
+		if out[i], err = r.topic(); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+func allTopics(db *gorm.DB) (*topics.List, error) {
+	own, err := ownTopics(db)
+	return topics.With(own), err
+}
+
+func putTopics(tx *gorm.DB, l []model.Topic) error {
+	rows := make([]topicRow, len(l))
+	for i, t := range l {
+		if t.Labels == nil {
+			t.Labels = map[string]string{}
+		}
+		labels, err := json.Marshal(t.Labels)
+		if err != nil {
+			return err
+		}
+		rows[i] = topicRow{Code: t.Code, Name: t.Name, Definition: t.Definition, Parent: opt(t.Parent), Level: t.Level, Retired: t.Retired, Labels: string(labels)}
+	}
+	return tx.Clauses(clause.OnConflict{UpdateAll: true}).CreateInBatches(rows, 200).Error
+}
+
+// knownTopics refuses topics that there are not. A job keeps those it had from
+// before.
+func knownTopics(l *topics.List, names, had []string) error {
+	for _, name := range names {
+		if _, ok := l.Find(name); !ok && !slices.Contains(had, name) {
+			return model.Invalid("no topic %q, and a job cannot add one: list_topics or scratchy topics shows them", name)
+		}
+	}
+	return nil
+}
+
 // tagByJob gives a job's sites the topics that the job names.
 func tagByJob(tx *gorm.DB, job string, spec *model.Spec, sites []string) error {
 	if err := tx.Where("source = ?", jobSource+job).Delete(&domainTopicRow{}).Error; err != nil {
 		return err
 	}
-	l, now := topics.IPTC(), time.Now().UnixMicro()
+	l, err := allTopics(tx)
+	if err != nil {
+		return err
+	}
+	now := time.Now().UnixMicro()
 	var codes []string
 	for _, name := range spec.Topics {
 		if t, ok := l.Find(name); ok && !slices.Contains(codes, t.Code) {
@@ -147,6 +183,10 @@ func (s *Store) TagByItems(ctx context.Context, sites map[string][]model.SiteTop
 func (s *Store) TagSite(ctx context.Context, name string, add, remove []string, by string) error {
 	source := cmp.Or(by, model.TopicByPerson)
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		l, err := allTopics(tx)
+		if err != nil {
+			return err
+		}
 		var n int64
 		if err := tx.Model(&domainRow{}).Where("name = ?", name).Count(&n).Error; err != nil {
 			return err
@@ -156,7 +196,7 @@ func (s *Store) TagSite(ctx context.Context, name string, add, remove []string, 
 		}
 		for not, list := range map[bool][]string{false: add, true: remove} {
 			for _, text := range list {
-				t, ok := topics.IPTC().Find(text)
+				t, ok := l.Find(text)
 				if !ok {
 					return model.Invalid("no topic %q; list_topics or scratchy topics finds them", text)
 				}
@@ -185,7 +225,10 @@ func (s *Store) TagSite(ctx context.Context, name string, add, remove []string, 
 // topicsOf returns what some sites are about, by site.
 func topicsOf(db *gorm.DB, sites []string) (map[string][]model.SiteTopic, error) {
 	out := map[string][]model.SiteTopic{}
-	l := topics.IPTC()
+	l, err := allTopics(db)
+	if err != nil {
+		return nil, err
+	}
 	for part := range slices.Chunk(sites, 500) {
 		var rows []domainTopicRow
 		if err := db.Where("domain IN ?", part).Order("domain, topic, source").Find(&rows).Error; err != nil {
@@ -237,11 +280,11 @@ func merge(l *topics.List, rows []domainTopicRow) (t model.SiteTopic, ok bool) {
 }
 
 // tagged selects the sites that are about a topic or one below it.
-func tagged(db *gorm.DB, code string) *gorm.DB {
+func tagged(db *gorm.DB, l *topics.List, code string) *gorm.DB {
 	overruled := db.Table("domain_topic AS o").Select("1").Where("o.domain = domain_topic.domain AND o.topic = domain_topic.topic AND o.denied = ?", true).
 		Where("o.source = ? OR (o.source = ? AND NOT EXISTS (?))", model.TopicByPerson, model.TopicByAgent,
 			db.Table("domain_topic AS p").Select("1").Where("p.domain = o.domain AND p.topic = o.topic AND p.source = ? AND p.denied = ?", model.TopicByPerson, false))
-	return db.Model(&domainTopicRow{}).Select("domain").Where("topic IN ? AND domain_topic.denied = ? AND NOT EXISTS (?)", topics.IPTC().Under(code), false, overruled)
+	return db.Model(&domainTopicRow{}).Select("domain").Where("topic IN ? AND domain_topic.denied = ? AND NOT EXISTS (?)", l.Under(code), false, overruled)
 }
 
 // Topics lists the topics under one, or at the top, or everywhere those whose
@@ -261,6 +304,10 @@ func (s *Store) Topics(ctx context.Context, parent, search string, limit int) ([
 	if err := q.Find(&rows).Error; err != nil {
 		return nil, err
 	}
+	l, err := allTopics(db)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]model.Topic, len(rows))
 	for i, r := range rows {
 		t, err := r.topic()
@@ -269,7 +316,7 @@ func (s *Store) Topics(ctx context.Context, parent, search string, limit int) ([
 		}
 		t.Labels = nil // twelve languages make a long list
 		if err := errors.Join(
-			db.Model(&domainRow{}).Where("name IN (?)", tagged(db, r.Code)).Count(&t.Sites).Error,
+			db.Model(&domainRow{}).Where("name IN (?)", tagged(db, l, r.Code)).Count(&t.Sites).Error,
 			db.Model(&topicRow{}).Where("parent = ? AND retired = ''", r.Code).Count(&t.Below).Error,
 		); err != nil {
 			return nil, err

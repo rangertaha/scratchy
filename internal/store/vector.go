@@ -17,49 +17,8 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/embed"
 	"github.com/rangertaha/scratchy/internal/model"
-	"github.com/rangertaha/scratchy/internal/topics"
 	"github.com/rangertaha/scratchy/internal/weburl"
 )
-
-// domainRow is a site. Its vector says what it writes about: Seed is what its
-// jobs say of it, and Vector is that together with its latest items.
-type domainRow struct {
-	Name      string `gorm:"primaryKey"`
-	Seed      []byte
-	Vector    []byte
-	Items     int64
-	Embedding string `gorm:"not null;default:''"`
-	// Stale says the vector is to be made again. Marks counts the reasons, so
-	// that one that comes up meanwhile is not lost.
-	Stale   bool `gorm:"index"`
-	Marks   int64
-	Created int64
-	Updated int64 `gorm:"index"`
-}
-
-func (domainRow) TableName() string { return "domain" }
-
-type jobDomainRow struct {
-	Job    string `gorm:"primaryKey;size:32"`
-	Domain string `gorm:"primaryKey;index"`
-}
-
-func (jobDomainRow) TableName() string { return "job_domain" }
-
-// urlPatternRow is a kind of URL that a site has, and what its pages gave in
-// the latest run that read some. The vector is of the words in it.
-type urlPatternRow struct {
-	Domain    string `gorm:"primaryKey"`
-	Pattern   string `gorm:"primaryKey"`
-	Example   string
-	Pages     int64
-	Items     int64
-	Updated   int64
-	Vector    []byte
-	Embedding string `gorm:"not null;default:'';index"`
-}
-
-func (urlPatternRow) TableName() string { return "url_pattern" }
 
 func site(raw string) string { return weburl.Site(weburl.Host(raw)) }
 
@@ -436,11 +395,15 @@ func (s *Store) Sites(ctx context.Context, search, after, topic string, limit in
 		q = q.Where("name LIKE ? ESCAPE '!'", "%"+strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(search))+"%")
 	}
 	if topic != "" {
-		t, ok := topics.IPTC().Find(topic)
+		l, err := allTopics(db)
+		if err != nil {
+			return nil, err
+		}
+		t, ok := l.Find(topic)
 		if !ok {
 			return nil, model.Errorf(model.KindNotFound, "no topic %q", topic)
 		}
-		q = q.Where("name IN (?)", tagged(db, t.Code))
+		q = q.Where("name IN (?)", tagged(db, l, t.Code))
 	}
 	var rows []domainRow
 	if err := q.Find(&rows).Error; err != nil {

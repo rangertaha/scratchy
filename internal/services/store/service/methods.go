@@ -126,6 +126,7 @@ func Serve(ctx context.Context, b *bus.Bus, m *bus.Meter, db *store.Store) error
 		serve(ctx, b, m, storeclient.MethodSites, func(ctx context.Context, r storeclient.FindSites) ([]model.Site, error) {
 			return fit(db.Sites(ctx, r.Text, r.From, r.Topic, r.Limit))
 		}),
+		serve(ctx, b, m, storeclient.MethodOwnTopics, func(ctx context.Context, _ storeclient.None) ([]model.Topic, error) { return db.OwnTopics(ctx) }),
 		serve(ctx, b, m, storeclient.MethodTopics, func(ctx context.Context, r storeclient.FindTopics) ([]model.Topic, error) {
 			return fit(db.Topics(ctx, r.Parent, r.Search, r.Limit))
 		}),

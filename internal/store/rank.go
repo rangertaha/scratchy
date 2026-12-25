@@ -11,20 +11,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/model"
 )
 
-// selectorFitRow is how likely a selector fits one kind of page of a site, by
-// every run so far.
-type selectorFitRow struct {
-	Domain   string  `gorm:"primaryKey"`
-	Shape    string  `gorm:"primaryKey"`
-	Prop     string  `gorm:"primaryKey"`
-	Selector string  `gorm:"primaryKey;size:16"`
-	Text     string  `gorm:"not null;default:''"`
-	Fits     float64 `gorm:"not null"`
-	Seen     int64   `gorm:"not null;default:0"`
-}
-
-func (selectorFitRow) TableName() string { return "selector_fit" }
-
 // Saw adds how selectors did on the pages of a run.
 func (s *Store) Saw(ctx context.Context, l []learn.Sighting) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

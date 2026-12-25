@@ -71,7 +71,8 @@ install:
 	install -Dm644 init/scratchy.sysusers $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf
 	install -Dm644 init/browser.conf $(DESTDIR)$(PREFIX)/share/doc/scratchy/browser.conf
 	test -e $(DESTDIR)/etc/scratchy/scratchy.hcl || install -Dm640 configs/scratchy.hcl $(DESTDIR)/etc/scratchy/scratchy.hcl
-	install -d -m750 $(DESTDIR)/etc/scratchy/jobs.d $(DESTDIR)/etc/scratchy/types.d
+	install -d -m750 $(DESTDIR)/etc/scratchy/jobs.d $(DESTDIR)/etc/scratchy/types.d $(DESTDIR)/etc/scratchy/topics.d
+	install -Dm640 configs/topics.d/example.hcl $(DESTDIR)/etc/scratchy/topics.d/example.hcl.sample
 	@if [ -z "$(DESTDIR)" ]; then \
 	  systemd-sysusers scratchy.conf && chown -R root:scratchy /etc/scratchy && systemctl daemon-reload && \
 	  echo "start it with: systemctl enable --now scratchy"; fi

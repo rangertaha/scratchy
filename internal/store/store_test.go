@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -72,6 +73,7 @@ func check(t *testing.T, cfg *config.Backend) {
 	testModels(t, s)
 	testFiles(t, s)
 	testTopics(t, s)
+	testDropUnused(t, s)
 	testStandards(t, s)
 	testMeasure(t, s)
 
@@ -133,7 +135,7 @@ func saved(t *testing.T, s *Store) {
 	name := "Job_" + model.NewID()
 	src := fmt.Sprintf(`job %q {
   title      = "One"
-  topics     = ["b", "a", "a"]
+  topics     = ["tennis", "health", "health"]
   schedule   = "@every 1s"
   start_urls = ["https://a.test/"]
   place { country = "FR" }
@@ -159,14 +161,13 @@ func saved(t *testing.T, s *Store) {
 	if j, err = s.SaveJob(ctx, spec, 1, ""); err != nil || j.Revision != 2 || j.Title != "Two" {
 		t.Errorf("changed: %+v, %v", j, err)
 	}
-	var topics, rules, revisions int64
+	var topics, revisions int64
 	fail(s.db.Model(&jobTopicRow{}).Where("job = ?", j.ID).Count(&topics).Error)
-	fail(s.db.Model(&jobRuleRow{}).Where("job = ? AND id = 'all' AND extractor = 'article'", j.ID).Count(&rules).Error)
 	fail(s.db.Model(&revisionRow{}).Where("subject = ?", j.ID).Count(&revisions).Error)
-	if topics != 2 || rules != 1 || revisions != 2 {
-		t.Errorf("%d topics, %d rules, %d revisions", topics, rules, revisions)
+	if topics != 2 || revisions != 2 {
+		t.Errorf("%d topics, %d revisions", topics, revisions)
 	}
-	for _, q := range []model.SavedQuery{{Text: strings.ToLower(name)}, {Text: name, Country: "fr", Topic: "a", Status: "idle", Enabled: new(true)}} {
+	for _, q := range []model.SavedQuery{{Text: strings.ToLower(name)}, {Text: name, Country: "fr", Topic: "health", Status: "idle", Enabled: new(true)}} {
 		q.Limit = 10
 		if l, err := s.SavedJobs(ctx, q); err != nil || len(l) != 1 {
 			t.Errorf("%+v found %v, %v", q, l, err)
@@ -474,6 +475,47 @@ func testFiles(t *testing.T, s *Store) {
 	}
 }
 
+// A database of an older version loses what nothing used, and keeps its jobs.
+func testDropUnused(t *testing.T, s *Store) {
+	spec := model.Spec{Name: "older", Domains: []string{"older.example"}, StartURLs: []string{"https://older.example/"}}
+	if _, err := s.SaveJob(t.Context(), spec, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		"CREATE TABLE job_rule (job text, id text, PRIMARY KEY (job, id))",
+		"INSERT INTO job_rule VALUES ('a', 'b')",
+		"ALTER TABLE job ADD COLUMN ttl bigint",
+		"CREATE INDEX idx_job_ttl ON job (ttl)",
+		"ALTER TABLE job ADD COLUMN budget text NOT NULL DEFAULT '{}'",
+	} {
+		if err := s.db.Exec(q).Error; err != nil {
+			t.Fatal(q, err)
+		}
+	}
+	for range 2 {
+		if err := dropUnused(s.db); err != nil {
+			t.Fatal(err)
+		}
+	}
+	have, err := s.db.Migrator().ColumnTypes(&jobRow{})
+	if err != nil || s.db.Migrator().HasTable("job_rule") {
+		t.Errorf("job_rule is still there, or %v", err)
+	}
+	names := map[string]bool{}
+	for _, c := range have {
+		names[c.Name()] = true
+	}
+	if names["ttl"] || names["budget"] || !names["status"] || !names["priority"] {
+		t.Errorf("columns: %v", names)
+	}
+	if j, err := s.SavedJob(t.Context(), "older"); err != nil || j.Name != "older" {
+		t.Errorf("the job: %+v, %v", j, err)
+	}
+	if err := s.DeleteSaved(t.Context(), "older"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func testTopics(t *testing.T, s *Store) {
 	ctx := t.Context()
 	top, err := s.Topics(ctx, "", "", 100)
@@ -493,8 +535,28 @@ func testTopics(t *testing.T, s *Store) {
 			t.Fatal(err)
 		}
 	}
-	job("court", "tennis", "no such topic")
+	job("court", "tennis")
+	made := model.Spec{Name: "made-up", Topics: []string{"tennis", "no such topic"}, Domains: []string{"made.example"}, StartURLs: []string{"https://made.example/"}}
+	if _, err := s.SaveJob(ctx, made, 0, ""); model.AsError(err).Kind != model.KindInvalid {
+		t.Errorf("a job with a topic of its own: %v", err)
+	}
+	if _, err := s.SavedJob(ctx, "made-up"); model.AsError(err).Kind != model.KindNotFound {
+		t.Errorf("the refused job was saved: %v", err)
+	}
+	if err := knownTopics(topics.IPTC(), []string{"tennis", "old name"}, []string{"old name"}); err != nil {
+		t.Errorf("a job that had the topic before: %v", err)
+	}
 	job("money", "economy, business and finance")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "local.hcl"), []byte("topic \"local-news\" {\n  name = \"local news\"\n  parent = \"society\"\n}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 { // as when the program starts again
+		if err := s.AddTopics(ctx, dir); err != nil {
+			t.Fatal(err)
+		}
+	}
+	job("town", "Local News")
 	about := func(site string) (out string) {
 		t.Helper()
 		x, err := s.Site(ctx, site, 1)
@@ -522,6 +584,15 @@ func testTopics(t *testing.T, s *Store) {
 	}
 	if l := names("sport"); !slices.Equal(l, []string{"court.example"}) {
 		t.Errorf("sites about sport: %v", l)
+	}
+	if got := about("town.example"); got != "society>local newsjob " {
+		t.Errorf("town is about %q", got)
+	}
+	if l := names("society"); !slices.Contains(l, "town.example") {
+		t.Errorf("sites about society: %v", l)
+	}
+	if l, err := s.Topics(ctx, "", "local news", 10); err != nil || len(l) != 1 || l[0].Sites != 1 || l[0].Level != 2 {
+		t.Errorf("local news: %+v, %v", l, err)
 	}
 	health, _ := topics.IPTC().Find("health")
 	if err := s.TagByItems(ctx, map[string][]model.SiteTopic{"court.example": {{Code: health.Code, Share: 0.4}}}); err != nil {

@@ -1,7 +1,6 @@
 package store
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -16,90 +15,8 @@ import (
 	"github.com/rangertaha/scratchy/internal/model"
 )
 
-// The tables of saved jobs have the columns gns gives its spiders, under the
-// same names and types: times are microseconds since 1970, and JSON is text.
-// What scratchy has no use for (By, TTL, RunsScored to Restarts but Stats) keeps
-// its default.
-
-// jobRow is a job: what it crawls (Spec, and the columns copied from it), and
-// where its schedule and its runs are.
-type jobRow struct {
-	ID       string `gorm:"primaryKey;size:32"`
-	Name     string `gorm:"uniqueIndex;not null"`
-	Revision int64
-	Created  int64
-	Updated  int64
-	By       *string
-	Spec     string
-	Enabled  bool `gorm:"index"`
-	Priority int64
-	TTL      *int64  `gorm:"column:ttl;index"`
-	Country  *string `gorm:"index"`
-	City     *string `gorm:"index"`
-	// Stext is what a search looks in: name, title and domains.
-	Stext  string
-	Status string `gorm:"index"`
-	Queued *int64
-	// Scheduled says the current run was started by the schedule.
-	Scheduled bool
-	Claim     *string
-	// Backoff is when the schedule may start the job again after a failure.
-	Backoff *int64 `gorm:"index"`
-	// Streak counts the failed runs in a row.
-	Streak         int64
-	Error          *string
-	DisabledReason *string `gorm:"index"`
-	Disabled       *int64
-	Last           *int64
-	// Run is the current run's id.
-	Run            *string
-	Next           *int64 `gorm:"index"`
-	ScheduleLast   *int64
-	ScheduleOk     int64
-	ScheduleFailed int64
-	RunsOk         int64
-	RunsFailed     int64
-	RunsScored     int64
-	Dirty          bool `gorm:"index"`
-	Stats          *string
-	Score          *float64
-	Budget         string `gorm:"not null;default:'{}'"`
-	LearnError     *string
-	LearnedAt      *int64
-	Restarts       int64
-}
-
-func (jobRow) TableName() string { return "job" }
-
-type jobTopicRow struct {
-	Job   string `gorm:"primaryKey;size:32"`
-	Topic string `gorm:"primaryKey;index"`
-}
-
-func (jobTopicRow) TableName() string { return "job_topic" }
-
-type jobRuleRow struct {
-	Job       string `gorm:"primaryKey;size:32"`
-	ID        string `gorm:"primaryKey"`
-	Status    string `gorm:"index"`
-	Origin    string
-	Extractor *string `gorm:"index"`
-	Rule      string
-}
-
-func (jobRuleRow) TableName() string { return "job_rule" }
-
-// revisionRow is a job's spec as it was once written.
-type revisionRow struct {
-	Kind     string `gorm:"primaryKey;size:16"`
-	Subject  string `gorm:"primaryKey;size:32"`
-	Revision int64  `gorm:"primaryKey;autoIncrement:false"`
-	Body     string
-	Created  int64
-	By       *string
-}
-
-func (revisionRow) TableName() string { return "revision" }
+// Saved jobs use the names and types that gns gives the columns of its spiders:
+// times are microseconds since 1970, and JSON is text.
 
 // Statuses of a saved job.
 const (
@@ -229,10 +146,11 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	}
 	now := time.Now()
 	if !found {
-		r = jobRow{ID: model.NewID(), Name: spec.Name, Created: now.UnixMicro(), Status: idle, Budget: "{}"}
+		r = jobRow{ID: model.NewID(), Name: spec.Name, Created: now.UnixMicro(), Status: idle}
 	}
 	was := struct {
-		Schedule string `json:"schedule"`
+		Schedule string   `json:"schedule"`
+		Topics   []string `json:"topics"`
 	}{}
 	if found {
 		if err := json.Unmarshal([]byte(r.Spec), &was); err != nil {
@@ -249,6 +167,13 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	}
 	if changed {
 		if err := verify(tx, spec); err != nil {
+			return r, err
+		}
+		l, err := allTopics(tx)
+		if err != nil {
+			return r, err
+		}
+		if err := knownTopics(l, spec.Topics, was.Topics); err != nil {
 			return r, err
 		}
 	}
@@ -280,9 +205,6 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	if err := tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error; err != nil {
 		return r, err
 	}
-	if err := tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error; err != nil {
-		return r, err
-	}
 	if err := link(tx, r.ID, &spec); err != nil {
 		return r, err
 	}
@@ -292,21 +214,6 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	topics := slices.Compact(slices.Sorted(slices.Values(spec.Topics)))
 	for _, t := range topics {
 		if err := tx.Create(&jobTopicRow{r.ID, t}).Error; err != nil {
-			return r, err
-		}
-	}
-	ids := map[string]bool{}
-	for i, x := range spec.Rules {
-		id := x.ID
-		if id == "" || ids[id] {
-			id = model.Errorf("", "rule[%d]", i).Message
-		}
-		ids[id] = true
-		body, err := json.Marshal(x)
-		if err != nil {
-			return r, err
-		}
-		if err := tx.Create(&jobRuleRow{r.ID, id, cmp.Or(x.Status, model.Active), cmp.Or(x.Origin, model.Manual), opt(strings.Join(x.Takes(), ",")), string(body)}).Error; err != nil {
 			return r, err
 		}
 	}
@@ -447,7 +354,6 @@ func (s *Store) DeleteSaved(ctx context.Context, name string) error {
 		}
 		for _, err := range []error{
 			tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error,
-			tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error,
 			unlink(tx, r.ID),
 			dropDomains(tx, r.ID),
 			tx.Where("job = ?", r.ID).Delete(&lessonRow{}).Error,

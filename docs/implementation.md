@@ -27,26 +27,30 @@ says what each service is for, and [jobs.md](jobs.md) what a job can say.
 ## Where things are
 
 ```
-cmd/scratchy        main, nothing else
-internal/cli        the commands
-internal/mcpserver  tools, resources and prompts for AI agents
-pkg/app             starts the services a server runs
-pkg/bus             everything about NATS
-pkg/model           jobs, items and types, and reading them from HCL and JSON
-pkg/extract         applies a job's rules to a page
-pkg/markov          the hidden Markov model that ranks selectors
-pkg/learn           works out better rules from what a run showed
-pkg/store           the database
-services/<name>     one microservice: service/ does the work, client/ reaches it
+scratchy.go          what a program of your own can import: stages and Register functions
+cmd/scratchy         main, nothing else
+internal/cli         the commands
+internal/mcpserver   tools, resources and prompts for AI agents
+internal/app         starts the services a server runs
+internal/services    one folder per microservice: service/ does the work, client/ reaches it
+internal/bus         everything about NATS
+internal/model       jobs, items and types, and reading them from HCL and JSON
+internal/extract     applies a job's rules to a page
+internal/learn       works out better rules from what a run showed
+internal/markov      the hidden Markov model that ranks selectors
+internal/store       the database
+configs, init        the settings file and the systemd units that are installed
+jobs, examples       job files
+docs                 these pages, which the MCP server offers too
 ```
 
 A service imports the clients of others, never their `service` package.
-`pkg/extract` and `pkg/learn` know neither NATS nor the database, which makes them
+`internal/extract` and `internal/learn` know neither NATS nor the database, which makes them
 easy to test: pages and rules go in, records or changes come out.
 
 ## Starting up
 
-`app.Run` in `pkg/app/app.go`:
+`app.Run` in `internal/app/app.go`:
 
 1. Connects to NATS, or starts the built-in server, and makes the streams and
    buckets that are missing.
@@ -61,7 +65,7 @@ service returns an error, all stop and the process ends, for systemd to restart.
 
 ## How services talk
 
-`pkg/bus` has four ways, each with its own subjects:
+`internal/bus` has four ways, each with its own subjects:
 
 | | For | If nobody listens | Code |
 |-|-----|-------------------|------|
@@ -117,7 +121,7 @@ A run's first page, `https://news.example/`:
    and passes the page, compressed, to the spider that reads its content type. A
    redirect, an error or a type nobody reads goes straight back to the scheduler as
    an outcome.
-3. **Spider.** `page` in `pkg/spider` applies the rules. It sends each record to the
+3. **Spider.** `page` in `internal/spider` applies the rules. It sends each record to the
    pipeline first, and only then the outcome with the links. In that order a run
    cannot look finished while records are on their way.
 4. **Scheduler.** `outcome` stores the new links before it marks the page as done.
@@ -134,7 +138,7 @@ A run's first page, `https://news.example/`:
 
 ## The frontier
 
-`services/scheduler/service/frontier.go` holds one run in memory, and one goroutine
+`internal/services/scheduler/service/frontier.go` holds one run in memory, and one goroutine
 owns it, so it has no locks. The bucket has a copy of every entry for the next owner.
 
 A run may have tens of thousands of hosts, so it never looks through them for the
@@ -153,7 +157,7 @@ outside the domains.
 
 ## Reading a page
 
-`pkg/extract` compiles a spec into `Rules` once per run, and applies them to each
+`internal/extract` compiles a spec into `Rules` once per run, and applies them to each
 page (`page.go`):
 
 1. The rules whose hosts, patterns and content types fit the page are found. If
@@ -179,7 +183,7 @@ the page holds. A panic in a parser becomes an error of that one page.
 ## Items and their types
 
 An item type lists properties: name, type, whether it is required, allowed values.
-`pkg/model/types.hcl` has the first ones; the database has the ones in use.
+`internal/model/types.hcl` has the first ones; the database has the ones in use.
 
 After an item is saved, the embedder has the store classify it
 (`extract.Classify`): the type its extractor declares, or that has the extractor's
@@ -194,7 +198,7 @@ correction is applied again. When the page has changed, the new value stands.
 Types are used in two more ways: `ItemType.Schema` makes a JSON Schema for forms,
 and `model.Draft` writes a job that looks for them.
 
-`pkg/standards` has the metadata standards: `schema.json`, made by `update-schema.sh`,
+`internal/standards` has the metadata standards: `schema.json`, made by `update-schema.sh`,
 and `meta.txt`, kept by hand. `ItemType` turns a type of theirs into an item type, and
 `For` in `extractors.go` writes the selectors for one. All of it is in
 the binary. When the store opens the database, `firstTypes` and `firstExtractors` add
@@ -273,7 +277,7 @@ left without asking the site.
 
 ## Topics
 
-`pkg/topics` has the tree and finds a topic by code or by name in any of twelve
+`internal/topics` has the tree and finds a topic by code or by name in any of twelve
 languages. A site gets topics from the `topics` of its jobs when they are saved
 (`tagByJob`), from its items when a run ends (`learn.SiteTopics`), and from agents
 and people (`TagSite`). Each says so in a row of its own, and `merge` settles what
@@ -289,15 +293,15 @@ itself when the model in the settings changes.
 - A **site's** and a **type's** are the average of their items' vectors. A type
   begins with its description.
 
-`nearest` in `pkg/store/vector.go` compares with every row, in batches. That is
+`nearest` in `internal/store/vector.go` compares with every row, in batches. That is
 exact and needs no extension, but its time grows with the number of items. The
 built-in model compares words and not meaning; `embedding "name" { ... }` in the
 settings chooses another.
 
 ## The database
 
-`pkg/store` is the only package that uses GORM, and `services/store` the only
-service that uses `pkg/store`. The tables:
+`internal/store` is the only package that uses GORM, and `internal/services/store` the only
+service that uses `internal/store`. The tables:
 
 | Table | Holds |
 |-------|-------|
@@ -321,7 +325,7 @@ copies every change (`mirror`), with the bucket's revision, so an older copy nev
 replaces a newer one.
 
 With SQLite only one instance in a cluster may run, the one with the file. `alone`
-in `services/store/service/owner.go` sees to that with a lease and a note of which
+in `internal/services/store/service/owner.go` sees to that with a lease and a note of which
 file the cluster uses.
 
 ## When something fails
@@ -342,11 +346,11 @@ already known.
 
 ## The API and the MCP server
 
-`services/api/service/api.go` has the routes in one table, from pattern to handler.
+`internal/services/api/service/api.go` has the routes in one table, from pattern to handler.
 A handler returns a value or an error; the kind of the error (`model.KindNotFound`
 and so on) decides the status.
 
-The command line uses `services/api/client`, and so does the MCP server in
+The command line uses `internal/services/api/client`, and so does the MCP server in
 `internal/mcpserver`. An agent can thus do nothing the API does not allow. There:
 
 - `server.go` has the tools. What a tool takes and returns are Go structs, from
@@ -357,19 +361,19 @@ The command line uses `services/api/client`, and so does the MCP server in
 
 ## Changing it
 
-**A new setting of a job:** add the field to `Settings` in `pkg/model/spec.go` with
+**A new setting of a job:** add the field to `Settings` in `internal/model/spec.go` with
 its `json` and `hcl` names, its default in `Normalize`, and a line in
 [jobs.md](jobs.md).
 
-**A new transform:** add a case to `compileTransform` in `pkg/extract/transform.go`.
+**A new transform:** add a case to `compileTransform` in `internal/extract/transform.go`.
 
-**A new service:** make `services/<name>/client` with its subjects and messages, and
-`services/<name>/service` with a `Run`. Add it to `services` in `pkg/app/app.go` and
+**A new service:** make `internal/services/<name>/client` with its subjects and messages, and
+`internal/services/<name>/service` with a `Run`. Add it to `services` in `internal/app/app.go` and
 to `config.Services`. Metrics added to `env.Metrics` are collected without more.
 
 **A new kind of middleware, storage or database:** see
 [Adding to it](architecture.md#adding-to-it).
 
-Tests: `make check` runs all with the race detector. `pkg/app` starts whole servers
+Tests: `make check` runs all with the race detector. `internal/app` starts whole servers
 against local sites and is the place to test what several services do together.
 `SCRATCHY_TEST_ALL=1` and `SCRATCHY_TEST_ALL_JOBS=1` check every file in `jobs/`.

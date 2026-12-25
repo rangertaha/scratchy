@@ -11,7 +11,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/internal/model"
 )
 
 func models(out io.Writer) *cli.Command {

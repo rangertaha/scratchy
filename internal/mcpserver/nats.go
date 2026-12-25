@@ -5,8 +5,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/rangertaha/scratchy/pkg/model"
-	"github.com/rangertaha/scratchy/pkg/natsctl"
+	"github.com/rangertaha/scratchy/internal/model"
+	"github.com/rangertaha/scratchy/internal/natsctl"
 )
 
 type natsStatus struct {

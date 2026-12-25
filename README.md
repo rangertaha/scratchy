@@ -198,11 +198,11 @@ make check   # format, vet, staticcheck and the tests
 
 ## License
 
-The topics in `pkg/topics/iptc.json` are the IPTC Media Topics, by the International
+The topics in `internal/topics/iptc.json` are the IPTC Media Topics, by the International
 Press Telecommunications Council, under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-`pkg/standards/schema.json` is made from the vocabulary of [schema.org](https://schema.org),
+`internal/standards/schema.json` is made from the vocabulary of [schema.org](https://schema.org),
 under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see the NOTICE
 beside it.
 

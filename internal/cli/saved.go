@@ -20,8 +20,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/rangertaha/scratchy/pkg/model"
-	apiclient "github.com/rangertaha/scratchy/services/api/client"
+	"github.com/rangertaha/scratchy/internal/model"
+	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
 )
 
 func named(fn func(context.Context, *apiclient.Client, string) error) cli.ActionFunc {

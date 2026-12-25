@@ -135,7 +135,7 @@
       <tspan x="178" y="436">a worker per CPU on scratchy.work.xml.*</tspan>
       <tspan x="178" y="448.4">LinkExtractor: feeds and sitemaps</tspan>
       <tspan x="178" y="460.8">PropExtractor: xpath, regex</tspan>
-      <tspan x="178" y="473.2">shares pkg/spider with HTMLSpider</tspan>
+      <tspan x="178" y="473.2">shares internal/spider with HTMLSpider</tspan>
     </text>
     <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,446 636,446 636,434 612,458 636,482 636,470 684,470 684,482 708,458 684,434 "/>
     <g>

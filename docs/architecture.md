@@ -3,15 +3,15 @@
 ![The services](crawler.svg)
 
 The picture is drawn in [crawler.dia](crawler.dia). Each box is a folder under
-`services/` with two packages:
+`internal/services/` with two packages:
 
 ```
-services/scheduler/service   what it does
-services/scheduler/client    how the others reach it
+internal/services/scheduler/service   what it does
+internal/services/scheduler/client    how the others reach it
 ```
 
 A client owns its service's subjects and message types, so nothing else knows
-them. What the services share is under `pkg/`. [implementation.md](implementation.md)
+them. What the services share is beside them in `internal/`. [implementation.md](implementation.md)
 walks through the code.
 
 | Service | Does |
@@ -33,7 +33,7 @@ walks through the code.
 | `manager` | Knows which instances are alive. |
 | `operator` | Pauses jobs that mostly fail, and requeues work that kept failing. |
 
-The others reach the database with `services/store/client`, over NATS. While no
+The others reach the database with `internal/services/store/client`, over NATS. While no
 store is running they keep their work and try again: a record waits for about two
 hours before it is set aside as failed.
 
@@ -90,7 +90,7 @@ The scheduler picks the next page of a run by `queue`:
 
 Priorities come from the [`priority` middleware](#middleware); without one all
 pages are equal. A host still gets its delay, and at most `per_host` pages at once.
-`scheduler.RegisterQueue` adds another order. The queue is kept in NATS
+`RegisterQueue` adds another order. The queue is kept in NATS
 key/value, so another scheduler goes on in the same order when one dies.
 
 ## Sharing work between instances
@@ -213,7 +213,7 @@ page, and `model` the values of the model behind it where they were changed.
 
 `standard`, `standard_type`, `standard_type_parent`, `standard_prop` and
 `standard_type_prop` hold the metadata standards, such as schema.org: their types, what
-those build on, and which have which properties. They come from `pkg/standards`.
+those build on, and which have which properties. They come from `internal/standards`.
 
 `domain_metric` has the numbers of each site and day, added up by the analyzer from the
 events of runs. They are not among the metrics for Prometheus, which would get a
@@ -221,7 +221,7 @@ series for each of thousands of sites.
 
 `topic` holds the [IPTC Media Topics](https://iptc.org/standards/media-topics/), each
 with its parent and level, and `domain_topic` which sites are about which. They are
-filled from `pkg/topics/iptc.json` when the database is made, and again when a newer
+filled from `internal/topics/iptc.json` when the database is made, and again when a newer
 list comes with scratchy. `file` is a downloaded file, `file_url` what a URL held, and
 `item_file` links items to files, many to many.
 The columns for what scratchy does not do, such as `score`,
@@ -261,15 +261,16 @@ picks one:
 
 | To add | Call | Picked by |
 |--------|------|-----------|
-| A file store | `files.Register` | `storage "name" { ... }` or `cache "name" { ... }` |
-| A database | `store.Register` | `database "name" { ... }` |
-| An order for the queue | `scheduler.RegisterQueue` | `scheduler { queue = "name" }` |
-| A downloader | `downloader.Register` | `downloader { type = "name" }` |
-| A model for vectors | `embed.Register` | `embedding "name" { ... }` |
+| A file store | `RegisterStorage` | `storage "name" { ... }` or `cache "name" { ... }` |
+| A database | `RegisterDatabase` | `database "name" { ... }` |
+| An order for the queue | `RegisterQueue` | `scheduler { queue = "name" }` |
+| A downloader | `RegisterDownloader` | `downloader { type = "name" }` |
+| A model for vectors | `RegisterEmbedder` | `embedding "name" { ... }` |
 
 The function gets the block and decodes its own settings from it.
-`pkg/files/local.go` is a short example. A program that imports `pkg/app` and
-its own backends is a complete scratchy with them built in.
+`internal/files/local.go` is a short example. These functions are in the package
+`github.com/rangertaha/scratchy`, the only one other programs can import. A program that
+registers its own and calls `scratchy.Main()` is a complete scratchy with them built in.
 
 ### Middleware
 
@@ -333,32 +334,35 @@ package main
 import (
 	"context"
 
-	"github.com/rangertaha/scratchy/pkg/config"
-	"github.com/rangertaha/scratchy/pkg/middleware"
-	pipeline "github.com/rangertaha/scratchy/services/pipeline/service"
+	"github.com/rangertaha/scratchy"
 )
 
-func init() {
-	pipeline.Middleware.Register("cheap", func(b *config.Middleware) (func(pipeline.Handler) pipeline.Handler, error) {
-		var cfg struct {
-			Max float64 `hcl:"max"`
-		}
-		if err := b.Decode(&cfg); err != nil {
-			return nil, err
-		}
-		return func(next pipeline.Handler) pipeline.Handler {
-			return func(ctx context.Context, i *pipeline.Item) (struct{}, error) {
-				if price, ok := i.Values["price"].(float64); ok && price > cfg.Max {
-					return struct{}{}, middleware.Ignore("too expensive")
-				}
-				return next(ctx, i)
+func init() { scratchy.OnItem.Register("cheap", cheap) }
+
+func main() { scratchy.Main() }
+
+func cheap(b *scratchy.Middleware) (func(scratchy.ItemHandler) scratchy.ItemHandler, error) {
+	var cfg struct {
+		Max float64 `hcl:"max"`
+	}
+	if err := b.Decode(&cfg); err != nil {
+		return nil, err
+	}
+	return func(next scratchy.ItemHandler) scratchy.ItemHandler {
+		return func(ctx context.Context, i *scratchy.Item) (struct{}, error) {
+			if price, ok := i.Values["price"].(float64); ok && price > cfg.Max {
+				return struct{}{}, scratchy.Ignore("too expensive")
 			}
-		}, nil
-	})
+			return next(ctx, i)
+		}
+	}, nil
 }
 ```
 
-- `middleware.Ignore` drops a thing for good, like `IgnoreRequest` and
+The stages are `OnRequest` (`api`), `OnJob`, `OnLink` (`scheduler`), `OnDownload`, `OnPage`
+(`spider`), `OnItem` (`pipeline`) and `OnRecord` (`exporter`).
+
+- `scratchy.Ignore` drops a thing for good, like `IgnoreRequest` and
   `DropItem`. The job's report counts the reason.
 - Any other error means trying again: a download as often as the job's
   `retries`, the spider, pipeline and exporter five times. The scheduler drops

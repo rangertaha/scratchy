@@ -1,10 +1,6 @@
 // Command scratchy is a web crawler made of microservices that talk over NATS.
 package main
 
-import (
-	"os"
+import "github.com/rangertaha/scratchy"
 
-	"github.com/rangertaha/scratchy/internal/cli"
-)
-
-func main() { os.Exit(cli.Execute(os.Args, os.Stdout, os.Stderr)) }
+func main() { scratchy.Main() }

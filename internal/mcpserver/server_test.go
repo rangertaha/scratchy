@@ -8,8 +8,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/rangertaha/scratchy/pkg/model"
-	apiclient "github.com/rangertaha/scratchy/services/api/client"
+	"github.com/rangertaha/scratchy/internal/model"
+	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
 )
 
 // TestJobSchema has the schema of a job accept real jobs and refuse mistakes.

@@ -4,7 +4,7 @@ MODULE   := github.com/rangertaha/scratchy
 VERSION  ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 LDFLAGS  := -ldflags "-s -w -X $(MODULE)/internal/version.Version=$(VERSION) -X $(MODULE)/internal/version.Commit=$(COMMIT)"
-GODIRS   := cmd docs internal pkg services
+GODIRS   := $(wildcard *.go) cmd docs internal
 STATICCHECK ?= go run honnef.co/go/tools/cmd/staticcheck@latest
 PREFIX   ?= /usr
 DESTDIR  ?=

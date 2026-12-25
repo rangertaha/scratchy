@@ -13,13 +13,13 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/rangertaha/scratchy/pkg/config"
-	"github.com/rangertaha/scratchy/pkg/extract"
-	"github.com/rangertaha/scratchy/pkg/model"
-	"github.com/rangertaha/scratchy/pkg/standards"
-	apiclient "github.com/rangertaha/scratchy/services/api/client"
-	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
-	downloader "github.com/rangertaha/scratchy/services/downloader/service"
+	"github.com/rangertaha/scratchy/internal/config"
+	"github.com/rangertaha/scratchy/internal/extract"
+	"github.com/rangertaha/scratchy/internal/model"
+	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
+	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
+	downloader "github.com/rangertaha/scratchy/internal/services/downloader/service"
+	"github.com/rangertaha/scratchy/internal/standards"
 )
 
 func typeFlag() cli.Flag {

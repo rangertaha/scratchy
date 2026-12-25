@@ -12,10 +12,10 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/rangertaha/scratchy/pkg/model"
-	"github.com/rangertaha/scratchy/pkg/natsctl"
-	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
-	jobclient "github.com/rangertaha/scratchy/services/job/client"
+	"github.com/rangertaha/scratchy/internal/model"
+	"github.com/rangertaha/scratchy/internal/natsctl"
+	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
+	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 )
 
 func dial(c *cli.Command) (*natsctl.Admin, error) {

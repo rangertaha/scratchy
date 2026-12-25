@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 
-	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/internal/model"
 )
 
 // These have the fields of the types that hold themselves, for which no schema

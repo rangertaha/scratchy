@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rangertaha/scratchy/pkg/app"
-	"github.com/rangertaha/scratchy/pkg/config"
-	apiclient "github.com/rangertaha/scratchy/services/api/client"
+	"github.com/rangertaha/scratchy/internal/app"
+	"github.com/rangertaha/scratchy/internal/config"
+	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
 )
 
 // TestCrawlCommand crawls a site from the command line with nothing but its

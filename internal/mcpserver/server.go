@@ -13,15 +13,15 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/rangertaha/scratchy/pkg/learn"
-	"github.com/rangertaha/scratchy/pkg/metrics"
-	"github.com/rangertaha/scratchy/pkg/model"
-	"github.com/rangertaha/scratchy/pkg/natsctl"
-	apiclient "github.com/rangertaha/scratchy/services/api/client"
-	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
-	jobclient "github.com/rangertaha/scratchy/services/job/client"
-	managerclient "github.com/rangertaha/scratchy/services/manager/client"
-	storeclient "github.com/rangertaha/scratchy/services/store/client"
+	"github.com/rangertaha/scratchy/internal/learn"
+	"github.com/rangertaha/scratchy/internal/metrics"
+	"github.com/rangertaha/scratchy/internal/model"
+	"github.com/rangertaha/scratchy/internal/natsctl"
+	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
+	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
+	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
+	managerclient "github.com/rangertaha/scratchy/internal/services/manager/client"
+	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
 )
 
 const submitHelp = `Start a crawl from a job spec and return the job. Give the spec in HCL, or the same as an object in job. Example:

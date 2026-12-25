@@ -22,16 +22,16 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/urfave/cli/v3"
 
+	"github.com/rangertaha/scratchy/internal/app"
+	"github.com/rangertaha/scratchy/internal/config"
+	"github.com/rangertaha/scratchy/internal/extract"
 	"github.com/rangertaha/scratchy/internal/mcpserver"
+	"github.com/rangertaha/scratchy/internal/model"
+	"github.com/rangertaha/scratchy/internal/natsctl"
+	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
+	downloader "github.com/rangertaha/scratchy/internal/services/downloader/service"
+	"github.com/rangertaha/scratchy/internal/standards"
 	"github.com/rangertaha/scratchy/internal/version"
-	"github.com/rangertaha/scratchy/pkg/app"
-	"github.com/rangertaha/scratchy/pkg/config"
-	"github.com/rangertaha/scratchy/pkg/extract"
-	"github.com/rangertaha/scratchy/pkg/model"
-	"github.com/rangertaha/scratchy/pkg/natsctl"
-	"github.com/rangertaha/scratchy/pkg/standards"
-	apiclient "github.com/rangertaha/scratchy/services/api/client"
-	downloader "github.com/rangertaha/scratchy/services/downloader/service"
 )
 
 func userAgent() string {

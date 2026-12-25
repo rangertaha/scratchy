@@ -220,7 +220,7 @@ Jobs can share sets of URL patterns, and extractors with their selectors. A job
 can use any number of them, and any number of jobs can use each:
 
 ```hcl
-patterns "authors" {
+patterns "profile" {
   match = ["^/(author|authors|staff)/[^/]+/?$"]
 }
 
@@ -242,7 +242,7 @@ name:
 
 ```hcl
 rule {
-  deny      = ["@authors", "^/live/"]
+  deny      = ["@profile", "^/live/"]
   extractor = "story"
 }
 ```

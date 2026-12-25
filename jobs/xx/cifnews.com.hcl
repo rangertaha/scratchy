@@ -12,7 +12,7 @@ job "cifnews.com" {
   }
 
   rule {
-    id = "authors"
+    id = "profile"
     allow = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
     ]

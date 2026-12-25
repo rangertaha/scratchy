@@ -227,7 +227,7 @@ func New(c *apiclient.Client, dial func() (*natsctl.Admin, error), version strin
 			j, err := c.Revert(ctx, in.Name, in.Revision)
 			return nil, j, err
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "save_shared", Description: "Save pattern sets and extractors that many jobs can use, in HCL: patterns \"authors\" { match = [\"^/author/\"] } is used in a rule as deny = [\"@authors\"], and an extractor block by its name or with extends. A change reaches every job that uses it, so look at list_shared first."},
+	mcp.AddTool(s, &mcp.Tool{Name: "save_shared", Description: "Save pattern sets and extractors that many jobs can use, in HCL: patterns \"profile\" { match = [\"^/author/\"] } is used in a rule as deny = [\"@profile\"], and an extractor block by its name or with extends. A change reaches every job that uses it, so look at list_shared first."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in sharedIn) (*mcp.CallToolResult, savedCount, error) {
 			n, err := c.Share(ctx, "shared.hcl", in.Source)
 			return nil, savedCount{n}, err

@@ -12,7 +12,7 @@ job "my-rssh-gwb5d33jd-amicoyuan.vercel.app" {
   }
 
   rule {
-    id = "authors"
+    id = "profile"
     allow = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
     ]

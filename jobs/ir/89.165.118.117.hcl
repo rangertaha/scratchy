@@ -15,7 +15,7 @@ job "89.165.118.117" {
   }
 
   rule {
-    id = "authors"
+    id = "profile"
     allow = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
     ]

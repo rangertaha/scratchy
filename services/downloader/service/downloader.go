@@ -46,7 +46,7 @@ type downloader struct {
 	events    *analyzerclient.Client
 
 	responses, bytes, lookups, refused, failures *prometheus.CounterVec
-	took                                         *prometheus.HistogramVec
+	took, waited                                 *prometheus.HistogramVec
 }
 
 // Run runs the service.
@@ -61,7 +61,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	}
 	s := &downloader{
 		Env: env, d: d, robots: newRobots(env.Bus, d, env.Config.Downloader.UserAgent),
-		cache: cache{env.Bus, env.Files}, jobs: jobs,
+		cache: cache{env.Cache}, jobs: jobs,
 		html: htmlclient.New(env.Bus), xml: xmlclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus), events: analyzerclient.New(env.Bus),
 		responses: env.Metrics.Counter("responses_total", "Responses by class of HTTP status.", "class"),
 		bytes:     env.Metrics.Counter("response_bytes_total", "Bytes downloaded."),
@@ -69,6 +69,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		refused:   env.Metrics.Counter("robots_refused_total", "Pages robots.txt forbids."),
 		failures:  env.Metrics.Counter("failures_total", "Downloads that got no response."),
 		took:      env.Metrics.Seconds("fetch_seconds", "Time taken to download a page."),
+		waited:    env.Metrics.Seconds("throttle_seconds", "Time a download was held back by the throttle."),
 	}
 	if s.next, err = Middleware.Wrap(env.Config.Middleware, s.get); err != nil {
 		return err
@@ -79,6 +80,12 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodTry, s.try); err != nil {
 		return err
 	}
+	swept := make(chan struct{})
+	go func() {
+		defer close(swept)
+		s.sweep(ctx)
+	}()
+	defer func() { <-swept }()
 	return bus.Work(ctx, env.Bus, bus.Worker[downloaderclient.Fetch]{
 		Kind: downloaderclient.KindFetch, Workers: env.Config.Workers.Downloader,
 		// A page may need robots.txt first.
@@ -107,7 +114,7 @@ func (s *downloader) try(ctx context.Context, t downloaderclient.Try) (downloade
 	if !weburl.NewDomains(spec.Domains).HasURL(out.URL) {
 		return out, model.Invalid("%q is outside the spec's domains", out.URL)
 	}
-	return preview(ctx, s.next, s.reader, spec, rules, out.URL)
+	return preview(ctx, s, s.next, s.reader, spec, rules, out.URL)
 }
 
 // Preview applies a spec to one page without a server. It does not read
@@ -117,7 +124,7 @@ func Preview(ctx context.Context, cfg *config.Config, spec model.Spec, rules *ex
 	if err != nil {
 		return downloaderclient.Tried{}, err
 	}
-	next, err := Middleware.Wrap(cfg.Middleware, func(ctx context.Context, r *Request) (Response, error) { return d.Download(ctx, r.URL, r.Header) })
+	next, err := Middleware.Wrap(cfg.Middleware, func(ctx context.Context, r *Request) (Response, error) { return r.ask(ctx, d) })
 	if err != nil {
 		return downloaderclient.Tried{}, err
 	}
@@ -125,13 +132,13 @@ func Preview(ctx context.Context, cfg *config.Config, spec model.Spec, rules *ex
 	if err != nil {
 		return downloaderclient.Tried{}, err
 	}
-	return preview(ctx, next, reader, spec, rules, pageURL)
+	return preview(ctx, nil, next, reader, spec, rules, pageURL)
 }
 
-func preview(ctx context.Context, next Handler, reader spider.Reader, spec model.Spec, rules *extract.Rules, pageURL string) (downloaderclient.Tried, error) {
+func preview(ctx context.Context, s *downloader, next Handler, reader spider.Reader, spec model.Spec, rules *extract.Rules, pageURL string) (downloaderclient.Tried, error) {
 	out := downloaderclient.Tried{URL: pageURL}
 	job := model.Job{Spec: spec}
-	res, err := next(ctx, &Request{Job: job, URL: pageURL, Header: http.Header{}})
+	res, err := next(ctx, &Request{Job: job, URL: pageURL, Header: http.Header{}, svc: s})
 	if why, ok := middleware.Reason(err); ok {
 		if why == robotsTxt {
 			why = "robots.txt forbids " + pageURL
@@ -175,7 +182,7 @@ func (s *downloader) fetch(ctx context.Context, f downloaderclient.Fetch) error 
 		return nil
 	}
 	report := func(o schedulerclient.Outcome) error { return s.scheduler.Report(ctx, f, o) }
-	res, err := s.next(ctx, &Request{Job: job, URL: f.URL, Header: http.Header{}, Depth: f.Depth, Attempt: f.Attempt, fetch: f})
+	res, err := s.next(ctx, &Request{Job: job, URL: f.URL, Header: http.Header{}, Depth: f.Depth, Attempt: f.Attempt, fetch: f, svc: s})
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -186,6 +193,11 @@ func (s *downloader) fetch(ctx context.Context, f downloaderclient.Fetch) error 
 		if own := new(ownError); errors.As(err, own) {
 			return own.error
 		}
+		if l := new(later); errors.As(err, l) {
+			o := schedulerclient.For(f, schedulerclient.Deferred, l.Error())
+			o.RetryAfter, o.Pace = l.wait, l.pace
+			return report(o)
+		}
 		result := schedulerclient.Retry
 		if errors.As(err, new(permanent)) {
 			result = schedulerclient.Failed
@@ -194,7 +206,7 @@ func (s *downloader) fetch(ctx context.Context, f downloaderclient.Fetch) error 
 	}
 
 	o := schedulerclient.For(f, schedulerclient.Done, "")
-	o.CrawlDelay, o.Cached = res.crawlDelay, res.Cached
+	o.CrawlDelay, o.Pace, o.Cached = res.crawlDelay, res.pace, res.Cached
 	switch {
 	case res.Status/100 == 2:
 	case res.Status/100 == 3 && res.Location != "":
@@ -225,7 +237,7 @@ func (s *downloader) fetch(ctx context.Context, f downloaderclient.Fetch) error 
 		return err
 	}
 	err = parse(ctx, spider.Page{
-		Fetch: f, ContentType: res.ContentType, FetchedAt: res.fetched, CrawlDelay: res.crawlDelay, Cached: res.Cached, Body: body,
+		Fetch: f, ContentType: res.ContentType, FetchedAt: res.fetched, CrawlDelay: res.crawlDelay, Pace: res.pace, Cached: res.Cached, Body: body,
 	})
 	if errors.Is(err, bus.ErrTooLarge) {
 		o.Result, o.Error = schedulerclient.Failed, reason(err)
@@ -255,11 +267,11 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 			s.refused.WithLabelValues().Inc()
 			return res, middleware.Ignore(robotsTxt)
 		}
-		res.crawlDelay = delay
+		res.crawlDelay, r.crawlDelay = delay, delay
 	}
 	f := r.fetch
 	if f.Job == "" { // a try is neither cached nor counted
-		return s.d.Download(ctx, r.URL, r.Header)
+		return r.ask(ctx, s.d)
 	}
 	ttl := settings.CacheTime()
 	event := analyzerclient.Event{Kind: analyzerclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth}
@@ -279,15 +291,17 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 		}
 		s.lookups.WithLabelValues("miss").Inc()
 	}
-	start, delay := time.Now(), res.crawlDelay
-	res, err := s.d.Download(ctx, r.URL, r.Header)
-	s.took.WithLabelValues().Observe(time.Since(start).Seconds())
+	res, err := r.ask(ctx, s.d)
+	if errors.As(err, new(later)) || errors.As(err, new(ownError)) || ctx.Err() != nil {
+		return res, err
+	}
+	s.took.WithLabelValues().Observe(res.Took.Seconds())
 	if err != nil {
 		s.failures.WithLabelValues().Inc()
 		return res, err
 	}
-	res.crawlDelay, res.fetched = delay, time.Now().UTC()
-	event.Status, event.Bytes, event.Millis = res.Status, len(res.Body), time.Since(start).Milliseconds()
+	res.crawlDelay, res.fetched = r.crawlDelay, time.Now().UTC()
+	event.Status, event.Bytes, event.Millis = res.Status, len(res.Body), res.Took.Milliseconds()
 	s.responses.WithLabelValues(metrics.Class(res.Status)).Inc()
 	s.bytes.WithLabelValues().Add(float64(len(res.Body)))
 	if err := s.events.Record(ctx, f.Job, f.ID(), event); err != nil {

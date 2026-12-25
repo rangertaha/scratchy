@@ -56,7 +56,7 @@ func (r *robots) allowed(ctx context.Context, raw string) (bool, time.Duration, 
 	r.mu.Lock()
 	e := r.hosts[site]
 	if e == nil {
-		if len(r.hosts) >= 10000 {
+		if len(r.hosts) >= 50000 {
 			clear(r.hosts)
 		}
 		e = &robotsEntry{}

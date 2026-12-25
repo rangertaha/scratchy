@@ -10,21 +10,19 @@ import (
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/bus"
-	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/pkg/extract"
 	"github.com/rangertaha/scratchy/pkg/weburl"
-	jobclient "github.com/rangertaha/scratchy/services/job/client"
 )
 
-// loaded is what is remembered of a job file, so that a restart does not
-// crawl it again.
+// loaded is what is remembered of a job file, so that a restart neither crawls
+// it again nor undoes what was changed in the database since.
 type loaded struct {
 	Hash string `json:"hash"`
-	Job  string `json:"job"`
-	// Started is false between choosing the job's id and creating the job.
+	// Started is false until the job is in the database.
 	Started bool `json:"started"`
 }
 
-// watchFiles submits the job files, now and on every reload.
+// watchFiles imports the job files, now and on every reload.
 func (s jobs) watchFiles(ctx context.Context) {
 	for {
 		s.loadFiles(ctx)
@@ -57,8 +55,8 @@ func (s jobs) loadFiles(ctx context.Context) {
 	}
 }
 
-// loadFile starts a job for a file that is new or has changed. A changed
-// file's earlier job is cancelled if it still runs.
+// loadFile saves the job in a file that is new or has changed, and makes it
+// due.
 func (s jobs) loadFile(ctx context.Context, path string) error {
 	src, err := os.ReadFile(path)
 	if err != nil {
@@ -79,48 +77,28 @@ func (s jobs) loadFile(ctx context.Context, path string) error {
 	if was.Hash == hash && was.Started {
 		return nil
 	}
-	now := was
-	if was.Hash != hash {
-		// Refuse a broken file before anything is written or cancelled.
-		spec, err := model.ParseSpec(path, src)
-		if err != nil {
-			return err
-		}
-		if !spec.On() {
-			return nil
-		}
-		if err := s.allowed(ctx, jobclient.Create{File: path, Source: string(src)}); err != nil {
-			return err
-		}
-		now = loaded{Hash: hash, Job: model.NewID()}
-		data, _ := json.Marshal(now)
-		// Revision 0 means the key must not exist yet.
-		if rev, err = kv.Update(ctx, key, data, rev); bus.Conflict(err) {
-			return nil // another instance is loading it
-		} else if err != nil {
-			return err
-		}
-		if was.Job != "" {
-			_, err := s.control(ctx, jobclient.Control{Job: was.Job, Action: jobclient.Cancel, Reason: "its job file changed"})
-			if k := kindOf(err); err != nil && k != model.KindConflict && k != model.KindNotFound {
-				return err
-			}
-		}
-	}
-	if _, err := s.start(ctx, now.Job, jobclient.Create{File: path, Source: string(src)}); err != nil && !bus.Conflict(err) {
+	spec, err := extract.Check(path, src, s.shared(ctx))
+	if err != nil {
 		return err
 	}
-	now.Started = true
-	data, _ := json.Marshal(now)
+	// Revision 0 means the key must not exist yet.
+	data, _ := json.Marshal(loaded{Hash: hash})
+	if rev, err = kv.Update(ctx, key, data, rev); bus.Conflict(err) {
+		return nil // another instance is loading it
+	} else if err != nil {
+		return err
+	}
+	if _, err := s.Store.SaveJob(ctx, spec, 0); err != nil {
+		return err
+	}
+	if due, err := s.Store.MakeDue(ctx, spec.Name); err != nil {
+		return err
+	} else if !due {
+		s.Log.Info("the job in a file is disabled", "file", path, "name", spec.Name)
+	}
+	data, _ = json.Marshal(loaded{Hash: hash, Started: true})
 	if _, err = kv.Update(ctx, key, data, rev); bus.Conflict(err) {
 		return nil
 	}
 	return err
-}
-
-func kindOf(err error) string {
-	if err == nil {
-		return ""
-	}
-	return model.AsError(err).Kind
 }

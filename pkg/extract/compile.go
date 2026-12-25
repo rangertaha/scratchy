@@ -30,8 +30,9 @@ const (
 
 // Rules are a job spec with its patterns and selectors compiled.
 type Rules struct {
-	domains weburl.Domains
-	rules   []rule
+	domains    weburl.Domains
+	rules      []rule
+	extractors map[string]*extractor
 }
 
 type rule struct {
@@ -72,8 +73,9 @@ type selector struct {
 
 // Compile checks and prepares a normalized spec.
 func Compile(s *model.Spec) (*Rules, error) {
-	out := &Rules{domains: weburl.NewDomains(s.Domains)}
 	extractors := map[string]*extractor{Everything: {name: Everything, all: true}}
+	out := &Rules{domains: weburl.NewDomains(s.Domains), extractors: extractors}
+	active := false
 	for _, e := range s.Extractors {
 		c, err := compileExtractor(e)
 		if err != nil {
@@ -100,6 +102,10 @@ func Compile(s *model.Spec) (*Rules, error) {
 			}
 		}
 		out.rules = append(out.rules, c)
+		active = active || r.Active()
+	}
+	if !active {
+		return nil, model.Invalid("no rule is active")
 	}
 	return out, nil
 }
@@ -246,12 +252,33 @@ func (e *extractor) needsHTML() string {
 
 // at reports whether the rule applies to a URL.
 func (r *rule) at(u *url.URL) bool {
-	if len(r.hosts) > 0 && !r.hosts.Has(u.Hostname()) {
+	if !r.Active() || (len(r.hosts) > 0 && !r.hosts.Has(u.Hostname())) {
 		return false
 	}
 	target := u.RequestURI()
 	match := func(re *regexp.Regexp) bool { return re.MatchString(target) }
 	return (len(r.allow) == 0 || slices.ContainsFunc(r.allow, match)) && !slices.ContainsFunc(r.deny, match)
+}
+
+// Target is the part of a URL that allow and deny are matched against.
+func Target(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return u.RequestURI()
+}
+
+// RuleAt reports whether the rule at an index of the spec applies to a URL.
+func (r *Rules) RuleAt(i int, raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && i < len(r.rules) && r.rules[i].at(u)
+}
+
+// Matches reports whether any rule applies to a URL.
+func (r *Rules) Matches(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && slices.ContainsFunc(r.rules, func(x rule) bool { return x.at(u) })
 }
 
 // follows reports whether a link is worth queueing.

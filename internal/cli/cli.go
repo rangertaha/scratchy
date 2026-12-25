@@ -171,6 +171,7 @@ func Execute(args []string, out, errOut io.Writer) int {
 			},
 			watch(out),
 			domains(out),
+			shared(out),
 			natsCommand(out),
 			saved(out, errOut),
 			{
@@ -262,7 +263,7 @@ func withJob(fn func(context.Context, *cli.Command, string) error) cli.ActionFun
 
 func domains(out io.Writer) *cli.Command {
 	return &cli.Command{
-		Name: "domains", Usage: "manage lists of domains that job specs name in domain_lists",
+		Name: "domains", Usage: "import lists of domains, to crawl with a job for each or to name in domain_lists",
 		Commands: []*cli.Command{
 			{
 				Name: "import", Usage: "add the domains in a file, one to a line or the first column of a CSV", ArgsUsage: "<list> <file | ->",
@@ -284,6 +285,27 @@ func domains(out io.Writer) *cli.Command {
 						fmt.Fprintf(out, "%d lines are not domains, such as %q\n", r.InvalidCount, r.Invalid[0])
 					}
 					return nil
+				},
+			},
+			{
+				Name: "crawl", Usage: "queue a job for each domain in a list; new ones are made after the job file, which has no start_urls", ArgsUsage: "<list> [file | -]",
+				Flags: []cli.Flag{&cli.BoolFlag{Name: "replace", Usage: "write over the jobs that some domains have already"}},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if n := c.Args().Len(); n < 1 || n > 2 {
+						return errors.New("give a list name, and a job file if you like")
+					}
+					var name, src string
+					if f := c.Args().Get(1); f != "" {
+						var err error
+						if name, src, err = read(f); err != nil {
+							return err
+						}
+					}
+					r, err := client(c).CrawlDomains(ctx, c.Args().First(), name, src, c.Bool("replace"))
+					if err == nil {
+						fmt.Fprintf(out, "%d jobs, %d of them new, %d queued\n", r.Jobs, r.Saved, r.Queued)
+					}
+					return err
 				},
 			},
 			{

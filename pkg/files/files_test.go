@@ -6,8 +6,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/hcl/v2/hclsimple"
 
@@ -43,7 +45,7 @@ func TestLocal(t *testing.T) {
 	if err := s.Write(ctx, "a/c.txt", "text/plain", broken); err == nil {
 		t.Error("a failed write reported success")
 	}
-	files, _ := os.ReadDir(filepath.Join(dir, "files", "a"))
+	files, _ := os.ReadDir(filepath.Join(dir, "a"))
 	if len(files) != 1 {
 		t.Errorf("a failed write left something behind: %v", files)
 	}
@@ -62,6 +64,28 @@ func TestBadBlocks(t *testing.T) {
 	} {
 		if _, err := Open(context.Background(), block(t, src), t.TempDir()); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v, want it to mention %q", src, err, want)
+		}
+	}
+}
+
+func TestSweep(t *testing.T) {
+	dir, ctx := t.TempDir(), t.Context()
+	s, err := Open(ctx, block(t, `storage "local" {}`), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Close() }()
+	for name, ttl := range map[string]time.Duration{"a/old.json": -time.Hour, "a/new.json": time.Hour, "a/just.json": 0, "a/mine.txt": -time.Hour} {
+		if err := s.WriteFor(ctx, name, "text/plain", strings.NewReader("x"), ttl); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n, err := s.Sweep(ctx, regexp.MustCompile(`^a/.*\.json$`)); n != 1 || err != nil {
+		t.Errorf("swept %d, %v", n, err)
+	}
+	for name, want := range map[string]bool{"old.json": false, "new.json": true, "just.json": true, "mine.txt": true} {
+		if _, err := os.Stat(filepath.Join(dir, "a", name)); (err == nil) != want {
+			t.Errorf("%s is there: %v, want %v", name, err == nil, want)
 		}
 	}
 }

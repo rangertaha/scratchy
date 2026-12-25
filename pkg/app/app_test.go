@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -149,22 +150,21 @@ job "%s" {
 }`, name, s.URL, settings)
 }
 
-var given sync.Map
+var port atomic.Int32
 
-// freeAddr returns an address nobody listens on, a different one each time:
-// the system may offer a port again before the test that got it uses it.
+// freeAddr returns an address nothing listens on. It is below the ports the
+// system hands out, or another test's web site could take it first.
 func freeAddr(t *testing.T) string {
-	for {
-		l, err := net.Listen("tcp", "127.0.0.1:0")
-		if err != nil {
-			t.Fatal(err)
-		}
-		a := l.Addr().String()
-		_ = l.Close()
-		if _, used := given.LoadOrStore(a, true); !used {
-			return a
+	t.Helper()
+	for range 1000 {
+		addr := fmt.Sprintf("127.0.0.1:%d", 20000+os.Getpid()%100*100+int(port.Add(1))%100)
+		if l, err := net.Listen("tcp", addr); err == nil {
+			_ = l.Close()
+			return addr
 		}
 	}
+	t.Fatal("no free port")
+	return ""
 }
 
 type logs struct {
@@ -563,6 +563,23 @@ func TestJobFiles(t *testing.T) {
 	write("shop.hcl", s.spec("from-file-2", ""))
 	d.reload <- struct{}{}
 	eventually(t, "the changed file's job", func() bool { return count(d) == 2 })
+
+	// The job lives in the database: what is changed there stays until the
+	// file changes again.
+	j, err := d.SavedJob(t.Context(), "from-file-2")
+	if err != nil || len(j.Runs) != 1 {
+		t.Fatalf("job from a file = %+v, %v", j, err)
+	}
+	if _, err := d.Save(t.Context(), "", strings.Replace(j.Source, "{", "{\n  title = \"mine\"", 1)); err != nil {
+		t.Fatal(err)
+	}
+	write("off.hcl", strings.Replace(s.spec("off", ""), "{", "{\n  enabled = false", 1))
+	d.reload <- struct{}{}
+	eventually(t, "the disabled job", func() bool { v, err := d.SavedJob(t.Context(), "off"); return err == nil && !v.Enabled })
+	time.Sleep(1500 * time.Millisecond) // the scheduler looks every second
+	if j, err := d.SavedJob(t.Context(), "from-file-2"); err != nil || j.Title != "mine" || count(d) != 2 {
+		t.Errorf("after a reload the job is %+v, %v, with %d runs", j.SavedJob, err, count(d))
+	}
 }
 
 func TestAPI(t *testing.T) {
@@ -602,7 +619,40 @@ func TestAPI(t *testing.T) {
 	if in, err = d.ImportDomains(ctx, "news", "three.example", false); err != nil || in.Total != 3 {
 		t.Errorf("second import = %+v, %v", in, err)
 	}
-	j, err := d.Submit(ctx, "l.hcl", "job \"lists\" {\n  domain_lists = [\"news\"]\n}")
+	c, err := d.CrawlDomains(ctx, "news", "l.hcl", "job \"x\" {\n  enabled = false\n}", false)
+	if err != nil || c.Jobs != 3 || c.Saved != 3 || c.Queued != 0 {
+		t.Errorf("disabled jobs from a list = %+v, %v", c, err)
+	}
+	if j, err := d.SavedJob(ctx, "one.example"); err != nil || len(j.Spec.StartURLs) != 1 || j.Spec.StartURLs[0] != "https://one.example/" {
+		t.Errorf("a job from a list = %+v, %v", j.Spec, err)
+	}
+	for src, want := range map[string]string{"job \"x\" {\n  start_urls = [\"http://a.example/\"]\n}": "leave out", "job \"x\" {\n  rule {\n    extractor = \"none\"\n  }\n}": "none"} {
+		if _, err := d.CrawlDomains(ctx, "news", "l.hcl", src, false); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, want it to mention %q", src, err, want)
+		}
+	}
+	if _, err := d.CrawlDomains(ctx, "none", "", "", false); err == nil || !strings.Contains(err.Error(), "none") {
+		t.Errorf("unknown list: %v", err)
+	}
+	// A job whose rules were worked on keeps them when its list is crawled.
+	mine, err := d.SavedJob(ctx, "one.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tuned := strings.Replace(mine.Source, "enabled ", "title = \"tuned\"\n  enabled ", 1)
+	if v, err := d.Change(ctx, "l.hcl", tuned, mine.Revision); err != nil || v.Revision != 2 || v.Title != "tuned" {
+		t.Errorf("changed job = %+v, %v", v, err)
+	}
+	if _, err := d.Change(ctx, "l.hcl", mine.Source, mine.Revision); err == nil || model.AsError(err).Kind != model.KindConflict {
+		t.Errorf("a change based on an old revision: %v", err)
+	}
+	if c, err := d.CrawlDomains(ctx, "news", "", "", false); err != nil || c.Saved != 0 || c.Queued != 0 {
+		t.Errorf("crawling the list again = %+v, %v", c, err)
+	}
+	if v, err := d.SavedJob(ctx, "one.example"); err != nil || v.Title != "tuned" {
+		t.Errorf("the tuned job became %+v, %v", v.SavedJob, err)
+	}
+	j, err := d.Submit(ctx, "l.hcl", "job \"lists\" {\n  domain_lists = [\"news\"]\n  settings {\n    concurrent_domains = 2\n  }\n}")
 	if err != nil || len(j.Spec.StartURLs) != 3 || j.Spec.StartURLs[0] != "https://one.example/" {
 		t.Errorf("job from a list = %+v, %v", j.Spec, err)
 	}

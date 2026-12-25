@@ -1,5 +1,6 @@
 // Package service is the analyzer service: it turns a job's events into a
-// report on how the crawl and its extractors are doing.
+// report on how the crawl and its extractors are doing, and improves the job's
+// rules by it.
 package service
 
 import (
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/bus"
+	"github.com/rangertaha/scratchy/pkg/learn"
 	"github.com/rangertaha/scratchy/pkg/micro"
 	"github.com/rangertaha/scratchy/pkg/model"
 	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
@@ -25,13 +27,15 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		return err
 	}
 	seen := env.Metrics.Counter("events_total", "Events added to a job's report.", "kind")
+	learned := env.Metrics.Counter("changes_total", "Changes made to the rules of jobs.")
 	ready()
-	env.Bus.Own(ctx, analyzerclient.Service, func() []string { return jobs.Wanted(analyzerclient.Service) },
+	env.Bus.Own(ctx, analyzerclient.Service, func() []string { return jobs.Wanted(analyzerclient.Service, env.Config.Scheduler.ConcurrentJobs) },
 		func(ctx context.Context, id string) error {
 			r := model.Report{Job: id}
 			if _, err := env.Bus.GetJSON(ctx, bus.ReportsBucket, id, &r); err != nil {
 				return err
 			}
+			n := &notes{pages: map[string]learn.Page{}, whole: r.Seq == 0}
 			var over time.Time
 			stop := func() bool {
 				if j, ok, err := jobs.Get(ctx, id); err != nil || (ok && !j.State.Terminal()) {
@@ -48,6 +52,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 					for i, e := range events {
 						if seqs[i] > r.Seq { // not counted before a crash
 							add(&r, e)
+							n.add(e)
 							r.Seq = seqs[i]
 							seen.WithLabelValues(e.Kind).Inc()
 						}
@@ -57,6 +62,20 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 				})
 			if err != nil {
 				return err
+			}
+			if job, ok, err := jobs.Get(ctx, id); err == nil && ok && len(r.Learned) == 0 {
+				changes, err := improve(ctx, env, job, n)
+				if err != nil {
+					env.Log.Warn("learn from a run", "job", id, "name", job.Spec.Name, "error", err)
+				}
+				if len(changes) > 0 {
+					learned.WithLabelValues().Add(float64(len(changes)))
+					env.Log.Info("a job was improved", "job", id, "name", job.Spec.Name, "changes", changes)
+					r.Learned = changes
+					if err := env.Bus.PutJSON(ctx, bus.ReportsBucket, id, r); err != nil {
+						return err
+					}
+				}
 			}
 			return client.Release(ctx, id, analyzerclient.Service)
 		})

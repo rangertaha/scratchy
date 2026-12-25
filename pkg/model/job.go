@@ -85,6 +85,12 @@ type SavedJob struct {
 type SavedSpec struct {
 	SavedJob
 	Spec Spec `json:"spec"`
+	// Source is the spec as a job file, to change and save again.
+	Source string `json:"source,omitempty"`
+	// Runs are the latest crawls, newest first, to judge the rules by.
+	Runs []JobView `json:"runs,omitempty"`
+	// Revisions are the latest ones, newest first.
+	Revisions []Revision `json:"revisions,omitempty"`
 }
 
 // Counts are totals of finished pages.
@@ -119,6 +125,8 @@ type Report struct {
 	Skips      map[string]int         `json:"skips,omitempty"`
 	Items      map[string]*ItemReport `json:"items,omitempty"`
 	TotalMilli int64                  `json:"total_millis"`
+	// Learned is what the analyzer changed in the job after this run.
+	Learned []string `json:"learned,omitempty"`
 }
 
 // ItemReport is the quality of one kind of item.
@@ -186,4 +194,12 @@ func AsError(err error) *Error {
 		return e
 	}
 	return &Error{Kind: KindInternal, Message: err.Error()}
+}
+
+// Revision is one version of a job's spec.
+type Revision struct {
+	Revision int64     `json:"revision"`
+	Created  time.Time `json:"created"`
+	// By is "analyzer" for what it changed.
+	By string `json:"by,omitempty"`
 }

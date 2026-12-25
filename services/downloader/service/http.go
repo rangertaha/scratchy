@@ -27,7 +27,11 @@ type Response struct {
 	Body        []byte
 	// Cached is set when the site was not asked.
 	Cached bool
+	// Took is how long the site needed.
+	Took time.Duration
 
+	// pace is how far apart the throttle wants requests to the host.
+	pace       time.Duration
 	fetched    time.Time
 	crawlDelay time.Duration
 	// same and packed are the body as it was downloaded, and compressed.

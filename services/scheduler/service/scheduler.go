@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go/jetstream"
@@ -38,6 +39,7 @@ type scheduler struct {
 	events     *analyzerclient.Client
 	operator   *operatorclient.Client
 	enqueue    Handler
+	before     Before
 
 	owned       *prometheus.GaugeVec
 	sent, links *prometheus.CounterVec
@@ -58,14 +60,23 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		dropped:  env.Metrics.Counter("links_dropped_total", "Links dropped by a middleware."),
 	}
 	var err error
+	if s.before, err = queueNamed(env.Config.Scheduler.Queue); err != nil {
+		return err
+	}
 	if s.enqueue, err = Middleware.Wrap(env.Config.Middleware, enqueue); err != nil {
 		return err
 	}
 	if s.jobs, err = s.client.Watch(ctx); err != nil {
 		return err
 	}
+	due := make(chan struct{})
+	go func() {
+		defer close(due)
+		s.cron(ctx)
+	}()
+	defer func() { <-due }()
 	ready()
-	env.Bus.Own(ctx, schedulerclient.Service, func() []string { return s.jobs.Wanted(schedulerclient.Service) }, s.run)
+	env.Bus.Own(ctx, schedulerclient.Service, func() []string { return s.jobs.Wanted(schedulerclient.Service, env.Config.Scheduler.ConcurrentJobs) }, s.run)
 	return nil
 }
 
@@ -78,7 +89,7 @@ func (s scheduler) run(ctx context.Context, id string) error {
 	s.owned.WithLabelValues().Inc()
 	defer s.owned.WithLabelValues().Dec()
 	if !job.State.Terminal() {
-		f := newFrontier(job)
+		f := newFrontier(job, s.before, s.Config.Scheduler.Queue == ByPriority)
 		if err := s.load(ctx, f); err != nil {
 			return err
 		}
@@ -117,6 +128,14 @@ func (s scheduler) load(ctx context.Context, f *frontier) error {
 			if !ok {
 				return fmt.Errorf("reading the frontier stopped early")
 			}
+			if kv != nil && strings.HasPrefix(kv.Key(), f.job.ID+"."+hostKey) {
+				var h slowHost
+				if err := json.Unmarshal(kv.Value(), &h); err != nil {
+					return err
+				}
+				f.slow(h.Host, h.CrawlDelay)
+				continue
+			}
 			if kv != nil {
 				e := &entry{}
 				if err := json.Unmarshal(kv.Value(), e); err != nil {
@@ -148,6 +167,16 @@ func (s scheduler) save(ctx context.Context, f *frontier, entries []*entry) erro
 		values[f.job.ID+"."+e.FP] = e
 	}
 	return bus.PutManyJSON(ctx, s.Bus, bus.FrontierBucket, values)
+}
+
+// hostKey starts the keys that hold what a job knows about a host. A page's
+// key is a fingerprint, which has no dash.
+const hostKey = "host-"
+
+// slowHost is a site that asks for a delay.
+type slowHost struct {
+	Host       string        `json:"host"`
+	CrawlDelay time.Duration `json:"crawl_delay"`
 }
 
 type report struct {
@@ -262,7 +291,15 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	if e == nil || e.State != queued || (o.Attempt < e.Attempt && o.Result != schedulerclient.Done) {
 		return nil // reported before
 	}
-	f.slow(e.host, o.CrawlDelay)
+	if f.slow(e.host, o.CrawlDelay) {
+		// For the next owner; without it the first answer says so again.
+		if err := s.Bus.PutJSON(ctx, bus.FrontierBucket, o.Job+"."+hostKey+weburl.Fingerprint(e.host), slowHost{e.host, o.CrawlDelay}); err != nil {
+			s.Log.Warn("store a site's delay", "host", e.host, "error", err)
+		}
+	}
+	if o.Pace > 0 {
+		f.hostOf(e.host).pace = o.Pace
+	}
 	var fresh []*entry
 	depth, hops := e.Depth+1, 0
 	if o.Redirect {
@@ -279,12 +316,22 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 		next.State = done
 	case schedulerclient.Skipped:
 		next.State, event.Kind = skipped, analyzerclient.PageSkipped
+	case schedulerclient.Deferred:
+		next.Attempt++
+		next.Deferred++
+		wait = o.RetryAfter
 	default:
 		next.State, event.Kind = failed, analyzerclient.PageLost
-		if o.Result == schedulerclient.Retry && e.Attempt < *f.job.Spec.Settings.Retries {
+		if o.Result == schedulerclient.Retry && e.Attempt-e.Deferred < *f.job.Spec.Settings.Retries {
 			next.State, event.Kind = queued, ""
 			next.Attempt++
-			wait = max(o.RetryAfter, time.Second<<min(e.Attempt, 6))
+			wait = max(o.RetryAfter, time.Second<<min(e.Attempt-e.Deferred, 6))
+		}
+	}
+	if next.State == queued {
+		next = f.again(next)
+		if wait > 0 {
+			next.NotBefore = time.Now().Add(wait)
 		}
 	}
 	err := s.save(ctx, f, fresh)
@@ -305,9 +352,9 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	}
 	s.links.WithLabelValues().Add(float64(len(fresh)))
 	s.outcomes.WithLabelValues(string(o.Result)).Inc()
-	f.settle(e, next, time.Now().Add(wait))
+	f.settle(e, next)
 	if o.Cached {
-		f.hostOf(e.host).nextAt = time.Time{}
+		f.soon(e.host)
 	}
 	return nil
 }
@@ -321,15 +368,14 @@ func (s scheduler) reopen(ctx context.Context, f *frontier, o schedulerclient.Ou
 		return nil
 	}
 	if e.State == failed {
-		next := *e
-		next.State = queued
+		next := f.again(*e)
 		next.Attempt++
+		next.NotBefore = time.Time{}
 		if err := s.Bus.PutJSON(ctx, bus.FrontierBucket, o.Job+"."+o.FP, next); err != nil {
 			return err
 		}
 		f.finished.Failed--
 		*e = next
-		e.notBefore = time.Time{}
 		f.push(e)
 	}
 	return s.Bus.DropLetter(ctx, o.Letter)

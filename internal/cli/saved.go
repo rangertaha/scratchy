@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -8,7 +9,9 @@ import (
 	"io/fs"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"sync"
 	"text/tabwriter"
@@ -16,6 +19,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	"github.com/rangertaha/scratchy/pkg/model"
 	apiclient "github.com/rangertaha/scratchy/services/api/client"
 )
 
@@ -85,24 +89,70 @@ func saved(out, errOut io.Writer) *cli.Command {
 				},
 			},
 			{
-				Name: "show", Usage: "show a saved job as JSON", ArgsUsage: "<name>",
-				Action: named(func(ctx context.Context, c *apiclient.Client, name string) error {
-					j, err := c.SavedJob(ctx, name)
-					if err != nil {
-						return err
-					}
-					return printJSON(out, j)
-				}),
+				Name: "show", Usage: "show a saved job and its latest runs as JSON, or with --hcl its file", ArgsUsage: "<name>",
+				Flags: []cli.Flag{&cli.BoolFlag{Name: "hcl", Usage: "only the job file"}},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					return named(func(ctx context.Context, api *apiclient.Client, name string) error {
+						j, err := api.SavedJob(ctx, name)
+						if err != nil {
+							return err
+						}
+						if c.Bool("hcl") {
+							_, err = io.WriteString(out, j.Source)
+							return err
+						}
+						j.Source = ""
+						return printJSON(out, j)
+					})(ctx, c)
+				},
 			},
 			{
-				Name: "run", Usage: "run a saved job now", ArgsUsage: "<name>...",
-				Action: named(func(ctx context.Context, c *apiclient.Client, name string) error {
-					j, err := c.Run(ctx, name)
-					if err == nil {
-						fmt.Fprintln(out, j.ID)
+				Name: "edit", Usage: "change a saved job in $EDITOR", ArgsUsage: "<name>",
+				Action: named(func(ctx context.Context, c *apiclient.Client, name string) error { return edit(ctx, c, name, out) }),
+			},
+			{
+				Name: "run", Usage: "run saved jobs now, or with --all queue every enabled one", ArgsUsage: "<name>...",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{Name: "all", Usage: "queue all enabled jobs; a few run at once"},
+					&cli.StringFlag{Name: "search", Aliases: []string{"q"}, Usage: "with --all, only jobs with this in the name, title or domains"},
+					&cli.StringFlag{Name: "country", Usage: "with --all, only this country's"},
+					&cli.StringFlag{Name: "topic", Usage: "with --all, only this topic's"},
+				},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Bool("all") {
+						if c.Args().Len() > 0 {
+							return errors.New("give names or --all, not both")
+						}
+						n, err := client(c).RunMany(ctx, url.Values{"q": {c.String("search")}, "country": {c.String("country")}, "topic": {c.String("topic")}})
+						if err == nil {
+							fmt.Fprintln(out, n, "queued")
+						}
+						return err
 					}
-					return err
-				}),
+					if c.IsSet("search") || c.IsSet("country") || c.IsSet("topic") {
+						return errors.New("search, country and topic need --all")
+					}
+					return named(func(ctx context.Context, c *apiclient.Client, name string) error {
+						j, err := c.Run(ctx, name)
+						if err == nil {
+							fmt.Fprintln(out, j.ID)
+						}
+						return err
+					})(ctx, c)
+				},
+			},
+			{
+				Name: "revert", Usage: "go back to an earlier revision, as from what the analyzer changed", ArgsUsage: "<name>",
+				Flags: []cli.Flag{&cli.Int64Flag{Name: "revision", Usage: "the revision; the last but one by default"}},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					return named(func(ctx context.Context, api *apiclient.Client, name string) error {
+						j, err := api.Revert(ctx, name, c.Int64("revision"))
+						if err == nil {
+							fmt.Fprintf(out, "%s is at revision %d\n", name, j.Revision)
+						}
+						return err
+					})(ctx, c)
+				},
 			},
 			{Name: "enable", Usage: "let a job run", ArgsUsage: "<name>...", Action: enable(true)},
 			{Name: "disable", Usage: "keep a job from running, by hand or on its schedule", ArgsUsage: "<name>...", Action: enable(false)},
@@ -112,6 +162,52 @@ func saved(out, errOut io.Writer) *cli.Command {
 			},
 		},
 	}
+}
+
+// edit opens a job's file in an editor and saves what comes back. The file is
+// kept when that fails, so that no work is lost.
+func edit(ctx context.Context, c *apiclient.Client, name string, out io.Writer) error {
+	j, err := c.SavedJob(ctx, name)
+	if err != nil {
+		return err
+	}
+	f, err := os.CreateTemp("", "scratchy-*.hcl")
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteString(j.Source)
+	if err := errors.Join(err, f.Close()); err != nil {
+		return err
+	}
+	editor := cmp.Or(os.Getenv("VISUAL"), os.Getenv("EDITOR"), "vi")
+	// Through the shell, as an editor may be set with options.
+	cmd := exec.CommandContext(ctx, "sh", "-c", editor+` "$1"`, "sh", f.Name())
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("%s: %w; the file is %s", editor, err, f.Name())
+	}
+	b, err := os.ReadFile(f.Name())
+	if err != nil {
+		return err
+	}
+	if string(b) == j.Source {
+		fmt.Fprintln(out, name, "is unchanged")
+		return os.Remove(f.Name())
+	}
+	kept := func(err error) error { return fmt.Errorf("%w; your changes are in %s", err, f.Name()) }
+	spec, err := model.DecodeSpec(name, b)
+	if err != nil {
+		return kept(err)
+	}
+	if spec.Name != name {
+		return kept(fmt.Errorf("the job is called %q now: a job cannot be renamed", spec.Name))
+	}
+	saved, err := c.Change(ctx, name, string(b), j.Revision)
+	if err != nil {
+		return kept(err)
+	}
+	fmt.Fprintf(out, "%s saved as revision %d\n", name, saved.Revision)
+	return os.Remove(f.Name())
 }
 
 // importJobs saves every job file under the paths, several at once.
@@ -190,4 +286,68 @@ func importJobs(ctx context.Context, c *apiclient.Client, paths []string, out, e
 		return fmt.Errorf("%d files were not saved", bad)
 	}
 	return ctx.Err()
+}
+
+func shared(out io.Writer) *cli.Command {
+	return &cli.Command{
+		Name: "shared", Usage: "manage the patterns and extractors that jobs share",
+		Commands: []*cli.Command{
+			{
+				Name: "import", Usage: "save the patterns and extractor blocks of files", ArgsUsage: "<file | ->...",
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Args().Len() == 0 {
+						return errors.New("give a file")
+					}
+					for _, f := range c.Args().Slice() {
+						name, src, err := read(f)
+						if err != nil {
+							return err
+						}
+						n, err := client(c).Share(ctx, name, src)
+						if err != nil {
+							return err
+						}
+						fmt.Fprintf(out, "%s: %d saved\n", name, n)
+					}
+					return nil
+				},
+			},
+			{
+				Name: "list", Usage: "list them, with how many saved jobs use each",
+				Action: func(ctx context.Context, c *cli.Command) error {
+					all, err := client(c).Shared(ctx)
+					if err != nil {
+						return err
+					}
+					w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+					fmt.Fprintln(w, "KIND\tNAME\tREVISION\tJOBS")
+					for _, s := range all {
+						fmt.Fprintf(w, "%s\t%s\t%d\t%d\n", s.Kind, s.Name, s.Revision, s.Jobs)
+					}
+					return w.Flush()
+				},
+			},
+			{
+				Name: "show", Usage: "print all of them, or those named, as a file", ArgsUsage: "[name]...",
+				Action: func(ctx context.Context, c *cli.Command) error {
+					all, err := client(c).Shared(ctx)
+					for _, s := range all {
+						if n := c.Args().Slice(); len(n) == 0 || slices.Contains(n, s.Name) {
+							fmt.Fprint(out, s.Source)
+						}
+					}
+					return err
+				},
+			},
+			{
+				Name: "delete", Usage: "remove one that no job uses", ArgsUsage: "<patterns | extractor> <name>",
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Args().Len() != 2 {
+						return errors.New("give patterns or extractor, and a name")
+					}
+					return client(c).DeleteShared(ctx, c.Args().Get(0), c.Args().Get(1))
+				},
+			},
+		},
+	}
 }

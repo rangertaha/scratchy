@@ -48,24 +48,8 @@ func TestTidy(t *testing.T) {
 			}
 		}
 	}
-	add("old", model.Completed, 48*time.Hour, true, true)
-	add("recent", model.Completed, time.Hour, true, true)
-	add("uncopied", model.Completed, 48*time.Hour, true, false)
 	add("going", model.Running, 0, true, true)
 	add("lost", model.Running, 0, false, true)
-
-	if err := s.prune(ctx, now.Add(-keepFinished)); err != nil {
-		t.Fatal(err)
-	}
-	for id, want := range map[string]bool{"old": false, "recent": true, "uncopied": true, "going": true} {
-		_, err := jobclient.Load(ctx, b, id)
-		if (err == nil) != want {
-			t.Errorf("%s in NATS after pruning: %v, want %v", id, err == nil, want)
-		}
-	}
-	if _, err := db.Job(ctx, "old"); err != nil {
-		t.Errorf("the pruned run left the database: %v", err)
-	}
 
 	missing, err := s.endLost(ctx, nil)
 	if err != nil || len(missing) != 1 || !missing["lost"] {
@@ -81,5 +65,45 @@ func TestTidy(t *testing.T) {
 		if v, err := db.Job(ctx, id); err != nil || v.State != want {
 			t.Errorf("%s is %s, want %s (%v)", id, v.State, want, err)
 		}
+	}
+}
+
+// TestFinishedRunsOut has a finished run leave NATS and the services' memory
+// by itself.
+func TestFinishedRunsOut(t *testing.T) {
+	ctx := t.Context()
+	b, err := bus.Open(ctx, &config.NATS{Listen: config.Off, Replicas: 1}, t.TempDir(), slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	view, err := jobclient.New(b).Watch(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	revs := map[string]uint64{}
+	for _, id := range []string{"over", "going"} {
+		data, _ := json.Marshal(model.Job{ID: id, State: model.Running})
+		if revs[id], err = b.KV(bus.JobsBucket).Create(ctx, id, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	data, _ := json.Marshal(model.Job{ID: "over", State: model.Completed})
+	if _, err := b.UpdateFor(ctx, bus.JobsBucket, "over", data, revs["over"]+100, time.Second); !bus.Conflict(err) {
+		t.Errorf("a stale update: %v", err)
+	}
+	if _, err := b.UpdateFor(ctx, bus.JobsBucket, "over", data, revs["over"], time.Second); err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(20 * time.Second); view.Len() != 1; time.Sleep(50 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("%d runs in memory, want 1", view.Len())
+		}
+	}
+	if _, err := jobclient.Load(ctx, b, "over"); kindOf(err) != model.KindNotFound {
+		t.Errorf("the finished run: %v", err)
+	}
+	if _, err := jobclient.Load(ctx, b, "going"); err != nil {
+		t.Errorf("the other run: %v", err)
 	}
 }

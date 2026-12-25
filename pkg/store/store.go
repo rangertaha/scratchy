@@ -91,7 +91,7 @@ func Open(cfg *config.Backend, dataDir string) (*Store, error) {
 	sql.SetMaxOpenConns(maxConns)
 	// Two instances may create the tables at the same moment.
 	for try := range 5 {
-		if err = db.AutoMigrate(&jobRow{}, &jobTopicRow{}, &jobRuleRow{}, &revisionRow{}, &runRow{}, &itemRow{}); err == nil {
+		if err = db.AutoMigrate(&jobRow{}, &jobTopicRow{}, &jobRuleRow{}, &patternRow{}, &extractorRow{}, &jobPatternRow{}, &jobExtractorRow{}, &revisionRow{}, &runRow{}, &itemRow{}); err == nil {
 			return &Store{db}, nil
 		}
 		time.Sleep(time.Duration(try+1) * 200 * time.Millisecond)
@@ -173,6 +173,10 @@ func (s *Store) Jobs(ctx context.Context, before string, limit int) ([]model.Job
 	if before != "" {
 		q = q.Where("id < ?", before)
 	}
+	return views(q)
+}
+
+func views(q *gorm.DB) ([]model.JobView, error) {
 	var rows []runRow
 	if err := q.Find(&rows).Error; err != nil {
 		return nil, err

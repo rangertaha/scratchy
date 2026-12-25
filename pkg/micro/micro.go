@@ -25,6 +25,8 @@ type Env struct {
 	Version string
 	// Files is the file store, for the services that use it.
 	Files *files.Store
+	// Cache is where the downloader keeps pages.
+	Cache *files.Store
 	// Reload is sent on when the configuration should be read again.
 	Reload <-chan struct{}
 }

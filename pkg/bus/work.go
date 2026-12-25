@@ -61,9 +61,14 @@ func Work[T any](ctx context.Context, b *Bus, w Worker[T], ready func()) error {
 		filter = "*"
 	} else {
 		cfg.InactiveThreshold = time.Hour
+		// Thousands of jobs come and go, and files for each of them would keep
+		// the disk busier than the crawl does. If NATS forgets the consumer,
+		// what was not acknowledged is delivered again.
+		cfg.MemoryStorage = true
 	}
 	cfg.FilterSubject = workPrefix + w.Kind + "." + filter
-	cons, err := b.js.CreateOrUpdateConsumer(ctx, WorkStream, cfg)
+	open := func() (jetstream.Consumer, error) { return b.js.CreateOrUpdateConsumer(ctx, WorkStream, cfg) }
+	cons, err := open()
 	if err != nil {
 		return fmt.Errorf("consumer %s: %w", cfg.Durable, err)
 	}
@@ -73,8 +78,14 @@ func Work[T any](ctx context.Context, b *Bus, w Worker[T], ready func()) error {
 	var wg sync.WaitGroup
 	for range max(w.Workers, 1) {
 		wg.Go(func() {
+			cons := cons
 			for ctx.Err() == nil {
-				fetch(ctx, b, cons, 1, func(m jetstream.Msg) { w.one(ctx, b, m) })
+				if fetch(ctx, b, cons, 1, func(m jetstream.Msg) { w.one(ctx, b, m) }) == nil || ctx.Err() != nil {
+					continue
+				}
+				if again, err := open(); err == nil { // NATS may have restarted without it
+					cons = again
+				}
 			}
 		})
 	}
@@ -83,14 +94,12 @@ func Work[T any](ctx context.Context, b *Bus, w Worker[T], ready func()) error {
 }
 
 // fetch hands up to n waiting messages to fn, waiting a while for the first.
-func fetch(ctx context.Context, b *Bus, cons jetstream.Consumer, n int, fn func(jetstream.Msg)) int {
+func fetch(ctx context.Context, b *Bus, cons jetstream.Consumer, n int, fn func(jetstream.Msg)) error {
 	fctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	batch, err := cons.Fetch(n, jetstream.FetchContext(fctx))
-	got := 0
 	if err == nil {
 		for m := range batch.Messages() {
-			got++
 			fn(m)
 		}
 		err = batch.Error()
@@ -98,8 +107,9 @@ func fetch(ctx context.Context, b *Bus, cons jetstream.Consumer, n int, fn func(
 	if err != nil && ctx.Err() == nil && !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, jetstream.ErrNoMessages) {
 		b.Log.Warn("fetch work", "error", err)
 		sleep(ctx, time.Second)
+		return err
 	}
-	return got
+	return nil
 }
 
 func (w Worker[T]) one(ctx context.Context, b *Bus, m jetstream.Msg) {
@@ -205,7 +215,7 @@ func (b *Bus) drop(ctx context.Context, stream, name string) error {
 func Events[T any](ctx context.Context, b *Bus, name, job string, stop func() bool, apply func(context.Context, []T, []uint64) error) error {
 	cons, err := b.js.CreateOrUpdateConsumer(ctx, EventStream, jetstream.ConsumerConfig{
 		Durable: name + "-" + job, FilterSubject: eventPrefix + job, AckPolicy: jetstream.AckAllPolicy,
-		AckWait: 30 * time.Second, InactiveThreshold: time.Hour, MaxAckPending: 1024,
+		AckWait: 30 * time.Second, InactiveThreshold: time.Hour, MaxAckPending: 1024, MemoryStorage: true,
 	})
 	if err != nil {
 		return err

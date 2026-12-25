@@ -89,6 +89,7 @@ func (p pipeline) accept(ctx context.Context, i *Item) (struct{}, error) {
 }
 
 func (p pipeline) record(ctx context.Context, i *Item, e analyzerclient.Event) error {
+	e.FP = i.raw.FP
 	e.Item, e.Props = i.raw.Item, slices.Sorted(maps.Keys(i.Values))
 	p.items.WithLabelValues(e.Kind).Inc()
 	id := fmt.Sprintf("%s.%s.%d", i.raw.FP, i.raw.Item, i.raw.Index)

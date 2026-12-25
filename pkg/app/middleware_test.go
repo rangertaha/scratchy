@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/hcl/v2/hclsimple"
 
@@ -222,5 +223,95 @@ func TestUnknownMiddleware(t *testing.T) {
 	cfg.Middleware = []*config.Middleware{{Stage: "nowhere", Name: "x"}}
 	if err := cfg.Finish("t/1"); err == nil || !strings.Contains(err.Error(), "no stage") {
 		t.Errorf("a stage that does not exist: %v", err)
+	}
+}
+
+// TestThrottle crawls one site with two jobs and two downloaders. Together
+// they keep to one pace, and stop when the site asks for a break.
+func TestThrottle(t *testing.T) {
+	t.Parallel()
+	const pace, rest = 100 * time.Millisecond, 7 * time.Second
+	var mu sync.Mutex
+	var asked []time.Time
+	var broke time.Time
+	agents := map[string]bool{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		if r.URL.Path == "/robots.txt" {
+			t.Error("robots.txt was read though the job does not obey it")
+		}
+		agents[r.UserAgent()] = true
+		asked = append(asked, time.Now())
+		if broke.IsZero() && len(asked) == 12 {
+			broke = time.Now()
+			w.Header().Set("Retry-After", "7")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html")
+		fmt.Fprint(w, "<title>x</title>")
+		if r.URL.Path == "/" {
+			for i := range 14 {
+				fmt.Fprintf(w, "<a href=/%s%d>x</a>", r.URL.RawQuery, i)
+			}
+		}
+	}))
+	defer srv.Close()
+	block := `
+middleware "downloader" "throttle" {
+  min_delay   = "100ms"
+  max_delay   = "100ms"
+  start_delay = "100ms"
+  randomize   = false
+}
+middleware "downloader" "random_user_agent" {
+  agents = ["red", "green", "blue"]
+}`
+	one, two := settings(t), settings(t)
+	for _, c := range []*config.Config{one, two} {
+		if err := hclsimple.Decode("t.hcl", []byte(block), nil, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	one.NATS.Token = "k"
+	two.NATS = &config.NATS{URL: "nats://" + one.NATS.Listen, Token: "k"}
+	two.Services = []string{"downloader"}
+	d := start(t, one)
+	d.healthy(t)
+	start(t, two)
+	eventually(t, "both downloaders", func() bool { o, err := d.Services(t.Context()); return err == nil && len(o.Instances) == 13 })
+	var ids []string
+	for _, n := range []string{"a", "b"} {
+		// Only the page that was refused may need a second try.
+		ids = append(ids, d.submit(t, spec(n, fmt.Sprintf("%q", srv.URL+"/?"+n), "concurrency = 8\nper_host = 8\nretries = 1\ncache_ttl = \"0s\"")))
+	}
+	for _, id := range ids {
+		if v := d.until(t, id, model.Completed); v.Stats.Counts != (model.Counts{Done: 15}) {
+			t.Errorf("counts = %+v, want 15 done", v.Stats.Counts)
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(agents) != 3 || agents["test/1"] {
+		t.Errorf("agents = %v, want the three", agents)
+	}
+	if len(asked) != 31 {
+		t.Errorf("%d requests, want 31", len(asked))
+	}
+	// Two requests may arrive closer than they were sent, but not many.
+	for i := 5; i < len(asked); i++ {
+		if d := asked[i].Sub(asked[i-5]); d < 4*pace {
+			t.Errorf("requests %d to %d came within %s", i-5, i, d)
+		}
+	}
+	early := 0
+	for _, a := range asked[12:] {
+		if a.Sub(broke) < rest-pace {
+			early++
+		}
+	}
+	if early > 1 { // one may be on its way already
+		t.Errorf("%d requests came during the break", early)
 	}
 }

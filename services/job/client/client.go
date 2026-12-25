@@ -47,6 +47,9 @@ type Create struct {
 	// Spec is used instead of Source to run a saved job.
 	Spec    *model.Spec `json:"spec,omitempty"`
 	Trigger string      `json:"trigger,omitempty"`
+	// Run is the id for the run, when the caller chose one. Asking twice with
+	// the same id starts one run.
+	Run string `json:"run,omitempty"`
 }
 
 // Control changes a job's state.
@@ -175,6 +178,13 @@ func (c *Client) Watch(ctx context.Context) (*View, error) {
 	}
 }
 
+// Len is how many jobs the view holds.
+func (v *View) Len() int {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	return len(v.jobs)
+}
+
 func (v *View) apply(e jetstream.KeyValueEntry) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
@@ -208,15 +218,24 @@ func (v *View) Get(ctx context.Context, id string) (model.Job, bool, error) {
 }
 
 // Wanted lists the jobs a service has work to do for, oldest first.
-func (v *View) Wanted(service string) []string {
+//
+// Of the jobs that are running, only the oldest most count: the rest wait.
+// Every instance sees the same jobs, so all come to the same answer.
+func (v *View) Wanted(service string, most int) []string {
 	v.mu.RLock()
 	defer v.mu.RUnlock()
-	var ids []string
+	var ids, running []string
 	for id, j := range v.jobs {
 		if j.NeedsOwner(service) {
-			ids = append(ids, id)
+			if j.State == model.Running {
+				running = append(running, id)
+			} else {
+				ids = append(ids, id)
+			}
 		}
 	}
+	sort.Strings(running) // an id starts with the time
+	ids = append(ids, running[:min(len(running), most)]...)
 	sort.Strings(ids)
 	return ids
 }

@@ -27,14 +27,18 @@ var Services = []string{
 type Config struct {
 	DataDir string `hcl:"data_dir,optional"`
 	// JobsDir holds job specs that are submitted when the service starts.
-	JobsDir    string      `hcl:"jobs_dir,optional"`
-	LogLevel   string      `hcl:"log_level,optional"`
-	Services   []string    `hcl:"services,optional"`
-	API        *API        `hcl:"api,block"`
-	NATS       *NATS       `hcl:"nats,block"`
-	Database   *Backend    `hcl:"database,block"`
-	Storage    *Backend    `hcl:"storage,block"`
+	JobsDir  string   `hcl:"jobs_dir,optional"`
+	LogLevel string   `hcl:"log_level,optional"`
+	Services []string `hcl:"services,optional"`
+	API      *API     `hcl:"api,block"`
+	NATS     *NATS    `hcl:"nats,block"`
+	Database *Backend `hcl:"database,block"`
+	Storage  *Backend `hcl:"storage,block"`
+	// Cache is where downloaded pages are kept for the next run.
+	Cache      *Backend    `hcl:"cache,block"`
 	Downloader *Downloader `hcl:"downloader,block"`
+	Scheduler  *Scheduler  `hcl:"scheduler,block"`
+	Analyzer   *Analyzer   `hcl:"analyzer,block"`
 	Workers    *Workers    `hcl:"workers,block"`
 	Operator   *Operator   `hcl:"operator,block"`
 	// Middleware is the code that runs around what the services do.
@@ -122,6 +126,22 @@ type Downloader struct {
 	Timeout      string `hcl:"timeout,optional"`
 	MaxBody      int64  `hcl:"max_body,optional"`
 	AllowPrivate bool   `hcl:"allow_private,optional"`
+}
+
+// Scheduler is how the pages of a job are ordered.
+type Scheduler struct {
+	// Queue is the registered order to use, "priority" by default.
+	Queue string `hcl:"queue,optional"`
+	// ConcurrentJobs is how many jobs, as a rule each of them a domain, all
+	// servers together crawl at once.
+	ConcurrentJobs int `hcl:"concurrent_jobs,optional"`
+}
+
+// Analyzer is about improving jobs.
+type Analyzer struct {
+	// Learn lets a job's rules be improved after each run, unless the job says
+	// otherwise. It is on unless set.
+	Learn *bool `hcl:"learn,optional"`
 }
 
 // Workers is how many messages one instance of a service handles at once.
@@ -220,8 +240,20 @@ func (c *Config) Finish(userAgent string) error {
 	if c.Storage == nil {
 		c.Storage = &Backend{Type: "local"}
 	}
+	if c.Cache == nil {
+		c.Cache = &Backend{Type: "local"}
+	}
 	if c.Downloader == nil {
 		c.Downloader = &Downloader{}
+	}
+	if c.Scheduler == nil {
+		c.Scheduler = &Scheduler{}
+	}
+	if c.Analyzer == nil {
+		c.Analyzer = &Analyzer{}
+	}
+	if c.Analyzer.Learn == nil {
+		c.Analyzer.Learn = new(true)
 	}
 	if c.Workers == nil {
 		c.Workers = &Workers{}
@@ -242,6 +274,8 @@ func (c *Config) Finish(userAgent string) error {
 	def(&c.Downloader.UserAgent, userAgent)
 	def(&c.Downloader.Timeout, "30s")
 	def(&c.Downloader.MaxBody, 5<<20)
+	def(&c.Scheduler.Queue, "priority")
+	def(&c.Scheduler.ConcurrentJobs, 100)
 	def(&c.Workers.Downloader, 16)
 	def(&c.Workers.Spider, runtime.NumCPU())
 	def(&c.Workers.Pipeline, 4)
@@ -249,6 +283,9 @@ func (c *Config) Finish(userAgent string) error {
 	def(&c.Operator.MaxErrorRate, 0.5)
 	def(&c.Operator.MinPages, 20)
 
+	if c.Scheduler.ConcurrentJobs < 0 {
+		return errors.New("scheduler: concurrent_jobs must not be negative")
+	}
 	if d, err := time.ParseDuration(c.Downloader.Timeout); err != nil || d <= 0 || d > time.Minute {
 		return errors.New("downloader: timeout must be a duration of at most 1m")
 	}

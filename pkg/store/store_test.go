@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -103,6 +104,7 @@ func check(t *testing.T, cfg *config.Backend) {
 		t.Errorf("jobs = %v, %v", l, err)
 	}
 	saved(t, s)
+	library(t, s)
 	fail(s.DeleteJob(ctx, id))
 	if left, err := s.Items(ctx, id, "", 0, 10); err != nil || len(left) != 0 {
 		t.Errorf("after deletion: %v, %v", left, err)
@@ -132,16 +134,19 @@ func saved(t *testing.T, s *Store) {
 }`, name)
 	spec, err := model.DecodeSpec("t", []byte(src))
 	fail(err)
-	j, err := s.SaveJob(ctx, spec)
+	j, err := s.SaveJob(ctx, spec, 0)
 	fail(err)
 	if j.Revision != 1 || !j.Enabled || j.Status != "idle" || j.Next == nil || j.Country != "FR" {
 		t.Errorf("saved = %+v", j)
 	}
-	if j, err = s.SaveJob(ctx, spec); err != nil || j.Revision != 1 {
+	if j, err = s.SaveJob(ctx, spec, 0); err != nil || j.Revision != 1 {
 		t.Errorf("saved again unchanged: revision %d, %v", j.Revision, err)
 	}
 	spec.Title = "Two"
-	if j, err = s.SaveJob(ctx, spec); err != nil || j.Revision != 2 || j.Title != "Two" {
+	if _, err := s.SaveJob(ctx, spec, 7); model.AsError(err).Kind != model.KindConflict {
+		t.Errorf("saving over another's change: %v", err)
+	}
+	if j, err = s.SaveJob(ctx, spec, 1); err != nil || j.Revision != 2 || j.Title != "Two" {
 		t.Errorf("changed: %+v, %v", j, err)
 	}
 	var topics, rules, revisions int64
@@ -219,5 +224,112 @@ func saved(t *testing.T, s *Store) {
 	fail(s.DeleteSaved(ctx, name))
 	if _, err := s.SavedJob(ctx, name); model.AsError(err).Kind != model.KindNotFound {
 		t.Errorf("after deletion: %v", err)
+	}
+}
+
+// library shares patterns and extractors between jobs, many to many.
+func library(t *testing.T, s *Store) {
+	ctx := t.Context()
+	n := model.NewID() // the database may have been used before
+	decode := func(src string) model.Library {
+		t.Helper()
+		l, err := model.DecodeLibrary("l", []byte(strings.ReplaceAll(src, "NAME", n)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return l
+	}
+	if err := s.SaveLibrary(ctx, decode(`
+patterns "tagsNAME" {
+  match = ["^/tag/", "^/topic/"]
+}
+patterns "liveNAME" {
+  match = ["^/live/"]
+}
+extractor "baseNAME" {
+  prop "title" {
+    required = true
+    selector {
+      kind  = "css"
+      value = "h1"
+    }
+  }
+}
+extractor "storyNAME" {
+  extends = "baseNAME"
+  prop "author" {
+    selector {
+      kind  = "css"
+      value = ".by"
+    }
+  }
+}`)); err != nil {
+		t.Fatal(err)
+	}
+	job := func(name, deny string) model.Spec {
+		t.Helper()
+		spec, err := model.DecodeSpec("j", []byte(strings.ReplaceAll(`job "`+name+`NAME" {
+  start_urls = ["http://a.example/"]
+  rule {
+    deny      = [`+deny+`]
+    extractor = "storyNAME"
+  }
+}`, "NAME", n)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.SaveJob(ctx, spec, 0); err != nil {
+			t.Fatal(err)
+		}
+		return spec
+	}
+	one := job("one", `"@tagsNAME", "^/x/", "@liveNAME"`)
+	job("two", `"@tagsNAME"`)
+	jobs := func(name string) int64 {
+		t.Helper()
+		all, err := s.Shared(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, x := range all {
+			if x.Name == name+n {
+				return x.Jobs
+			}
+		}
+		return -1
+	}
+	for name, want := range map[string]int64{"tags": 2, "live": 1, "story": 2, "base": 0} {
+		if got := jobs(name); got != want {
+			t.Errorf("%s is used by %d jobs, want %d", name, got, want)
+		}
+	}
+	l, err := s.Library(ctx, &one)
+	if err != nil {
+		t.Fatal(err)
+	}
+	full := one
+	full.Rules = slices.Clone(one.Rules)
+	if err := errors.Join(full.Resolve(l), full.Normalize()); err != nil {
+		t.Fatal(err)
+	}
+	if got := full.Rules[0].Deny; !slices.Equal(got, []string{"^/tag/", "^/topic/", "^/x/", "^/live/"}) {
+		t.Errorf("deny = %q", got)
+	}
+	if e := full.Extractors; len(e) != 1 || len(e[0].Props) != 2 || !e[0].Props[0].Required {
+		t.Errorf("extractors = %+v", e)
+	}
+	if err := one.Normalize(); err == nil {
+		t.Error("a spec with patterns that were not looked up is taken for complete")
+	}
+	for _, x := range [][2]string{{model.SharedPatterns, "tags"}, {model.SharedExtractor, "story"}, {model.SharedExtractor, "base"}} {
+		if err := s.DeleteShared(ctx, x[0], x[1]+n); model.AsError(err).Kind != model.KindConflict {
+			t.Errorf("deleting %s, which is in use: %v", x[1], err)
+		}
+	}
+	if err := errors.Join(s.DeleteSaved(ctx, "one"+n), s.DeleteShared(ctx, model.SharedPatterns, "live"+n)); err != nil {
+		t.Error(err)
+	}
+	if got := jobs("tags"); got != 1 {
+		t.Errorf("after one job is gone %d use the tags", got)
 	}
 }

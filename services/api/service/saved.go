@@ -2,7 +2,9 @@ package service
 
 import (
 	"encoding/json"
+	"math"
 	"net/http"
+	"slices"
 	"strconv"
 
 	"github.com/rangertaha/scratchy/pkg/extract"
@@ -12,38 +14,40 @@ import (
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 )
 
-// checked reads a spec to be saved. It is returned as it was written, once it
-// is known to be sound.
-func checked(file, src string) (model.Spec, error) {
-	if file == "" {
-		file = "job.hcl"
-	}
-	s, err := model.DecodeSpec(file, []byte(src))
-	if err != nil {
-		return s, err
-	}
-	full, err := model.ParseSpec(file, []byte(src))
-	if err != nil {
-		return s, err
-	}
-	if err := full.CheckSize(); err != nil {
-		return s, err
-	}
-	_, err = extract.Compile(&full)
-	return s, err
-}
-
 // save keeps a job under its name without running it.
 func (a *api) save(r *http.Request) (any, error) {
 	src, err := spec(r)
 	if err != nil {
 		return nil, err
 	}
-	s, err := checked(r.URL.Query().Get("file"), src)
+	s, err := extract.Check(r.URL.Query().Get("file"), []byte(src), a.shared(r))
 	if err != nil {
 		return nil, err
 	}
-	return a.Store.SaveJob(r.Context(), s)
+	based, err := number(r, "revision", 0, math.MaxInt64)
+	if err != nil {
+		return nil, err
+	}
+	return a.Store.SaveJob(r.Context(), s, int64(based))
+}
+
+// savedJob returns a job with what it takes to improve it: its file, and how
+// its latest runs went.
+func (a *api) savedJob(r *http.Request) (any, error) {
+	j, err := a.Store.SavedJob(r.Context(), r.PathValue("name"))
+	if err != nil {
+		return nil, err
+	}
+	j.Source = string(model.EncodeSpec(j.Spec))
+	j.Runs, err = a.Store.Runs(r.Context(), j.ID, 5)
+	if err != nil {
+		return nil, err
+	}
+	j.Revisions, err = a.Store.Revisions(r.Context(), j.ID, 10)
+	for i := range j.Runs {
+		j.Runs[i].Spec = model.Spec{Name: j.Name} // the whole of it is above
+	}
+	return j, err
 }
 
 // saveMany keeps the sound ones of many jobs and says what is wrong with the
@@ -60,7 +64,7 @@ func (a *api) saveMany(r *http.Request) (any, error) {
 	out := apiclient.SavedMany{Errors: map[string]string{}}
 	var specs []model.Spec
 	for _, f := range files {
-		s, err := checked(f.Name, f.Source)
+		s, err := extract.Check(f.Name, []byte(f.Source), a.shared(r))
 		if err != nil {
 			out.Errors[f.Name] = err.Error()
 			continue
@@ -90,6 +94,13 @@ func (a *api) saved(r *http.Request) (any, error) {
 	return a.Store.SavedJobs(r.Context(), q)
 }
 
+// runMany queues every enabled job that matches.
+func (a *api) runMany(r *http.Request) (any, error) {
+	v := r.URL.Query()
+	n, err := a.Store.QueueSaved(r.Context(), store.SavedQuery{Text: v.Get("q"), Country: v.Get("country"), Topic: v.Get("topic")})
+	return map[string]int64{"queued": n}, err
+}
+
 func (a *api) run(r *http.Request) (any, error) {
 	s, err := a.Store.SavedJob(r.Context(), r.PathValue("name"))
 	if err != nil {
@@ -107,4 +118,91 @@ func (a *api) run(r *http.Request) (any, error) {
 
 func (a *api) enable(on bool) handler {
 	return func(r *http.Request) (any, error) { return a.Store.EnableJob(r.Context(), r.PathValue("name"), on) }
+}
+
+// crawlList makes a saved job for each domain in a list, named after it and like
+// the pattern in the body if there is one, and queues them. A domain that has a
+// job keeps it, with whatever its rules have become, unless replace is set.
+func (a *api) crawlList(r *http.Request) (any, error) {
+	name, replace := r.PathValue("list"), r.URL.Query().Get("replace") == "true"
+	l, err := a.jobs.Lists(r.Context(), name)
+	if err != nil {
+		return nil, err
+	}
+	src, err := body(r)
+	if err != nil {
+		return nil, err
+	}
+	var pattern model.Spec
+	if src != "" {
+		if pattern, err = model.DecodeSpec(r.URL.Query().Get("file"), []byte(src)); err != nil {
+			return nil, err
+		}
+	}
+	if len(pattern.Domains)+len(pattern.StartURLs)+len(pattern.DomainLists) > 0 {
+		return nil, model.Invalid("leave out domains, start_urls and domain_lists: each job gets a domain of the list")
+	}
+	of := func(domain string) model.Spec {
+		s := pattern
+		s.Name, s.Domains, s.StartURLs = domain, []string{domain}, []string{"https://" + domain + "/"}
+		return s
+	}
+	domains := l[0].Domains
+	// The jobs differ in their domain only, so one check does for all.
+	if _, err := extract.Check("", model.EncodeSpec(of(domains[0])), a.shared(r)); err != nil {
+		return nil, err
+	}
+	out := apiclient.Crawled{List: name, Jobs: len(domains)}
+	for some := range slices.Chunk(domains, 500) {
+		fresh := some
+		if !replace {
+			if fresh, err = a.Store.Missing(r.Context(), some); err != nil {
+				return nil, err
+			}
+		}
+		specs := make([]model.Spec, len(fresh))
+		for i, d := range fresh {
+			specs[i] = of(d)
+		}
+		if err := a.Store.SaveJobs(r.Context(), specs); err != nil {
+			return nil, err
+		}
+		out.Saved += len(specs)
+		n, err := a.Store.QueueSaved(r.Context(), store.SavedQuery{Names: some})
+		if err != nil {
+			return nil, err
+		}
+		out.Queued += int(n)
+	}
+	return out, nil
+}
+
+// revert goes back to an earlier revision.
+func (a *api) revert(r *http.Request) (any, error) {
+	to, err := number(r, "revision", 0, math.MaxInt64)
+	if err != nil {
+		return nil, err
+	}
+	return a.Store.Revert(r.Context(), r.PathValue("name"), int64(to))
+}
+
+// shared looks up what a spec uses of the library.
+func (a *api) shared(r *http.Request) func(*model.Spec) (model.Library, error) {
+	return func(s *model.Spec) (model.Library, error) { return a.Store.Library(r.Context(), s) }
+}
+
+// share adds pattern sets and extractors to the library.
+func (a *api) share(r *http.Request) (any, error) {
+	src, err := spec(r)
+	if err != nil {
+		return nil, err
+	}
+	l, err := model.DecodeLibrary(r.URL.Query().Get("file"), []byte(src))
+	if err != nil {
+		return nil, err
+	}
+	if err := extract.CheckLibrary(l, a.shared(r)); err != nil {
+		return nil, err
+	}
+	return map[string]int{"saved": len(l.Patterns) + len(l.Extractors)}, a.Store.SaveLibrary(r.Context(), l)
 }

@@ -2,9 +2,12 @@
 package model
 
 import (
+	"bytes"
+	"encoding/json"
 	"net/url"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -77,6 +80,13 @@ type Rule struct {
 	// Follow queues the links on the page that some rule applies to.
 	Follow    *bool  `json:"follow,omitempty" hcl:"follow,optional"`
 	Extractor string `json:"extractor,omitempty" hcl:"extractor,optional"`
+	// Origin is who wrote the rule: "manual", or "learned" once the analyzer
+	// has changed it. Reason is what it changed last.
+	Origin string `json:"origin,omitempty" hcl:"origin,optional"`
+	Reason string `json:"reason,omitempty" hcl:"reason,optional"`
+	// Status is "active", or "proposed" or "rejected" for a rule that is kept
+	// but not used.
+	Status string `json:"status,omitempty" hcl:"status,optional"`
 }
 
 // Extractor finds the records on a page.
@@ -133,15 +143,21 @@ type Transform struct {
 
 // Settings bound a crawl and say how polite it is. A limit of 0 is none.
 type Settings struct {
-	PageLimit   *int   `json:"page_limit" hcl:"page_limit,optional"`
-	DepthLimit  *int   `json:"depth_limit" hcl:"depth_limit,optional"`
-	Concurrency int    `json:"concurrency" hcl:"concurrency,optional"`
-	PerHost     int    `json:"per_host" hcl:"per_host,optional"`
-	Delay       string `json:"delay,omitempty" hcl:"delay,optional"`
-	Retries     *int   `json:"retries" hcl:"retries,optional"`
-	ObeyRobots  *bool  `json:"obey_robots" hcl:"obey_robots,optional"`
-	CacheTTL    string `json:"cache_ttl,omitempty" hcl:"cache_ttl,optional"`
-	ExportFile  bool   `json:"export_file,omitempty" hcl:"export_file,optional"`
+	PageLimit   *int `json:"page_limit" hcl:"page_limit,optional"`
+	DepthLimit  *int `json:"depth_limit" hcl:"depth_limit,optional"`
+	Concurrency int  `json:"concurrency" hcl:"concurrency,optional"`
+	PerHost     int  `json:"per_host" hcl:"per_host,optional"`
+	// ConcurrentDomains is how many of the job's domains are crawled at once;
+	// 0 is all.
+	ConcurrentDomains int    `json:"concurrent_domains,omitempty" hcl:"concurrent_domains,optional"`
+	Delay             string `json:"delay,omitempty" hcl:"delay,optional"`
+	Retries           *int   `json:"retries" hcl:"retries,optional"`
+	ObeyRobots        *bool  `json:"obey_robots" hcl:"obey_robots,optional"`
+	CacheTTL          string `json:"cache_ttl,omitempty" hcl:"cache_ttl,optional"`
+	// Learn lets the analyzer improve the rules after a run; the server's
+	// settings decide when it is not set.
+	Learn      *bool `json:"learn,omitempty" hcl:"learn,optional"`
+	ExportFile bool  `json:"export_file,omitempty" hcl:"export_file,optional"`
 }
 
 // DelayTime is Delay parsed; Normalize has checked it.
@@ -160,8 +176,24 @@ func ParseSpec(name string, src []byte) (Spec, error) {
 	return s, s.Normalize()
 }
 
-// DecodeSpec reads a job spec as it is written, without the defaults.
+// DecodeSpec reads a job spec as it is written, without the defaults: in HCL,
+// or in JSON as the database keeps it.
 func DecodeSpec(name string, src []byte) (Spec, error) {
+	if name == "" {
+		name = "job"
+	}
+	if text := bytes.TrimSpace(src); len(text) > 0 && text[0] == '{' {
+		var s Spec
+		d := json.NewDecoder(bytes.NewReader(text))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&s); err != nil {
+			return s, Invalid("%s: %s", name, err)
+		}
+		if d.More() {
+			return s, Invalid("%s: there is more after the job", name)
+		}
+		return s, nil
+	}
 	var f struct {
 		Job Spec `hcl:"job,block"`
 	}
@@ -174,6 +206,17 @@ func DecodeSpec(name string, src []byte) (Spec, error) {
 	return f.Job, nil
 }
 
+// Origins of a rule, besides Manual, and its statuses.
+const (
+	Learned  = "learned"
+	Active   = "active"
+	Proposed = "proposed"
+	Rejected = "rejected"
+)
+
+// Active reports whether the rule is used.
+func (r *Rule) Active() bool { return r.Status == "" || r.Status == Active }
+
 // EverythingExtractor names the built-in extractor that takes all there is on
 // a page. A job may define its own by that name instead.
 const EverythingExtractor = "page"
@@ -182,8 +225,8 @@ const EverythingExtractor = "page"
 // the next ones, when the job does not say.
 const DefaultCacheTTL = "1h"
 
-// MaxDomains is the most domains one job may crawl.
-const MaxDomains = 10000
+// MaxDomains is the most domains one job may crawl, or a list hold.
+const MaxDomains = 50000
 
 // AddDomains adds an imported list's domains and their home pages.
 func (s *Spec) AddDomains(names []string) {
@@ -226,13 +269,16 @@ func (s *Spec) Normalize() error {
 	if len(s.StartURLs) == 0 && len(s.DomainLists) == 0 {
 		return Invalid("start_urls needs at least one URL, or domain_lists a list")
 	}
+	domains := weburl.NewDomains(s.Domains)
 	for _, raw := range s.StartURLs {
 		u, err := url.Parse(raw)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 			return Invalid("start_urls: %q is not an http or https URL", raw)
 		}
-		if h := weburl.ASCII(u.Hostname()); !weburl.NewDomains(s.Domains).Has(h) {
-			s.Domains = append(s.Domains, strings.TrimPrefix(h, "www."))
+		if h := weburl.ASCII(u.Hostname()); !domains.Has(h) {
+			h = strings.TrimPrefix(h, "www.")
+			s.Domains = append(s.Domains, h)
+			domains.Add(h)
 		}
 	}
 	if err := cleanHosts("domains", s.Domains); err != nil {
@@ -269,9 +315,21 @@ func (s *Spec) Normalize() error {
 			s.Rules = []Rule{{Extractor: EverythingExtractor}}
 		}
 	}
+	domains = weburl.NewDomains(s.Domains) // they are cleaned now
 	used := map[string]bool{}
 	for i := range s.Rules {
 		r := &s.Rules[i]
+		if r.Origin != "" && r.Origin != Manual && r.Origin != Learned {
+			return Invalid("rule[%d]: origin %q should be manual or learned", i, r.Origin)
+		}
+		for _, p := range slices.Concat(r.Allow, r.Deny) {
+			if m := sharedName.FindStringSubmatch(p); m != nil {
+				return noPatterns(m[1])
+			}
+		}
+		if !r.Active() && r.Status != Proposed && r.Status != Rejected {
+			return Invalid("rule[%d]: status %q should be active, proposed or rejected", i, r.Status)
+		}
 		where := "rule " + r.ID
 		if r.ID == "" {
 			where = Errorf("", "rule[%d]", i).Message
@@ -291,7 +349,7 @@ func (s *Spec) Normalize() error {
 		}
 		for _, h := range r.Hosts {
 			// Which domains a list holds is only known when the job starts.
-			if len(s.DomainLists) == 0 && !weburl.NewDomains(s.Domains).Has(h) {
+			if len(s.DomainLists) == 0 && !domains.Has(h) {
 				return Invalid("%s: host %q is outside the job's domains", where, h)
 			}
 		}
@@ -338,7 +396,7 @@ func (s *Settings) normalize() error {
 		name string
 		v    *int
 		def  int
-	}{{"concurrency", &s.Concurrency, 8}, {"per_host", &s.PerHost, 2}} {
+	}{{"concurrency", &s.Concurrency, 8}, {"per_host", &s.PerHost, 2}, {"concurrent_domains", &s.ConcurrentDomains, 0}} {
 		if *f.v == 0 {
 			*f.v = f.def
 		}

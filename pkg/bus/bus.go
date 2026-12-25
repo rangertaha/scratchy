@@ -48,9 +48,11 @@ const (
 	// JobFilesBucket remembers which job files were submitted.
 	JobFilesBucket = "scratchy_job_files"
 	DomainsBucket  = "scratchy_domains"
-	// RobotsBucket and PagesBucket are caches the downloaders share.
+	// RobotsBucket is a cache the downloaders share.
 	RobotsBucket = "scratchy_robots"
-	PagesBucket  = "scratchy_pages"
+	// SamplesBucket holds a few pages of each run for the analyzer.
+	SamplesBucket = "scratchy_samples"
+	PaceBucket    = "scratchy_pace"
 )
 
 type bucket struct {
@@ -59,24 +61,35 @@ type bucket struct {
 	// memory is for what is renewed every few seconds: a busy disk must not
 	// hold it up, and nothing is lost with it.
 	memory bool
+	// expires lets single keys run out; see UpdateFor.
+	expires bool
 }
 
 // NATS sets the most bytes of each stream and bucket aside when it is made, so
-// together they say how much free disk a new server needs: about 600 MiB.
+// together they say how much free disk a new server needs: about 420 MiB.
 var buckets = map[string]bucket{
-	JobsBucket: {}, StatsBucket: {}, ReportsBucket: {}, FrontierBucket: {}, JobFilesBucket: {}, DomainsBucket: {},
+	// A finished run runs out by itself.
+	JobsBucket: {expires: true},
+	// These go with their run. The time is for what a crash leaves behind, and
+	// longer than any crawl should take.
+	StatsBucket: {ttl: stateTTL}, ReportsBucket: {ttl: stateTTL}, FrontierBucket: {ttl: stateTTL},
+	// Nothing else holds these, so they stay.
+	JobFilesBucket: {}, DomainsBucket: {},
 	LeasesBucket:   {ttl: leaseTTL, memory: true},
 	RegistryBucket: {ttl: 15 * time.Second, memory: true},
 	MetricsBucket:  {ttl: 15 * time.Second, memory: true},
 	RobotsBucket:   {ttl: time.Hour, max: 32 << 20},
-	PagesBucket:    {ttl: PagesTTL, max: 256 << 20},
+	SamplesBucket:  {ttl: 24 * time.Hour, max: 64 << 20},
+	PaceBucket:     {ttl: PaceTTL, memory: true},
 }
 
-// PagesTTL is how long PagesBucket keeps a page.
-const PagesTTL = 24 * time.Hour
+// PaceTTL is how long PaceBucket remembers a host nobody asks.
+const PaceTTL = 10 * time.Minute
 
 const (
 	leaseTTL   = 10 * time.Second
+	stateTTL   = 90 * 24 * time.Hour
+	markerTTL  = time.Hour // how long NATS tells watchers that a key ran out
 	maxPayload = 8 << 20
 )
 
@@ -146,7 +159,7 @@ func Open(ctx context.Context, cfg *config.NATS, dataDir string, log *slog.Logge
 		var api *jetstream.APIError
 		if errors.As(err, &api) && api.ErrorCode == errNoStorage {
 			b.Close()
-			return nil, fmt.Errorf("not enough free disk for the NATS streams, which take about 600 MiB: %w", err)
+			return nil, fmt.Errorf("not enough free disk for the NATS streams, which take about 420 MiB: %w", err)
 		}
 		log.Info("waiting for jetstream", "error", err)
 		select {
@@ -227,9 +240,13 @@ func (b *Bus) setup(ctx context.Context, replicas int) error {
 		if c.memory {
 			storage = jetstream.MemoryStorage
 		}
+		var marker time.Duration
+		if c.expires {
+			marker = markerTTL
+		}
 		kv, err := b.ensureKV(ctx, jetstream.KeyValueConfig{
-			Storage: storage,
-			Bucket:  name, TTL: c.ttl, MaxBytes: c.max, Replicas: replicas, Compression: c.max > 0,
+			Storage: storage, LimitMarkerTTL: marker,
+			Bucket: name, TTL: c.ttl, MaxBytes: c.max, Replicas: replicas, Compression: c.max > 0,
 		})
 		if err != nil {
 			return fmt.Errorf("bucket %s: %w", name, err)
@@ -289,7 +306,7 @@ func (b *Bus) ensureKV(ctx context.Context, want jetstream.KeyValueConfig) (jets
 		}
 		return b.js.CreateOrUpdateKeyValue(ctx, want)
 	}
-	if have.TTL == want.TTL && max(have.MaxBytes, 0) == want.MaxBytes && have.Replicas == want.Replicas {
+	if have.TTL == want.TTL && have.LimitMarkerTTL == want.LimitMarkerTTL && max(have.MaxBytes, 0) == want.MaxBytes && have.Replicas == want.Replicas {
 		return kv, nil
 	}
 	return b.js.UpdateKeyValue(ctx, want)
@@ -336,6 +353,17 @@ func (b *Bus) PutJSON(ctx context.Context, bucket, key string, v any) error {
 	}
 	_, err = b.kv[bucket].Put(ctx, key, data)
 	return err
+}
+
+// UpdateFor is a bucket's Update for a value that runs out after ttl, unless
+// it is updated again before. Watchers see that as a deletion. Only buckets
+// whose keys expire take one.
+func (b *Bus) UpdateFor(ctx context.Context, bucket, key string, data []byte, rev uint64, ttl time.Duration) (uint64, error) {
+	ack, err := b.js.Publish(ctx, "$KV."+bucket+"."+key, data, jetstream.WithExpectLastSequencePerSubject(rev), jetstream.WithMsgTTL(ttl))
+	if err != nil {
+		return 0, err
+	}
+	return ack.Sequence, nil
 }
 
 // PutManyJSON stores many values at once, waiting for all of them.
@@ -448,7 +476,12 @@ func Conflict(err error) bool {
 
 // Each calls fn with every value in a bucket.
 func (b *Bus) Each(ctx context.Context, name string, fn func([]byte)) error {
-	w, err := b.kv[name].WatchAll(ctx, jetstream.IgnoreDeletes())
+	return b.EachOf(ctx, name, ">", fn)
+}
+
+// EachOf is Each for the keys that match a pattern.
+func (b *Bus) EachOf(ctx context.Context, name, keys string, fn func([]byte)) error {
+	w, err := b.kv[name].Watch(ctx, keys, jetstream.IgnoreDeletes())
 	if err != nil {
 		return err
 	}

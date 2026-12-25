@@ -27,8 +27,8 @@ var builtinJSON = sync.OnceValues(func() ([]byte, error) {
 	return json.Marshal(out)
 })
 
-// builtins returns the built-in extractors, a new copy each time.
-func builtins() (out map[string]Extractor, err error) {
+// Builtins returns the built-in extractors, a new copy each time.
+func Builtins() (out map[string]Extractor, err error) {
 	data, err := builtinJSON()
 	if err != nil {
 		return nil, err
@@ -49,7 +49,7 @@ func (s *Spec) addBuiltins() error {
 	if !named && !extends {
 		return nil
 	}
-	known, err := builtins()
+	known, err := Builtins()
 	if err != nil {
 		return err
 	}
@@ -60,7 +60,7 @@ func (s *Spec) addBuiltins() error {
 		}
 		base, ok := known[e.Extends]
 		if !ok {
-			return Invalid("extractor %q extends %q; only article and person can be extended", e.Name, e.Extends)
+			return noBase(*e)
 		}
 		if err := e.extend(base); err != nil {
 			return err
@@ -90,10 +90,11 @@ func (e *Extractor) extend(base Extractor) error {
 		}
 		p.Required = p.Required || mine.Required
 		p.Page = p.Page || mine.Page
-		// All of mine go above base's, in the order they had.
-		var low, high int
-		for j, s := range mine.Selectors {
-			if j == 0 || s.Priority < low {
+		// Mine go above base's, in the order they had, but for those with a
+		// negative priority, which are for when base finds nothing.
+		low, high := -1, 0
+		for _, s := range mine.Selectors {
+			if s.Priority >= 0 && (low < 0 || s.Priority < low) {
 				low = s.Priority
 			}
 		}
@@ -103,9 +104,17 @@ func (e *Extractor) extend(base Extractor) error {
 			}
 		}
 		for j := range mine.Selectors {
-			mine.Selectors[j].Priority += high - low + 1
+			if s := &mine.Selectors[j]; s.Priority >= 0 {
+				s.Priority += high - low + 1
+			}
 		}
 		p.Selectors = append(mine.Selectors, p.Selectors...)
+	}
+	if e.Root == nil {
+		e.Root = base.Root
+	}
+	if len(e.Unique) == 0 {
+		e.Unique = base.Unique
 	}
 	e.Props, e.Extends = props, ""
 	return nil

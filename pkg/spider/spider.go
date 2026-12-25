@@ -16,9 +16,12 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/extract"
+	"github.com/rangertaha/scratchy/pkg/learn"
 	"github.com/rangertaha/scratchy/pkg/micro"
 	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/pkg/weburl"
+	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	pipelineclient "github.com/rangertaha/scratchy/services/pipeline/client"
 	schedulerclient "github.com/rangertaha/scratchy/services/scheduler/client"
@@ -35,8 +38,10 @@ type spider struct {
 	pages, links, records, dropped *prometheus.CounterVec
 	took                           *prometheus.HistogramVec
 
-	mu    sync.Mutex
-	rules map[string]*extract.Rules
+	mu     sync.Mutex
+	rules  map[string]*extract.Rules
+	taken  map[string]map[string]int // samples by job and shape
+	events *analyzerclient.Client
 }
 
 // Run runs the spider service that reads one kind of page.
@@ -50,7 +55,7 @@ func Run(ctx context.Context, env *micro.Env, ready func(), kind string, parse P
 		return err
 	}
 	s := &spider{
-		Env: env, parse: parse, reader: reader, jobs: jobs, rules: map[string]*extract.Rules{},
+		Env: env, parse: parse, reader: reader, jobs: jobs, rules: map[string]*extract.Rules{}, taken: map[string]map[string]int{}, events: analyzerclient.New(env.Bus),
 		pipeline: pipelineclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus),
 		pages:   env.Metrics.Counter("pages_total", "Pages read: ok, unmatched by any rule, ignored by a middleware, or broken.", "result"),
 		links:   env.Metrics.Counter("links_total", "Links found that a rule applies to."),
@@ -84,6 +89,7 @@ func (s *spider) compiled(j model.Job) (*extract.Rules, error) {
 	}
 	if len(s.rules) >= 256 {
 		clear(s.rules)
+		clear(s.taken)
 	}
 	s.rules[j.ID] = r
 	return r, nil
@@ -140,9 +146,12 @@ func (s *spider) page(ctx context.Context, p Page) error {
 			return err
 		}
 	}
+	if analyzerclient.Learns(s.Config, &job.Spec) && p.Redrive == 0 {
+		s.note(ctx, p, found)
+	}
 	// Last, so that a job is not drained before its items are queued.
 	o := schedulerclient.For(p.Fetch, schedulerclient.Done, "")
-	o.CrawlDelay, o.Cached = p.CrawlDelay, p.Cached
+	o.CrawlDelay, o.Pace, o.Cached = p.CrawlDelay, p.Pace, p.Cached
 	o.Links = found.Links
 	err = s.scheduler.Report(ctx, p.Fetch, o)
 	for errors.Is(err, bus.ErrTooLarge) && len(o.Links) > 0 {
@@ -151,4 +160,45 @@ func (s *spider) page(ctx context.Context, p Page) error {
 		err = s.scheduler.Report(ctx, p.Fetch, o)
 	}
 	return err
+}
+
+// How many pages of a run are kept for the analyzer: in all, of one shape with
+// records, and of one without.
+const (
+	maxSamples  = 48
+	withRecords = 24
+	without     = 4
+)
+
+// note tells the analyzer what a page held, and keeps some whole. The crawl does
+// not depend on it, so it goes on when this fails.
+func (s *spider) note(ctx context.Context, p Page, found extract.Found) {
+	e := analyzerclient.Event{Kind: analyzerclient.Read, FP: p.FP, URL: p.URL}
+	for _, l := range found.Links[:min(len(found.Links), 500)] {
+		e.Links = append(e.Links, learn.Key(weburl.Fingerprint(l)))
+	}
+	if err := s.events.Record(ctx, p.Job, p.FP, e); err != nil {
+		s.Log.Warn("tell the analyzer about a page", "job", p.Job, "error", err)
+		return
+	}
+	shape, most := learn.Shape(p.URL), without
+	if len(found.Records) > 0 {
+		shape, most = "+"+shape, withRecords
+	}
+	s.mu.Lock()
+	taken := s.taken[p.Job]
+	if taken == nil {
+		taken = map[string]int{}
+		s.taken[p.Job] = taken
+	}
+	take := taken[shape] < most && taken[""] < maxSamples && len(p.Body) < 512<<10
+	if take {
+		taken[shape]++
+		taken[""]++
+	}
+	s.mu.Unlock()
+	if take {
+		// A full bucket is no matter: there is less to learn from.
+		_ = s.Bus.PutJSON(ctx, bus.SamplesBucket, p.Job+"."+learn.Key(p.FP), learn.Sample{URL: p.URL, ContentType: p.ContentType, Body: p.Body})
+	}
 }

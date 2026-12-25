@@ -72,13 +72,14 @@ job "books" {
 `scratchy try job.hcl <url>` shows what it finds on one page; neither needs a
 server.
 
-A job can be submitted in four ways:
+A job can be submitted in several ways:
 
 | How | |
 |-----|---|
 | Command line | `scratchy submit job.hcl` |
 | HTTP | `curl -H 'Content-Type: application/hcl' --data-binary @job.hcl localhost:7410/v1/jobs` |
 | MCP | the `submit_job` tool |
+| JSON | the same with `Content-Type: application/json` and the spec as `scratchy saved show` prints it |
 | File | put it in `/etc/scratchy/jobs.d/` and run `systemctl reload scratchy` |
 
 To run a job again and again, give it a `schedule` and save it:
@@ -90,25 +91,29 @@ scratchy saved import job.hcl
 [jobs](jobs) holds some 17,000 jobs for news sites, by country. None runs until
 it is saved, and then only by hand or on its schedule.
 
-A file in `jobs.d` is crawled once, and again when its content changes.
+Jobs live in the database. A file in `jobs.d` is imported there and queued once,
+and again when its content changes. `scratchy saved edit <name>` changes a job in
+place.
 
-To crawl many sites with one spec, import their domains and name the list:
+To crawl many domains, import them and give each a job:
 
 ```sh
 scratchy domains import news domains.txt    # or .csv; the first column counts
+scratchy domains crawl news
 ```
 
-```hcl
-job "news" {
-  domain_lists = ["news"]
-}
-```
+Jobs improve their own rules from run to run, and can share patterns and
+extractors. [docs/jobs.md](docs/jobs.md#learning) says how.
+
+[docs/jobs.md](docs/jobs.md#many-domains) says how to tune them one by one, or to
+crawl a whole list as one job.
 
 ## Agents
 
 Point an MCP client at `http://127.0.0.1:7410/mcp`, or have it run
 `scratchy mcp`. The tools are `try_job`, `submit_job`, `get_job`, `list_jobs`,
-`control_job`, `get_items`, `import_domains`, `list_domain_lists`,
+`control_job`, `get_items`, `import_domains`, `crawl_domains`,
+`list_domain_lists`, `get_saved_job`, `revert_saved_job`, `list_shared`, `save_shared`,
 `list_services`, `save_job`, `list_saved_jobs`, `run_saved_job`, `get_metrics`,
 `nats_status`, `nats_stream`, `nats_kv`, `nats_kv_delete` and `nats_purge`.
 

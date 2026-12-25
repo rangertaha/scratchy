@@ -23,6 +23,8 @@ const (
 	Skipped = "skipped"
 	Failed  = "failed"
 	Retry   = "retry"
+	// Deferred is a page that has to wait its turn; that is not a try.
+	Deferred = "deferred"
 	// Reopened asks for a failed page to be tried again.
 	Reopened = "reopened"
 )
@@ -41,6 +43,8 @@ type Outcome struct {
 	Cached     bool          `json:"cached,omitempty"`
 	RetryAfter time.Duration `json:"retry_after,omitempty"`
 	CrawlDelay time.Duration `json:"crawl_delay,omitempty"`
+	// Pace is how far apart the throttle wants requests to the host now.
+	Pace time.Duration `json:"pace,omitempty"`
 	// Letter is the dead letter a reopened page comes from.
 	Letter uint64 `json:"letter,omitempty"`
 }

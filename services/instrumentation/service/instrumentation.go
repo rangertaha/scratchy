@@ -64,7 +64,7 @@ func collect(ctx context.Context, env *micro.Env, jobs *jobclient.View, service 
 	}
 	set := metrics.New("job")
 	pages := set.Gauge("pages", "Pages of an unfinished job by state.", "job", "name", "state")
-	for _, id := range jobs.Wanted("") {
+	for _, id := range jobs.Wanted("", env.Config.Scheduler.ConcurrentJobs) {
 		j, ok, err := jobs.Get(ctx, id)
 		if err != nil {
 			return out, err

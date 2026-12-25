@@ -30,7 +30,13 @@ database "sqlite" {
 #   sslmode = "verify-full"
 # }
 
-# Large cached pages and exported files.
+# Downloaded pages, kept for as long as a job's cache_ttl says. Every backend
+# below can hold them too, to share them between servers.
+cache "local" {
+  # path = "/var/lib/scratchy/cache"
+}
+
+# Exported files.
 storage "local" {
   # path = "/var/lib/scratchy/files"
 }
@@ -76,6 +82,16 @@ downloader {
   # allow_private = false # crawl private addresses such as 10.0.0.0/8
 }
 
+scheduler {
+  # queue           = "priority" # or "fifo" or "lifo"
+  # concurrent_jobs = 100        # jobs, as a rule a domain each, crawled at once
+}
+
+# After each run the analyzer improves the job's rules by what the run showed.
+analyzer {
+  # learn = true
+}
+
 # How many messages one instance handles at once.
 workers {
   # downloader = 16
@@ -97,6 +113,8 @@ operator {
 #   obey_robots = true
 # }
 # middleware "scheduler" "strip_params" {}
+# middleware "downloader" "throttle" {} # one pace for each site, for all jobs
+# middleware "downloader" "random_user_agent" {}
 # middleware "downloader" "headers" {
 #   headers = { Accept-Language = "en" }
 # }

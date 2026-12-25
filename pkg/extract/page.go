@@ -178,6 +178,20 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 	return f, nil
 }
 
+// Extract runs one extractor on a web page, whatever the rules say.
+func (r *Rules) Extract(name, pageURL, contentType string, body []byte) ([]Record, error) {
+	e := r.extractors[name]
+	if e == nil || e.all {
+		return nil, model.Invalid("no extractor %q", name)
+	}
+	only := &Rules{domains: r.domains, rules: []rule{{Rule: model.Rule{Follow: new(false)}, extractor: e}}}
+	f, err := only.HTML(pageURL, contentType, body)
+	return f.Records, err
+}
+
+// Typed reads a text as a value of a prop's type.
+func Typed(kind, text string) (any, bool) { return prop{scalar: kind}.typed(text) }
+
 func (e *extractor) records(p *page) []Record {
 	roots := []value{p.doc}
 	if e.root != nil {

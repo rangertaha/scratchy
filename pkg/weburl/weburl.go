@@ -12,6 +12,7 @@ import (
 	"unicode"
 
 	"golang.org/x/net/idna"
+	"golang.org/x/net/publicsuffix"
 )
 
 // Canonical returns u in a normal form: lower-case scheme and host, no
@@ -138,6 +139,9 @@ func NewDomains(names []string) Domains {
 	return d
 }
 
+// Add puts a domain in the set.
+func (d Domains) Add(name string) { d[name] = struct{}{} }
+
 // Has reports whether a host is in the set or below a domain in it.
 func (d Domains) Has(host string) bool {
 	for host = strings.ToLower(host); host != ""; _, host, _ = strings.Cut(host, ".") {
@@ -152,6 +156,18 @@ func (d Domains) Has(host string) bool {
 func (d Domains) HasURL(raw string) bool {
 	u, err := url.Parse(raw)
 	return err == nil && d.Has(u.Hostname())
+}
+
+// Site is the domain a host belongs to: the part of its name that someone
+// registered, or all of it for an address.
+func Site(host string) string {
+	if net.ParseIP(host) != nil {
+		return host
+	}
+	if d, err := publicsuffix.EffectiveTLDPlusOne(host); err == nil {
+		return d
+	}
+	return host
 }
 
 // ParseDomain reads a domain as people list them, a URL included, and

@@ -21,6 +21,7 @@ import (
 	"github.com/rangertaha/scratchy/internal/mcpserver"
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/extract"
 	"github.com/rangertaha/scratchy/pkg/metrics"
 	"github.com/rangertaha/scratchy/pkg/micro"
 	"github.com/rangertaha/scratchy/pkg/model"
@@ -149,25 +150,33 @@ func (a *api) handler(addr net.Addr) http.Handler {
 			}
 			return l[0], nil
 		},
-		"POST /v1/domains/{list}": a.importDomains(false),
-		"PUT /v1/domains/{list}":  a.importDomains(true),
+		"POST /v1/domains/{list}":       a.importDomains(false),
+		"PUT /v1/domains/{list}":        a.importDomains(true),
+		"POST /v1/domains/{list}/crawl": a.crawlList,
 		"DELETE /v1/domains/{list}": func(r *http.Request) (any, error) {
 			list := r.PathValue("list")
 			return map[string]string{"deleted": list}, a.jobs.Forget(r.Context(), list)
 		},
-		"POST /v1/jobs":                 a.submit,
-		"GET /v1/jobs":                  a.list,
-		"GET /v1/jobs/{id}":             a.get,
-		"DELETE /v1/jobs/{id}":          a.remove,
-		"GET /v1/jobs/{id}/items":       a.items,
-		"POST /v1/jobs/{id}/pause":      a.control(jobclient.Pause),
-		"POST /v1/jobs/{id}/resume":     a.control(jobclient.Resume),
-		"POST /v1/jobs/{id}/cancel":     a.control(jobclient.Cancel),
-		"POST /v1/saved":                a.save,
-		"POST /v1/saved/batch":          a.saveMany,
-		"GET /v1/saved":                 a.saved,
-		"GET /v1/saved/{name}":          func(r *http.Request) (any, error) { return a.Store.SavedJob(r.Context(), r.PathValue("name")) },
-		"POST /v1/saved/{name}/run":     a.run,
+		"POST /v1/jobs":                a.submit,
+		"GET /v1/jobs":                 a.list,
+		"GET /v1/jobs/{id}":            a.get,
+		"DELETE /v1/jobs/{id}":         a.remove,
+		"GET /v1/jobs/{id}/items":      a.items,
+		"POST /v1/jobs/{id}/pause":     a.control(jobclient.Pause),
+		"POST /v1/jobs/{id}/resume":    a.control(jobclient.Resume),
+		"POST /v1/jobs/{id}/cancel":    a.control(jobclient.Cancel),
+		"POST /v1/saved":               a.save,
+		"POST /v1/saved/batch":         a.saveMany,
+		"GET /v1/saved":                a.saved,
+		"GET /v1/saved/{name}":         a.savedJob,
+		"POST /v1/saved/{name}/run":    a.run,
+		"POST /v1/saved/{name}/revert": a.revert,
+		"GET /v1/shared":               func(r *http.Request) (any, error) { return a.Store.Shared(r.Context()) },
+		"POST /v1/shared":              a.share,
+		"DELETE /v1/shared/{kind}/{name}": func(r *http.Request) (any, error) {
+			return nil, a.Store.DeleteShared(r.Context(), r.PathValue("kind"), r.PathValue("name"))
+		},
+		"POST /v1/saved/run":            a.runMany,
 		"POST /v1/saved/{name}/enable":  a.enable(true),
 		"POST /v1/saved/{name}/disable": a.enable(false),
 		"DELETE /v1/saved/{name}": func(r *http.Request) (any, error) {
@@ -288,8 +297,8 @@ func (a *api) fail(w http.ResponseWriter, err error) int {
 
 // spec reads a job spec from the request's body.
 func spec(r *http.Request) (string, error) {
-	if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != apiclient.HCL {
-		return "", model.Invalid("send the job spec as HCL, with Content-Type: %s", apiclient.HCL)
+	if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != apiclient.HCL && ct != "application/json" {
+		return "", model.Invalid("send the job spec as HCL, with Content-Type: %s, or as application/json", apiclient.HCL)
 	}
 	return body(r)
 }
@@ -311,7 +320,11 @@ func (a *api) try(r *http.Request) (any, error) {
 		return nil, err
 	}
 	q := r.URL.Query()
-	return a.pages.Try(r.Context(), downloaderclient.Try{File: q.Get("file"), Source: src, URL: q.Get("url")})
+	full, err := extract.Resolve(q.Get("file"), []byte(src), a.shared(r))
+	if err != nil {
+		return nil, err
+	}
+	return a.pages.Try(r.Context(), downloaderclient.Try{File: q.Get("file"), Source: string(model.EncodeSpec(full)), URL: q.Get("url")})
 }
 
 func (a *api) importDomains(replace bool) handler {

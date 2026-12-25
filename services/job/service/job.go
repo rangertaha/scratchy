@@ -61,7 +61,6 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	}
 	loops.Go(func() { s.watchFiles(ctx) })
 	loops.Go(func() { s.tidy(ctx) })
-	loops.Go(func() { s.schedule(ctx) })
 	return bus.Work(ctx, b, bus.Worker[model.Stats]{
 		Kind: jobclient.KindDrained, Workers: 8, Timeout: time.Minute, Meter: m, Handle: s.drained,
 	}, ready)
@@ -70,6 +69,13 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 func (s jobs) create(ctx context.Context, req jobclient.Create) (model.Job, error) {
 	if req.File == "" {
 		req.File = "job.hcl"
+	}
+	if req.Run != "" { // the database gave it out, so the job is enabled
+		j, err := s.start(ctx, req.Run, req)
+		if bus.Conflict(err) {
+			return jobclient.Load(ctx, s.Bus, req.Run)
+		}
+		return j, err
 	}
 	if err := s.allowed(ctx, req); err != nil {
 		return model.Job{}, err
@@ -112,16 +118,20 @@ func (s jobs) allowed(ctx context.Context, req jobclient.Create) error {
 	return model.Errorf(model.KindConflict, "job %q is disabled%s; enable it first with: scratchy saved enable %s", name, why, name)
 }
 
+// shared looks up what a spec uses of the library.
+func (s jobs) shared(ctx context.Context) func(*model.Spec) (model.Library, error) {
+	return func(spec *model.Spec) (model.Library, error) { return s.Store.Library(ctx, spec) }
+}
+
 func (s jobs) start(ctx context.Context, id string, req jobclient.Create) (model.Job, error) {
 	var spec model.Spec
 	var err error
 	if req.Spec != nil {
 		spec = *req.Spec
-		err = spec.Normalize()
-	} else {
-		spec, err = model.ParseSpec(req.File, []byte(req.Source))
+	} else if spec, err = model.DecodeSpec(req.File, []byte(req.Source)); err != nil {
+		return model.Job{}, err
 	}
-	if err != nil {
+	if err := extract.Complete(&spec, s.shared(ctx)); err != nil {
 		return model.Job{}, err
 	}
 	if req.Trigger == "" {
@@ -179,7 +189,12 @@ func (s jobs) update(ctx context.Context, id string, change func(*model.Job) err
 		if err != nil {
 			return j, err
 		}
-		rev, err := s.Bus.KV(bus.JobsBucket).Update(ctx, id, data, j.Revision)
+		var rev uint64
+		if j.State.Terminal() {
+			rev, err = s.Bus.UpdateFor(ctx, bus.JobsBucket, id, data, j.Revision, keepFinished)
+		} else {
+			rev, err = s.Bus.KV(bus.JobsBucket).Update(ctx, id, data, j.Revision)
+		}
 		if bus.Conflict(err) {
 			continue
 		}

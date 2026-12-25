@@ -20,6 +20,7 @@ require (
 	github.com/temoto/robotstxt v1.1.2
 	github.com/theory/jsonpath v0.20.0
 	github.com/urfave/cli/v3 v3.16.3
+	github.com/zclconf/go-cty v1.19.0
 	gocloud.dev v0.51.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
@@ -118,7 +119,6 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.9.0 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
-	github.com/zclconf/go-cty v1.19.0 // indirect
 	github.com/zeebo/xxh3 v1.1.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/detectors/gcp v1.47.0 // indirect

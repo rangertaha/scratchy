@@ -138,7 +138,14 @@ func (c *Client) Items(ctx context.Context, id, item string, after uint64, limit
 
 // Save keeps a job under its name without running it.
 func (c *Client) Save(ctx context.Context, file, source string) (j model.SavedJob, err error) {
-	return j, c.do(ctx, http.MethodPost, "/v1/saved?file="+url.QueryEscape(file), HCL, strings.NewReader(source), &j)
+	return c.Change(ctx, file, source, 0)
+}
+
+// Change saves a job that was read at a revision, and fails if someone else
+// has changed it since.
+func (c *Client) Change(ctx context.Context, file, source string, revision int64) (j model.SavedJob, err error) {
+	q := url.Values{"file": {file}, "revision": {strconv.FormatInt(revision, 10)}}
+	return j, c.do(ctx, http.MethodPost, "/v1/saved?"+q.Encode(), HCL, strings.NewReader(source), &j)
 }
 
 // File is a job file.
@@ -172,7 +179,7 @@ func (c *Client) SavedJobs(ctx context.Context, q url.Values) (out []model.Saved
 	return out, c.do(ctx, http.MethodGet, "/v1/saved?"+q.Encode(), "", nil, &out)
 }
 
-// SavedJob returns a saved job with its spec.
+// SavedJob returns a saved job with its spec, its file and its latest runs.
 func (c *Client) SavedJob(ctx context.Context, name string) (j model.SavedSpec, err error) {
 	return j, c.do(ctx, http.MethodGet, "/v1/saved/"+url.PathEscape(name), "", nil, &j)
 }
@@ -214,4 +221,53 @@ func (c *Client) Dead(ctx context.Context) (out []bus.Letter, err error) {
 // Redrive tries failed messages again, of one job or of all.
 func (c *Client) Redrive(ctx context.Context, job string) (out operatorclient.Redriven, err error) {
 	return out, c.do(ctx, http.MethodPost, "/v1/dead/redrive?job="+url.QueryEscape(job), "", nil, &out)
+}
+
+// RunMany queues every enabled saved job that matches q, country and topic in
+// the query, and says how many.
+func (c *Client) RunMany(ctx context.Context, q url.Values) (int, error) {
+	var out struct{ Queued int }
+	err := c.do(ctx, http.MethodPost, "/v1/saved/run?"+q.Encode(), "", nil, &out)
+	return out.Queued, err
+}
+
+// Crawled is what became of a list, which has a saved job for each domain.
+// Those not queued are disabled or under way already.
+type Crawled struct {
+	List string `json:"list"`
+	Jobs int    `json:"jobs"`
+	// Saved is how many were made now; the others were there.
+	Saved  int `json:"saved"`
+	Queued int `json:"queued"`
+}
+
+// CrawlDomains sees that each domain in a list has a job, and queues them.
+// pattern is a job spec without start_urls for the new ones, or empty. With
+// replace it takes the place of the jobs there are too.
+func (c *Client) CrawlDomains(ctx context.Context, list, file, pattern string, replace bool) (out Crawled, err error) {
+	q := url.Values{"file": {file}, "replace": {strconv.FormatBool(replace)}}
+	return out, c.do(ctx, http.MethodPost, "/v1/domains/"+url.PathEscape(list)+"/crawl?"+q.Encode(), HCL, strings.NewReader(pattern), &out)
+}
+
+// Revert goes back to an earlier revision of a saved job; 0 is the last but one.
+func (c *Client) Revert(ctx context.Context, name string, revision int64) (j model.SavedJob, err error) {
+	return j, c.do(ctx, http.MethodPost, "/v1/saved/"+url.PathEscape(name)+"/revert?revision="+strconv.FormatInt(revision, 10), "", nil, &j)
+}
+
+// Shared lists the pattern sets and extractors that jobs share.
+func (c *Client) Shared(ctx context.Context) (out []model.Shared, err error) {
+	return out, c.do(ctx, http.MethodGet, "/v1/shared", "", nil, &out)
+}
+
+// Share adds the patterns and extractor blocks of a file to the library, over
+// those of the same names.
+func (c *Client) Share(ctx context.Context, file, source string) (saved int, err error) {
+	var out struct{ Saved int }
+	err = c.do(ctx, http.MethodPost, "/v1/shared?file="+url.QueryEscape(file), HCL, strings.NewReader(source), &out)
+	return out.Saved, err
+}
+
+// DeleteShared removes something from the library that no job uses.
+func (c *Client) DeleteShared(ctx context.Context, kind, name string) error {
+	return c.do(ctx, http.MethodDelete, "/v1/shared/"+url.PathEscape(kind)+"/"+url.PathEscape(name), "", nil, nil)
 }

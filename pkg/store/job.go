@@ -1,6 +1,7 @@
 package store
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -164,9 +165,24 @@ func locked(tx *gorm.DB, name string) (r jobRow, found bool, err error) {
 
 // SaveJob keeps a spec, as DecodeSpec reads it, under its name. A spec that
 // differs from the one kept is its next revision.
-func (s *Store) SaveJob(ctx context.Context, spec model.Spec) (out model.SavedJob, err error) {
+//
+// based, unless it is 0, is the revision that was changed. If the job has moved
+// on since, the save is refused, so that two editors do not undo each other.
+func (s *Store) SaveJob(ctx context.Context, spec model.Spec, based int64) (out model.SavedJob, err error) {
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		r, err := save(tx, spec)
+		if based > 0 {
+			r, found, err := locked(tx, spec.Name)
+			if err != nil {
+				return err
+			}
+			if !found {
+				return noJob(spec.Name)
+			}
+			if r.Revision != based {
+				return model.Errorf(model.KindConflict, "job %q was changed: it is at revision %d, not %d; read it again", spec.Name, r.Revision, based)
+			}
+		}
+		r, err := save(tx, spec, "")
 		if err != nil {
 			return err
 		}
@@ -181,7 +197,7 @@ func (s *Store) SaveJob(ctx context.Context, spec model.Spec) (out model.SavedJo
 func (s *Store) SaveJobs(ctx context.Context, specs []model.Spec) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, spec := range specs {
-			if _, err := save(tx, spec); err != nil {
+			if _, err := save(tx, spec, ""); err != nil {
 				return err
 			}
 		}
@@ -189,7 +205,8 @@ func (s *Store) SaveJobs(ctx context.Context, specs []model.Spec) error {
 	})
 }
 
-func save(tx *gorm.DB, spec model.Spec) (jobRow, error) {
+// save writes a spec; by is empty for a person.
+func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	r, found, err := locked(tx, spec.Name)
 	if err != nil {
 		return r, err
@@ -226,7 +243,7 @@ func save(tx *gorm.DB, spec model.Spec) (jobRow, error) {
 	}
 	if changed {
 		r.Revision++
-		r.Updated = now.UnixMicro()
+		r.Updated, r.By = now.UnixMicro(), opt(by)
 		r.Spec, r.Priority = string(data), int64(spec.Priority)
 		r.Country, r.City = nil, nil
 		if spec.Place != nil {
@@ -240,13 +257,16 @@ func save(tx *gorm.DB, spec model.Spec) (jobRow, error) {
 	if err := tx.Save(&r).Error; err != nil || !changed {
 		return r, err
 	}
-	if err := tx.Create(&revisionRow{Kind: "job", Subject: r.ID, Revision: r.Revision, Body: r.Spec, Created: r.Updated}).Error; err != nil {
+	if err := tx.Create(&revisionRow{Kind: "job", Subject: r.ID, Revision: r.Revision, Body: r.Spec, Created: r.Updated, By: r.By}).Error; err != nil {
 		return r, err
 	}
 	if err := tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error; err != nil {
 		return r, err
 	}
 	if err := tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error; err != nil {
+		return r, err
+	}
+	if err := link(tx, r.ID, &spec); err != nil {
 		return r, err
 	}
 	topics := slices.Compact(slices.Sorted(slices.Values(spec.Topics)))
@@ -266,7 +286,7 @@ func save(tx *gorm.DB, spec model.Spec) (jobRow, error) {
 		if err != nil {
 			return r, err
 		}
-		if err := tx.Create(&jobRuleRow{r.ID, id, "active", "manual", opt(x.Extractor), string(body)}).Error; err != nil {
+		if err := tx.Create(&jobRuleRow{r.ID, id, cmp.Or(x.Status, model.Active), cmp.Or(x.Origin, model.Manual), opt(x.Extractor), string(body)}).Error; err != nil {
 			return r, err
 		}
 	}
@@ -317,10 +337,26 @@ func (s *Store) SavedJob(ctx context.Context, name string) (model.SavedSpec, err
 	return r.saved()
 }
 
+// Missing lists those of the names that no job is saved under.
+func (s *Store) Missing(ctx context.Context, names []string) ([]string, error) {
+	var have []string
+	if err := s.db.WithContext(ctx).Model(&jobRow{}).Where("name IN ?", names).Pluck("name", &have).Error; err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(slices.Clone(names), func(n string) bool { return slices.Contains(have, n) }), nil
+}
+
+// Runs returns a saved job's latest runs, newest first.
+func (s *Store) Runs(ctx context.Context, job string, limit int) ([]model.JobView, error) {
+	return views(s.db.WithContext(ctx).Where("job = ? AND data <> ''", job).Order("id DESC").Limit(limit))
+}
+
 // SavedQuery picks saved jobs. An empty field does not matter.
 type SavedQuery struct {
 	Text, Country, Topic, Status string
 	Enabled                      *bool
+	// Names, when there are any, are the only jobs meant.
+	Names []string
 	// After is the name the page starts after.
 	After string
 	Limit int
@@ -328,23 +364,7 @@ type SavedQuery struct {
 
 // SavedJobs lists saved jobs by name, without their specs.
 func (s *Store) SavedJobs(ctx context.Context, q SavedQuery) ([]model.SavedJob, error) {
-	db := s.db.WithContext(ctx).Order("name").Limit(q.Limit)
-	if q.Text != "" {
-		esc := strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(strings.ToLower(q.Text))
-		db = db.Where(`stext LIKE ? ESCAPE '\'`, "%"+esc+"%")
-	}
-	if q.Country != "" {
-		db = db.Where("country = ?", strings.ToUpper(q.Country))
-	}
-	if q.Topic != "" {
-		db = db.Where("id IN (?)", s.db.Model(&jobTopicRow{}).Select("job").Where("topic = ?", q.Topic))
-	}
-	if q.Status != "" {
-		db = db.Where("status = ?", q.Status)
-	}
-	if q.Enabled != nil {
-		db = db.Where("enabled = ?", *q.Enabled)
-	}
+	db := s.matching(s.db.WithContext(ctx), q).Order("name").Limit(q.Limit)
 	if q.After != "" {
 		db = db.Where("name > ?", q.After)
 	}
@@ -363,6 +383,46 @@ func (s *Store) SavedJobs(ctx context.Context, q SavedQuery) ([]model.SavedJob, 
 	return out, nil
 }
 
+// QueueSaved makes the idle, enabled jobs that match due now, and says how
+// many. The schedule starts them as there is room.
+func (s *Store) QueueSaved(ctx context.Context, q SavedQuery) (int64, error) {
+	res := s.matching(s.db.WithContext(ctx).Model(&jobRow{}), q).Where("enabled = ? AND status = ?", true, idle).
+		Updates(map[string]any{"next": time.Now().UnixMicro(), "backoff": nil})
+	return res.RowsAffected, res.Error
+}
+
+// MakeDue has an enabled job run as soon as there is room, and once more if it
+// is under way. It reports false for a job that is disabled.
+func (s *Store) MakeDue(ctx context.Context, name string) (bool, error) {
+	res := s.db.WithContext(ctx).Model(&jobRow{}).Where("name = ? AND enabled = ?", name, true).
+		Updates(map[string]any{"next": time.Now().UnixMicro(), "backoff": nil})
+	return res.RowsAffected == 1, res.Error
+}
+
+// matching narrows a query to the jobs q describes, whatever their name.
+func (s *Store) matching(db *gorm.DB, q SavedQuery) *gorm.DB {
+	if q.Text != "" {
+		esc := strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(strings.ToLower(q.Text))
+		db = db.Where(`stext LIKE ? ESCAPE '\'`, "%"+esc+"%")
+	}
+	if len(q.Names) > 0 {
+		db = db.Where("name IN ?", q.Names)
+	}
+	if q.Country != "" {
+		db = db.Where("country = ?", strings.ToUpper(q.Country))
+	}
+	if q.Topic != "" {
+		db = db.Where("id IN (?)", s.db.Model(&jobTopicRow{}).Select("job").Where("topic = ?", q.Topic))
+	}
+	if q.Status != "" {
+		db = db.Where("status = ?", q.Status)
+	}
+	if q.Enabled != nil {
+		db = db.Where("enabled = ?", *q.Enabled)
+	}
+	return db
+}
+
 // DeleteSaved forgets a saved job. Its past runs and their items stay.
 func (s *Store) DeleteSaved(ctx context.Context, name string) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -379,6 +439,8 @@ func (s *Store) DeleteSaved(ctx context.Context, name string) error {
 		for _, err := range []error{
 			tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error,
 			tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error,
+			tx.Where("job = ?", r.ID).Delete(&jobPatternRow{}).Error,
+			tx.Where("job = ?", r.ID).Delete(&jobExtractorRow{}).Error,
 			tx.Where("kind = 'job' AND subject = ?", r.ID).Delete(&revisionRow{}).Error,
 			tx.Delete(&r).Error,
 		} {
@@ -510,7 +572,7 @@ func (s *Store) PutJob(ctx context.Context, j model.Job) error {
 			if err != nil {
 				return err
 			}
-			if _, err := save(tx, spec); err != nil {
+			if _, err := save(tx, spec, ""); err != nil {
 				return err
 			}
 		}

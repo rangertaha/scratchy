@@ -4,14 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"regexp"
 	"time"
 
-	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/files"
 )
-
-// sharedMax is the largest page kept in the cache the instances share.
-const sharedMax = 256 << 10
 
 type page struct {
 	URL         string    `json:"url"`
@@ -21,22 +18,16 @@ type page struct {
 	Body        []byte    `json:"body"` // compressed
 }
 
-// cache keeps pages in two tiers: small ones in a NATS bucket every
-// downloader reads, larger ones in the file store.
-type cache struct {
-	b     *bus.Bus
-	files *files.Store
-}
+// cache keeps pages in files, in a local folder unless the settings say
+// otherwise.
+type cache struct{ files *files.Store }
 
-func cacheKey(fp string) string { return "cache/" + fp[:2] + "/" + fp + ".json" }
+func cacheKey(fp string) string { return fp[:2] + "/" + fp + ".json" }
+
+var cacheFile = regexp.MustCompile(`^[0-9a-f]{2}/[0-9a-f]+\.json$`)
 
 func (c cache) get(ctx context.Context, fp string, ttl time.Duration) (page, bool) {
 	var p page
-	ok, err := c.b.GetJSON(ctx, bus.PagesBucket, fp, &p)
-	if err == nil && ok && time.Since(p.FetchedAt) < ttl {
-		return p, true
-	}
-	p = page{}
 	data, err := c.files.Read(ctx, cacheKey(fp))
 	if err != nil || json.Unmarshal(data, &p) != nil || time.Since(p.FetchedAt) >= ttl {
 		return page{}, false
@@ -45,14 +36,29 @@ func (c cache) get(ctx context.Context, fp string, ttl time.Duration) (page, boo
 }
 
 func (c cache) put(ctx context.Context, fp string, p page, ttl time.Duration) error {
-	// The bucket refuses pages when it is full, and forgets them after
-	// bus.PagesTTL; the file store takes what does not fit.
-	if len(p.Body) <= sharedMax && ttl <= bus.PagesTTL && c.b.PutJSON(ctx, bus.PagesBucket, fp, p) == nil {
-		return nil
-	}
 	data, err := json.Marshal(p)
 	if err != nil {
 		return err
 	}
-	return c.files.Write(ctx, cacheKey(fp), "application/json", bytes.NewReader(data))
+	return c.files.WriteFor(ctx, cacheKey(fp), "application/json", bytes.NewReader(data), ttl)
+}
+
+// sweep deletes pages that are out of date, now and every hour.
+func (s *downloader) sweep(ctx context.Context) {
+	t := time.NewTicker(time.Hour)
+	defer t.Stop()
+	for {
+		n, err := s.cache.files.Sweep(ctx, cacheFile)
+		if err != nil && ctx.Err() == nil {
+			s.Log.Warn("clean the page cache", "error", err)
+		}
+		if n > 0 {
+			s.Log.Info("page cache cleaned", "deleted", n)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }

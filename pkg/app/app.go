@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"time"
@@ -57,18 +58,24 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 		return slices.ContainsFunc(names, func(n string) bool { return slices.Contains(cfg.Services, n) })
 	}
 	var db *store.Store
-	if runs("api", "exporter", "job") {
+	if runs("api", "exporter", "job", "scheduler", "analyzer") {
 		if db, err = store.Open(cfg.Database, cfg.DataDir); err != nil {
 			return err
 		}
 		defer func() { _ = db.Close() }()
 	}
-	var fs *files.Store
-	if runs("downloader", "exporter") {
-		if fs, err = files.Open(ctx, cfg.Storage, cfg.DataDir); err != nil {
+	var fs, cache *files.Store
+	if runs("exporter") {
+		if fs, err = files.Open(ctx, cfg.Storage, filepath.Join(cfg.DataDir, "files")); err != nil {
 			return err
 		}
 		defer func() { _ = fs.Close() }()
+	}
+	if runs("downloader") {
+		if cache, err = files.Open(ctx, cfg.Cache, filepath.Join(cfg.DataDir, "cache")); err != nil {
+			return fmt.Errorf("cache: %w", err)
+		}
+		defer func() { _ = cache.Close() }()
 	}
 
 	asked := ctx // ends when the caller wants to stop
@@ -78,7 +85,7 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 	for _, name := range cfg.Services {
 		env := &micro.Env{
 			Bus: b, Config: cfg, Log: log.With("service", name), Meter: &bus.Meter{}, Metrics: metrics.New(name), Version: version,
-			Store: db, Files: fs, Reload: reload,
+			Store: db, Files: fs, Cache: cache, Reload: reload,
 		}
 		m := env.Meter
 		env.Metrics.Common("messages_total", "Messages an instance has handled.", true, func() float64 { return float64(m.Handled.Load()) })

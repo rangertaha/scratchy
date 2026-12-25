@@ -5,6 +5,9 @@ import (
 	"context"
 
 	"github.com/rangertaha/scratchy/pkg/bus"
+	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/learn"
+	"github.com/rangertaha/scratchy/pkg/model"
 )
 
 // Service is the analyzer's name.
@@ -17,6 +20,8 @@ const (
 	PageSkipped = "skipped"
 	Accepted    = "accepted"
 	Rejected    = "rejected"
+	// Read is a page as a spider found it, for the analyzer to learn from.
+	Read = "read"
 )
 
 // Event is one thing that happened in a job.
@@ -32,6 +37,11 @@ type Event struct {
 	Error  string   `json:"error,omitempty"`
 	Item   string   `json:"item,omitempty"`
 	Props  []string `json:"props,omitempty"`
+	// FP is the page's fingerprint. URL and Links come with Read, the links as
+	// learn.Key shortens them.
+	FP    string   `json:"fp,omitempty"`
+	URL   string   `json:"url,omitempty"`
+	Links []string `json:"links,omitempty"`
 }
 
 // Client records events.
@@ -43,4 +53,13 @@ func New(b *bus.Bus) *Client { return &Client{b} }
 // Record records an event. The id makes a repeat of the same event count once.
 func (c *Client) Record(ctx context.Context, job, id string, e Event) error {
 	return c.b.Emit(ctx, job, e.Kind+"."+id, e)
+}
+
+// Learns reports whether the analyzer is to improve a job.
+func Learns(cfg *config.Config, s *model.Spec) bool {
+	on := *cfg.Analyzer.Learn
+	if s.Settings != nil && s.Settings.Learn != nil {
+		on = *s.Settings.Learn
+	}
+	return on && learn.Wants(s)
 }

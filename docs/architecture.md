@@ -16,13 +16,13 @@ them. What the services share is under `pkg/`.
 | Service | Does |
 |---------|------|
 | `api` | The HTTP API and MCP server. Copies jobs into the database. |
-| `job` | Creates jobs, moves them between states, starts scheduled ones, loads `jobs.d`, keeps domain lists. |
-| `scheduler` | Keeps each job's frontier: what was seen, what is next, how fast. |
+| `job` | Starts runs, moves them between states, imports `jobs.d`, keeps domain lists. |
+| `scheduler` | Loads saved jobs from the database when their cron time comes, and keeps each run's frontier: what was seen, what is next, how fast. |
 | `downloader` | Fetches pages, obeys robots.txt, caches. |
 | `htmlspider`, `xmlspider` | Apply a job's rules to a page: links and records. |
 | `pipeline` | Checks records and gives each a stable id. |
 | `exporter` | Stores records in the database and writes finished jobs to files. |
-| `analyzer` | Turns events into a report: statuses, errors, how often props are found. |
+| `analyzer` | Turns events into a report: statuses, errors, how often props are found. Improves a job's rules by what its run showed. |
 | `instrumentation` | Collects the metrics every service emits. |
 | `manager` | Knows which instances are alive. |
 | `operator` | Pauses jobs that mostly fail, and requeues work that kept failing. |
@@ -41,9 +41,58 @@ them. What the services share is under `pkg/`.
 Links travel in the same message as the outcome, and records are queued before
 it, so a job never looks finished while there is something left to do.
 
+## How a job starts
+
+Jobs live in the database, one row each. HCL and JSON are only ways to write
+one down: `submit`, `saved import`, `saved edit`, the MCP tools and `jobs.d` all
+save to that row, and what runs is what the row says.
+
+1. Every second the scheduler looks for enabled jobs whose `next` has passed,
+   the highest `priority` first. Cron sets `next`; `saved run --all` and
+   `domains crawl` set it to now.
+2. While fewer than `concurrent_jobs` are under way, it claims one and has the
+   job service start it. With several schedulers the database gives each job to
+   one of them.
+3. An instance of the scheduler takes the run and queues its start URLs.
+
+A job started by hand does not wait for room to be saved, but its pages do: only
+the oldest `concurrent_jobs` runs are crawled.
+
+```hcl
+scheduler {
+  queue           = "priority"
+  concurrent_jobs = 100
+}
+```
+
+## The queue
+
+The scheduler picks the next page of a run by `queue`:
+
+| `queue` | Next is |
+|---------|---------|
+| `priority` | The page with the highest priority, then the lowest depth, then the oldest. The default. |
+| `fifo` | The oldest: breadth first. |
+| `lifo` | The newest: depth first. |
+
+Priorities come from the [`priority` middleware](#middleware); without one all
+pages are equal. A host still gets its delay, and at most `per_host` pages at once.
+`scheduler.RegisterQueue` adds another order. The queue is kept in NATS
+key/value, so another scheduler goes on in the same order when one dies.
+
 ## Sharing work between instances
 
-Any service can run any number of times.
+Any service can run any number of times, and each instance of these handles
+several messages at once:
+
+```hcl
+workers {
+  downloader = 16
+  spider     = 8 # one for each CPU unless set
+  pipeline   = 4
+  exporter   = 1
+}
+```
 
 - **Work** (pages, records) sits in a JetStream queue that all instances of a
   service read, so each message goes to one of them. A worker that dies loses
@@ -63,7 +112,7 @@ Messages can arrive twice, after a crash for example. Every step allows for
 that, and a record is stored once.
 
 `per_host` and `delay` apply to each job. Two jobs on the same site each get
-their own.
+their own, unless the [throttle](#middleware) is on.
 
 ## Clients
 
@@ -95,24 +144,38 @@ after 15 seconds.
 
 | Store | Holds |
 |-------|-------|
-| NATS key/value | Jobs, frontiers, leases, domain lists; caches of robots.txt (1 hour) and small pages (at most 24 hours) |
-| Database | Saved jobs, runs and their reports, and records |
-| File store | Cached pages that are large or kept longer; `exports/<job>.jsonl` |
+| Database | Jobs, runs and their reports, and records |
+| NATS key/value | What the services share about runs: state, frontiers, leases, the pace of each host, robots.txt; domain lists |
+| Cache | Downloaded pages, in the folder `<data_dir>/cache` unless set |
+| File store | `exports/<job>.jsonl` |
 
-Cached pages in the file store are not removed. Delete `cache/` at any time, or
-set a lifecycle rule on the bucket.
+What is in NATS cleans itself up. A finished run expires after a day, robots.txt
+after an hour, a host's pace after ten minutes, and what an abandoned run left
+after 90 days. Only domain lists and the record of loaded job files stay.
+
+Pages in the local cache are deleted once their `cache_ttl` has passed; the
+downloader looks every hour. To share the cache between servers, use one of the
+[file stores](#adding-to-it) with a lifecycle rule to delete old pages:
+
+```hcl
+cache "s3" {
+  bucket = "my-cache"
+}
+```
 
 Leases, live instances and metrics are kept in memory, as they are renewed every
 few seconds.
 
 The database has a table `job` of saved jobs, with `job_rule`, `job_topic` and
 `revision`, laid out as the spider tables of gns are. `run` holds each crawl.
-The columns for what scratchy does not do, such as `score` and `learned_at`,
+`pattern` and
+`extractor` are what jobs share, tied to them by `job_pattern` and `job_extractor`.
+The columns for what scratchy does not do, such as `score`,
 keep their defaults.
 
 ## More than one server
 
-Give every process the same database, file store and NATS. Any NATS 2.10 server
+Give every process the same database, file store, cache and NATS. Any NATS 2.11 server
 with JetStream will do:
 
 ```hcl
@@ -127,7 +190,8 @@ nats {
 NATS servers can also form a cluster; `packaging/scratchy.hcl` shows how. With
 `replicas = 3` a crawl survives the loss of one of three nodes.
 
-SQLite is for one server. Use PostgreSQL when `api` or `exporter` run on more.
+SQLite is for one server. Use PostgreSQL when `api`, `job`,
+`scheduler` or `exporter` run on more.
 
 NATS connections are not encrypted by scratchy itself. Keep them on a private
 network, or use a `tls://` URL to a server set up for it.
@@ -139,8 +203,9 @@ picks one:
 
 | To add | Call | Picked by |
 |--------|------|-----------|
-| A file store | `files.Register` | `storage "name" { ... }` |
+| A file store | `files.Register` | `storage "name" { ... }` or `cache "name" { ... }` |
 | A database | `store.Register` | `database "name" { ... }` |
+| An order for the queue | `scheduler.RegisterQueue` | `scheduler { queue = "name" }` |
 | A downloader | `downloader.Register` | `downloader { type = "name" }` |
 
 The function gets the block and decodes its own settings from it.
@@ -180,8 +245,23 @@ These come with scratchy:
 | `"scheduler" "url_length"` | Drops long URLs | `max` (2083) |
 | `"scheduler" "strip_params"` | Removes query parameters that do not change the page | `params` (`utm_*`, `fbclid`, `gclid`) |
 | `"scheduler" "priority"` | Crawls some pages of a host before others | `match "regex" { priority = 10 }` |
+| `"downloader" "throttle"` | Sets one pace for each host, whatever the number of jobs and downloaders, and adapts it to how fast the host answers | `min_delay` (0s), `max_delay` (60s), `start_delay` (1s), `concurrency` (1), `randomize` (true) |
 | `"downloader" "headers"` | Sets request headers | `headers` |
+| `"downloader" "random_user_agent"` | Sends a random user agent with each request: common browsers, or your own list | `agents` |
 | `"downloader" "http_auth"` | Logs in with HTTP basic authentication | `domains`, `user`, `password` |
+
+The throttle follows Scrapy's AutoThrottle: a host that needs 400 ms to answer
+is asked every 400 ms, or every 200 ms with `concurrency = 2`. For a fixed pace
+make `min_delay` and `max_delay` the same. The time between two requests varies
+from half the delay to one and a half times that, unless `randomize = false`. It slows down on a 429 or 503 and
+waits as long as `Retry-After` says. A job's own `delay` and the `Crawl-delay` of
+robots.txt still hold, the latter now for all jobs together. Pages from the
+cache do not wait. The pace is kept in NATS and goes by the time of day, so the
+servers' clocks should agree.
+
+`random_user_agent` changes what the pages of a site see. robots.txt is still read
+and obeyed under the name in `user_agent`. The browsers it knows grow old, so give
+a list of your own now and then.
 
 To write one, register a function that wraps the next handler. What it does
 before `next` is Scrapy's `process_request`, after it `process_response`, and

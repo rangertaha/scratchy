@@ -26,7 +26,9 @@ type entry struct {
 	Depth   int    `json:"depth"`
 	Hops    int    `json:"hops,omitempty"`
 	Attempt int    `json:"attempt,omitempty"`
-	State   string `json:"state"`
+	// Priority puts the page before others of its host.
+	Priority int    `json:"priority,omitempty"`
+	State    string `json:"state"`
 
 	host string
 	seq  int
@@ -36,7 +38,8 @@ type entry struct {
 	sent time.Time
 }
 
-// pageQueue orders pages by when they may go, then depth, then age.
+// pageQueue orders pages by when they may go, then priority, depth and
+// age.
 type pageQueue []*entry
 
 func (q pageQueue) Len() int { return len(q) }
@@ -44,6 +47,9 @@ func (q pageQueue) Less(i, j int) bool {
 	a, b := q[i], q[j]
 	if !a.notBefore.Equal(b.notBefore) {
 		return a.notBefore.Before(b.notBefore)
+	}
+	if a.Priority != b.Priority {
+		return a.Priority > b.Priority
 	}
 	if a.Depth != b.Depth {
 		return a.Depth < b.Depth

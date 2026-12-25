@@ -16,6 +16,7 @@ import (
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/extract"
 	"github.com/rangertaha/scratchy/pkg/micro"
+	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
 	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
 	exporterclient "github.com/rangertaha/scratchy/services/exporter/client"
@@ -27,6 +28,8 @@ import (
 type jobs struct {
 	*micro.Env
 	started, finished *prometheus.CounterVec
+	// submit starts a run once the middlewares have seen it.
+	submit Handler
 }
 
 // Run runs the service.
@@ -36,6 +39,13 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := jobs{
 		env, env.Metrics.Counter("started_total", "Jobs started.", "trigger"),
 		env.Metrics.Counter("finished_total", "Jobs that ended.", "state"),
+		nil,
+	}
+	var err error
+	if s.submit, err = Middleware.Wrap(env.Config.Middleware, func(ctx context.Context, sub *Submission) (model.Job, error) {
+		return s.open(ctx, sub)
+	}); err != nil {
+		return err
 	}
 	b, m := env.Bus, env.Meter
 	if err := errors.Join(
@@ -124,13 +134,25 @@ func (s jobs) start(ctx context.Context, id string, req jobclient.Create) (model
 		}
 		spec.AddDomains(l.Domains)
 	}
-	if err := spec.CheckSize(); err != nil {
+	j, err := s.submit(ctx, &Submission{Spec: &spec, Trigger: req.Trigger, id: id, source: req.Source})
+	if why, ok := middleware.Reason(err); ok {
+		return j, model.Errorf(model.KindConflict, "job %q was refused: %s", spec.Name, why)
+	}
+	return j, err
+}
+
+// open is the end of the middlewares.
+func (s jobs) open(ctx context.Context, sub *Submission) (model.Job, error) {
+	if err := sub.Spec.Normalize(); err != nil { // a middleware may have changed it
 		return model.Job{}, err
 	}
-	if _, err := extract.Compile(&spec); err != nil {
+	if err := sub.Spec.CheckSize(); err != nil {
 		return model.Job{}, err
 	}
-	j := model.Job{ID: id, Spec: spec, Source: req.Source, State: model.Running, Trigger: req.Trigger, Created: time.Now().UTC()}
+	if _, err := extract.Compile(sub.Spec); err != nil {
+		return model.Job{}, err
+	}
+	j := model.Job{ID: sub.id, Spec: *sub.Spec, Source: sub.source, State: model.Running, Trigger: sub.Trigger, Created: time.Now().UTC()}
 	data, err := json.Marshal(j)
 	if err != nil {
 		return j, err
@@ -138,8 +160,8 @@ func (s jobs) start(ctx context.Context, id string, req jobclient.Create) (model
 	if j.Revision, err = s.Bus.KV(bus.JobsBucket).Create(ctx, j.ID, data); err != nil {
 		return j, err
 	}
-	s.started.WithLabelValues(req.Trigger).Inc()
-	s.Log.Info("job created", "job", j.ID, "name", spec.Name)
+	s.started.WithLabelValues(sub.Trigger).Inc()
+	s.Log.Info("job created", "job", j.ID, "name", j.Spec.Name)
 	return j, nil
 }
 

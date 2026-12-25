@@ -44,21 +44,21 @@ func TestDownload(t *testing.T) {
 	}))
 	defer s.Close()
 	cfg := &config.Downloader{Type: "http", UserAgent: "t/1", Timeout: "5s", MaxBody: 1000}
-	if _, err := NewHTTP(cfg).Download(t.Context(), s.URL); !errors.Is(err, errPrivate) || !errors.As(err, new(permanent)) {
+	if _, err := NewHTTP(cfg).Download(t.Context(), s.URL, nil); !errors.Is(err, errPrivate) || !errors.As(err, new(permanent)) {
 		t.Errorf("a private address: %v", err)
 	}
 	cfg.AllowPrivate = true
 	d := NewHTTP(cfg)
 	for _, p := range []string{"/big", "/bomb.gz"} {
-		if _, err := d.Download(t.Context(), s.URL+p); !errors.As(err, new(permanent)) {
+		if _, err := d.Download(t.Context(), s.URL+p, nil); !errors.As(err, new(permanent)) {
 			t.Errorf("%s: %v, want it refused for good", p, err)
 		}
 	}
-	r, err := d.Download(t.Context(), s.URL+"/map.xml.gz")
+	r, err := d.Download(t.Context(), s.URL+"/map.xml.gz", nil)
 	if err != nil || r.ContentType != "text/xml; charset=utf-8" || !bytes.Contains(r.Body, []byte("urlset")) {
 		t.Errorf("gzip sitemap: %s %q %v", r.ContentType, r.Body, err)
 	}
-	if r, err = d.Download(t.Context(), s.URL+"/moved"); err != nil || r.Status != 302 || r.Location != "/big" {
+	if r, err = d.Download(t.Context(), s.URL+"/moved", nil); err != nil || r.Status != 302 || r.Location != "/big" {
 		t.Errorf("redirect: %+v %v", r, err)
 	}
 }

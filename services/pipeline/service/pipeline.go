@@ -14,6 +14,7 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/micro"
+	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
 	"github.com/rangertaha/scratchy/pkg/weburl"
 	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
@@ -24,6 +25,7 @@ import (
 
 type pipeline struct {
 	jobs     *jobclient.View
+	next     Handler
 	exporter *exporterclient.Client
 	events   *analyzerclient.Client
 	items    *prometheus.CounterVec
@@ -35,7 +37,10 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	if err != nil {
 		return err
 	}
-	p := pipeline{jobs, exporterclient.New(env.Bus), analyzerclient.New(env.Bus), env.Metrics.Counter("items_total", "Items accepted or rejected.", "result")}
+	p := pipeline{jobs, nil, exporterclient.New(env.Bus), analyzerclient.New(env.Bus), env.Metrics.Counter("items_total", "Items accepted or rejected.", "result")}
+	if p.next, err = Middleware.Wrap(env.Config.Middleware, p.accept); err != nil {
+		return err
+	}
 	return bus.Work(ctx, env.Bus, bus.Worker[pipelineclient.Raw]{
 		Kind: pipelineclient.KindItem, Workers: env.Config.Workers.Pipeline, Timeout: 30 * time.Second, Meter: env.Meter,
 		Handle: p.item, Dead: func(context.Context, pipelineclient.Raw, error) error { return nil },
@@ -51,43 +56,68 @@ func (p pipeline) item(ctx context.Context, r pipelineclient.Raw) error {
 	if !ok || job.State == model.Cancelled {
 		return nil
 	}
-	i := slices.IndexFunc(job.Spec.Extractors, func(e model.Extractor) bool { return e.Name == r.Item })
-	e := &model.Extractor{Name: r.Item}
-	if i >= 0 {
-		e = &job.Spec.Extractors[i]
-	} else if r.Item != model.EverythingExtractor {
-		return fmt.Errorf("job %s has no extractor %q", r.Job, r.Item)
+	i := &Item{Job: job, Extractor: r.Item, URL: r.URL, FetchedAt: r.FetchedAt, Values: r.Values, raw: r}
+	_, err = p.next(ctx, i)
+	if why, ok := middleware.Reason(err); ok {
+		return p.record(ctx, i, analyzerclient.Event{Kind: analyzerclient.Rejected, Error: why})
 	}
-	id, reason := check(e, r)
-	event := analyzerclient.Event{Kind: analyzerclient.Accepted, Item: r.Item, Props: slices.Sorted(maps.Keys(r.Values))}
+	return err
+}
+
+// accept is the end of the middlewares.
+func (p pipeline) accept(ctx context.Context, i *Item) (struct{}, error) {
+	none := struct{}{}
+	n := slices.IndexFunc(i.Job.Spec.Extractors, func(e model.Extractor) bool { return e.Name == i.raw.Item })
+	e := &model.Extractor{Name: i.raw.Item}
+	if n >= 0 {
+		e = &i.Job.Spec.Extractors[n]
+	} else if i.raw.Item != model.EverythingExtractor {
+		return none, fmt.Errorf("job %s has no extractor %q", i.raw.Job, i.raw.Item)
+	}
+	id, reason := check(e, i)
 	if reason != "" {
-		event.Kind, event.Error = analyzerclient.Rejected, reason
-	} else if err := p.exporter.Export(ctx, model.Record{
-		ID: id, Job: r.Job, Item: r.Item, URL: r.URL, FetchedAt: r.FetchedAt, Data: r.Values,
-	}); err != nil {
-		return err
+		return none, middleware.Ignore("%s", reason)
 	}
-	p.items.WithLabelValues(event.Kind).Inc()
-	return p.events.Record(ctx, r.Job, fmt.Sprintf("%s.%s.%d", r.FP, r.Item, r.Index), event)
+	if err := p.exporter.Export(ctx, model.Record{
+		ID: id, Job: i.raw.Job, Item: i.raw.Item, URL: i.URL, FetchedAt: i.FetchedAt, Data: i.Values,
+	}); err != nil {
+		return none, err
+	}
+	err := p.record(ctx, i, analyzerclient.Event{Kind: analyzerclient.Accepted})
+	i.calls++
+	return none, err
+}
+
+func (p pipeline) record(ctx context.Context, i *Item, e analyzerclient.Event) error {
+	e.Item, e.Props = i.raw.Item, slices.Sorted(maps.Keys(i.Values))
+	p.items.WithLabelValues(e.Kind).Inc()
+	id := fmt.Sprintf("%s.%s.%d", i.raw.FP, i.raw.Item, i.raw.Index)
+	if i.calls > 0 {
+		id += fmt.Sprintf(".%d", i.calls)
+	}
+	return p.events.Record(ctx, i.raw.Job, id, e)
 }
 
 // check returns the item's id, or why it is refused.
-func check(e *model.Extractor, r pipelineclient.Raw) (id, reason string) {
+func check(e *model.Extractor, i *Item) (id, reason string) {
 	for _, p := range e.Props {
-		if _, ok := r.Values[p.Name]; p.Required && !ok {
+		if _, ok := i.Values[p.Name]; p.Required && !ok {
 			return "", "no " + p.Name
 		}
 	}
-	parts := []any{r.Job, r.Item}
+	parts := []any{i.raw.Job, i.raw.Item}
 	for _, u := range e.Unique {
-		v, ok := r.Values[u]
+		v, ok := i.Values[u]
 		if !ok {
 			return "", "no " + u
 		}
 		parts = append(parts, v)
 	}
 	if len(e.Unique) == 0 {
-		parts = append(parts, r.FP, r.Index)
+		parts = append(parts, i.raw.FP, i.raw.Index)
+		if i.calls > 0 {
+			parts = append(parts, i.calls)
+		}
 	}
 	key, err := json.Marshal(parts)
 	if err != nil {

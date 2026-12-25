@@ -37,10 +37,12 @@ type scheduler struct {
 	downloader *downloaderclient.Client
 	events     *analyzerclient.Client
 	operator   *operatorclient.Client
+	enqueue    Handler
 
 	owned       *prometheus.GaugeVec
 	sent, links *prometheus.CounterVec
 	outcomes    *prometheus.CounterVec
+	dropped     *prometheus.CounterVec
 }
 
 // Run runs the service. The instances share the jobs out between them; the
@@ -53,8 +55,12 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		sent:     env.Metrics.Counter("pages_sent_total", "Pages handed to the downloaders."),
 		links:    env.Metrics.Counter("links_queued_total", "New links added to a frontier."),
 		outcomes: env.Metrics.Counter("outcomes_total", "What became of pages.", "result"),
+		dropped:  env.Metrics.Counter("links_dropped_total", "Links dropped by a middleware."),
 	}
 	var err error
+	if s.enqueue, err = Middleware.Wrap(env.Config.Middleware, enqueue); err != nil {
+		return err
+	}
 	if s.jobs, err = s.client.Watch(ctx); err != nil {
 		return err
 	}
@@ -122,9 +128,7 @@ func (s scheduler) load(ctx context.Context, f *frontier) error {
 			var fresh []*entry
 			for _, u := range f.job.Spec.StartURLs {
 				if c, ok := weburl.Resolve(emptyBase, u); ok {
-					if e := f.admit(c, 0, 0); e != nil {
-						fresh = append(fresh, e)
-					}
+					fresh = append(fresh, s.admit(ctx, f, c, 0, 0)...)
 				}
 			}
 			if err := s.save(ctx, f, fresh); err != nil {
@@ -265,9 +269,7 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 		depth, hops = e.Depth, e.Hops+1
 	}
 	for _, l := range o.Links {
-		if n := f.admit(l, depth, hops); n != nil {
-			fresh = append(fresh, n)
-		}
+		fresh = append(fresh, s.admit(ctx, f, l, depth, hops)...)
 	}
 	next := *e
 	var wait time.Duration

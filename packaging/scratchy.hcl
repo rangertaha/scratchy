@@ -89,3 +89,14 @@ operator {
   # max_error_rate = 0.5
   # min_pages      = 20
 }
+
+# Middlewares run around what the services do; docs/architecture.md lists them.
+# middleware "job" "limits" {
+#   page_limit  = 10000
+#   delay       = "500ms"
+#   obey_robots = true
+# }
+# middleware "scheduler" "strip_params" {}
+# middleware "downloader" "headers" {
+#   headers = { Accept-Language = "en" }
+# }

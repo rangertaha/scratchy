@@ -17,19 +17,27 @@ import (
 	"github.com/rangertaha/scratchy/pkg/config"
 )
 
-// Result is a downloaded response.
-type Result struct {
+// Response is a downloaded response.
+type Response struct {
 	Status      int
 	ContentType string
 	Location    string
 	RetryAfter  time.Duration
+	Header      http.Header
 	Body        []byte
+	// Cached is set when the site was not asked.
+	Cached bool
+
+	fetched    time.Time
+	crawlDelay time.Duration
+	// same and packed are the body as it was downloaded, and compressed.
+	same, packed []byte
 }
 
-// Downloader fetches one URL. HTTPDownloader is the default; another, such as
+// Downloader fetches one URL, sending the header along. HTTPDownloader is the default; another, such as
 // one that drives a browser, can take its place.
 type Downloader interface {
-	Download(ctx context.Context, url string) (Result, error)
+	Download(ctx context.Context, url string, header http.Header) (Response, error)
 }
 
 // New makes a downloader from the daemon's settings.
@@ -122,20 +130,23 @@ func public(a netip.Addr) bool {
 }
 
 // Download fetches url.
-func (h *HTTPDownloader) Download(ctx context.Context, url string) (Result, error) {
-	var r Result
+func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.Header) (Response, error) {
+	var r Response
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return r, permanent{err}
 	}
 	req.Header.Set("User-Agent", h.agent)
 	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5")
+	for k, v := range header {
+		req.Header[k] = v
+	}
 	resp, err := h.client.Do(req)
 	if err != nil {
 		return r, err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	r.Status = resp.StatusCode
+	r.Status, r.Header = resp.StatusCode, resp.Header
 	r.ContentType = resp.Header.Get("Content-Type")
 	r.Location = resp.Header.Get("Location")
 	r.RetryAfter = retryAfter(resp.Header.Get("Retry-After"))

@@ -146,3 +146,86 @@ picks one:
 The function gets the block and decodes its own settings from it.
 `pkg/files/local.go` is a short example. A program that imports `pkg/app` and
 its own backends is a complete scratchy with them built in.
+
+### Middleware
+
+A middleware runs around what a service does, as in Scrapy. It is switched on
+with a block in `scratchy.hcl`, and needs a restart:
+
+```hcl
+middleware "scheduler" "strip_params" {}
+
+middleware "downloader" "headers" {
+  order   = 400        # the lowest comes first; 500 unless set
+  jobs    = ["news-*"] # only these jobs; all unless set
+  headers = { Accept-Language = "en" }
+}
+```
+
+| Stage | Runs around | In Scrapy |
+|-------|-------------|-----------|
+| `api` | an HTTP request, before its token is checked | |
+| `job` | the start of a run | |
+| `scheduler` | a link or start URL joining the queue | `process_start`, the dupe filter |
+| `downloader` | a download | downloader middleware |
+| `spider` | reading a page, HTML or XML | spider middleware |
+| `pipeline` | an item, before it is checked | item pipeline |
+| `exporter` | storing an item | feed exporter |
+
+These come with scratchy:
+
+| Block | Does | Settings |
+|-------|------|----------|
+| `"job" "limits"` | Holds every job to the server's limits, whatever its spec says | `page_limit`, `depth_limit`, `delay`, `obey_robots` |
+| `"scheduler" "url_length"` | Drops long URLs | `max` (2083) |
+| `"scheduler" "strip_params"` | Removes query parameters that do not change the page | `params` (`utm_*`, `fbclid`, `gclid`) |
+| `"scheduler" "priority"` | Crawls some pages of a host before others | `match "regex" { priority = 10 }` |
+| `"downloader" "headers"` | Sets request headers | `headers` |
+| `"downloader" "http_auth"` | Logs in with HTTP basic authentication | `domains`, `user`, `password` |
+
+To write one, register a function that wraps the next handler. What it does
+before `next` is Scrapy's `process_request`, after it `process_response`, and
+with its error `process_exception`:
+
+```go
+package main
+
+import (
+	"context"
+
+	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/middleware"
+	pipeline "github.com/rangertaha/scratchy/services/pipeline/service"
+)
+
+func init() {
+	pipeline.Middleware.Register("cheap", func(b *config.Middleware) (func(pipeline.Handler) pipeline.Handler, error) {
+		var cfg struct {
+			Max float64 `hcl:"max"`
+		}
+		if err := b.Decode(&cfg); err != nil {
+			return nil, err
+		}
+		return func(next pipeline.Handler) pipeline.Handler {
+			return func(ctx context.Context, i *pipeline.Item) (struct{}, error) {
+				if price, ok := i.Values["price"].(float64); ok && price > cfg.Max {
+					return struct{}{}, middleware.Ignore("too expensive")
+				}
+				return next(ctx, i)
+			}
+		}, nil
+	})
+}
+```
+
+- `middleware.Ignore` drops a thing for good, like `IgnoreRequest` and
+  `DropItem`. The job's report counts the reason.
+- Any other error means trying again: a download as often as the job's
+  `retries`, the spider, pipeline and exporter five times. The scheduler drops
+  the link, and the job service refuses the run.
+- robots.txt, the check for private addresses and the job's domains and limits
+  come after the middlewares, so none can get around them.
+- `scratchy try` uses the downloader's and spider's middlewares too.
+- Every server that runs a service needs the same blocks for it.
+
+The analyzer, operator, manager and instrumentation services have no stage.

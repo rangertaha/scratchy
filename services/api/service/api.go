@@ -51,8 +51,13 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	if err != nil {
 		return err
 	}
+	h, err := Middleware.Wrap(env.Config.Middleware, a.handler(ln.Addr()))
+	if err != nil {
+		_ = ln.Close()
+		return err
+	}
 	srv := &http.Server{
-		Handler: a.handler(ln.Addr()), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second,
+		Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second,
 		WriteTimeout: 60 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10,
 	}
 	errs := make(chan error, 4)

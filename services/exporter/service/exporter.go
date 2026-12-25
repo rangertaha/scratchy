@@ -13,6 +13,7 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/micro"
+	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
 	exporterclient "github.com/rangertaha/scratchy/services/exporter/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
@@ -33,6 +34,18 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	if err != nil {
 		return err
 	}
+	next, err := Middleware.Wrap(env.Config.Middleware, func(ctx context.Context, r *Record) (struct{}, error) {
+		start := time.Now()
+		err := env.Store.AddItem(ctx, r.Record)
+		took.WithLabelValues().Observe(time.Since(start).Seconds())
+		if err == nil {
+			stored.WithLabelValues().Inc()
+		}
+		return struct{}{}, err
+	})
+	if err != nil {
+		return err
+	}
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -42,11 +55,13 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	return bus.Work(ctx, env.Bus, bus.Worker[model.Record]{
 		Kind: exporterclient.KindExport, Workers: env.Config.Workers.Exporter, Timeout: 30 * time.Second, Meter: env.Meter,
 		Handle: func(ctx context.Context, r model.Record) error {
-			start := time.Now()
-			err := env.Store.AddItem(ctx, r)
-			took.WithLabelValues().Observe(time.Since(start).Seconds())
-			if err == nil {
-				stored.WithLabelValues().Inc()
+			job, _, err := jobs.Get(ctx, r.Job)
+			if err != nil {
+				return err
+			}
+			_, err = next(ctx, &Record{job, r})
+			if _, ok := middleware.Reason(err); ok {
+				return nil
 			}
 			return err
 		},

@@ -37,6 +37,8 @@ type Config struct {
 	Downloader *Downloader `hcl:"downloader,block"`
 	Workers    *Workers    `hcl:"workers,block"`
 	Operator   *Operator   `hcl:"operator,block"`
+	// Middleware is the code that runs around what the services do.
+	Middleware []*Middleware `hcl:"middleware,block"`
 }
 
 // API is the HTTP server.
@@ -85,6 +87,32 @@ func (b *Backend) Decode(v any) error {
 	}
 	return nil
 }
+
+// Stages are where middlewares run, in the order a page meets them.
+var Stages = []string{"api", "job", "scheduler", "downloader", "spider", "pipeline", "exporter"}
+
+// Middleware is a block that puts a registered middleware to work, as in
+// middleware "downloader" "headers" { ... }.
+type Middleware struct {
+	Stage string `hcl:"stage,label"`
+	Name  string `hcl:"name,label"`
+	// Order places it among the stage's others: the lowest comes first.
+	Order *int `hcl:"order,optional"`
+	// Jobs limits it to the jobs whose name matches a pattern, like news-*.
+	Jobs []string `hcl:"jobs,optional"`
+	Body hcl.Body `hcl:",remain"`
+}
+
+// Place is the block's order, 500 unless it has one.
+func (m *Middleware) Place() int {
+	if m.Order == nil {
+		return 500
+	}
+	return *m.Order
+}
+
+// Decode reads the block's own settings into v, which has hcl tags.
+func (m *Middleware) Decode(v any) error { return (&Backend{Body: m.Body}).Decode(v) }
 
 // Downloader is how pages are fetched.
 type Downloader struct {
@@ -173,6 +201,11 @@ func (c *Config) Finish(userAgent string) error {
 	for _, s := range c.Services {
 		if !slices.Contains(Services, s) {
 			return fmt.Errorf("unknown service %q; the services are %s", s, strings.Join(Services, ", "))
+		}
+	}
+	for _, m := range c.Middleware {
+		if !slices.Contains(Stages, m.Stage) {
+			return fmt.Errorf("middleware %q %q: there is no stage %q; the stages are %s", m.Stage, m.Name, m.Stage, strings.Join(Stages, ", "))
 		}
 	}
 	if c.API == nil {

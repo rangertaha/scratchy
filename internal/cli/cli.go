@@ -378,15 +378,7 @@ func try(ctx context.Context, c *cli.Command, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	d, err := downloader.Open(cfg.Downloader)
-	if err != nil {
-		return err
-	}
-	res, err := d.Download(ctx, url)
-	if err != nil {
-		return err
-	}
-	tried, err := downloader.Apply(rules, url, res)
+	tried, err := downloader.Preview(ctx, cfg, spec, rules, url)
 	if err != nil {
 		return err
 	}

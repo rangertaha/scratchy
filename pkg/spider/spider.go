@@ -17,6 +17,7 @@ import (
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/extract"
 	"github.com/rangertaha/scratchy/pkg/micro"
+	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	pipelineclient "github.com/rangertaha/scratchy/services/pipeline/client"
@@ -25,7 +26,8 @@ import (
 
 type spider struct {
 	*micro.Env
-	parse     func(r *extract.Rules, url, contentType string, body []byte) (extract.Found, error)
+	parse     Parse
+	reader    Reader
 	jobs      *jobclient.View
 	pipeline  *pipelineclient.Client
 	scheduler *schedulerclient.Client
@@ -38,17 +40,19 @@ type spider struct {
 }
 
 // Run runs the spider service that reads one kind of page.
-func Run(ctx context.Context, env *micro.Env, ready func(), kind string,
-	parse func(*extract.Rules, string, string, []byte) (extract.Found, error),
-) error {
+func Run(ctx context.Context, env *micro.Env, ready func(), kind string, parse Parse) error {
+	reader, err := NewReader(env.Config)
+	if err != nil {
+		return err
+	}
 	jobs, err := jobclient.New(env.Bus).Watch(ctx)
 	if err != nil {
 		return err
 	}
 	s := &spider{
-		Env: env, parse: parse, jobs: jobs, rules: map[string]*extract.Rules{},
+		Env: env, parse: parse, reader: reader, jobs: jobs, rules: map[string]*extract.Rules{},
 		pipeline: pipelineclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus),
-		pages:   env.Metrics.Counter("pages_total", "Pages read: ok, unmatched by any rule, or broken.", "result"),
+		pages:   env.Metrics.Counter("pages_total", "Pages read: ok, unmatched by any rule, ignored by a middleware, or broken.", "result"),
 		links:   env.Metrics.Counter("links_total", "Links found that a rule applies to."),
 		records: env.Metrics.Counter("records_total", "Records extracted."),
 		dropped: env.Metrics.Counter("records_dropped_total", "Records too large to store."),
@@ -106,14 +110,20 @@ func (s *spider) page(ctx context.Context, p Page) error {
 		return err
 	}
 	start := time.Now()
-	found, err := s.parse(rules, p.URL, p.ContentType, body)
+	found, err := s.reader.Read(ctx, rules, s.parse, Response{Job: job, URL: p.URL, ContentType: p.ContentType, Depth: p.Depth, Body: body})
 	s.took.WithLabelValues().Observe(time.Since(start).Seconds())
+	if why, ok := middleware.Reason(err); ok {
+		s.pages.WithLabelValues("ignored").Inc()
+		return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Skipped, why))
+	}
+	if err != nil && !errors.As(err, new(broken)) {
+		return err // of a middleware, and perhaps only for now
+	}
 	if err != nil {
 		s.pages.WithLabelValues("broken").Inc()
-		// The page itself is broken; reading it again will not help.
 		return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Failed, "parse: "+err.Error()))
 	}
-	if !found.Matched {
+	if !found.Matched && len(found.Links)+len(found.Records) == 0 {
 		s.pages.WithLabelValues("unmatched").Inc()
 		return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Skipped, "no rule applies"))
 	}

@@ -14,6 +14,8 @@ extracts.
   them. Without rules a job crawls its whole domain and keeps everything.
 - **Polite.** It obeys robots.txt and crawl delays, limits requests to each
   host, and pauses a job that mostly fails.
+- **Extensible.** Middlewares, as in Scrapy, run around scheduling, downloading,
+  reading and storing pages.
 - **Durable.** A crawl picks up where it was after a restart or a crash.
 
 ## Quick start

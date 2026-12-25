@@ -88,7 +88,7 @@ func (r *robots) load(ctx context.Context, site string) (robotsFile, error) {
 	}
 	target := site + "/robots.txt"
 	for range 6 {
-		res, err := r.d.Download(ctx, target)
+		res, err := r.d.Download(ctx, target, nil)
 		if err != nil {
 			return f, err
 		}

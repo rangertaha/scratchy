@@ -1,0 +1,49 @@
+job "elfarodeceuta.es" {
+  title       = "Q17276360"
+  description = "Q17276360, from Wikidata Q17276360"
+  lang        = "es"
+  enabled     = false
+  domains     = ["elfarodeceuta.es"]
+  start_urls  = ["http://elfarodeceuta.es/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "ES"
+    city     = "Ceuta"
+    wikidata = "Q5823"
+  }
+}

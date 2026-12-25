@@ -1,0 +1,48 @@
+job "eastview.com" {
+  title       = "El Mundo"
+  description = "El Mundo, from Wikidata Q5351656"
+  lang        = "es"
+  domains     = ["eastview.com"]
+  start_urls  = ["https://gpa.eastview.com/crl/elmundo"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "US"
+    city     = "San Juan"
+    wikidata = "Q41211"
+  }
+}

@@ -1,0 +1,44 @@
+job "rotter.net" {
+  enabled  = false
+  schedule = "17 12 * * *"
+  domains  = ["rotter.net"]
+  start_urls = [
+    "http://rotter.net/",
+    "https://rotter.net/shaar",
+    "https://rotter.net/easy",
+    "https://rotter.net/pirsum",
+    "https://rotter.net/shabat",
+    "https://rotter.net/mobile/",
+  ]
+
+  rule {
+    id    = "articles"
+    allow = ["^/"]
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country = "IL"
+  }
+}

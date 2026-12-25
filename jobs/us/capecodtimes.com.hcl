@@ -1,0 +1,48 @@
+job "capecodtimes.com" {
+  title       = "Cape Cod Times"
+  description = "Cape Cod Times, from Wikidata Q5034709"
+  lang        = "en"
+  domains     = ["capecodtimes.com"]
+  start_urls  = ["http://capecodtimes.com/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "US"
+    city     = "Hyannis"
+    wikidata = "Q1015021"
+  }
+}

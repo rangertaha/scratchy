@@ -1,0 +1,36 @@
+job "resmigazete.gov.tr" {
+  enabled    = false
+  schedule   = "5 11 * * *"
+  domains    = ["www.resmigazete.gov.tr"]
+  start_urls = ["http://www.resmigazete.gov.tr/", "https://www.resmigazete.gov.tr/fihrist"]
+
+  rule {
+    id    = "articles"
+    allow = ["^/"]
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country = "TR"
+  }
+}

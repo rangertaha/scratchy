@@ -1,0 +1,47 @@
+job "daily-jeff.com" {
+  title       = "The Daily Jeffersonian"
+  description = "The Daily Jeffersonian, from Wikidata Q16934581"
+  domains     = ["daily-jeff.com"]
+  start_urls  = ["http://daily-jeff.com/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "US"
+    city     = "Cambridge"
+    wikidata = "Q249454"
+  }
+}

@@ -1,0 +1,178 @@
+job "franceinfo.fr" {
+  title    = "franceinfo"
+  lang     = "fr"
+  enabled  = false
+  schedule = "6 11 * * *"
+  domains  = ["www.franceinfo.fr"]
+  start_urls = [
+    "https://www.franceinfo.fr/titres.rss",
+    "https://www.franceinfo.fr/politique.rss",
+    "https://www.franceinfo.fr/monde.rss",
+    "https://www.franceinfo.fr/politique/",
+    "https://www.franceinfo.fr/monde/",
+  ]
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/[a-z0-9/-]+\\.rss$"]
+    content_types = ["xml"]
+  }
+
+  rule {
+    id            = "articles"
+    allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/[a-z0-9-]+_\\d+\\.html$"]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id            = "sections"
+    allow         = ["^/(politique|monde|economie|societe|faits-divers|sante|sciences|environnement|culture|sports)/$"]
+    content_types = ["html"]
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  extractor "article" {
+    extends = "article"
+
+    prop "title" {
+      selector {
+        kind     = "css"
+        value    = "h1.c-title"
+        priority = 10
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:title']@content"
+        priority = 1
+      }
+      selector {
+        kind     = "jsonld"
+        value    = "$..headline"
+        priority = 1
+      }
+    }
+
+    prop "description" {
+      selector {
+        kind     = "css"
+        value    = ".c-chapo"
+        priority = 10
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[name='description']@content"
+        priority = 1
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:description']@content"
+        priority = 1
+      }
+    }
+
+    prop "body" {
+      type = "list(string)"
+      selector {
+        kind     = "css"
+        value    = "div.c-body > p"
+        priority = 10
+      }
+      selector {
+        kind     = "css"
+        value    = "div.c-body p"
+        priority = 9
+      }
+      selector {
+        kind     = "css"
+        value    = "article p"
+        priority = 1
+      }
+    }
+
+    prop "authors" {
+      type = "list(string)"
+      selector {
+        kind     = "css"
+        value    = ".signature__names a.author-link"
+        priority = 10
+      }
+      selector {
+        kind     = "jsonld"
+        value    = "$..author..name"
+        priority = 1
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[name='author']@content"
+        priority = 1
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind     = "attr"
+        value    = "meta[property='article:published_time']@content"
+        priority = 10
+        transform "date" {
+        }
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[property='article:published_time']@content"
+        priority = 1
+        transform "date" {
+        }
+      }
+      selector {
+        kind     = "jsonld"
+        value    = "$..datePublished"
+        priority = 1
+        transform "date" {
+        }
+      }
+    }
+
+    prop "modified" {
+      type = "date"
+      selector {
+        kind     = "attr"
+        value    = "meta[property='article:modified_time']@content"
+        priority = 10
+        transform "date" {
+        }
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[property='article:modified_time']@content"
+        priority = 1
+        transform "date" {
+        }
+      }
+      selector {
+        kind     = "jsonld"
+        value    = "$..dateModified"
+        priority = 1
+        transform "date" {
+        }
+      }
+    }
+  }
+
+  settings {
+    page_limit  = 200
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+}

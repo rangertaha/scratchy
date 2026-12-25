@@ -1,0 +1,46 @@
+job "sis.gov.eg" {
+  title       = "State Information Service"
+  description = "State Information Service, from Wikidata Q12194728"
+  enabled     = false
+  domains     = ["sis.gov.eg"]
+  start_urls  = ["http://www.sis.gov.eg/En/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country = "EG"
+  }
+}

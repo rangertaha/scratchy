@@ -1,0 +1,48 @@
+job "territorial-enterprise.com" {
+  title       = "Territorial Enterprise"
+  description = "Territorial Enterprise, from Wikidata Q3518832"
+  enabled     = false
+  domains     = ["territorial-enterprise.com"]
+  start_urls  = ["http://www.territorial-enterprise.com/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "US"
+    city     = "Virginia City"
+    wikidata = "Q987262"
+  }
+}

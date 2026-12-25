@@ -1,0 +1,49 @@
+job "joplinglobe.com" {
+  title       = "The Joplin Globe"
+  description = "The Joplin Globe, from Wikidata Q7743518"
+  lang        = "en"
+  enabled     = false
+  domains     = ["joplinglobe.com"]
+  start_urls  = ["https://www.joplinglobe.com/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "US"
+    city     = "Joplin"
+    wikidata = "Q317865"
+  }
+}

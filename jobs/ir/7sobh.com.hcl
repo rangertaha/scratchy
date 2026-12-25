@@ -1,0 +1,37 @@
+job "7sobh.com" {
+  enabled    = false
+  schedule   = "4 16 * * *"
+  domains    = ["7sobh.com"]
+  start_urls = ["http://7sobh.com/", "https://7sobh.com/sport", "https://7sobh.com/crypto"]
+
+  rule {
+    id    = "articles"
+    allow = ["^/"]
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country = "IR"
+  }
+}

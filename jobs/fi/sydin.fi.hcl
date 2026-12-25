@@ -1,0 +1,49 @@
+job "sydin.fi" {
+  title       = "Syd-Österbotten"
+  description = "Syd-Österbotten, from Wikidata Q7659650"
+  lang        = "sv"
+  enabled     = false
+  domains     = ["sydin.fi"]
+  start_urls  = ["http://www.sydin.fi/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "FI"
+    city     = "Kristinestad"
+    wikidata = "Q659642"
+  }
+}

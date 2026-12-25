@@ -1,0 +1,146 @@
+job "newsbook.com.mt" {
+  title       = "Newsbook"
+  description = "Newsbook, Maltese-language general news"
+  lang        = "mt"
+  enabled     = false
+  schedule    = "18 7 * * *"
+  domains     = ["newsbook.com.mt"]
+  start_urls = [
+    "https://newsbook.com.mt/feed/",
+    "https://newsbook.com.mt/",
+    "https://newsbook.com.mt/category/ahbarijiet/lokali/",
+    "https://newsbook.com.mt/category/ahbarijiet/internazzjonali/",
+  ]
+
+  rule {
+    id            = "feed"
+    hosts         = ["newsbook.com.mt"]
+    allow         = ["^/feed/$"]
+    content_types = ["xml"]
+  }
+
+  rule {
+    id    = "articles"
+    hosts = ["newsbook.com.mt"]
+    allow = ["^/[a-z0-9-]+/$"]
+    deny = [
+      "^/(category|author|tag|page|blog|newspaper|en|wp-[a-z-]+|feed|search)/",
+      "^/(kuntatt|privacy-policy|cookies|terms-and-conditions|about-us|advertise)/$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id            = "sections"
+    hosts         = ["newsbook.com.mt"]
+    allow         = ["^/$", "^/category/[a-z0-9/-]+/$"]
+    content_types = ["html"]
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  extractor "article" {
+    extends = "article"
+
+    prop "title" {
+      selector {
+        kind     = "css"
+        value    = "h1.entry-title"
+        priority = 2
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:title']@content"
+        priority = 1
+      }
+    }
+
+    prop "description" {
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:description']@content"
+        priority = 2
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[name='description']@content"
+        priority = 1
+      }
+    }
+
+    prop "body" {
+      type = "list(string)"
+      selector {
+        kind     = "css"
+        value    = ".td-post-content > p"
+        priority = 2
+      }
+    }
+
+    prop "authors" {
+      type = "list(string)"
+      selector {
+        kind     = "css"
+        value    = "article .td-post-author-name a"
+        priority = 2
+      }
+      selector {
+        kind     = "attr"
+        value    = "meta[name='author']@content"
+        priority = 1
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind     = "attr"
+        value    = "meta[property='article:published_time']@content"
+        priority = 2
+        transform "date" {
+        }
+      }
+      selector {
+        kind     = "jsonld"
+        value    = "$..datePublished"
+        priority = 1
+        transform "date" {
+        }
+      }
+    }
+
+    prop "modified" {
+      type = "date"
+      selector {
+        kind     = "attr"
+        value    = "meta[property='article:modified_time']@content"
+        priority = 2
+        transform "date" {
+        }
+      }
+      selector {
+        kind     = "jsonld"
+        value    = "$..dateModified"
+        priority = 1
+        transform "date" {
+        }
+      }
+    }
+  }
+
+  settings {
+    page_limit  = 200
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+}

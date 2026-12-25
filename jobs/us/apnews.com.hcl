@@ -1,0 +1,44 @@
+job "apnews.com" {
+  title    = "AP News"
+  lang     = "en"
+  enabled  = false
+  priority = 10
+  schedule = "37 5 * * *"
+  domains  = ["apnews.com"]
+  start_urls = [
+    "https://apnews.com/hub/world-news",
+    "https://apnews.com/hub/us-news",
+    "https://apnews.com/hub/politics",
+    "https://apnews.com/hub/business",
+  ]
+
+  rule {
+    id            = "articles"
+    allow         = ["^/article/[a-z0-9-]+-[0-9a-f]{32}$"]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id            = "hubs"
+    allow         = ["^/hub/(world-news|us-news|politics|business)$"]
+    content_types = ["html"]
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  settings {
+    page_limit  = 200
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+}

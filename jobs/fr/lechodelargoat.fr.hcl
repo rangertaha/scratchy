@@ -1,0 +1,49 @@
+job "lechodelargoat.fr" {
+  title       = "Q3205138"
+  description = "Q3205138, from Wikidata Q3205138"
+  lang        = "fr"
+  enabled     = false
+  domains     = ["lechodelargoat.fr"]
+  start_urls  = ["http://www.lechodelargoat.fr/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "FR"
+    city     = "Guingamp"
+    wikidata = "Q193808"
+  }
+}

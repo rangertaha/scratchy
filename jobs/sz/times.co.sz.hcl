@@ -1,0 +1,49 @@
+job "times.co.sz" {
+  title       = "Times of Swaziland"
+  description = "Times of Swaziland, from Wikidata Q11897338"
+  lang        = "en"
+  enabled     = false
+  domains     = ["times.co.sz"]
+  start_urls  = ["http://www.times.co.sz/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "SZ"
+    city     = "Mbabane"
+    wikidata = "Q3904"
+  }
+}

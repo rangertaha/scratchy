@@ -1,0 +1,49 @@
+job "lexis-nexis.com" {
+  title       = "New York Daily News"
+  description = "New York Daily News, from Wikidata Q627827"
+  lang        = "en"
+  enabled     = false
+  domains     = ["lexis-nexis.com"]
+  start_urls  = ["http://cisweb.lexis-nexis.com/sourceselect/returnToSearch.asp?csisrc=151550&after=0:ALL"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "US"
+    city     = "New York City"
+    wikidata = "Q60"
+  }
+}

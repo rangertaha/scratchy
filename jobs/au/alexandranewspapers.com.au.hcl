@@ -1,0 +1,49 @@
+job "alexandranewspapers.com.au" {
+  title       = "Alexandra, Eildon, Marysville Standard"
+  description = "Alexandra, Eildon, Marysville Standard, from Wikidata Q16960724"
+  lang        = "en"
+  enabled     = false
+  domains     = ["alexandranewspapers.com.au"]
+  start_urls  = ["https://www.alexandranewspapers.com.au/"]
+
+  rule {
+    id = "articles"
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  # Any page is read, so only what states that it is an article is kept.
+  extractor "article" {
+    extends = "article"
+
+    prop "type" {
+      required = true
+    }
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country  = "AU"
+    city     = "Shire of Alexandra"
+    wikidata = "Q7498368"
+  }
+}

@@ -1,0 +1,37 @@
+job "lana.gov.ly" {
+  enabled    = false
+  schedule   = "3 1 * * *"
+  domains    = ["lana.gov.ly"]
+  start_urls = ["https://lana.gov.ly/", "https://lana.gov.ly/rss/ar/"]
+
+  rule {
+    id    = "articles"
+    allow = ["^/"]
+    deny = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    extractor     = "article"
+  }
+
+  rule {
+    id = "authors"
+    allow = [
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+    ]
+    content_types = ["html"]
+    follow        = false
+    extractor     = "person"
+  }
+
+  settings {
+    page_limit  = 40
+    depth_limit = 2
+    delay       = "2s"
+    per_host    = 1
+  }
+
+  place {
+    country = "LY"
+  }
+}

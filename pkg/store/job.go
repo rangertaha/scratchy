@@ -1,0 +1,548 @@
+package store
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"time"
+
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+
+	"github.com/rangertaha/scratchy/pkg/model"
+)
+
+// The tables of saved jobs have the columns gns gives its spiders, under the
+// same names and types: times are microseconds since 1970, and JSON is text.
+// What scratchy has no use for (By, TTL, RunsScored to Restarts but Stats) keeps
+// its default.
+
+// jobRow is a job: what it crawls (Spec, and the columns copied from it), and
+// where its schedule and its runs are.
+type jobRow struct {
+	ID       string `gorm:"primaryKey;size:32"`
+	Name     string `gorm:"uniqueIndex;not null"`
+	Revision int64
+	Created  int64
+	Updated  int64
+	By       *string
+	Spec     string
+	Enabled  bool `gorm:"index"`
+	Priority int64
+	TTL      *int64  `gorm:"column:ttl;index"`
+	Country  *string `gorm:"index"`
+	City     *string `gorm:"index"`
+	// Stext is what a search looks in: name, title and domains.
+	Stext  string
+	Status string `gorm:"index"`
+	Queued *int64
+	// Scheduled says the current run was started by the schedule.
+	Scheduled bool
+	Claim     *string
+	// Backoff is when the schedule may start the job again after a failure.
+	Backoff *int64 `gorm:"index"`
+	// Streak counts the failed runs in a row.
+	Streak         int64
+	Error          *string
+	DisabledReason *string `gorm:"index"`
+	Disabled       *int64
+	Last           *int64
+	// Run is the current run's id.
+	Run            *string
+	Next           *int64 `gorm:"index"`
+	ScheduleLast   *int64
+	ScheduleOk     int64
+	ScheduleFailed int64
+	RunsOk         int64
+	RunsFailed     int64
+	RunsScored     int64
+	Dirty          bool `gorm:"index"`
+	Stats          *string
+	Score          *float64
+	Budget         string `gorm:"not null;default:'{}'"`
+	LearnError     *string
+	LearnedAt      *int64
+	Restarts       int64
+}
+
+func (jobRow) TableName() string { return "job" }
+
+type jobTopicRow struct {
+	Job   string `gorm:"primaryKey;size:32"`
+	Topic string `gorm:"primaryKey;index"`
+}
+
+func (jobTopicRow) TableName() string { return "job_topic" }
+
+type jobRuleRow struct {
+	Job       string `gorm:"primaryKey;size:32"`
+	ID        string `gorm:"primaryKey"`
+	Status    string `gorm:"index"`
+	Origin    string
+	Extractor *string `gorm:"index"`
+	Rule      string
+}
+
+func (jobRuleRow) TableName() string { return "job_rule" }
+
+// revisionRow is a job's spec as it was once written.
+type revisionRow struct {
+	Kind     string `gorm:"primaryKey;size:16"`
+	Subject  string `gorm:"primaryKey;size:32"`
+	Revision int64  `gorm:"primaryKey;autoIncrement:false"`
+	Body     string
+	Created  int64
+	By       *string
+}
+
+func (revisionRow) TableName() string { return "revision" }
+
+// Statuses of a saved job.
+const (
+	idle    = "idle"
+	queued  = "queued"
+	running = "running"
+)
+
+// failLimit is how many runs may fail in a row before the job is disabled.
+const failLimit = 10
+
+func opt(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+func micros(t time.Time) *int64 {
+	if t.IsZero() {
+		return nil
+	}
+	return new(t.UnixMicro())
+}
+
+func instant(m *int64) *time.Time {
+	if m == nil {
+		return nil
+	}
+	return new(time.UnixMicro(*m).UTC())
+}
+
+func text(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func (r jobRow) saved() (out model.SavedSpec, err error) {
+	if err := json.Unmarshal([]byte(r.Spec), &out.Spec); err != nil {
+		return out, err
+	}
+	spec := &out.Spec
+	out.SavedJob = model.SavedJob{
+		ID: r.ID, Name: r.Name, Title: spec.Title, Revision: r.Revision, Enabled: r.Enabled, Priority: int(r.Priority),
+		Country: text(r.Country), City: text(r.City), Schedule: spec.Schedule, Status: r.Status, Run: text(r.Run),
+		Next: instant(r.Next), Last: instant(r.Last), RunsOK: r.RunsOk, RunsBad: r.RunsFailed, Streak: r.Streak,
+		Error: text(r.Error), DisabledReason: text(r.DisabledReason),
+		Created: time.UnixMicro(r.Created).UTC(), Updated: time.UnixMicro(r.Updated).UTC(),
+	}
+	return out, nil
+}
+
+// locked reads a job by name and keeps others from changing it until the
+// transaction ends.
+func locked(tx *gorm.DB, name string) (r jobRow, found bool, err error) {
+	err = tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("name = ?", name).Take(&r).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return r, false, nil
+	}
+	return r, err == nil, err
+}
+
+// SaveJob keeps a spec, as DecodeSpec reads it, under its name. A spec that
+// differs from the one kept is its next revision.
+func (s *Store) SaveJob(ctx context.Context, spec model.Spec) (out model.SavedJob, err error) {
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		r, err := save(tx, spec)
+		if err != nil {
+			return err
+		}
+		j, err := r.saved()
+		out = j.SavedJob
+		return err
+	})
+	return out, err
+}
+
+// SaveJobs keeps many specs at once: all of them, or none if one fails.
+func (s *Store) SaveJobs(ctx context.Context, specs []model.Spec) error {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		for _, spec := range specs {
+			if _, err := save(tx, spec); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func save(tx *gorm.DB, spec model.Spec) (jobRow, error) {
+	r, found, err := locked(tx, spec.Name)
+	if err != nil {
+		return r, err
+	}
+	data, err := json.Marshal(spec)
+	if err != nil {
+		return r, err
+	}
+	now := time.Now()
+	if !found {
+		r = jobRow{ID: model.NewID(), Name: spec.Name, Created: now.UnixMicro(), Status: idle, Budget: "{}"}
+	}
+	was := struct {
+		Schedule string `json:"schedule"`
+	}{}
+	if found {
+		if err := json.Unmarshal([]byte(r.Spec), &was); err != nil {
+			return r, err
+		}
+	}
+	on := spec.On()
+	if found && spec.Enabled == nil {
+		on = r.Enabled // only a spec that says so enables a disabled job
+	}
+	changed := r.Spec != string(data)
+	if !changed && r.Enabled == on {
+		return r, nil
+	}
+	if on && !r.Enabled {
+		r.Streak, r.Backoff = 0, nil
+	}
+	if on || r.DisabledReason == nil {
+		r.Enabled, r.DisabledReason, r.Disabled = on, nil, nil
+	}
+	if changed {
+		r.Revision++
+		r.Updated = now.UnixMicro()
+		r.Spec, r.Priority = string(data), int64(spec.Priority)
+		r.Country, r.City = nil, nil
+		if spec.Place != nil {
+			r.Country, r.City = opt(spec.Place.Country), opt(spec.Place.City)
+		}
+		r.Stext = strings.ToLower(strings.Join(append([]string{spec.Name, spec.Title}, spec.Domains...), " "))
+		if !found || was.Schedule != spec.Schedule {
+			r.Next = micros(spec.Next(now))
+		}
+	}
+	if err := tx.Save(&r).Error; err != nil || !changed {
+		return r, err
+	}
+	if err := tx.Create(&revisionRow{Kind: "job", Subject: r.ID, Revision: r.Revision, Body: r.Spec, Created: r.Updated}).Error; err != nil {
+		return r, err
+	}
+	if err := tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error; err != nil {
+		return r, err
+	}
+	if err := tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error; err != nil {
+		return r, err
+	}
+	topics := slices.Compact(slices.Sorted(slices.Values(spec.Topics)))
+	for _, t := range topics {
+		if err := tx.Create(&jobTopicRow{r.ID, t}).Error; err != nil {
+			return r, err
+		}
+	}
+	ids := map[string]bool{}
+	for i, x := range spec.Rules {
+		id := x.ID
+		if id == "" || ids[id] {
+			id = model.Errorf("", "rule[%d]", i).Message
+		}
+		ids[id] = true
+		body, err := json.Marshal(x)
+		if err != nil {
+			return r, err
+		}
+		if err := tx.Create(&jobRuleRow{r.ID, id, "active", "manual", opt(x.Extractor), string(body)}).Error; err != nil {
+			return r, err
+		}
+	}
+	return r, nil
+}
+
+// EnableJob switches a saved job's schedule on or off.
+func (s *Store) EnableJob(ctx context.Context, name string, on bool) (out model.SavedJob, err error) {
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		r, found, err := locked(tx, name)
+		if err != nil {
+			return err
+		}
+		if !found {
+			return noJob(name)
+		}
+		var spec model.Spec
+		if err := json.Unmarshal([]byte(r.Spec), &spec); err != nil {
+			return err
+		}
+		if on && !r.Enabled {
+			r.Streak, r.Backoff = 0, nil
+			r.Next = micros(spec.Next(time.Now()))
+		}
+		r.Enabled, r.DisabledReason, r.Disabled = on, nil, nil
+		if err := tx.Save(&r).Error; err != nil {
+			return err
+		}
+		j, err := r.saved()
+		out = j.SavedJob
+		return err
+	})
+	return out, err
+}
+
+func noJob(name string) error { return model.Errorf(model.KindNotFound, "no saved job %q", name) }
+
+// SavedJob returns one saved job with its spec.
+func (s *Store) SavedJob(ctx context.Context, name string) (model.SavedSpec, error) {
+	var r jobRow
+	err := s.db.WithContext(ctx).Where("name = ?", name).Take(&r).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return model.SavedSpec{}, noJob(name)
+	}
+	if err != nil {
+		return model.SavedSpec{}, err
+	}
+	return r.saved()
+}
+
+// SavedQuery picks saved jobs. An empty field does not matter.
+type SavedQuery struct {
+	Text, Country, Topic, Status string
+	Enabled                      *bool
+	// After is the name the page starts after.
+	After string
+	Limit int
+}
+
+// SavedJobs lists saved jobs by name, without their specs.
+func (s *Store) SavedJobs(ctx context.Context, q SavedQuery) ([]model.SavedJob, error) {
+	db := s.db.WithContext(ctx).Order("name").Limit(q.Limit)
+	if q.Text != "" {
+		esc := strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(strings.ToLower(q.Text))
+		db = db.Where(`stext LIKE ? ESCAPE '\'`, "%"+esc+"%")
+	}
+	if q.Country != "" {
+		db = db.Where("country = ?", strings.ToUpper(q.Country))
+	}
+	if q.Topic != "" {
+		db = db.Where("id IN (?)", s.db.Model(&jobTopicRow{}).Select("job").Where("topic = ?", q.Topic))
+	}
+	if q.Status != "" {
+		db = db.Where("status = ?", q.Status)
+	}
+	if q.Enabled != nil {
+		db = db.Where("enabled = ?", *q.Enabled)
+	}
+	if q.After != "" {
+		db = db.Where("name > ?", q.After)
+	}
+	var rows []jobRow
+	if err := db.Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	out := make([]model.SavedJob, 0, len(rows))
+	for _, r := range rows {
+		j, err := r.saved()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, j.SavedJob)
+	}
+	return out, nil
+}
+
+// DeleteSaved forgets a saved job. Its past runs and their items stay.
+func (s *Store) DeleteSaved(ctx context.Context, name string) error {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		r, found, err := locked(tx, name)
+		if err != nil {
+			return err
+		}
+		if !found {
+			return noJob(name)
+		}
+		if r.Status != idle {
+			return model.Errorf(model.KindConflict, "job %q is %s; cancel run %s first", name, r.Status, text(r.Run))
+		}
+		for _, err := range []error{
+			tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error,
+			tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error,
+			tx.Where("kind = 'job' AND subject = ?", r.ID).Delete(&revisionRow{}).Error,
+			tx.Delete(&r).Error,
+		} {
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// Claim is a saved job that is to be run now, as the run with id Run.
+type Claim struct {
+	Run  string
+	Spec model.Spec
+}
+
+// ClaimDue takes the jobs whose schedule is due, while fewer than most jobs
+// are under way. It also returns the claims made over a minute ago that never
+// became a run, as when the claimer died; starting a run twice does nothing.
+func (s *Store) ClaimDue(ctx context.Context, most int) ([]Claim, error) {
+	now := time.Now()
+	db := s.db.WithContext(ctx)
+	var busy int64
+	if err := db.Model(&jobRow{}).Where("status <> ?", idle).Count(&busy).Error; err != nil {
+		return nil, err
+	}
+	var rows []jobRow
+	if err := db.Where("status = ? AND queued < ?", queued, now.Add(-time.Minute).UnixMicro()).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	if room := most - int(busy); room > 0 {
+		var due []jobRow
+		err := db.Where("enabled = ? AND status = ? AND next <= ? AND (backoff IS NULL OR backoff <= ?)", true, idle, now.UnixMicro(), now.UnixMicro()).
+			Order("priority DESC, next").Limit(room).Find(&due).Error
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range due {
+			var spec model.Spec
+			if err := json.Unmarshal([]byte(r.Spec), &spec); err != nil {
+				return nil, err
+			}
+			r.Run = new(model.NewID())
+			res := db.Model(&jobRow{}).Where("id = ? AND status = ? AND next = ?", r.ID, idle, *r.Next).Updates(map[string]any{
+				"status": queued, "queued": now.UnixMicro(), "scheduled": true, "run": *r.Run, "claim": *r.Run, "next": micros(spec.Next(now)),
+			})
+			if res.Error != nil {
+				return nil, res.Error
+			}
+			if res.RowsAffected == 1 { // else another instance was first
+				rows = append(rows, r)
+			}
+		}
+	}
+	out := make([]Claim, 0, len(rows))
+	for _, r := range rows {
+		c := Claim{Run: text(r.Run)}
+		if err := json.Unmarshal([]byte(r.Spec), &c.Spec); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, nil
+}
+
+// Refuse ends a claim whose run could not be started.
+func (s *Store) Refuse(ctx context.Context, c Claim, why error) error {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		r, found, err := locked(tx, c.Spec.Name)
+		if err != nil || !found || text(r.Run) != c.Run {
+			return err
+		}
+		r.end(model.Failed, why.Error(), true)
+		return tx.Save(&r).Error
+	})
+}
+
+// end settles a run of the job.
+func (r *jobRow) end(state model.State, why string, scheduled bool) {
+	now := time.Now()
+	r.Last = micros(now)
+	if scheduled {
+		r.ScheduleLast = r.Last
+	}
+	switch state {
+	case model.Completed:
+		r.RunsOk++
+		if scheduled {
+			r.ScheduleOk++
+		}
+		r.Streak, r.Error, r.Backoff = 0, nil, nil
+	case model.Failed:
+		r.RunsFailed++
+		if scheduled {
+			r.ScheduleFailed++
+		}
+		r.Streak++
+		r.Error = opt(why)
+		r.Backoff = micros(now.Add(min(time.Minute<<min(r.Streak, 12), 24*time.Hour)))
+		if r.Streak >= failLimit && r.Enabled {
+			r.Enabled, r.DisabledReason, r.Disabled = false, new("failed"), micros(now)
+		}
+	}
+	r.Status, r.Queued, r.Claim, r.Run, r.Scheduled = idle, nil, nil, nil, false
+}
+
+// PutJob stores a run unless a newer copy is stored, and moves the saved job
+// it is of along. The spec of a job that was submitted is saved with it.
+func (s *Store) PutJob(ctx context.Context, j model.Job) error {
+	data, err := json.Marshal(j)
+	if err != nil {
+		return err
+	}
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&runRow{ID: j.ID}).Error; err != nil {
+			return err
+		}
+		var run runRow
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", j.ID).Take(&run).Error; err != nil {
+			return err
+		}
+		if run.DataRev >= j.Revision {
+			return nil
+		}
+		first := run.Data == ""
+		if first && j.Source != "" {
+			spec, err := model.DecodeSpec(j.Spec.Name, []byte(j.Source))
+			if err != nil {
+				return err
+			}
+			if _, err := save(tx, spec); err != nil {
+				return err
+			}
+		}
+		r, found, err := locked(tx, j.Spec.Name)
+		if err != nil {
+			return err
+		}
+		if found {
+			if first {
+				run.Job, run.Revision = r.ID, r.Revision
+			}
+			switch over := model.State(run.Status).Terminal(); {
+			case j.State.Terminal() && !over:
+				if r.Run == nil || *r.Run == j.ID {
+					r.end(j.State, j.Reason, j.Trigger == model.Scheduled)
+				}
+			case first:
+				r.Status, r.Run, r.Queued, r.Claim = running, &j.ID, nil, nil
+				r.Scheduled = j.Trigger == model.Scheduled
+			}
+			if err := tx.Save(&r).Error; err != nil {
+				return err
+			}
+		}
+		run.Status, run.Trigger, run.Started, run.Error = string(j.State), j.Trigger, j.Created.UnixMicro(), opt(j.Reason)
+		if j.Finished != nil {
+			run.Finished = micros(*j.Finished)
+		}
+		if st := j.Spec.Settings; st != nil && st.PageLimit != nil {
+			run.PageLimit = int64(*st.PageLimit)
+		}
+		run.Data, run.DataRev = string(data), j.Revision
+		return tx.Omit("pages", "items", "progress", "progress_rev", "report", "report_rev").Save(&run).Error
+	})
+}

@@ -1,0 +1,112 @@
+package model
+
+import (
+	_ "embed"
+	"encoding/json"
+	"slices"
+	"sync"
+
+	"github.com/hashicorp/hcl/v2/hclsimple"
+)
+
+//go:embed builtin.hcl
+var builtinSource []byte
+
+// builtinJSON is the built-in extractors by name, read once.
+var builtinJSON = sync.OnceValues(func() ([]byte, error) {
+	var f struct {
+		Extractors []Extractor `hcl:"extractor,block"`
+	}
+	if err := hclsimple.Decode("builtin.hcl", builtinSource, nil, &f); err != nil {
+		return nil, err
+	}
+	out := map[string]Extractor{}
+	for _, e := range f.Extractors {
+		out[e.Name] = e
+	}
+	return json.Marshal(out)
+})
+
+// builtins returns the built-in extractors, a new copy each time.
+func builtins() (out map[string]Extractor, err error) {
+	data, err := builtinJSON()
+	if err != nil {
+		return nil, err
+	}
+	return out, json.Unmarshal(data, &out)
+}
+
+// addBuiltins defines the built-in extractors that rules name, and completes
+// the extractors that extend one. The spec stands on its own afterwards.
+func (s *Spec) addBuiltins() error {
+	defined := map[string]bool{EverythingExtractor: true}
+	extends := false
+	for _, e := range s.Extractors {
+		defined[e.Name] = true
+		extends = extends || e.Extends != ""
+	}
+	named := slices.ContainsFunc(s.Rules, func(r Rule) bool { return r.Extractor != "" && !defined[r.Extractor] })
+	if !named && !extends {
+		return nil
+	}
+	known, err := builtins()
+	if err != nil {
+		return err
+	}
+	for i := range s.Extractors {
+		e := &s.Extractors[i]
+		if e.Extends == "" {
+			continue
+		}
+		base, ok := known[e.Extends]
+		if !ok {
+			return Invalid("extractor %q extends %q; only article and person can be extended", e.Name, e.Extends)
+		}
+		if err := e.extend(base); err != nil {
+			return err
+		}
+	}
+	for _, r := range s.Rules {
+		if e, ok := known[r.Extractor]; ok && !defined[r.Extractor] {
+			s.Extractors = append(s.Extractors, e)
+			defined[r.Extractor] = true
+		}
+	}
+	return nil
+}
+
+// extend puts e's props over base's.
+func (e *Extractor) extend(base Extractor) error {
+	props := base.Props
+	for _, mine := range e.Props {
+		i := slices.IndexFunc(props, func(p Prop) bool { return p.Name == mine.Name })
+		if i < 0 {
+			props = append(props, mine)
+			continue
+		}
+		p := &props[i]
+		if mine.Type != "" && mine.Type != p.Type && (mine.Type != "string" || p.Type != "") {
+			return Invalid("extractor %q prop %q: its type in %q is %s", e.Name, mine.Name, e.Extends, p.Type)
+		}
+		p.Required = p.Required || mine.Required
+		p.Page = p.Page || mine.Page
+		// All of mine go above base's, in the order they had.
+		var low, high int
+		for j, s := range mine.Selectors {
+			if j == 0 || s.Priority < low {
+				low = s.Priority
+			}
+		}
+		for j, s := range p.Selectors {
+			if j == 0 || s.Priority > high {
+				high = s.Priority
+			}
+		}
+		for j := range mine.Selectors {
+			mine.Selectors[j].Priority += high - low + 1
+		}
+		p.Selectors = append(mine.Selectors, p.Selectors...)
+	}
+	e.Props, e.Extends = props, ""
+	return nil
+}

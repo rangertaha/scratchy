@@ -1,0 +1,81 @@
+# scratchy: build and quality targets
+
+MODULE   := github.com/rangertaha/scratchy
+VERSION  ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+COMMIT   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
+LDFLAGS  := -ldflags "-s -w -X $(MODULE)/internal.VERSION=$(VERSION) -X $(MODULE)/internal.COMMIT=$(COMMIT)"
+GODIRS   := cmd internal pkg
+STATICCHECK ?= go run honnef.co/go/tools/cmd/staticcheck@latest
+PREFIX   ?= /usr
+DESTDIR  ?=
+
+.DEFAULT_GOAL := help
+.PHONY: help all check build test race vet lint fmt fmt-check tidy clean serve install uninstall
+
+## help: show this list of targets
+help:
+	@awk '/^## / {sub(/^## /, ""); split($$0, a, ": "); printf "  %-12s %s\n", a[1], a[2]}' $(MAKEFILE_LIST)
+
+## all: run the checks, then build
+all: check build
+
+## check: formatting, vet, lint and the tests
+check: fmt-check vet lint race
+
+## build: compile scratchy into ./bin
+build:
+	@mkdir -p bin
+	CGO_ENABLED=0 go build -trimpath $(LDFLAGS) -o bin/scratchy ./cmd/scratchy
+
+## test: run the tests
+test:
+	go test ./...
+
+## race: run the tests with the race detector
+race:
+	go test -race ./...
+
+## vet: run go vet
+vet:
+	go vet ./...
+
+## lint: run staticcheck
+lint:
+	$(STATICCHECK) ./...
+
+## fmt: format the Go files
+fmt:
+	gofmt -w $(GODIRS)
+
+## fmt-check: fail if a file is not formatted
+fmt-check:
+	@out=$$(gofmt -l $(GODIRS)); test -z "$$out" || { echo "gofmt needed:"; echo "$$out"; exit 1; }
+
+## tidy: tidy go.mod and go.sum
+tidy:
+	go mod tidy
+
+## clean: remove build output
+clean:
+	rm -rf bin
+
+## serve: build, then run every service in the foreground
+serve: build
+	./bin/scratchy serve
+
+## install: install the binary, settings and systemd units (run make build first)
+install:
+	install -Dm755 bin/scratchy $(DESTDIR)$(PREFIX)/bin/scratchy
+	install -Dm644 packaging/systemd/scratchy.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy.service
+	install -Dm644 packaging/systemd/scratchy@.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy@.service
+	install -Dm644 packaging/systemd/scratchy.sysusers $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf
+	test -e $(DESTDIR)/etc/scratchy/scratchy.hcl || install -Dm640 packaging/scratchy.hcl $(DESTDIR)/etc/scratchy/scratchy.hcl
+	install -d -m750 $(DESTDIR)/etc/scratchy/jobs.d
+	@if [ -z "$(DESTDIR)" ]; then \
+	  systemd-sysusers scratchy.conf && chown -R root:scratchy /etc/scratchy && systemctl daemon-reload && \
+	  echo "start it with: systemctl enable --now scratchy"; fi
+
+## uninstall: remove the binary and units; settings and data stay
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/scratchy $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf
+	rm -f $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy@.service

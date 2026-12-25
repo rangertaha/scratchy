@@ -5,3 +5,11 @@ plans/
 .claude/plans/
 PLAN.md
 *.plan.md
+
+# Build output
+/bin/
+/dist/
+/coverage.out
+
+# Reference sources
+/upstream/

@@ -1,0 +1,277 @@
+// Package config reads the daemon's settings.
+package config
+
+import (
+	"errors"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/hashicorp/hcl/v2"
+	"github.com/hashicorp/hcl/v2/gohcl"
+	"github.com/hashicorp/hcl/v2/hclsimple"
+)
+
+// Services are the microservices, in the order they start.
+var Services = []string{
+	"manager", "instrumentation", "job", "analyzer", "operator", "exporter",
+	"pipeline", "htmlspider", "xmlspider", "downloader", "scheduler", "api",
+}
+
+// Config is the daemon's settings.
+type Config struct {
+	DataDir string `hcl:"data_dir,optional"`
+	// JobsDir holds job specs that are submitted when the service starts.
+	JobsDir    string      `hcl:"jobs_dir,optional"`
+	LogLevel   string      `hcl:"log_level,optional"`
+	Services   []string    `hcl:"services,optional"`
+	API        *API        `hcl:"api,block"`
+	NATS       *NATS       `hcl:"nats,block"`
+	Database   *Backend    `hcl:"database,block"`
+	Storage    *Backend    `hcl:"storage,block"`
+	Downloader *Downloader `hcl:"downloader,block"`
+	Workers    *Workers    `hcl:"workers,block"`
+	Operator   *Operator   `hcl:"operator,block"`
+}
+
+// API is the HTTP server.
+type API struct {
+	Listen string `hcl:"listen,optional"`
+	Token  string `hcl:"token,optional"`
+}
+
+// NATS is either an external server (url) or one run inside the daemon.
+type NATS struct {
+	URL   string `hcl:"url,optional"`
+	Token string `hcl:"token,optional"`
+	// Listen is where the built-in server takes connections, or Off.
+	Listen     string   `hcl:"listen,optional"`
+	ServerName string   `hcl:"server_name,optional"`
+	Replicas   int      `hcl:"replicas,optional"`
+	Cluster    *Cluster `hcl:"cluster,block"`
+}
+
+// Off as an address to listen on means none.
+const Off = "off"
+
+// Cluster joins embedded NATS servers together.
+type Cluster struct {
+	Name   string   `hcl:"name"`
+	Listen string   `hcl:"listen"`
+	Routes []string `hcl:"routes"`
+}
+
+// Backend is a block that picks one of several implementations by its label,
+// as in database "postgres" { ... }. The implementation reads the body, so
+// each has settings of its own.
+type Backend struct {
+	Type string   `hcl:"type,label"`
+	Body hcl.Body `hcl:",remain"`
+}
+
+// Decode reads the block's settings into v, which has hcl tags.
+func (b *Backend) Decode(v any) error {
+	body := b.Body
+	if body == nil {
+		body = hcl.EmptyBody()
+	}
+	if d := gohcl.DecodeBody(body, nil, v); d.HasErrors() {
+		return d
+	}
+	return nil
+}
+
+// Downloader is how pages are fetched.
+type Downloader struct {
+	// Type is the registered downloader to use, "http" by default.
+	Type         string `hcl:"type,optional"`
+	UserAgent    string `hcl:"user_agent,optional"`
+	Timeout      string `hcl:"timeout,optional"`
+	MaxBody      int64  `hcl:"max_body,optional"`
+	AllowPrivate bool   `hcl:"allow_private,optional"`
+}
+
+// Workers is how many messages one instance of a service handles at once.
+type Workers struct {
+	Downloader int `hcl:"downloader,optional"`
+	Spider     int `hcl:"spider,optional"`
+	Pipeline   int `hcl:"pipeline,optional"`
+	Exporter   int `hcl:"exporter,optional"`
+}
+
+// Operator is when a job is paused for failing.
+type Operator struct {
+	MaxErrorRate float64 `hcl:"max_error_rate,optional"`
+	MinPages     int     `hcl:"min_pages,optional"`
+}
+
+// Dirs are the configuration directories, the user's own first.
+func Dirs() []string {
+	var dirs []string
+	// The root user and services use the system's.
+	if os.Getuid() != 0 && os.Getenv("STATE_DIRECTORY") == "" {
+		if d, err := os.UserConfigDir(); err == nil { // $XDG_CONFIG_HOME or ~/.config
+			dirs = append(dirs, filepath.Join(d, "scratchy"))
+		}
+	}
+	return append(dirs, "/etc/scratchy")
+}
+
+// Load reads the settings from path. SCRATCHY_TOKEN
+// and SCRATCHY_NATS_TOKEN override the file, so secrets can stay out of it.
+//
+// Without a path it reads scratchy.hcl from the first of Dirs that has one.
+func Load(path, userAgent string) (*Config, error) {
+	c := &Config{}
+	if path == "" {
+		for _, d := range Dirs() {
+			if _, err := os.Stat(filepath.Join(d, "scratchy.hcl")); err == nil {
+				path = filepath.Join(d, "scratchy.hcl")
+				break
+			}
+		}
+	}
+	if path != "" {
+		if err := hclsimple.DecodeFile(path, nil, c); err != nil {
+			return nil, err
+		}
+	}
+	return c, c.Finish(userAgent)
+}
+
+func def[T comparable](v *T, d T) {
+	var zero T
+	if *v == zero {
+		*v = d
+	}
+}
+
+// Finish fills in defaults and checks the result.
+func (c *Config) Finish(userAgent string) error {
+	if c.DataDir == "" {
+		c.DataDir = defaultDataDir()
+	}
+	if abs, err := filepath.Abs(c.DataDir); err == nil {
+		c.DataDir = abs
+	}
+	if c.JobsDir == "" {
+		c.JobsDir = filepath.Join(Dirs()[0], "jobs.d")
+	}
+	def(&c.LogLevel, "info")
+	if len(c.Services) == 0 || slices.Contains(c.Services, "all") {
+		c.Services = Services
+	}
+	for _, s := range c.Services {
+		if !slices.Contains(Services, s) {
+			return fmt.Errorf("unknown service %q; the services are %s", s, strings.Join(Services, ", "))
+		}
+	}
+	if c.API == nil {
+		c.API = &API{}
+	}
+	if c.NATS == nil {
+		c.NATS = &NATS{}
+	}
+	if c.Database == nil {
+		c.Database = &Backend{Type: "sqlite"}
+	}
+	if c.Storage == nil {
+		c.Storage = &Backend{Type: "local"}
+	}
+	if c.Downloader == nil {
+		c.Downloader = &Downloader{}
+	}
+	if c.Workers == nil {
+		c.Workers = &Workers{}
+	}
+	if c.Operator == nil {
+		c.Operator = &Operator{}
+	}
+	for name, v := range map[string]*string{
+		"SCRATCHY_TOKEN": &c.API.Token, "SCRATCHY_NATS_TOKEN": &c.NATS.Token,
+	} {
+		if e := os.Getenv(name); e != "" {
+			*v = e
+		}
+	}
+	def(&c.API.Listen, "127.0.0.1:7410")
+	def(&c.NATS.Replicas, 1)
+	def(&c.Downloader.Type, "http")
+	def(&c.Downloader.UserAgent, userAgent)
+	def(&c.Downloader.Timeout, "30s")
+	def(&c.Downloader.MaxBody, 5<<20)
+	def(&c.Workers.Downloader, 16)
+	def(&c.Workers.Spider, runtime.NumCPU())
+	def(&c.Workers.Pipeline, 4)
+	def(&c.Workers.Exporter, 1)
+	def(&c.Operator.MaxErrorRate, 0.5)
+	def(&c.Operator.MinPages, 20)
+
+	if d, err := time.ParseDuration(c.Downloader.Timeout); err != nil || d <= 0 || d > time.Minute {
+		return errors.New("downloader: timeout must be a duration of at most 1m")
+	}
+	if slices.Contains(c.Services, "api") && c.API.Token == "" && !Loopback(c.API.Listen) {
+		return fmt.Errorf("api: listening on %s needs a token (or SCRATCHY_TOKEN)", c.API.Listen)
+	}
+	n := c.NATS
+	if n.URL != "" && (n.Listen != "" || n.Cluster != nil) {
+		return errors.New("nats: url uses an external server; remove listen and cluster")
+	}
+	if n.URL == "" && len(c.Services) < len(Services) && (n.Listen == "" || n.Listen == Off) && n.Cluster == nil {
+		return errors.New("nats: running only some services needs a shared server: set url, or listen or cluster")
+	}
+	switch {
+	case n.URL != "":
+	case n.Token == "" && c.API.Token != "" && n.Cluster == nil:
+		// Without a token NATS would be a way around the API's.
+		n.Token = c.API.Token
+		def(&n.Listen, "127.0.0.1:7411")
+	case n.Token == "" && c.API.Token != "":
+		def(&n.Listen, Off) // the members' API tokens may differ
+	default:
+		def(&n.Listen, "127.0.0.1:7411")
+	}
+	if n.Listen != "" && n.Listen != Off && n.Token == "" && !Loopback(n.Listen) {
+		return fmt.Errorf("nats: listening on %s needs a token (or SCRATCHY_NATS_TOKEN)", n.Listen)
+	}
+	if n.Cluster != nil {
+		if n.Token == "" && !Loopback(n.Cluster.Listen) {
+			return errors.New("nats: a cluster needs a token (or SCRATCHY_NATS_TOKEN)")
+		}
+		if n.ServerName == "" {
+			return errors.New("nats: a cluster member needs a server_name that is unique and stays the same")
+		}
+	}
+	return nil
+}
+
+// FetchTimeout is Timeout parsed; Finish has checked it.
+func (d *Downloader) FetchTimeout() time.Duration { t, _ := time.ParseDuration(d.Timeout); return t }
+
+// Loopback reports whether addr (host:port) is only reachable from this machine.
+func Loopback(addr string) bool {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return false
+	}
+	ip := net.ParseIP(host)
+	return host == "localhost" || (ip != nil && ip.IsLoopback())
+}
+
+func defaultDataDir() string {
+	if d := os.Getenv("STATE_DIRECTORY"); d != "" { // set by systemd
+		return d
+	}
+	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
+		return filepath.Join(d, "scratchy")
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		return filepath.Join(home, ".local", "share", "scratchy")
+	}
+	return "scratchy-data"
+}

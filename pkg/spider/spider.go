@@ -1,0 +1,130 @@
+// Package spider is what the HTML and XML spider services share: they apply a
+// job's rules to a page, and send on the links and items found.
+package spider
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"io"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
+
+	"github.com/rangertaha/scratchy/pkg/bus"
+	"github.com/rangertaha/scratchy/pkg/extract"
+	"github.com/rangertaha/scratchy/pkg/micro"
+	"github.com/rangertaha/scratchy/pkg/model"
+	jobclient "github.com/rangertaha/scratchy/services/job/client"
+	pipelineclient "github.com/rangertaha/scratchy/services/pipeline/client"
+	schedulerclient "github.com/rangertaha/scratchy/services/scheduler/client"
+)
+
+type spider struct {
+	*micro.Env
+	parse     func(r *extract.Rules, url, contentType string, body []byte) (extract.Found, error)
+	jobs      *jobclient.View
+	pipeline  *pipelineclient.Client
+	scheduler *schedulerclient.Client
+
+	pages, links, records *prometheus.CounterVec
+	took                  *prometheus.HistogramVec
+
+	mu    sync.Mutex
+	rules map[string]*extract.Rules
+}
+
+// Run runs the spider service that reads one kind of page.
+func Run(ctx context.Context, env *micro.Env, ready func(), kind string,
+	parse func(*extract.Rules, string, string, []byte) (extract.Found, error),
+) error {
+	jobs, err := jobclient.New(env.Bus).Watch(ctx)
+	if err != nil {
+		return err
+	}
+	s := &spider{
+		Env: env, parse: parse, jobs: jobs, rules: map[string]*extract.Rules{},
+		pipeline: pipelineclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus),
+		pages:   env.Metrics.Counter("pages_total", "Pages read: ok, unmatched by any rule, or broken.", "result"),
+		links:   env.Metrics.Counter("links_total", "Links found that a rule applies to."),
+		records: env.Metrics.Counter("records_total", "Records extracted."),
+		took:    env.Metrics.Seconds("parse_seconds", "Time taken to read a page."),
+	}
+	return bus.Work(ctx, env.Bus, bus.Worker[Page]{
+		Kind: kind, Workers: env.Config.Workers.Spider, Timeout: time.Minute, Meter: env.Meter,
+		Handle: s.page, Dead: s.dead,
+	}, ready)
+}
+
+func (s *spider) dead(ctx context.Context, p Page, err error) error {
+	reason, _, _ := strings.Cut(err.Error(), "\n")
+	return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Failed, "spider: "+reason))
+}
+
+func (s *spider) compiled(j model.Job) (*extract.Rules, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if r := s.rules[j.ID]; r != nil {
+		return r, nil
+	}
+	r, err := extract.Compile(&j.Spec)
+	if err != nil {
+		return nil, err
+	}
+	if len(s.rules) >= 256 {
+		clear(s.rules)
+	}
+	s.rules[j.ID] = r
+	return r, nil
+}
+
+func (s *spider) page(ctx context.Context, p Page) error {
+	job, ok, err := s.jobs.Get(ctx, p.Job)
+	if err != nil {
+		return err
+	}
+	if !ok || job.State.Terminal() {
+		return nil
+	}
+	rules, err := s.compiled(job)
+	if err != nil {
+		return err
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(p.Body))
+	if err != nil {
+		return err
+	}
+	body, err := io.ReadAll(zr)
+	if err != nil {
+		return err
+	}
+	start := time.Now()
+	found, err := s.parse(rules, p.URL, p.ContentType, body)
+	s.took.WithLabelValues().Observe(time.Since(start).Seconds())
+	if err != nil {
+		s.pages.WithLabelValues("broken").Inc()
+		// The page itself is broken; reading it again will not help.
+		return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Failed, "parse: "+err.Error()))
+	}
+	if !found.Matched {
+		s.pages.WithLabelValues("unmatched").Inc()
+		return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Skipped, "no rule applies"))
+	}
+	s.pages.WithLabelValues("ok").Inc()
+	s.links.WithLabelValues().Add(float64(len(found.Links)))
+	s.records.WithLabelValues().Add(float64(len(found.Records)))
+	for i, it := range found.Records {
+		if err := s.pipeline.Submit(ctx, pipelineclient.Raw{
+			Job: p.Job, Item: it.Extractor, URL: p.URL, FP: p.FP, Index: i, FetchedAt: p.FetchedAt, Values: it.Values,
+		}); err != nil {
+			return err
+		}
+	}
+	// Last, so that a job is not drained before its items are queued.
+	o := schedulerclient.For(p.Fetch, schedulerclient.Done, "")
+	o.CrawlDelay, o.Cached = p.CrawlDelay, p.Cached
+	o.Links = found.Links
+	return s.scheduler.Report(ctx, p.Fetch, o)
+}

@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"maps"
 	"math/rand/v2"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"github.com/rangertaha/scratchy/pkg/config"
 	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/pkg/uagent"
 	"github.com/rangertaha/scratchy/pkg/weburl"
 	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
 )
@@ -92,27 +94,28 @@ func headers(b *config.Middleware) (func(Handler) Handler, error) {
 	}, nil
 }
 
-// browsers are common user agents. They age: a list of your own can replace
-// them.
-var browsers = []string{
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
-	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
-	"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0",
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:143.0) Gecko/20100101 Firefox/143.0",
-	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:143.0) Gecko/20100101 Firefox/143.0",
-	"Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
-	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-}
-
 // randomAgent sends a different user agent with each request. robots.txt is
 // still asked for, and obeyed, under the crawler's own name.
 func randomAgent(b *config.Middleware) (func(Handler) Handler, error) {
-	cfg := struct {
-		Agents []string `hcl:"agents,optional"`
-	}{browsers}
+	var cfg struct {
+		Agents   []string `hcl:"agents,optional"`
+		Category string   `hcl:"category,optional"`
+	}
 	if err := b.Decode(&cfg); err != nil {
 		return nil, err
+	}
+	switch {
+	case cfg.Agents != nil && cfg.Category != "":
+		return nil, errors.New("give agents or a category, not both")
+	case cfg.Agents != nil:
+	case cfg.Category == "" || cfg.Category == "browsers":
+		cfg.Agents = uagent.Browsers()
+	case cfg.Category == "mobile":
+		cfg.Agents = uagent.Mobile()
+	case cfg.Category == "recent":
+		cfg.Agents = uagent.Recent()
+	default:
+		return nil, fmt.Errorf("category %q is not browsers, mobile or recent", cfg.Category)
 	}
 	if len(cfg.Agents) == 0 {
 		return nil, errors.New("agents is empty")

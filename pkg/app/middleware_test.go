@@ -280,7 +280,10 @@ middleware "downloader" "random_user_agent" {
 	d := start(t, one)
 	d.healthy(t)
 	start(t, two)
-	eventually(t, "both downloaders", func() bool { o, err := d.Services(t.Context()); return err == nil && len(o.Instances) == 13 })
+	eventually(t, "both downloaders", func() bool {
+		o, err := d.Services(t.Context())
+		return err == nil && len(o.Instances) == len(config.Services)+1
+	})
 	var ids []string
 	for _, n := range []string{"a", "b"} {
 		// Only the page that was refused may need a second try.

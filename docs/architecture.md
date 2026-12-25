@@ -11,32 +11,45 @@ services/scheduler/client    how the others reach it
 ```
 
 A client owns its service's subjects and message types, so nothing else knows
-them. What the services share is under `pkg/`.
+them. What the services share is under `pkg/`. [implementation.md](implementation.md)
+walks through the code.
 
 | Service | Does |
 |---------|------|
-| `api` | The HTTP API and MCP server. Copies jobs into the database. |
-| `job` | Starts runs, moves them between states, imports `jobs.d`, keeps domain lists. |
-| `scheduler` | Loads saved jobs from the database when their cron time comes, and keeps each run's frontier: what was seen, what is next, how fast. |
+| `api` | The HTTP API and MCP server. |
+| `store` | The only service that opens the database. Copies runs into it as they change. |
+| `job` | Starts runs, moves them between states, imports `types.d` and `jobs.d`, keeps domain lists. |
+| `scheduler` | Starts saved jobs when their cron time comes, and keeps each run's frontier: what was seen, what is next, how fast. |
 | `downloader` | Fetches pages, obeys robots.txt, caches. |
+| `webdriver` | Opens pages in Chromium or Firefox for the downloader, when they are empty until their scripts have run. |
 | `htmlspider`, `xmlspider` | Apply a job's rules to a page: links and records. |
 | `pipeline` | Checks records and gives each a stable id. |
-| `exporter` | Stores records in the database and writes finished jobs to files. |
+| `files` | Gets the files that items point to, by way of the downloader, keeps each once and links it to its items. Removes those no item has. |
+| `images` | Measures downloaded images and makes thumbnails. |
+| `exporter` | Has the store save records and writes finished jobs to files. |
 | `analyzer` | Turns events into a report: statuses, errors, how often props are found. Improves a job's rules by what its run showed. |
+| `embedder` | Gives items their type, and items, sites, URL patterns and types their vectors. |
 | `instrumentation` | Collects the metrics every service emits. |
 | `manager` | Knows which instances are alive. |
 | `operator` | Pauses jobs that mostly fail, and requeues work that kept failing. |
 
+The others reach the database with `services/store/client`, over NATS. While no
+store is running they keep their work and try again: a record waits for about two
+hours before it is set aside as failed.
+
 ## A page's way through
 
 1. The scheduler hands a page to the downloader.
-2. The downloader fetches it, or finds it in the cache, and passes it to the
+2. The downloader fetches it, or finds it in the cache. If it has scripts and next to
+   no text, the webdriver service opens it in a browser. The page then goes to the
    spider for its content type.
 3. The spider sends the records to the pipeline, then the page's outcome with
    its links to the scheduler.
 4. The scheduler stores the new links, then marks the page as finished.
-5. When no page is left, the job service waits for the last records to be
-   stored and completes the job.
+5. The pipeline has the files service get the images and files that the job
+   wants of an item.
+6. When no page is left, the job service waits for the last records and files to
+   be stored and completes the job.
 
 Links travel in the same message as the outcome, and records are queued before
 it, so a job never looks finished while there is something left to do.
@@ -123,6 +136,27 @@ The command line and the MCP server use two connections:
   a job live. The built-in server listens on this machine only. `listen = "off"`
   closes it. It takes the API's token unless it has its own.
 
+## The browser
+
+The webdriver service needs `chromium` with `chromedriver`, or `firefox` with
+`geckodriver`. It speaks the WebDriver protocol to them. Without either it takes no
+work, and pages are read as they were sent. In a cluster it can run on a few servers
+only: leave `webdriver` out of `services` on the others.
+
+A page is always fetched over HTTP first, for its status, its type and robots.txt, so a
+page that needs the browser is asked for twice. All that a browser loads goes through a
+proxy in the service, which refuses private addresses as the downloader does and
+counts the bytes. A page's cookies and storage are deleted after it. Browsers are kept
+for a minute without work, and replaced after 100 pages.
+
+The systemd units forbid what a browser needs. To allow it, for that server alone:
+
+```sh
+sudo install -Dm644 /usr/share/doc/scratchy/browser.conf \
+  /etc/systemd/system/scratchy.service.d/browser.conf
+sudo systemctl daemon-reload && sudo systemctl restart scratchy
+```
+
 ## Metrics
 
 Each service adds its metrics to a set (`env.Metrics`). Every instance sends its
@@ -133,6 +167,7 @@ service for them:
 |-|-|
 | `GET /metrics` | All of them, for Prometheus. |
 | `GET /v1/metrics?service=downloader` | One service's, as JSON. |
+| `scratchy metrics` | Those of all services, with `scratchy_job_queue`: how much work of each kind waits. |
 | `scratchy metrics -s downloader` | The same as a table. |
 
 A metric is named after its service, as in `scratchy_downloader_responses_total`.
@@ -168,14 +203,34 @@ few seconds.
 
 The database has a table `job` of saved jobs, with `job_rule`, `job_topic` and
 `revision`, laid out as the spider tables of gns are. `run` holds each crawl.
-`pattern` and
-`extractor` are what jobs share, tied to them by `job_pattern` and `job_extractor`.
+`pattern`,
+`selector` and `extractor` are what jobs share, tied to them by `job_pattern`,
+`job_selector` and `job_extractor`. `lesson` holds what the analyzer learned about
+each job that may help others. `item_type` holds the kinds of item, `correction` and
+`verdict` what reviewers said, and `domain`, `job_domain` and `url_pattern` what is
+known of each site. `selector_fit` holds how likely each selector fits each kind of
+page, and `model` the values of the model behind it where they were changed.
+
+`standard`, `standard_type`, `standard_type_parent`, `standard_prop` and
+`standard_type_prop` hold the metadata standards, such as schema.org: their types, what
+those build on, and which have which properties. They come from `pkg/standards`.
+
+`domain_metric` has the numbers of each site and day, added up by the analyzer from the
+events of runs. They are not among the metrics for Prometheus, which would get a
+series for each of thousands of sites.
+
+`topic` holds the [IPTC Media Topics](https://iptc.org/standards/media-topics/), each
+with its parent and level, and `domain_topic` which sites are about which. They are
+filled from `pkg/topics/iptc.json` when the database is made, and again when a newer
+list comes with scratchy. `file` is a downloaded file, `file_url` what a URL held, and
+`item_file` links items to files, many to many.
 The columns for what scratchy does not do, such as `score`,
 keep their defaults.
 
 ## More than one server
 
-Give every process the same database, file store, cache and NATS. Any NATS 2.11 server
+Give every process the same file store, cache and NATS, and those that run
+`store` the same database. Any NATS 2.11 server
 with JetStream will do:
 
 ```hcl
@@ -187,11 +242,14 @@ nats {
 ```
 
 `systemctl enable --now scratchy@downloader` runs a single service. The built-in
-NATS servers can also form a cluster; `packaging/scratchy.hcl` shows how. With
+NATS servers can also form a cluster; `configs/scratchy.hcl` shows how. With
 `replicas = 3` a crawl survives the loss of one of three nodes.
 
-SQLite is for one server. Use PostgreSQL when `api`, `job`,
-`scheduler` or `exporter` run on more.
+With PostgreSQL several stores share the work. With SQLite one `store` runs across
+the cluster, on the server that has the file. The cluster remembers which file it
+uses, so a store with another one stays idle rather than take over with an empty
+database. If that server is lost, nothing is saved until it is back. To move to
+another file, delete the key `sqlite` of the bucket `scratchy_database` and restart.
 
 NATS connections are not encrypted by scratchy itself. Keep them on a private
 network, or use a `tls://` URL to a server set up for it.
@@ -207,6 +265,7 @@ picks one:
 | A database | `store.Register` | `database "name" { ... }` |
 | An order for the queue | `scheduler.RegisterQueue` | `scheduler { queue = "name" }` |
 | A downloader | `downloader.Register` | `downloader { type = "name" }` |
+| A model for vectors | `embed.Register` | `embedding "name" { ... }` |
 
 The function gets the block and decodes its own settings from it.
 `pkg/files/local.go` is a short example. A program that imports `pkg/app` and
@@ -247,7 +306,7 @@ These come with scratchy:
 | `"scheduler" "priority"` | Crawls some pages of a host before others | `match "regex" { priority = 10 }` |
 | `"downloader" "throttle"` | Sets one pace for each host, whatever the number of jobs and downloaders, and adapts it to how fast the host answers | `min_delay` (0s), `max_delay` (60s), `start_delay` (1s), `concurrency` (1), `randomize` (true) |
 | `"downloader" "headers"` | Sets request headers | `headers` |
-| `"downloader" "random_user_agent"` | Sends a random user agent with each request: common browsers, or your own list | `agents` |
+| `"downloader" "random_user_agent"` | Sends a random user agent with each request: one of the browsers in [uagent](https://github.com/rangertaha/uagent), or of your own list | `category` (`browsers`, `mobile` or `recent`), `agents` |
 | `"downloader" "http_auth"` | Logs in with HTTP basic authentication | `domains`, `user`, `password` |
 
 The throttle follows Scrapy's AutoThrottle: a host that needs 400 ms to answer
@@ -260,8 +319,9 @@ cache do not wait. The pace is kept in NATS and goes by the time of day, so the
 servers' clocks should agree.
 
 `random_user_agent` changes what the pages of a site see. robots.txt is still read
-and obeyed under the name in `user_agent`. The browsers it knows grow old, so give
-a list of your own now and then.
+and obeyed under the name in `user_agent`. The
+browsers of uagent date from 2014 and before, and some sites turn those away or send
+them another page. `category = "recent"` has a few newer ones.
 
 To write one, register a function that wraps the next handler. What it does
 before `next` is Scrapy's `process_request`, after it `process_response`, and

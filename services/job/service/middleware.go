@@ -34,10 +34,15 @@ func limits(b *config.Middleware) (func(Handler) Handler, error) {
 	var cfg struct {
 		PageLimit  int    `hcl:"page_limit,optional"`
 		DepthLimit int    `hcl:"depth_limit,optional"`
+		ByteLimit  string `hcl:"byte_limit,optional"`
 		Delay      string `hcl:"delay,optional"`
 		ObeyRobots bool   `hcl:"obey_robots,optional"`
 	}
 	if err := b.Decode(&cfg); err != nil {
+		return nil, err
+	}
+	bytes, err := model.ParseSize(cfg.ByteLimit)
+	if err != nil {
 		return nil, err
 	}
 	var delay time.Duration
@@ -58,6 +63,9 @@ func limits(b *config.Middleware) (func(Handler) Handler, error) {
 			s := *sub.Spec.Settings
 			s.PageLimit = atMost(s.PageLimit, cfg.PageLimit)
 			s.DepthLimit = atMost(s.DepthLimit, cfg.DepthLimit)
+			if n := s.Bytes(); bytes > 0 && (n == 0 || n > bytes) {
+				s.ByteLimit = cfg.ByteLimit
+			}
 			if s.DelayTime() < delay {
 				s.Delay = cfg.Delay
 			}

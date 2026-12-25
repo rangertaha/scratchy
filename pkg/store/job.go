@@ -12,6 +12,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
+	"github.com/rangertaha/scratchy/pkg/extract"
 	"github.com/rangertaha/scratchy/pkg/model"
 )
 
@@ -168,7 +169,7 @@ func locked(tx *gorm.DB, name string) (r jobRow, found bool, err error) {
 //
 // based, unless it is 0, is the revision that was changed. If the job has moved
 // on since, the save is refused, so that two editors do not undo each other.
-func (s *Store) SaveJob(ctx context.Context, spec model.Spec, based int64) (out model.SavedJob, err error) {
+func (s *Store) SaveJob(ctx context.Context, spec model.Spec, based int64, by string) (out model.SavedJob, err error) {
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if based > 0 {
 			r, found, err := locked(tx, spec.Name)
@@ -182,7 +183,7 @@ func (s *Store) SaveJob(ctx context.Context, spec model.Spec, based int64) (out 
 				return model.Errorf(model.KindConflict, "job %q was changed: it is at revision %d, not %d; read it again", spec.Name, r.Revision, based)
 			}
 		}
-		r, err := save(tx, spec, "")
+		r, err := save(tx, spec, by)
 		if err != nil {
 			return err
 		}
@@ -206,6 +207,17 @@ func (s *Store) SaveJobs(ctx context.Context, specs []model.Spec) error {
 }
 
 // save writes a spec; by is empty for a person.
+// verify checks a job against the item types and what else the database has, so
+// that none is saved whose selectors fill no property.
+func verify(tx *gorm.DB, spec model.Spec) error {
+	return extract.Verify(spec, libraryOf(tx))
+}
+
+func libraryOf(tx *gorm.DB) func(*model.Spec) (model.Library, error) {
+	db := &Store{tx}
+	return func(s *model.Spec) (model.Library, error) { return db.Library(tx.Statement.Context, s) }
+}
+
 func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	r, found, err := locked(tx, spec.Name)
 	if err != nil {
@@ -234,6 +246,11 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	changed := r.Spec != string(data)
 	if !changed && r.Enabled == on {
 		return r, nil
+	}
+	if changed {
+		if err := verify(tx, spec); err != nil {
+			return r, err
+		}
 	}
 	if on && !r.Enabled {
 		r.Streak, r.Backoff, r.Next = 0, nil, micros(spec.Next(now))
@@ -269,6 +286,9 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 	if err := link(tx, r.ID, &spec); err != nil {
 		return r, err
 	}
+	if err := linkDomains(tx, r.ID, &spec); err != nil {
+		return r, err
+	}
 	topics := slices.Compact(slices.Sorted(slices.Values(spec.Topics)))
 	for _, t := range topics {
 		if err := tx.Create(&jobTopicRow{r.ID, t}).Error; err != nil {
@@ -286,7 +306,7 @@ func save(tx *gorm.DB, spec model.Spec, by string) (jobRow, error) {
 		if err != nil {
 			return r, err
 		}
-		if err := tx.Create(&jobRuleRow{r.ID, id, cmp.Or(x.Status, model.Active), cmp.Or(x.Origin, model.Manual), opt(x.Extractor), string(body)}).Error; err != nil {
+		if err := tx.Create(&jobRuleRow{r.ID, id, cmp.Or(x.Status, model.Active), cmp.Or(x.Origin, model.Manual), opt(strings.Join(x.Takes(), ",")), string(body)}).Error; err != nil {
 			return r, err
 		}
 	}
@@ -351,19 +371,8 @@ func (s *Store) Runs(ctx context.Context, job string, limit int) ([]model.JobVie
 	return views(s.db.WithContext(ctx).Where("job = ? AND data <> ''", job).Order("id DESC").Limit(limit))
 }
 
-// SavedQuery picks saved jobs. An empty field does not matter.
-type SavedQuery struct {
-	Text, Country, Topic, Status string
-	Enabled                      *bool
-	// Names, when there are any, are the only jobs meant.
-	Names []string
-	// After is the name the page starts after.
-	After string
-	Limit int
-}
-
 // SavedJobs lists saved jobs by name, without their specs.
-func (s *Store) SavedJobs(ctx context.Context, q SavedQuery) ([]model.SavedJob, error) {
+func (s *Store) SavedJobs(ctx context.Context, q model.SavedQuery) ([]model.SavedJob, error) {
 	db := s.matching(s.db.WithContext(ctx), q).Order("name").Limit(q.Limit)
 	if q.After != "" {
 		db = db.Where("name > ?", q.After)
@@ -385,7 +394,7 @@ func (s *Store) SavedJobs(ctx context.Context, q SavedQuery) ([]model.SavedJob, 
 
 // QueueSaved makes the idle, enabled jobs that match due now, and says how
 // many. The schedule starts them as there is room.
-func (s *Store) QueueSaved(ctx context.Context, q SavedQuery) (int64, error) {
+func (s *Store) QueueSaved(ctx context.Context, q model.SavedQuery) (int64, error) {
 	res := s.matching(s.db.WithContext(ctx).Model(&jobRow{}), q).Where("enabled = ? AND status = ?", true, idle).
 		Updates(map[string]any{"next": time.Now().UnixMicro(), "backoff": nil})
 	return res.RowsAffected, res.Error
@@ -400,7 +409,7 @@ func (s *Store) MakeDue(ctx context.Context, name string) (bool, error) {
 }
 
 // matching narrows a query to the jobs q describes, whatever their name.
-func (s *Store) matching(db *gorm.DB, q SavedQuery) *gorm.DB {
+func (s *Store) matching(db *gorm.DB, q model.SavedQuery) *gorm.DB {
 	if q.Text != "" {
 		esc := strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(strings.ToLower(q.Text))
 		db = db.Where(`stext LIKE ? ESCAPE '\'`, "%"+esc+"%")
@@ -439,8 +448,9 @@ func (s *Store) DeleteSaved(ctx context.Context, name string) error {
 		for _, err := range []error{
 			tx.Where("job = ?", r.ID).Delete(&jobTopicRow{}).Error,
 			tx.Where("job = ?", r.ID).Delete(&jobRuleRow{}).Error,
-			tx.Where("job = ?", r.ID).Delete(&jobPatternRow{}).Error,
-			tx.Where("job = ?", r.ID).Delete(&jobExtractorRow{}).Error,
+			unlink(tx, r.ID),
+			dropDomains(tx, r.ID),
+			tx.Where("job = ?", r.ID).Delete(&lessonRow{}).Error,
 			tx.Where("kind = 'job' AND subject = ?", r.ID).Delete(&revisionRow{}).Error,
 			tx.Delete(&r).Error,
 		} {
@@ -452,16 +462,11 @@ func (s *Store) DeleteSaved(ctx context.Context, name string) error {
 	})
 }
 
-// Claim is a saved job that is to be run now, as the run with id Run.
-type Claim struct {
-	Run  string
-	Spec model.Spec
-}
-
 // ClaimDue takes the jobs whose schedule is due, while fewer than most jobs
 // are under way. It also returns the claims made over a minute ago that never
 // became a run, as when the claimer died; starting a run twice does nothing.
-func (s *Store) ClaimDue(ctx context.Context, most int) ([]Claim, error) {
+// The specs of one call have to fit in a message, so there may be more.
+func (s *Store) ClaimDue(ctx context.Context, most int) ([]model.Claim, error) {
 	now := time.Now()
 	db := s.db.WithContext(ctx)
 	var busy int64
@@ -469,10 +474,16 @@ func (s *Store) ClaimDue(ctx context.Context, most int) ([]Claim, error) {
 		return nil, err
 	}
 	var rows []jobRow
-	if err := db.Where("status = ? AND queued < ?", queued, now.Add(-time.Minute).UnixMicro()).Find(&rows).Error; err != nil {
+	if err := db.Where("status = ? AND queued < ?", queued, now.Add(-time.Minute).UnixMicro()).Order("queued").Limit(maxClaims).Find(&rows).Error; err != nil {
 		return nil, err
 	}
-	if room := most - int(busy); room > 0 {
+	size := 0
+	for i, r := range rows {
+		if size += len(r.Spec); size > maxClaimed && i > 0 {
+			return claims(rows[:i])
+		}
+	}
+	if room := min(most-int(busy), maxClaims); room > 0 {
 		var due []jobRow
 		err := db.Where("enabled = ? AND status = ? AND next <= ? AND (backoff IS NULL OR backoff <= ?)", true, idle, now.UnixMicro(), now.UnixMicro()).
 			Order("priority DESC, next").Limit(room).Find(&due).Error
@@ -480,6 +491,9 @@ func (s *Store) ClaimDue(ctx context.Context, most int) ([]Claim, error) {
 			return nil, err
 		}
 		for _, r := range due {
+			if size += len(r.Spec); size > maxClaimed && len(rows) > 0 {
+				break
+			}
 			var spec model.Spec
 			if err := json.Unmarshal([]byte(r.Spec), &spec); err != nil {
 				return nil, err
@@ -496,9 +510,19 @@ func (s *Store) ClaimDue(ctx context.Context, most int) ([]Claim, error) {
 			}
 		}
 	}
-	out := make([]Claim, 0, len(rows))
+	return claims(rows)
+}
+
+// Limits of one ClaimDue, in jobs and in bytes.
+const (
+	maxClaims  = 200
+	maxClaimed = 4 << 20
+)
+
+func claims(rows []jobRow) ([]model.Claim, error) {
+	out := make([]model.Claim, 0, len(rows))
 	for _, r := range rows {
-		c := Claim{Run: text(r.Run)}
+		c := model.Claim{Run: text(r.Run)}
 		if err := json.Unmarshal([]byte(r.Spec), &c.Spec); err != nil {
 			return nil, err
 		}
@@ -508,7 +532,7 @@ func (s *Store) ClaimDue(ctx context.Context, most int) ([]Claim, error) {
 }
 
 // Refuse ends a claim whose run could not be started.
-func (s *Store) Refuse(ctx context.Context, c Claim, why error) error {
+func (s *Store) Refuse(ctx context.Context, c model.Claim, why error) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		r, found, err := locked(tx, c.Spec.Name)
 		if err != nil || !found || text(r.Run) != c.Run {
@@ -572,7 +596,9 @@ func (s *Store) PutJob(ctx context.Context, j model.Job) error {
 			if err != nil {
 				return err
 			}
-			if _, err := save(tx, spec, ""); err != nil {
+			// The run goes on with what it started from, so it is stored even when
+			// the types have changed since and its spec no longer fits them.
+			if _, err := save(tx, spec, ""); err != nil && model.AsError(err).Kind != model.KindInvalid {
 				return err
 			}
 		}

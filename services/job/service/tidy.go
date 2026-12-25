@@ -33,7 +33,7 @@ func (s jobs) tidy(ctx context.Context) {
 // know, as after its data was lost. Their saved jobs could not run again
 // otherwise. A run has to be missing twice, as a replica may lag behind.
 func (s jobs) endLost(ctx context.Context, before map[string]bool) (map[string]bool, error) {
-	ids, err := s.Store.Unfinished(ctx)
+	ids, err := s.db.Unfinished(ctx)
 	if err != nil {
 		return before, err
 	}
@@ -50,7 +50,7 @@ func (s jobs) endLost(ctx context.Context, before map[string]bool) (map[string]b
 			continue
 		}
 		s.Log.Warn("a run was lost", "job", id)
-		if err := s.Store.Lose(ctx, id, "NATS lost the run"); err != nil {
+		if err := s.db.Lose(ctx, id, "NATS lost the run"); err != nil {
 			return before, err
 		}
 	}

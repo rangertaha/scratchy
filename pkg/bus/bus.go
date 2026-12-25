@@ -45,6 +45,8 @@ const (
 	LeasesBucket   = "scratchy_leases"
 	RegistryBucket = "scratchy_registry"
 	MetricsBucket  = "scratchy_metrics"
+	// SpentBucket counts the bytes downloaded for each run that has a limit.
+	SpentBucket = "scratchy_spent"
 	// JobFilesBucket remembers which job files were submitted.
 	JobFilesBucket = "scratchy_job_files"
 	DomainsBucket  = "scratchy_domains"
@@ -53,6 +55,8 @@ const (
 	// SamplesBucket holds a few pages of each run for the analyzer.
 	SamplesBucket = "scratchy_samples"
 	PaceBucket    = "scratchy_pace"
+	// DatabaseBucket remembers whose SQLite file a cluster uses.
+	DatabaseBucket = "scratchy_database"
 )
 
 type bucket struct {
@@ -72,9 +76,9 @@ var buckets = map[string]bucket{
 	JobsBucket: {expires: true},
 	// These go with their run. The time is for what a crash leaves behind, and
 	// longer than any crawl should take.
-	StatsBucket: {ttl: stateTTL}, ReportsBucket: {ttl: stateTTL}, FrontierBucket: {ttl: stateTTL},
+	StatsBucket: {ttl: stateTTL}, ReportsBucket: {ttl: stateTTL}, FrontierBucket: {ttl: stateTTL}, SpentBucket: {ttl: stateTTL},
 	// Nothing else holds these, so they stay.
-	JobFilesBucket: {}, DomainsBucket: {},
+	JobFilesBucket: {}, DomainsBucket: {}, DatabaseBucket: {},
 	LeasesBucket:   {ttl: leaseTTL, memory: true},
 	RegistryBucket: {ttl: 15 * time.Second, memory: true},
 	MetricsBucket:  {ttl: 15 * time.Second, memory: true},

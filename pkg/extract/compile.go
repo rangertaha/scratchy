@@ -33,13 +33,17 @@ type Rules struct {
 	domains    weburl.Domains
 	rules      []rule
 	extractors map[string]*extractor
+	// rank is the order of selectors on a page, by extractor and prop.
+	rank func(pageURL string) map[[2]string][]string
+	// probe replaces the reading of records.
+	probe func(*page, *extractor)
 }
 
 type rule struct {
 	model.Rule
 	hosts       weburl.Domains
 	allow, deny []*regexp.Regexp
-	extractor   *extractor
+	extractors  []*extractor
 }
 
 type extractor struct {
@@ -52,19 +56,27 @@ type extractor struct {
 }
 
 type prop struct {
-	name      string
-	page      bool
-	scalar    string
-	list      bool
-	selectors []selector
+	merge      bool // weigh what all selectors give
+	name       string
+	page       bool
+	scalar     string
+	list       bool
+	required   bool
+	selectors  []selector
+	transforms []transform
+	fields     []field
+	records    *records
 }
 
 type selector struct {
+	weight     float64 // when values are merged
 	kind       string
+	key        string
 	css        cascadia.Selector
 	xpath      *xpath.Expr
 	attr       string
 	regex      *regexp.Regexp
+	named      bool // the regex yields its named groups as an object
 	path       *jsonpath.Path
 	priority   int
 	then       []selector
@@ -88,7 +100,7 @@ func Compile(s *model.Spec) (*Rules, error) {
 		if r.ID != "" {
 			where = "rule " + r.ID
 		}
-		c := rule{Rule: r, hosts: weburl.NewDomains(r.Hosts), extractor: extractors[r.Extractor]}
+		c := rule{Rule: r, hosts: weburl.NewDomains(r.Hosts)}
 		var err error
 		if c.allow, err = patterns(where+" allow", r.Allow); err != nil {
 			return nil, err
@@ -96,16 +108,28 @@ func Compile(s *model.Spec) (*Rules, error) {
 		if c.deny, err = patterns(where+" deny", r.Deny); err != nil {
 			return nil, err
 		}
-		if c.extractor != nil && !c.extractor.all && !r.Reads("text/html") {
-			if p := c.extractor.needsHTML(); p != "" {
-				return nil, model.Invalid("%s reads no HTML, but extractor %q finds %s only with selectors for HTML; use xpath or regex", where, r.Extractor, p)
+		for _, name := range r.Takes() {
+			e := extractors[name]
+			if !e.all && !r.Reads("text/html") {
+				if p := e.needsHTML(); p != "" {
+					return nil, model.Invalid("%s reads no HTML, but extractor %q finds %s only with selectors for HTML; use xpath or regex", where, name, p)
+				}
 			}
+			c.extractors = append(c.extractors, e)
 		}
 		out.rules = append(out.rules, c)
 		active = active || r.Active()
 	}
 	if !active {
 		return nil, model.Invalid("no rule is active")
+	}
+	for _, name := range slices.Concat(s.Settings.Images, s.Settings.Files) {
+		has := func(e model.Extractor) bool {
+			return slices.ContainsFunc(e.Props, func(p model.Prop) bool { return p.Name == name })
+		}
+		if len(s.Extractors) > 0 && !slices.ContainsFunc(s.Extractors, has) {
+			return nil, model.Invalid("settings: no extractor has the prop %q, whose files are to be downloaded", name)
+		}
 	}
 	return out, nil
 }
@@ -134,21 +158,8 @@ func compileExtractor(e model.Extractor) (*extractor, error) {
 			return nil, err
 		}
 	}
-	for _, p := range e.Props {
-		pw := fmt.Sprintf("%s prop %q", where, p.Name)
-		c := prop{name: p.Name, page: p.Page, scalar: strings.ReplaceAll(p.Type, " ", "")}
-		if in, ok := strings.CutPrefix(c.scalar, "list("); ok {
-			if in, ok = strings.CutSuffix(in, ")"); ok {
-				c.scalar, c.list = in, true
-			}
-		}
-		if !slices.Contains([]string{"string", "number", "bool", "date"}, c.scalar) {
-			return nil, model.Invalid("%s: type %q should be string, number, bool, date or list(...) of one", pw, p.Type)
-		}
-		if c.selectors, err = compileSelectors(pw, p.Selectors, e.Root == nil || p.Page); err != nil {
-			return nil, err
-		}
-		out.props = append(out.props, c)
+	if out.props, err = compileProps(where, e.Props, e.Root == nil); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
@@ -168,7 +179,12 @@ func compileSelectors(where string, in []model.Selector, page bool) ([]selector,
 }
 
 func compileSelector(where string, s model.Selector, page bool) (selector, error) {
-	c := selector{kind: s.Kind, priority: s.Priority}
+	c := selector{kind: s.Kind, key: s.Key(), priority: s.Priority, weight: 1}
+	if s.Weight != nil {
+		if c.weight = *s.Weight; c.weight <= 0 {
+			return c, model.Invalid("%s: weight should be above 0", where)
+		}
+	}
 	bad := func(err error) (selector, error) {
 		return c, model.Invalid("%s: %s %q: %s", where, s.Kind, s.Value, err)
 	}
@@ -222,28 +238,28 @@ func compileSelector(where string, s model.Selector, page bool) (selector, error
 		}
 		c.then = append(c.then, n)
 	}
-	for _, t := range s.Transforms {
+	c.transforms, err = compileTransforms(where, s.Transforms)
+	return c, err
+}
+
+func compileTransforms(where string, in []model.Transform) (out []transform, err error) {
+	for _, t := range in {
 		n, err := compileTransform(t)
 		if err != nil {
-			return c, model.Invalid("%s: transform %q: %s", where, t.Name, err)
+			return nil, model.Invalid("%s: transform %q: %s", where, t.Name, err)
 		}
-		c.transforms = append(c.transforms, n)
+		out = append(out, n)
 	}
-	return c, nil
+	return out, nil
 }
 
 // needsHTML names a part of the extractor that could find nothing in XML.
 func (e *extractor) needsHTML() string {
-	xml := func(ss []selector) bool {
-		return slices.ContainsFunc(ss, func(s selector) bool {
-			return s.kind == xpathKind || s.kind == regexKind || (s.kind == attrKind && s.css == nil)
-		})
-	}
-	if len(e.root) > 0 && !xml(e.root) {
+	if len(e.root) > 0 && !anyXML(e.root) {
 		return "its root"
 	}
 	for _, p := range e.props {
-		if !xml(p.selectors) {
+		if !p.readsXML() {
 			return "prop \"" + p.name + "\""
 		}
 	}

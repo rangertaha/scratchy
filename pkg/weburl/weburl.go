@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/url"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -161,6 +162,9 @@ func (d Domains) HasURL(raw string) bool {
 // Site is the domain a host belongs to: the part of its name that someone
 // registered, or all of it for an address.
 func Site(host string) string {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
 	if net.ParseIP(host) != nil {
 		return host
 	}
@@ -191,4 +195,27 @@ func ParseDomain(s string) (string, bool) {
 		}
 	}
 	return h, true
+}
+
+var (
+	tokens  = regexp.MustCompile(`\\d|\[[^\]]*\]|\(\?[a-z:]*|\\.`)
+	letters = regexp.MustCompile(`\pL+`)
+)
+
+// PatternText is the words that every URL of a pattern has.
+func PatternText(pattern string) string {
+	return strings.Join(letters.FindAllString(tokens.ReplaceAllString(pattern, " "), -1), " ")
+}
+
+// URLText is the words in a URL's path and the names of its parameters.
+func URLText(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	t := u.Path
+	for k := range u.Query() {
+		t += " " + k
+	}
+	return PatternText(t)
 }

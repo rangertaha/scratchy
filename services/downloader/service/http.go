@@ -7,14 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/netip"
 	"strconv"
-	"syscall"
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/guard"
 )
 
 // Response is a downloaded response.
@@ -69,8 +67,6 @@ type permanent struct{ error }
 
 func (p permanent) Unwrap() error { return p.error }
 
-var errPrivate = errors.New("the address is private; set allow_private to crawl it")
-
 // HTTPDownloader fetches over HTTP. It does not follow redirects: they go
 // back to the scheduler, which applies the job's domains and limits to them.
 type HTTPDownloader struct {
@@ -81,20 +77,7 @@ type HTTPDownloader struct {
 
 // NewHTTP returns an HTTP downloader.
 func NewHTTP(cfg *config.Downloader) *HTTPDownloader {
-	d := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
-	if !cfg.AllowPrivate {
-		// Checked on the resolved address, so a name cannot hide one.
-		d.Control = func(_, address string, _ syscall.RawConn) error {
-			ap, err := netip.ParseAddrPort(address)
-			if err != nil {
-				return err
-			}
-			if !public(ap.Addr()) {
-				return permanent{errPrivate}
-			}
-			return nil
-		}
-	}
+	d := guard.Dialer(cfg.AllowPrivate)
 	return &HTTPDownloader{
 		agent: cfg.UserAgent, max: cfg.MaxBody,
 		client: &http.Client{
@@ -110,29 +93,6 @@ func NewHTTP(cfg *config.Downloader) *HTTPDownloader {
 	}
 }
 
-var reserved = func() (out []netip.Prefix) {
-	for _, p := range []string{
-		"0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "198.18.0.0/15", "198.51.100.0/24",
-		"203.0.113.0/24", "240.0.0.0/4", "64:ff9b::/96", "64:ff9b:1::/48", "2001:db8::/32", "2002::/16",
-	} {
-		out = append(out, netip.MustParsePrefix(p))
-	}
-	return out
-}()
-
-func public(a netip.Addr) bool {
-	a = a.Unmap()
-	if !a.IsGlobalUnicast() || a.IsPrivate() || a.IsLoopback() || a.IsLinkLocalUnicast() {
-		return false
-	}
-	for _, p := range reserved {
-		if p.Contains(a) {
-			return false
-		}
-	}
-	return true
-}
-
 // Download fetches url.
 func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.Header) (Response, error) {
 	var r Response
@@ -146,6 +106,9 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 		req.Header[k] = v
 	}
 	resp, err := h.client.Do(req)
+	if errors.Is(err, guard.ErrPrivate) {
+		return r, permanent{err}
+	}
 	if err != nil {
 		return r, err
 	}
@@ -157,8 +120,16 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 	if resp.StatusCode/100 != 2 {
 		return r, nil
 	}
-	if r.Body, err = readMax(resp.Body, h.max); err != nil {
+	most, raw := Raw(ctx)
+	if !raw {
+		most = h.max
+	}
+	if r.Body, err = readMax(resp.Body, most); err != nil {
 		return r, err
+	}
+	if raw {
+		r.ContentType = sniff(r.ContentType, r.Body)
+		return r, nil
 	}
 	if bytes.HasPrefix(r.Body, []byte{0x1f, 0x8b}) { // sitemap.xml.gz
 		zr, err := gzip.NewReader(bytes.NewReader(r.Body))
@@ -179,7 +150,7 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 func readMax(in io.Reader, limit int64) ([]byte, error) {
 	b, err := io.ReadAll(io.LimitReader(in, limit+1))
 	if err == nil && int64(len(b)) > limit {
-		return nil, permanent{fmt.Errorf("the page is larger than %d bytes", limit)}
+		return nil, permanent{fmt.Errorf("it is larger than %d bytes", limit)}
 	}
 	return b, err
 }

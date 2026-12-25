@@ -13,6 +13,7 @@ import (
 	"github.com/rangertaha/scratchy/pkg/config"
 	"github.com/rangertaha/scratchy/pkg/micro"
 	managerclient "github.com/rangertaha/scratchy/services/manager/client"
+	webdriverclient "github.com/rangertaha/scratchy/services/webdriver/client"
 )
 
 // Run runs the service. The registry is a bucket whose entries expire, so any
@@ -43,7 +44,8 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 				return strings.Compare(a.Service+a.Instance, b.Service+b.Instance)
 			})
 			for _, s := range config.Services {
-				if !live[s] {
+				// A crawl does without a browser.
+				if s != webdriverclient.Service && !live[s] {
 					o.Missing = append(o.Missing, s)
 				}
 			}

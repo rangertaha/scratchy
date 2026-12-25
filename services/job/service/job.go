@@ -15,14 +15,19 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/extract"
+	"github.com/rangertaha/scratchy/pkg/learn"
 	"github.com/rangertaha/scratchy/pkg/micro"
 	"github.com/rangertaha/scratchy/pkg/middleware"
 	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/pkg/weburl"
 	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
 	exporterclient "github.com/rangertaha/scratchy/services/exporter/client"
+	filesclient "github.com/rangertaha/scratchy/services/files/client"
+	imagesclient "github.com/rangertaha/scratchy/services/images/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	pipelineclient "github.com/rangertaha/scratchy/services/pipeline/client"
 	schedulerclient "github.com/rangertaha/scratchy/services/scheduler/client"
+	storeclient "github.com/rangertaha/scratchy/services/store/client"
 )
 
 type jobs struct {
@@ -30,6 +35,7 @@ type jobs struct {
 	started, finished *prometheus.CounterVec
 	// submit starts a run once the middlewares have seen it.
 	submit Handler
+	db     *storeclient.Client
 }
 
 // Run runs the service.
@@ -39,7 +45,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := jobs{
 		env, env.Metrics.Counter("started_total", "Jobs started.", "trigger"),
 		env.Metrics.Counter("finished_total", "Jobs that ended.", "state"),
-		nil,
+		nil, storeclient.New(env.Bus),
 	}
 	var err error
 	if s.submit, err = Middleware.Wrap(env.Config.Middleware, func(ctx context.Context, sub *Submission) (model.Job, error) {
@@ -101,7 +107,7 @@ func (s jobs) allowed(ctx context.Context, req jobclient.Create) error {
 			return model.Errorf(model.KindConflict, "job %q is disabled: its spec says enabled = false", name)
 		}
 	}
-	j, err := s.Store.SavedJob(ctx, name)
+	j, err := s.db.SavedJob(ctx, name)
 	if err != nil {
 		if model.AsError(err).Kind == model.KindNotFound {
 			return nil
@@ -120,7 +126,7 @@ func (s jobs) allowed(ctx context.Context, req jobclient.Create) error {
 
 // shared looks up what a spec uses of the library.
 func (s jobs) shared(ctx context.Context) func(*model.Spec) (model.Library, error) {
-	return func(spec *model.Spec) (model.Library, error) { return s.Store.Library(ctx, spec) }
+	return func(spec *model.Spec) (model.Library, error) { return s.db.Library(ctx, spec) }
 }
 
 func (s jobs) start(ctx context.Context, id string, req jobclient.Create) (model.Job, error) {
@@ -163,6 +169,7 @@ func (s jobs) open(ctx context.Context, sub *Submission) (model.Job, error) {
 		return model.Job{}, err
 	}
 	j := model.Job{ID: sub.id, Spec: *sub.Spec, Source: sub.source, State: model.Running, Trigger: sub.Trigger, Created: time.Now().UTC()}
+	j.Ranks = s.ranks(ctx, sub.Spec)
 	data, err := json.Marshal(j)
 	if err != nil {
 		return j, err
@@ -173,6 +180,43 @@ func (s jobs) open(ctx context.Context, sub *Submission) (model.Job, error) {
 	s.started.WithLabelValues(sub.Trigger).Inc()
 	s.Log.Info("job created", "job", j.ID, "name", j.Spec.Name)
 	return j, nil
+}
+
+const (
+	maxSites   = 50 // of a job whose selectors are ranked
+	maxBeliefs = 5000
+	maxRanks   = 500
+)
+
+// ranks orders the job's selectors by what earlier runs showed. The order stays
+// the same for the whole run. A run does without when it cannot be had.
+func (s jobs) ranks(ctx context.Context, spec *model.Spec) []model.Ranking {
+	if !analyzerclient.Learns(s.Config, spec) {
+		return nil
+	}
+	var sites []string
+	for _, d := range spec.Domains {
+		sites = append(sites, weburl.Site(d))
+	}
+	for _, u := range spec.StartURLs {
+		sites = append(sites, weburl.Site(weburl.Host(u)))
+	}
+	slices.Sort(sites)
+	if sites = slices.Compact(sites); len(sites) == 0 || len(sites) > maxSites {
+		return nil
+	}
+	known, err := s.db.Beliefs(ctx, sites, maxBeliefs)
+	if err != nil {
+		s.Log.Warn("rank the selectors of a job", "name", spec.Name, "error", err)
+		return nil
+	}
+	fit, err := s.db.Model(ctx, learn.FitModel)
+	if err != nil {
+		s.Log.Warn("rank the selectors of a job", "name", spec.Name, "error", err)
+		return nil
+	}
+	ranks := learn.Order(*spec, known, fit)
+	return ranks[:min(len(ranks), maxRanks)]
 }
 
 // update changes a job, starting over when another instance changed it first.
@@ -273,11 +317,11 @@ func (s jobs) delete(ctx context.Context, id string) (bool, error) {
 	return true, nil
 }
 
-// drained finishes a job once the items it found are stored. An item is
-// always queued for the exporter before it leaves the pipeline's queue, so
-// counting in that order misses none.
+// drained finishes a job once the items it found, and their files, are stored. An
+// item is always queued for the next service before it leaves the queue of the
+// one before, so counting in that order misses none.
 func (s jobs) drained(ctx context.Context, st model.Stats) error {
-	for _, kind := range []string{pipelineclient.KindItem, exporterclient.KindExport} {
+	for _, kind := range []string{pipelineclient.KindItem, exporterclient.KindExport, filesclient.KindFile, imagesclient.KindImage} {
 		for {
 			n, err := s.Bus.PendingWork(ctx, kind, st.Job)
 			if err != nil {

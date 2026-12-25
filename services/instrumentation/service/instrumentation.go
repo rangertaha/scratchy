@@ -77,6 +77,15 @@ func collect(ctx context.Context, env *micro.Env, jobs *jobclient.View, service 
 			pages.WithLabelValues(id, j.Spec.Name, state).Set(float64(n))
 		}
 	}
+	queues, err := env.Bus.Queues(ctx)
+	if err != nil {
+		return out, err
+	}
+	queued := set.Gauge("queue", "Messages by kind of work, those that wait and those being handled.", "kind", "state")
+	for kind, q := range queues {
+		queued.WithLabelValues(kind, "waiting").Set(float64(q.Waiting))
+		queued.WithLabelValues(kind, "working").Set(float64(q.Working))
+	}
 	text, err := set.Text()
 	if err != nil {
 		return out, err

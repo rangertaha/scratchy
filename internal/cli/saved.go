@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"text/tabwriter"
 	"time"
@@ -111,6 +112,39 @@ func saved(out, errOut io.Writer) *cli.Command {
 				Action: named(func(ctx context.Context, c *apiclient.Client, name string) error { return edit(ctx, c, name, out) }),
 			},
 			{
+				Name: "check", Usage: "say what is wrong with a job and how to fix it; the exit code is 1 when it does not work", ArgsUsage: "<name>",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{Name: "run", Usage: "run the job first"},
+					&cli.DurationFlag{Name: "wait", Value: 10 * time.Minute, Usage: "how long to wait for a run to end"},
+					&cli.BoolFlag{Name: "json", Usage: "print JSON"},
+				},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Args().Len() != 1 {
+						return errors.New("give a job's name")
+					}
+					name, api := c.Args().First(), client(c)
+					var k model.Check
+					var err error
+					if c.Bool("run") {
+						k, err = api.RunAndCheck(ctx, name, c.Duration("wait"))
+					} else {
+						k, err = api.Check(ctx, name)
+					}
+					if err != nil {
+						return err
+					}
+					if c.Bool("json") {
+						err = printJSON(out, k)
+					} else {
+						printCheck(out, k)
+					}
+					if err == nil && !k.OK {
+						err = fmt.Errorf("job %q does not work yet", name)
+					}
+					return err
+				},
+			},
+			{
 				Name: "run", Usage: "run saved jobs now, or with --all queue every enabled one", ArgsUsage: "<name>...",
 				Flags: []cli.Flag{
 					&cli.BoolFlag{Name: "all", Usage: "queue all enabled jobs; a few run at once"},
@@ -139,6 +173,33 @@ func saved(out, errOut io.Writer) *cli.Command {
 						}
 						return err
 					})(ctx, c)
+				},
+			},
+			{
+				Name: "evidence", Usage: "show what there is to improve a job by, in JSON", ArgsUsage: "<name>",
+				Action: named(func(ctx context.Context, api *apiclient.Client, name string) error {
+					e, err := api.Evidence(ctx, name)
+					if err != nil {
+						return err
+					}
+					return printJSON(out, e)
+				}),
+			},
+			{
+				Name: "compare", Usage: "show what a changed spec does with a job's cached pages, in JSON", ArgsUsage: "<name> <job.hcl | ->",
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Args().Len() != 2 {
+						return errors.New("give a job and a file")
+					}
+					file, src, err := read(c.Args().Get(1))
+					if err != nil {
+						return err
+					}
+					d, err := client(c).Compare(ctx, c.Args().First(), file, src)
+					if err != nil {
+						return err
+					}
+					return printJSON(out, d)
 				},
 			},
 			{
@@ -290,10 +351,10 @@ func importJobs(ctx context.Context, c *apiclient.Client, paths []string, out, e
 
 func shared(out io.Writer) *cli.Command {
 	return &cli.Command{
-		Name: "shared", Usage: "manage the patterns and extractors that jobs share",
+		Name: "shared", Usage: "manage the patterns, selectors and extractors that jobs share",
 		Commands: []*cli.Command{
 			{
-				Name: "import", Usage: "save the patterns and extractor blocks of files", ArgsUsage: "<file | ->...",
+				Name: "import", Usage: "save the patterns, selectors and extractor blocks of files", ArgsUsage: "<file | ->...",
 				Action: func(ctx context.Context, c *cli.Command) error {
 					if c.Args().Len() == 0 {
 						return errors.New("give a file")
@@ -340,14 +401,28 @@ func shared(out io.Writer) *cli.Command {
 				},
 			},
 			{
-				Name: "delete", Usage: "remove one that no job uses", ArgsUsage: "<patterns | extractor> <name>",
+				Name: "delete", Usage: "remove one that no job uses", ArgsUsage: "<patterns | selectors | extractor> <name>",
 				Action: func(ctx context.Context, c *cli.Command) error {
 					if c.Args().Len() != 2 {
-						return errors.New("give patterns or extractor, and a name")
+						return errors.New("give patterns, selectors or extractor, and a name")
 					}
 					return client(c).DeleteShared(ctx, c.Args().Get(0), c.Args().Get(1))
 				},
 			},
 		},
+	}
+}
+
+func printCheck(out io.Writer, k model.Check) {
+	fmt.Fprintf(out, "%s revision %d, run %s %s: %d pages, %d items\n", k.Job, k.Revision, k.Run, k.State, k.Pages, k.Items)
+	for _, f := range k.Findings {
+		where := strings.Trim(f.Extractor+"."+f.Prop, ".")
+		if where != "" {
+			where += ": "
+		}
+		fmt.Fprintf(out, "\n%s: %s%s\n  fix: %s\n", f.Severity, where, f.Problem, f.Fix)
+		for _, u := range f.Examples {
+			fmt.Fprintf(out, "  see: %s\n", u)
+		}
 	}
 }

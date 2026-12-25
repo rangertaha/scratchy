@@ -8,8 +8,11 @@
 package learn
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"reflect"
 	"regexp"
@@ -50,35 +53,122 @@ type Sample struct {
 	Body        []byte `json:"body"`
 }
 
+// Unpack decompresses the body, as it is kept.
+func (s *Sample) Unpack() bool {
+	zr, err := gzip.NewReader(bytes.NewReader(s.Body))
+	if err != nil {
+		return false
+	}
+	s.Body, err = io.ReadAll(zr)
+	return err == nil
+}
+
 // Wants reports whether there is anything to learn about a job: it needs a rule
 // with an extractor other than the one that takes everything.
 func Wants(s *model.Spec) bool {
 	return slices.ContainsFunc(s.Rules, func(r model.Rule) bool {
-		return r.Active() && r.Extractor != "" && r.Extractor != model.EverythingExtractor
+		return r.Active() && slices.ContainsFunc(r.Takes(), func(e string) bool { return e != model.EverythingExtractor })
 	})
 }
 
-type learner struct {
-	spec    model.Spec // as saved
-	full    model.Spec // with its defaults
-	rules   *extract.Rules
-	pages   []Page
-	samples []Sample
-	changes []string
-	shared  func(*model.Spec) (model.Library, error)
+// Item is a record that was accepted, in this run or an earlier one.
+type Item struct {
+	URL, Extractor string
+	Values         map[string]any
+	// Reviewed says that someone found the values right.
+	Reviewed bool
 }
 
-// Improve returns the spec with better rules, and what changed in words. With
-// nothing to improve there are no changes. pages are keyed by Key, and shared
-// looks up what the spec uses of the library.
-func Improve(spec model.Spec, shared func(*model.Spec) (model.Library, error), pages map[string]Page, samples []Sample) (model.Spec, []string, error) {
-	l := &learner{samples: samples, shared: shared}
+// Lesson is something learned about one site that may hold for others: a
+// pattern to leave out, or a selector for a prop.
+type Lesson struct {
+	Kind  string
+	Prop  string
+	Value string
+}
+
+// Kinds of lesson.
+const (
+	Deny       = "deny"
+	Selector   = "selector"
+	fewerPages = 2 // enough to leave a shape out that many sites leave out
+)
+
+func lessonOf(prop string, s model.Selector) Lesson {
+	s.Priority = 0
+	data, _ := json.Marshal(s)
+	return Lesson{Selector, prop, string(data)}
+}
+
+func (l Lesson) selector() (s model.Selector, ok bool) {
+	return s, l.Kind == Selector && json.Unmarshal([]byte(l.Value), &s) == nil
+}
+
+// Evidence is what there is to learn from.
+type Evidence struct {
+	// Shared looks up what a spec uses of the library.
+	Shared func(*model.Spec) (model.Library, error)
+	// Pages are those of the run, by Key.
+	Pages map[string]Page
+	// Samples are pages of the run, and older ones that are still cached.
+	Samples []Sample
+	// Items are the job's, the latest first.
+	Items []Item
+	// Common is what was learned on several other sites.
+	Common []Lesson
+	// Corrections are values that reviewers put right, the latest first.
+	Corrections []Correction
+}
+
+// Result is what came of it.
+type Result struct {
+	Spec model.Spec
+	// Changes says in words what was changed. There may be none.
+	Changes []string
+	Lessons []Lesson
+}
+
+type learner struct {
+	spec        model.Spec // as saved
+	full        model.Spec // with its defaults
+	rules       *extract.Rules
+	pages       []Page
+	samples     []Sample
+	items       []Item
+	common      []Lesson
+	changes     []string
+	lessons     []Lesson
+	trims       map[string][]*regexp.Regexp // by extractor and prop
+	fixed       map[string]bool             // props read anew, likewise
+	corrections []Correction
+	shared      func(*model.Spec) (model.Library, error)
+}
+
+// Improve returns the spec with better rules.
+func Improve(spec model.Spec, from Evidence) (Result, error) {
+	same := Result{Spec: spec}
+	l := &learner{samples: from.Samples, items: from.Items, common: from.Common, shared: from.Shared, trims: map[string][]*regexp.Regexp{}, fixed: map[string]bool{}, corrections: from.Corrections}
 	var err error
 	if l.spec, err = clone(spec); err != nil {
-		return spec, nil, err
+		return same, err
 	}
 	if l.full, l.rules, err = l.compile(spec); err != nil {
-		return spec, nil, err
+		return same, err
+	}
+	pages := maps.Clone(from.Pages)
+	if pages == nil {
+		pages = map[string]Page{}
+	}
+	for _, i := range l.items {
+		// What gave an item once may again. Pages that the rules no longer
+		// cover are none of our business.
+		if !l.rules.Matches(i.URL) {
+			continue
+		}
+		k := Key(weburl.Fingerprint(i.URL))
+		p := pages[k]
+		p.URL, p.Items = i.URL, max(p.Items, 1)
+		pages[k] = p
 	}
 	items := 0
 	for _, k := range slices.Sorted(maps.Keys(pages)) {
@@ -86,28 +176,30 @@ func Improve(spec model.Spec, shared func(*model.Spec) (model.Library, error), p
 		items += pages[k].Items
 	}
 	if items < minItems || !Wants(&l.full) {
-		return spec, nil, nil
+		return same, nil
 	}
 	if len(l.spec.Rules) == 0 { // the defaults made them
 		l.spec.Rules = l.full.Rules
 	}
-	for _, step := range []func(map[string]Page) error{l.exclude, l.include, l.selectors} {
+	for _, step := range []func(map[string]Page) error{l.correct, l.exclude, l.include, l.selectors, l.titles} {
 		before, err := clone(l.spec)
 		if err != nil {
-			return spec, nil, err
+			return same, err
 		}
-		n := len(l.changes)
+		n, m := len(l.changes), len(l.lessons)
 		if err := step(pages); err != nil {
-			return spec, nil, err
+			return same, err
 		}
 		if len(l.changes) > n && l.worse() != nil {
-			l.spec, l.changes = before, l.changes[:n]
+			l.spec, l.changes, l.lessons = before, l.changes[:n], l.lessons[:m]
 		}
+		clear(l.trims)
+		clear(l.fixed)
 	}
 	if len(l.changes) == 0 {
-		return spec, nil, nil
+		return same, nil
 	}
-	return l.spec, l.changes, nil
+	return Result{l.spec, l.changes, l.lessons}, nil
 }
 
 func clone(s model.Spec) (out model.Spec, err error) {
@@ -136,7 +228,7 @@ func (l *learner) touched(r *model.Rule, format string, args ...any) {
 	r.Origin, r.Reason = model.Learned, why
 	name := r.ID
 	if name == "" {
-		name = r.Extractor
+		name = strings.Join(r.Takes(), "+")
 	}
 	l.changes = append(l.changes, "rule "+name+": "+why)
 }
@@ -170,7 +262,7 @@ func (l *learner) exclude(pages map[string]Page) error {
 	})
 	for _, key := range keys {
 		group := shapes[key]
-		if len(group) < minPages || len(l.changes) >= maxChanges || slices.ContainsFunc(group, func(p Page) bool { return p.Items > 0 }) {
+		if len(group) < fewerPages || len(l.changes) >= maxChanges || slices.ContainsFunc(group, func(p Page) bool { return p.Items > 0 }) {
 			continue
 		}
 		from := map[string]int{}
@@ -196,6 +288,10 @@ func (l *learner) exclude(pages map[string]Page) error {
 		if !ok {
 			continue
 		}
+		known := slices.Contains(l.common, Lesson{Kind: Deny, Value: re.String()})
+		if len(group) < minPages && !known {
+			continue
+		}
 		denied := false
 		for i := range l.spec.Rules {
 			r := &l.spec.Rules[i]
@@ -206,6 +302,7 @@ func (l *learner) exclude(pages map[string]Page) error {
 			}
 		}
 		if denied {
+			l.lessons = append(l.lessons, Lesson{Kind: Deny, Value: re.String()})
 			for k, n := range from {
 				reach[k] -= n
 			}
@@ -238,63 +335,71 @@ func (l *learner) usable(p string, not func(Page) bool) (*regexp.Regexp, bool) {
 func (l *learner) include(pages map[string]Page) error {
 	for i := range l.spec.Rules {
 		r := &l.spec.Rules[i]
-		e := l.extractor(r.Extractor)
-		if !r.Active() || len(r.Allow) == 0 || e == nil || (e.Root != nil && e.Root.Many) {
+		if !r.Active() || len(r.Allow) == 0 {
 			continue
 		}
-		usual, n := 0, 0
-		groups := map[string][]Sample{}
-		values := map[string][]map[string]any{}
-		for _, s := range l.samples {
-			if !r.Reads(extract.MediaType(s.ContentType)) {
-				continue
+		for _, name := range r.Takes() {
+			if e := l.extractor(name); e != nil && (e.Root == nil || !e.Root.Many) {
+				l.includeFor(i, e, pages)
 			}
-			found, err := l.rules.Extract(r.Extractor, s.URL, s.ContentType, s.Body)
-			if err != nil {
-				continue
-			}
-			if l.rules.RuleAt(i, s.URL) {
-				if len(found) == 1 && complete(e, found[0].Values) {
-					usual, n = usual+len(found[0].Values), n+1
-				}
-				continue
-			}
-			if key := Shape(s.URL); key != "" && pages[Key(weburl.Fingerprint(s.URL))].Items == 0 {
-				groups[key] = append(groups[key], s)
-				if len(found) == 1 && complete(e, found[0].Values) {
-					values[key] = append(values[key], found[0].Values)
-				}
-			}
-		}
-		if n < minMissed {
-			continue
-		}
-		for _, key := range slices.Sorted(maps.Keys(groups)) {
-			group, good := groups[key], values[key]
-			if len(good) < minMissed || float64(len(good)) < enough*float64(len(group)) || len(l.changes) >= maxChanges {
-				continue
-			}
-			filled := 0
-			for _, v := range good {
-				filled += len(v)
-			}
-			// As full as usual, and about something else on each page.
-			if float64(filled)/float64(len(good)) < agree*float64(usual)/float64(n) || varied(good) < 2 {
-				continue
-			}
-			urls := make([]string, len(group))
-			for j, s := range group {
-				urls[j] = s.URL
-			}
-			re, ok := l.usable(pattern(urls), func(p Page) bool { return p.Items > 0 && !l.rules.RuleAt(i, p.URL) })
-			if !ok {
-				continue
-			}
-			r.Allow = append(r.Allow, re.String())
-			l.touched(r, "allow %s: %d of %d pages read hold a whole %s", re, len(good), len(group), r.Extractor)
 		}
 	}
 	return nil
+}
+
+func (l *learner) includeFor(i int, e *model.Extractor, pages map[string]Page) {
+	r := &l.spec.Rules[i]
+	usual, n := 0, 0
+	groups := map[string][]Sample{}
+	values := map[string][]map[string]any{}
+	for _, s := range l.samples {
+		if !r.Reads(extract.MediaType(s.ContentType)) {
+			continue
+		}
+		found, err := l.rules.Extract(e.Name, s.URL, s.ContentType, s.Body)
+		if err != nil {
+			continue
+		}
+		if l.rules.RuleAt(i, s.URL) {
+			if len(found) == 1 && complete(e, found[0].Values) {
+				usual, n = usual+len(found[0].Values), n+1
+			}
+			continue
+		}
+		if key := Shape(s.URL); key != "" && pages[Key(weburl.Fingerprint(s.URL))].Items == 0 {
+			groups[key] = append(groups[key], s)
+			if len(found) == 1 && complete(e, found[0].Values) {
+				values[key] = append(values[key], found[0].Values)
+			}
+		}
+	}
+	if n < minMissed {
+		return
+	}
+	for _, key := range slices.Sorted(maps.Keys(groups)) {
+		group, good := groups[key], values[key]
+		if len(good) < minMissed || float64(len(good)) < enough*float64(len(group)) || len(l.changes) >= maxChanges {
+			continue
+		}
+		filled := 0
+		for _, v := range good {
+			filled += len(v)
+		}
+		// As full as usual, and about something else on each page.
+		if float64(filled)/float64(len(good)) < agree*float64(usual)/float64(n) || varied(good) < 2 {
+			continue
+		}
+		urls := make([]string, len(group))
+		for j, s := range group {
+			urls[j] = s.URL
+		}
+		re, ok := l.usable(pattern(urls), func(p Page) bool { return p.Items > 0 && !l.rules.RuleAt(i, p.URL) })
+		if !ok || slices.Contains(r.Allow, re.String()) {
+			continue
+		}
+		r.Allow = append(r.Allow, re.String())
+		l.touched(r, "allow %s: %d of %d pages read hold a whole %s", re, len(good), len(group), e.Name)
+	}
 }
 
 func (l *learner) extractor(name string) *model.Extractor {
@@ -367,7 +472,7 @@ func (l *learner) worse() error {
 			}
 			for i, r := range was {
 				for name, v := range r.Values {
-					if !reflect.DeepEqual(v, is[i].Values[name]) {
+					if !l.fixed[e.Name+"\x00"+name] && !reflect.DeepEqual(l.trimmed(e.Name, name, v), is[i].Values[name]) {
 						return fmt.Errorf("%s: %s changed", s.URL, name)
 					}
 				}

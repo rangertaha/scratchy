@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"sync/atomic"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -29,6 +30,7 @@ import (
 	htmlclient "github.com/rangertaha/scratchy/services/htmlspider/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	schedulerclient "github.com/rangertaha/scratchy/services/scheduler/client"
+	webdriverclient "github.com/rangertaha/scratchy/services/webdriver/client"
 	xmlclient "github.com/rangertaha/scratchy/services/xmlspider/client"
 )
 
@@ -44,9 +46,12 @@ type downloader struct {
 	xml       *xmlclient.Client
 	scheduler *schedulerclient.Client
 	events    *analyzerclient.Client
+	browsers  *webdriverclient.Client
+	// noBrowser is until when none is asked for, in Unix nanoseconds.
+	noBrowser atomic.Int64
 
-	responses, bytes, lookups, refused, failures *prometheus.CounterVec
-	took, waited                                 *prometheus.HistogramVec
+	responses, bytes, lookups, refused, failures, rendered *prometheus.CounterVec
+	took, waited                                           *prometheus.HistogramVec
 }
 
 // Run runs the service.
@@ -62,12 +67,13 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := &downloader{
 		Env: env, d: d, robots: newRobots(env.Bus, d, env.Config.Downloader.UserAgent),
 		cache: cache{env.Cache}, jobs: jobs,
-		html: htmlclient.New(env.Bus), xml: xmlclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus), events: analyzerclient.New(env.Bus),
+		html: htmlclient.New(env.Bus), xml: xmlclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus), events: analyzerclient.New(env.Bus), browsers: webdriverclient.New(env.Bus),
 		responses: env.Metrics.Counter("responses_total", "Responses by class of HTTP status.", "class"),
 		bytes:     env.Metrics.Counter("response_bytes_total", "Bytes downloaded."),
 		lookups:   env.Metrics.Counter("cache_total", "Pages looked for in the cache.", "result"),
 		refused:   env.Metrics.Counter("robots_refused_total", "Pages robots.txt forbids."),
 		failures:  env.Metrics.Counter("failures_total", "Downloads that got no response."),
+		rendered:  env.Metrics.Counter("rendered_total", "Pages for a browser: rendered, failed, or kept as they were sent.", "result"),
 		took:      env.Metrics.Seconds("fetch_seconds", "Time taken to download a page."),
 		waited:    env.Metrics.Seconds("throttle_seconds", "Time a download was held back by the throttle."),
 	}
@@ -80,6 +86,9 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodTry, s.try); err != nil {
 		return err
 	}
+	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodSave, s.save); err != nil {
+		return err
+	}
 	swept := make(chan struct{})
 	go func() {
 		defer close(swept)
@@ -88,8 +97,8 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	defer func() { <-swept }()
 	return bus.Work(ctx, env.Bus, bus.Worker[downloaderclient.Fetch]{
 		Kind: downloaderclient.KindFetch, Workers: env.Config.Workers.Downloader,
-		// A page may need robots.txt first.
-		Timeout: 2*env.Config.Downloader.FetchTimeout() + 30*time.Second,
+		// A page may need robots.txt first, and a browser after.
+		Timeout: 2*env.Config.Downloader.FetchTimeout() + 80*time.Second,
 		Meter:   env.Meter, Handle: s.fetch, Dead: s.dead,
 	}, ready)
 }
@@ -97,8 +106,12 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 // try fetches one page and applies a spec to it, without starting a job.
 func (s *downloader) try(ctx context.Context, t downloaderclient.Try) (downloaderclient.Tried, error) {
 	out := downloaderclient.Tried{URL: t.URL}
-	spec, err := model.ParseSpec(t.File, []byte(t.Source))
+	// The API has filled in what it uses of the types and the library.
+	spec, err := model.DecodeSpec(t.File, []byte(t.Source))
 	if err != nil {
+		return out, err
+	}
+	if err := spec.Normalize(); err != nil {
 		return out, err
 	}
 	rules, err := extract.Compile(&spec)
@@ -157,7 +170,18 @@ func preview(ctx context.Context, s *downloader, next Handler, reader spider.Rea
 	if why, ok := middleware.Reason(err); ok {
 		return out, model.Errorf(model.KindConflict, "%s", why)
 	}
-	out.RuleApplies, out.Records, out.Links = found.Matched, found.Records, found.Links
+	out.RuleApplies, out.Links = found.Matched, found.Links
+	for _, r := range found.Records {
+		one := downloaderclient.Record{Extractor: r.Extractor, Values: r.Values}
+		for _, e := range spec.Extractors {
+			for _, p := range e.Props {
+				if _, ok := r.Values[p.Name]; e.Name == r.Extractor && p.Required && !ok {
+					one.Missing = append(one.Missing, p.Name)
+				}
+			}
+		}
+		out.Records = append(out.Records, one)
+	}
 	return out, err
 }
 
@@ -188,7 +212,9 @@ func (s *downloader) fetch(ctx context.Context, f downloaderclient.Fetch) error 
 			return ctx.Err()
 		}
 		if why, ok := middleware.Reason(err); ok {
-			return report(schedulerclient.For(f, schedulerclient.Skipped, why))
+			o := schedulerclient.For(f, schedulerclient.Skipped, why)
+			o.Cached = why == byteLimit // the site was not asked
+			return report(o)
 		}
 		if own := new(ownError); errors.As(err, own) {
 			return own.error
@@ -267,31 +293,50 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 			s.refused.WithLabelValues().Inc()
 			return res, middleware.Ignore(robotsTxt)
 		}
-		res.crawlDelay, r.crawlDelay = delay, delay
+		r.crawlDelay = delay
+	}
+	return s.page(ctx, r)
+}
+
+// cached looks a page up in the cache, and counts it if it is there.
+func (s *downloader) cached(ctx context.Context, r *Request, key string, ttl time.Duration) (res Response, ok bool, err error) {
+	p, ok := s.cache.get(ctx, key, ttl)
+	if !ok {
+		return res, false, nil
+	}
+	body, err := unpack(p.Body)
+	if err != nil {
+		return res, false, nil // it is fetched again
 	}
 	f := r.fetch
-	if f.Job == "" { // a try is neither cached nor counted
-		return r.ask(ctx, s.d)
+	s.lookups.WithLabelValues("hit").Inc()
+	event := analyzerclient.Event{Kind: analyzerclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth, Cached: true, Status: 200, Bytes: p.Size}
+	if err := s.events.Record(ctx, f.Job, f.ID(), event); err != nil {
+		return res, false, ownError{err}
 	}
-	ttl := settings.CacheTime()
-	event := analyzerclient.Event{Kind: analyzerclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth}
-	key := r.key()
+	return Response{
+		Status: 200, ContentType: p.ContentType, Header: http.Header{}, Cached: true, fetched: p.FetchedAt, crawlDelay: r.crawlDelay,
+		Body: body, same: body, packed: p.Body,
+	}, true, nil
+}
+
+// plain gets a page as the site sends it.
+func (s *downloader) plain(ctx context.Context, r *Request) (Response, error) {
+	f := r.fetch
+	if f.Job == "" { // a try or a file is neither cached nor counted here
+		return s.ask(ctx, r)
+	}
+	ttl, key := r.Job.Spec.Settings.CacheTime(), r.key()
 	if ttl > 0 {
-		if p, ok := s.cache.get(ctx, key, ttl); ok {
-			if body, err := unpack(p.Body); err == nil {
-				s.lookups.WithLabelValues("hit").Inc()
-				event.Cached, event.Status, event.Bytes = true, 200, p.Size
-				if err := s.events.Record(ctx, f.Job, f.ID(), event); err != nil {
-					return res, ownError{err}
-				}
-				res.Status, res.ContentType, res.Header, res.Cached, res.fetched = 200, p.ContentType, http.Header{}, true, p.FetchedAt
-				res.Body, res.same, res.packed = body, body, p.Body
-				return res, nil
-			}
+		if res, ok, err := s.cached(ctx, r, key, ttl); ok || err != nil {
+			return res, err
 		}
 		s.lookups.WithLabelValues("miss").Inc()
 	}
-	res, err := r.ask(ctx, s.d)
+	res, err := s.ask(ctx, r)
+	if _, ok := middleware.Reason(err); ok {
+		return res, err
+	}
 	if errors.As(err, new(later)) || errors.As(err, new(ownError)) || ctx.Err() != nil {
 		return res, err
 	}
@@ -301,7 +346,9 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 		return res, err
 	}
 	res.crawlDelay, res.fetched = r.crawlDelay, time.Now().UTC()
-	event.Status, event.Bytes, event.Millis = res.Status, len(res.Body), res.Took.Milliseconds()
+	event := analyzerclient.Event{
+		Kind: analyzerclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth, Status: res.Status, Bytes: len(res.Body), Millis: res.Took.Milliseconds(),
+	}
 	s.responses.WithLabelValues(metrics.Class(res.Status)).Inc()
 	s.bytes.WithLabelValues().Add(float64(len(res.Body)))
 	if err := s.events.Record(ctx, f.Job, f.ID(), event); err != nil {
@@ -312,7 +359,7 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 			return res, ownError{err}
 		}
 		res.same = res.Body
-		p := page{URL: r.URL, ContentType: res.ContentType, FetchedAt: res.fetched, Size: len(res.Body), Body: res.packed}
+		p := downloaderclient.Cached{URL: r.URL, ContentType: res.ContentType, FetchedAt: res.fetched, Size: len(res.Body), Body: res.packed}
 		if err := s.cache.put(ctx, key, p, ttl); err != nil {
 			s.Log.Warn("cache a page", "url", r.URL, "error", err)
 		}

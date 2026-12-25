@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -28,6 +29,7 @@ import (
 	"github.com/rangertaha/scratchy/pkg/metrics"
 	"github.com/rangertaha/scratchy/pkg/model"
 	"github.com/rangertaha/scratchy/pkg/natsctl"
+	"github.com/rangertaha/scratchy/pkg/store"
 	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
 	apiclient "github.com/rangertaha/scratchy/services/api/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
@@ -189,8 +191,41 @@ type daemonProc struct {
 func settings(t *testing.T) *config.Config {
 	dir := t.TempDir()
 	return &config.Config{
-		DataDir: dir, JobsDir: filepath.Join(dir, "jobs.d"), NATS: &config.NATS{Listen: freeAddr(t)},
+		DataDir: dir, JobsDir: filepath.Join(dir, "jobs.d"), TypesDir: filepath.Join(dir, "types.d"), NATS: &config.NATS{Listen: freeAddr(t)},
 		API: &config.API{Listen: freeAddr(t)}, Downloader: &config.Downloader{AllowPrivate: true, UserAgent: "test/1"},
+	}
+}
+
+// template is a database with all that a new one is filled with. To fill one for
+// each test would keep the disk busy.
+var template = sync.OnceValues(func() ([]byte, error) {
+	dir, err := os.MkdirTemp("", "scratchy")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	s, err := store.Open(&config.Backend{Type: "sqlite"}, dir)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.Close(); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(filepath.Join(dir, "scratchy.db"))
+})
+
+func seeded(t *testing.T, cfg *config.Config) {
+	t.Helper()
+	path := filepath.Join(cfg.DataDir, "scratchy.db")
+	if _, err := os.Stat(path); err == nil || cfg.Database.Type != "sqlite" {
+		return
+	}
+	data, err := template()
+	if err == nil {
+		err = errors.Join(os.MkdirAll(cfg.DataDir, 0o700), os.WriteFile(path, data, 0o600))
+	}
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -199,6 +234,7 @@ func start(t *testing.T, cfg *config.Config) *daemonProc {
 	if err := cfg.Finish("test/1"); err != nil {
 		t.Fatal(err)
 	}
+	seeded(t, cfg)
 	ctx, cancel := context.WithCancel(context.Background())
 	out := &logs{}
 	d := &daemonProc{cfg: cfg, url: "http://" + cfg.API.Listen, reload: make(chan struct{}, 1)}
@@ -489,13 +525,12 @@ func TestInstancesShareWork(t *testing.T) {
 	first.healthy(t)
 	two := settings(t)
 	two.NATS = &config.NATS{URL: "nats://" + nats, Token: "secret"}
-	for _, n := range config.Services {
-		if n != "api" && n != "exporter" { // these two share a database
-			two.Services = append(two.Services, n)
-		}
-	}
+	// Both run every service, but one SQLite file is used: that of the first.
 	second := start(t, two)
-	eventually(t, "both instances", func() bool { o, err := first.Services(t.Context()); return err == nil && len(o.Instances) == 22 })
+	eventually(t, "both instances", func() bool {
+		o, err := first.Services(t.Context())
+		return err == nil && len(o.Instances) == 2*len(config.Services)-1
+	})
 
 	var ids []string
 	for i := range 6 {
@@ -545,6 +580,14 @@ func TestJobFiles(t *testing.T) {
 	}
 	write("shop.hcl", s.spec("from-file", ""))
 	write("broken.hcl", "job {")
+	// A type from a file is there for a job from a file.
+	if err := os.MkdirAll(cfg.TypesDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cfg.TypesDir, "shop.hcl"), []byte("type \"gadget\" {\n  prop \"label\" {\n    required = true\n  }\n}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	write("typed.hcl", "job \"gadgets\" {\n  enabled = false\n  start_urls = [\"https://g.example/\"]\n  extractor \"g\" {\n    item_type = \"gadget\"\n    selector {\n      prop  = \"label\"\n      kind  = \"css\"\n      value = \"b\"\n    }\n  }\n}\n")
 	write("notes.txt", "not a job")
 	count := func(d *daemonProc) int { l, _ := d.Jobs(t.Context(), "", 100); return len(l) }
 
@@ -552,6 +595,7 @@ func TestJobFiles(t *testing.T) {
 	eventually(t, "the file's job", func() bool { return count(d) == 1 })
 	jobs, _ := d.Jobs(t.Context(), "", 1)
 	d.until(t, jobs[0].ID, model.Completed)
+	eventually(t, "the job that uses the file's type", func() bool { _, err := d.SavedJob(t.Context(), "gadgets"); return err == nil })
 	d.stop()
 
 	d = start(t, cfg) // an unchanged file is not crawled again
@@ -744,6 +788,30 @@ func TestAgentOverMCP(t *testing.T) {
 		t.Fatal(msg)
 	}
 	d.until(t, job.ID, model.Completed)
+	// The agent improves the job as the analyzer would.
+	var proof model.Evidence
+	eventually(t, "the shapes of the run", func() bool {
+		msg := call("get_job_evidence", map[string]any{"name": "agent"}, &proof)
+		return msg == "" && len(proof.Shapes) > 0
+	})
+	if len(proof.Items) == 0 || proof.Revision < 1 {
+		t.Errorf("evidence = %+v", proof)
+	}
+	changed := strings.Replace(s.spec("agent", ""), `allow     = ["^/p/\\d+$"]`, `allow     = ["^/p/\\d$"]`, 1)
+	var diff model.Comparison
+	if msg := call("compare_job", map[string]any{"name": "agent", "spec": changed}, &diff); msg != "" || diff.Pages == 0 || changed == s.spec("agent", "") {
+		t.Errorf("compare_job = %+v %s", diff, msg)
+	}
+	var saved model.SavedJob
+	if msg := call("save_job", map[string]any{"spec": changed, "revision": proof.Revision + 5}, &saved); msg == "" {
+		t.Error("a job that changed in the meantime was saved over")
+	}
+	if msg := call("save_job", map[string]any{"spec": changed, "revision": proof.Revision}, &saved); msg != "" || saved.Revision != proof.Revision+1 {
+		t.Errorf("save_job = %+v %s", saved, msg)
+	}
+	if j, err := d.SavedJob(t.Context(), "agent"); err != nil || len(j.Revisions) == 0 || j.Revisions[0].By != "agent" {
+		t.Errorf("revisions = %+v, %v", j.Revisions, err)
+	}
 	var items struct{ Items []model.Record }
 	if call("get_items", map[string]any{"job": job.ID, "limit": 5}, &items); len(items.Items) != 5 {
 		t.Errorf("get_items = %d", len(items.Items))

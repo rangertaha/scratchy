@@ -7,6 +7,7 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/embed"
 	"github.com/rangertaha/scratchy/pkg/files"
 	"github.com/rangertaha/scratchy/pkg/metrics"
 	"github.com/rangertaha/scratchy/pkg/store"
@@ -20,9 +21,15 @@ type Env struct {
 	Meter  *bus.Meter
 	// Metrics is where the service adds the metrics it emits.
 	Metrics *metrics.Set
-	// Store is only set for the services that use the database.
+	// Store is the database. Only the store service has it; the others ask
+	// that, with the client in services/store/client.
 	Store   *store.Store
 	Version string
+	// Up says that the service has started though it may have no work here yet.
+	Up func()
+	// Embed makes vectors, for the services that use them. It is nil when that
+	// is off.
+	Embed embed.Embedder
 	// Files is the file store, for the services that use it.
 	Files *files.Store
 	// Cache is where the downloader keeps pages.

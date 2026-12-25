@@ -5,14 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
 
 	"github.com/rangertaha/scratchy/pkg/model"
+	"github.com/rangertaha/scratchy/pkg/standards"
 )
 
-// sharedRow is a pattern set or an extractor that jobs share.
+// sharedRow is a pattern set, a set of selectors or an extractor that jobs share.
 type sharedRow struct {
 	Name     string `gorm:"primaryKey"`
 	Revision int64
@@ -26,14 +28,21 @@ type (
 	patternRow struct {
 		Row sharedRow `gorm:"embedded"`
 	}
+	selectorRow struct {
+		Row sharedRow `gorm:"embedded"`
+	}
 	extractorRow struct {
 		Row sharedRow `gorm:"embedded"`
 	}
 
-	// jobPatternRow and jobExtractorRow say which jobs use which.
+	// These say which jobs use which.
 	jobPatternRow struct {
 		Job     string `gorm:"primaryKey;size:32"`
 		Pattern string `gorm:"primaryKey;index"`
+	}
+	jobSelectorRow struct {
+		Job      string `gorm:"primaryKey;size:32"`
+		Selector string `gorm:"primaryKey;index"`
 	}
 	jobExtractorRow struct {
 		Job       string `gorm:"primaryKey;size:32"`
@@ -42,38 +51,50 @@ type (
 )
 
 func (patternRow) TableName() string      { return "pattern" }
+func (selectorRow) TableName() string     { return "selector" }
 func (extractorRow) TableName() string    { return "extractor" }
+func (jobSelectorRow) TableName() string  { return "job_selector" }
 func (jobPatternRow) TableName() string   { return "job_pattern" }
 func (jobExtractorRow) TableName() string { return "job_extractor" }
 
 // tables are where a kind is kept, and its links to jobs.
 var tables = map[string]struct{ table, links, column string }{
 	model.SharedPatterns:  {"pattern", "job_pattern", "pattern"},
+	model.SharedSelectors: {"selector", "job_selector", "selector"},
 	model.SharedExtractor: {"extractor", "job_extractor", "extractor"},
 }
 
+// kinds are in the order in which they build on each other.
+var kinds = []string{model.SharedPatterns, model.SharedSelectors, model.SharedExtractor}
+
 // link notes what a saved job uses.
 func link(tx *gorm.DB, id string, spec *model.Spec) error {
-	patterns, extractors := spec.Uses()
-	if err := errors.Join(tx.Where("job = ?", id).Delete(&jobPatternRow{}).Error, tx.Where("job = ?", id).Delete(&jobExtractorRow{}).Error); err != nil {
+	if err := unlink(tx, id); err != nil {
 		return err
 	}
-	for _, p := range patterns {
-		if err := tx.Create(&jobPatternRow{id, p}).Error; err != nil {
-			return err
-		}
-	}
-	for _, e := range extractors {
-		if err := tx.Create(&jobExtractorRow{id, e}).Error; err != nil {
-			return err
+	patterns, selectors, extractors := spec.Uses()
+	for i, names := range [][]string{patterns, selectors, extractors} {
+		t := tables[kinds[i]]
+		for _, n := range names {
+			if err := tx.Table(t.links).Create(map[string]any{"job": id, t.column: n}).Error; err != nil {
+				return err
+			}
 		}
 	}
 	return nil
 }
 
+func unlink(tx *gorm.DB, id string) error {
+	return errors.Join(
+		tx.Where("job = ?", id).Delete(&jobPatternRow{}).Error,
+		tx.Where("job = ?", id).Delete(&jobSelectorRow{}).Error,
+		tx.Where("job = ?", id).Delete(&jobExtractorRow{}).Error,
+	)
+}
+
 // Library returns the part of the library that a spec uses.
 func (s *Store) Library(ctx context.Context, spec *model.Spec) (l model.Library, err error) {
-	patterns, want := spec.Uses()
+	patterns, selectors, want := spec.Uses()
 	db := s.db.WithContext(ctx)
 	if len(patterns) > 0 {
 		var rows []sharedRow
@@ -99,11 +120,47 @@ func (s *Store) Library(ctx context.Context, spec *model.Spec) (l model.Library,
 		}
 		want = nil
 		for _, e := range more {
+			selectors = append(selectors, e.Uses()...)
 			if e.Extends != "" && !asked[e.Extends] {
 				want = append(want, e.Extends)
 			}
 		}
 		l.Extractors = append(l.Extractors, more...)
+	}
+	for n := range asked { // the types of the standards need not be saved
+		if !strings.Contains(n, ":") || slices.ContainsFunc(l.Extractors, func(e model.Extractor) bool { return e.Name == n }) {
+			continue
+		}
+		e, err := standards.All().Extractor(n)
+		if err != nil {
+			return l, err
+		}
+		l.Extractors = append(l.Extractors, e)
+	}
+	if len(selectors) > 0 {
+		var rows []sharedRow
+		if err := db.Table("selector").Where("name IN ?", selectors).Find(&rows).Error; err != nil {
+			return l, err
+		}
+		if l.Selectors, err = bodies[model.SelectorSet](rows); err != nil {
+			return l, err
+		}
+	}
+	kinds := spec.ItemTypes()
+	for _, e := range l.Extractors {
+		kinds = append(kinds, e.ItemType)
+	}
+	if len(kinds) > 0 {
+		var rows []itemTypeRow
+		if err := db.Select("body").Where("name IN ?", kinds).Find(&rows).Error; err != nil {
+			return l, err
+		}
+		l.Types = make([]model.ItemType, len(rows))
+		for i, r := range rows {
+			if err := json.Unmarshal([]byte(r.Body), &l.Types[i]); err != nil {
+				return l, err
+			}
+		}
 	}
 	return l, nil
 }
@@ -126,12 +183,25 @@ func (s *Store) SaveLibrary(ctx context.Context, l model.Library) error {
 				return err
 			}
 		}
+		for _, x := range l.Selectors {
+			if err := saveShared(tx, model.SharedSelectors, x.Name, x); err != nil {
+				return err
+			}
+		}
 		for _, e := range l.Extractors {
 			if err := saveShared(tx, model.SharedExtractor, e.Name, e); err != nil {
 				return err
 			}
 		}
-		return nil
+		var sets, extractors []string
+		for _, x := range l.Selectors {
+			sets = append(sets, x.Name)
+		}
+		for _, e := range l.Extractors {
+			extractors = append(extractors, e.Name)
+		}
+		return verifyUsers(tx, tx.Where("id IN (?)", tx.Model(&jobSelectorRow{}).Select("job").Where("selector IN ?", sets)).
+			Or("id IN (?)", tx.Model(&jobExtractorRow{}).Select("job").Where("extractor IN ?", extractors)))
 	})
 }
 
@@ -150,7 +220,7 @@ func saveShared(tx *gorm.DB, kind, name string, v any) error {
 		return nil
 	}
 	r.Revision++
-	r.Updated, r.Body = now, string(data)
+	r.Updated, r.Body, r.By = now, string(data), nil
 	if err := tx.Table(t).Save(&r).Error; err != nil {
 		return err
 	}
@@ -160,7 +230,7 @@ func saveShared(tx *gorm.DB, kind, name string, v any) error {
 // Shared lists the library.
 func (s *Store) Shared(ctx context.Context) ([]model.Shared, error) {
 	out := []model.Shared{}
-	for _, kind := range []string{model.SharedPatterns, model.SharedExtractor} {
+	for _, kind := range kinds {
 		t := tables[kind]
 		var rows []sharedRow
 		if err := s.db.WithContext(ctx).Table(t.table).Order("name").Find(&rows).Error; err != nil {
@@ -176,9 +246,12 @@ func (s *Store) Shared(ctx context.Context) ([]model.Shared, error) {
 		for _, r := range rows {
 			var l model.Library
 			var err error
-			if kind == model.SharedPatterns {
+			switch kind {
+			case model.SharedPatterns:
 				l.Patterns, err = bodies[model.PatternSet]([]sharedRow{r})
-			} else {
+			case model.SharedSelectors:
+				l.Selectors, err = bodies[model.SelectorSet]([]sharedRow{r})
+			default:
 				l.Extractors, err = bodies[model.Extractor]([]sharedRow{r})
 			}
 			if err != nil {
@@ -196,11 +269,11 @@ func (s *Store) Shared(ctx context.Context) ([]model.Shared, error) {
 	return out, nil
 }
 
-// DeleteShared removes something no job uses.
+// DeleteShared removes something that no job or shared extractor uses.
 func (s *Store) DeleteShared(ctx context.Context, kind, name string) error {
 	t, ok := tables[kind]
 	if !ok {
-		return model.Invalid("%q should be patterns or extractor", kind)
+		return model.Invalid("%q should be patterns, selectors or extractor", kind)
 	}
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var jobs int64
@@ -210,17 +283,22 @@ func (s *Store) DeleteShared(ctx context.Context, kind, name string) error {
 		if jobs > 0 {
 			return model.Errorf(model.KindConflict, "%s %q is used by %d jobs", kind, name, jobs)
 		}
-		if kind == model.SharedExtractor {
+		if kind != model.SharedPatterns {
 			var rows []sharedRow
-			if err := tx.Table(t.table).Find(&rows).Error; err != nil {
+			if err := tx.Table("extractor").Find(&rows).Error; err != nil {
 				return err
 			}
 			all, err := bodies[model.Extractor](rows)
 			if err != nil {
 				return err
 			}
-			if i := slices.IndexFunc(all, func(e model.Extractor) bool { return e.Extends == name && e.Name != name }); i >= 0 {
-				return model.Errorf(model.KindConflict, "extractor %q extends %q", all[i].Name, name)
+			if i := slices.IndexFunc(all, func(e model.Extractor) bool {
+				if kind == model.SharedSelectors {
+					return slices.Contains(e.Uses(), name)
+				}
+				return e.Extends == name && e.Name != name
+			}); i >= 0 {
+				return model.Errorf(model.KindConflict, "extractor %q uses %s %q", all[i].Name, kind, name)
 			}
 		}
 		res := tx.Table(t.table).Where("name = ?", name).Delete(&sharedRow{})
@@ -229,4 +307,42 @@ func (s *Store) DeleteShared(ctx context.Context, kind, name string) error {
 		}
 		return res.Error
 	})
+}
+
+// verifyUsers checks the jobs that use something that has changed. Of jobs that
+// extract alike it checks one.
+func verifyUsers(tx, which *gorm.DB) error {
+	seen := map[string]bool{}
+	for after := ""; ; {
+		var rows []jobRow
+		if err := tx.Select("name", "spec").Where("name > ?", after).Where(which).
+			Order("name").Limit(500).Find(&rows).Error; err != nil {
+			return err
+		}
+		for _, r := range rows {
+			after = r.Name
+			var spec model.Spec
+			if err := json.Unmarshal([]byte(r.Spec), &spec); err != nil {
+				return err
+			}
+			alike := []any{spec.Extractors}
+			for _, x := range spec.Rules {
+				alike = append(alike, x.Takes())
+			}
+			key, err := json.Marshal(alike)
+			if err != nil {
+				return err
+			}
+			if seen[string(key)] {
+				continue
+			}
+			seen[string(key)] = true
+			if err := verify(tx, spec); err != nil {
+				return model.Errorf(model.KindConflict, "job %q uses this, and could not run with it: %s", r.Name, model.AsError(err).Message)
+			}
+		}
+		if len(rows) < 500 {
+			return nil
+		}
+	}
 }

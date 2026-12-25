@@ -8,39 +8,30 @@ import (
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/files"
+	"github.com/rangertaha/scratchy/services/downloader/client"
 )
-
-type page struct {
-	URL         string    `json:"url"`
-	ContentType string    `json:"content_type"`
-	FetchedAt   time.Time `json:"fetched_at"`
-	Size        int       `json:"size"`
-	Body        []byte    `json:"body"` // compressed
-}
 
 // cache keeps pages in files, in a local folder unless the settings say
 // otherwise.
 type cache struct{ files *files.Store }
 
-func cacheKey(fp string) string { return fp[:2] + "/" + fp + ".json" }
-
 var cacheFile = regexp.MustCompile(`^[0-9a-f]{2}/[0-9a-f]+\.json$`)
 
-func (c cache) get(ctx context.Context, fp string, ttl time.Duration) (page, bool) {
-	var p page
-	data, err := c.files.Read(ctx, cacheKey(fp))
+func (c cache) get(ctx context.Context, fp string, ttl time.Duration) (client.Cached, bool) {
+	var p client.Cached
+	data, err := c.files.Read(ctx, client.CacheKey(fp))
 	if err != nil || json.Unmarshal(data, &p) != nil || time.Since(p.FetchedAt) >= ttl {
-		return page{}, false
+		return client.Cached{}, false
 	}
 	return p, true
 }
 
-func (c cache) put(ctx context.Context, fp string, p page, ttl time.Duration) error {
+func (c cache) put(ctx context.Context, fp string, p client.Cached, ttl time.Duration) error {
 	data, err := json.Marshal(p)
 	if err != nil {
 		return err
 	}
-	return c.files.WriteFor(ctx, cacheKey(fp), "application/json", bytes.NewReader(data), ttl)
+	return c.files.WriteFor(ctx, client.CacheKey(fp), "application/json", bytes.NewReader(data), ttl)
 }
 
 // sweep deletes pages that are out of date, now and every hour.

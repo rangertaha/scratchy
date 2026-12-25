@@ -4,6 +4,7 @@ import (
 	"container/heap"
 	"math/rand/v2"
 	"net/url"
+	"slices"
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/model"
@@ -38,13 +39,14 @@ type entry struct {
 	// NotBefore holds a retry back.
 	NotBefore time.Time `json:"not_before,omitzero"`
 
-	host string
+	host    string
+	promise int
 	// sent is when the page was handed out; zero while it waits.
 	sent time.Time
 }
 
 func (e *entry) waiting() Waiting {
-	return Waiting{URL: e.URL, Depth: e.Depth, Priority: e.Priority, Seq: e.Seq}
+	return Waiting{URL: e.URL, Depth: e.Depth, Priority: e.Priority, Promise: e.promise, Seq: e.Seq}
 }
 
 // frontier is every page of one job. It is not safe for concurrent use.
@@ -61,7 +63,12 @@ type frontier struct {
 	away    map[string]*entry
 	// pages counts what page_limit limits: a page and those it redirects to
 	// are one.
-	pages         int
+	pages int
+	// weak are waiting pages that a more promising one may take the place of once
+	// page_limit is reached, by their promise. Some have been crawled since.
+	weak [2][]*entry
+	// gone are the keys of those that lost their place, until they are deleted.
+	gone          []string
 	ready, asleep hostHeap
 	// active is how many domains are under way, when that is limited.
 	active   int
@@ -100,13 +107,68 @@ func (f *frontier) admit(link string, depth, hops int) *entry {
 	fp := weburl.Fingerprint(link)
 	if f.seen[fp] != nil || hops > maxHops ||
 		(*s.DepthLimit > 0 && depth > *s.DepthLimit) ||
-		(*s.PageLimit > 0 && hops == 0 && f.pages >= *s.PageLimit) ||
 		!f.domains.HasURL(link) {
 		return nil
 	}
-	e := &entry{URL: link, FP: fp, Depth: depth, Hops: hops, State: queued, Seq: f.turn(), host: weburl.Host(link)}
+	e := &entry{URL: link, FP: fp, Depth: depth, Hops: hops, State: queued}
+	e.look()
+	if *s.PageLimit > 0 && hops == 0 && f.pages >= *s.PageLimit && !f.makeRoom(e.promise) {
+		return nil
+	}
+	e.Seq = f.turn()
 	f.see(e)
 	return e
+}
+
+// look sets what follows from the address.
+func (e *entry) look() {
+	e.host = weburl.Host(e.URL)
+	e.promise = 3
+	if e.Depth > 0 && e.Hops == 0 {
+		e.promise = promise(e.URL)
+	}
+}
+
+// makeRoom drops a waiting page that promises less than a new one. The last that
+// was found goes first.
+func (f *frontier) makeRoom(promise int) bool {
+	if !f.across {
+		return false // the queue is to keep the order in which pages were found
+	}
+	for p := range min(promise, len(f.weak)) {
+		for n := len(f.weak[p]) - 1; n >= 0; n-- {
+			e := f.weak[p][n]
+			f.weak[p] = f.weak[p][:n]
+			if f.seen[e.FP] != e || e.State != queued || e.Attempt > 0 || f.away[e.FP] != nil {
+				continue
+			}
+			h := f.hostOf(e.host)
+			if !h.queue.remove(e) {
+				continue
+			}
+			f.waiting--
+			h.domain.pages--
+			f.forget(e)
+			f.place(h)
+			f.leave(h.domain)
+			f.gone = append(f.gone, e.FP)
+			return true
+		}
+	}
+	return false
+}
+
+// order puts a page's most promising links first, as page_limit may leave the
+// others out.
+func (f *frontier) order(links []string) []string {
+	if !f.across || *f.job.Spec.Settings.PageLimit == 0 {
+		return links
+	}
+	of := make(map[string]int, len(links))
+	for _, l := range links {
+		of[l] = promise(l)
+	}
+	return slices.SortedStableFunc(slices.Values(links), func(a, b string) int { return of[b] - of[a] })
 }
 
 func (f *frontier) turn() int { f.seq++; return f.seq }
@@ -134,7 +196,7 @@ func (f *frontier) forget(e *entry) {
 
 // restore adds an entry an earlier owner stored.
 func (f *frontier) restore(e *entry) {
-	e.host = weburl.Host(e.URL)
+	e.look()
 	f.seq = max(f.seq, e.Seq)
 	f.see(e)
 	if e.State == queued {
@@ -174,6 +236,9 @@ func (f *frontier) hostOf(name string) *host {
 func (f *frontier) push(e *entry) {
 	h := f.hostOf(e.host)
 	heap.Push(&h.queue, e)
+	if f.across && *f.job.Spec.Settings.PageLimit > 0 && e.promise < len(f.weak) && e.Priority <= 0 && e.Attempt == 0 {
+		f.weak[e.promise] = append(f.weak[e.promise], e)
+	}
 	h.domain.pages++
 	f.waiting++
 	f.place(h)

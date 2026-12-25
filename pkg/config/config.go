@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -19,23 +20,30 @@ import (
 
 // Services are the microservices, in the order they start.
 var Services = []string{
-	"manager", "instrumentation", "job", "analyzer", "operator", "exporter",
-	"pipeline", "htmlspider", "xmlspider", "downloader", "scheduler", "api",
+	"manager", "instrumentation", "store", "job", "analyzer", "operator", "exporter",
+	"pipeline", "files", "images", "htmlspider", "xmlspider", "webdriver", "downloader", "scheduler", "embedder", "api",
 }
 
 // Config is the daemon's settings.
 type Config struct {
 	DataDir string `hcl:"data_dir,optional"`
 	// JobsDir holds job specs that are submitted when the service starts.
-	JobsDir  string   `hcl:"jobs_dir,optional"`
+	JobsDir string `hcl:"jobs_dir,optional"`
+	// TypesDir holds item types, which are read before the jobs.
+	TypesDir string   `hcl:"types_dir,optional"`
 	LogLevel string   `hcl:"log_level,optional"`
 	Services []string `hcl:"services,optional"`
 	API      *API     `hcl:"api,block"`
 	NATS     *NATS    `hcl:"nats,block"`
 	Database *Backend `hcl:"database,block"`
 	Storage  *Backend `hcl:"storage,block"`
+	// Embedding is what makes vectors of texts.
+	Embedding *Backend `hcl:"embedding,block"`
 	// Cache is where downloaded pages are kept for the next run.
 	Cache      *Backend    `hcl:"cache,block"`
+	Files      *Files      `hcl:"files,block"`
+	Images     *Images     `hcl:"images,block"`
+	WebDriver  *WebDriver  `hcl:"webdriver,block"`
 	Downloader *Downloader `hcl:"downloader,block"`
 	Scheduler  *Scheduler  `hcl:"scheduler,block"`
 	Analyzer   *Analyzer   `hcl:"analyzer,block"`
@@ -49,6 +57,9 @@ type Config struct {
 type API struct {
 	Listen string `hcl:"listen,optional"`
 	Token  string `hcl:"token,optional"`
+	// Origins are web sites whose pages may call the API, such as
+	// "https://review.example.com".
+	Origins []string `hcl:"origins,optional"`
 }
 
 // NATS is either an external server (url) or one run inside the daemon.
@@ -71,6 +82,38 @@ type Cluster struct {
 	Listen string   `hcl:"listen"`
 	Routes []string `hcl:"routes"`
 }
+
+// Files are the settings of the files service.
+type Files struct {
+	// MaxSize is the largest file that is downloaded, in bytes.
+	MaxSize int64 `hcl:"max_size,optional"`
+}
+
+// Images are the settings of the images service.
+type Images struct {
+	// Thumbnail is the longer side of the small version of an image, in
+	// pixels; 0 makes none.
+	Thumbnail int `hcl:"thumbnail"`
+}
+
+// WebDriver are the settings of the webdriver service.
+type WebDriver struct {
+	// Browser is chrome or firefox; by default the first that is installed with
+	// its driver. Chrome is Chromium too.
+	Browser string `hcl:"browser,optional"`
+	// Driver and Binary are the programs, if they are not in the PATH.
+	Driver string `hcl:"driver,optional"`
+	Binary string `hcl:"binary,optional"`
+	// Args are more arguments for the browser.
+	Args []string `hcl:"args,optional"`
+	// Pages is how many are open at once, each in a browser of its own.
+	Pages int `hcl:"pages,optional"`
+	// Timeout is how long a page may take to load.
+	Timeout string `hcl:"timeout,optional"`
+}
+
+// Wait is Timeout parsed.
+func (w *WebDriver) Wait() time.Duration { d, _ := time.ParseDuration(w.Timeout); return d }
 
 // Backend is a block that picks one of several implementations by its label,
 // as in database "postgres" { ... }. The implementation reads the body, so
@@ -150,6 +193,8 @@ type Workers struct {
 	Spider     int `hcl:"spider,optional"`
 	Pipeline   int `hcl:"pipeline,optional"`
 	Exporter   int `hcl:"exporter,optional"`
+	Files      int `hcl:"files,optional"`
+	Images     int `hcl:"images,optional"`
 }
 
 // Operator is when a job is paused for failing.
@@ -214,6 +259,9 @@ func (c *Config) Finish(userAgent string) error {
 	if c.JobsDir == "" {
 		c.JobsDir = filepath.Join(Dirs()[0], "jobs.d")
 	}
+	if c.TypesDir == "" {
+		c.TypesDir = filepath.Join(Dirs()[0], "types.d")
+	}
 	def(&c.LogLevel, "info")
 	if len(c.Services) == 0 || slices.Contains(c.Services, "all") {
 		c.Services = Services
@@ -236,6 +284,9 @@ func (c *Config) Finish(userAgent string) error {
 	}
 	if c.Database == nil {
 		c.Database = &Backend{Type: "sqlite"}
+	}
+	if c.Embedding == nil {
+		c.Embedding = &Backend{Type: "builtin"}
 	}
 	if c.Storage == nil {
 		c.Storage = &Backend{Type: "local"}
@@ -279,7 +330,36 @@ func (c *Config) Finish(userAgent string) error {
 	def(&c.Workers.Downloader, 16)
 	def(&c.Workers.Spider, runtime.NumCPU())
 	def(&c.Workers.Pipeline, 4)
-	def(&c.Workers.Exporter, 1)
+	def(&c.Workers.Exporter, 64)
+	def(&c.Workers.Files, 4)
+	def(&c.Workers.Images, 2)
+	if c.Files == nil {
+		c.Files = &Files{}
+	}
+	def(&c.Files.MaxSize, 50<<20)
+	if c.Files.MaxSize < 0 {
+		return errors.New("files: max_size must not be negative")
+	}
+	if c.Images == nil {
+		c.Images = &Images{Thumbnail: -1}
+	}
+	if c.Images.Thumbnail < 0 {
+		c.Images.Thumbnail = 320
+	}
+	if c.WebDriver == nil {
+		c.WebDriver = &WebDriver{}
+	}
+	def(&c.WebDriver.Pages, 4)
+	def(&c.WebDriver.Timeout, "20s")
+	if b := c.WebDriver.Browser; b != "" && b != "chrome" && b != "firefox" {
+		return fmt.Errorf("webdriver: browser is %q, not chrome or firefox", b)
+	}
+	if d, err := time.ParseDuration(c.WebDriver.Timeout); err != nil || d <= 0 || d > 30*time.Second {
+		return errors.New("webdriver: timeout must be a duration of at most 30s")
+	}
+	if c.WebDriver.Pages < 0 {
+		return errors.New("webdriver: pages must not be negative")
+	}
 	def(&c.Operator.MaxErrorRate, 0.5)
 	def(&c.Operator.MinPages, 20)
 
@@ -291,6 +371,14 @@ func (c *Config) Finish(userAgent string) error {
 	}
 	if slices.Contains(c.Services, "api") && c.API.Token == "" && !Loopback(c.API.Listen) {
 		return fmt.Errorf("api: listening on %s needs a token (or SCRATCHY_TOKEN)", c.API.Listen)
+	}
+	for _, o := range c.API.Origins {
+		if u, err := url.Parse(o); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || o != u.Scheme+"://"+u.Host {
+			return fmt.Errorf("api: origin %q should be like https://review.example.com", o)
+		}
+		if c.API.Token == "" {
+			return errors.New("api: origins need a token (or SCRATCHY_TOKEN)")
+		}
 	}
 	n := c.NATS
 	if n.URL != "" && (n.Listen != "" || n.Cluster != nil) {

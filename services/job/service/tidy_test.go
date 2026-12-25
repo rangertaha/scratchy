@@ -13,6 +13,8 @@ import (
 	"github.com/rangertaha/scratchy/pkg/model"
 	"github.com/rangertaha/scratchy/pkg/store"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
+	storeclient "github.com/rangertaha/scratchy/services/store/client"
+	storeservice "github.com/rangertaha/scratchy/services/store/service"
 )
 
 func TestTidy(t *testing.T) {
@@ -27,7 +29,10 @@ func TestTidy(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = db.Close() }()
-	s := jobs{Env: &micro.Env{Bus: b, Store: db, Log: slog.New(slog.DiscardHandler)}}
+	if err := storeservice.Serve(t.Context(), b, &bus.Meter{}, db); err != nil {
+		t.Fatal(err)
+	}
+	s := jobs{Env: &micro.Env{Bus: b, Log: slog.New(slog.DiscardHandler)}, db: storeclient.New(b)}
 	now := time.Now()
 	add := func(id string, state model.State, ended time.Duration, inNATS, inDB bool) {
 		t.Helper()
@@ -86,6 +91,11 @@ func TestFinishedRunsOut(t *testing.T) {
 		data, _ := json.Marshal(model.Job{ID: id, State: model.Running})
 		if revs[id], err = b.KV(bus.JobsBucket).Create(ctx, id, data); err != nil {
 			t.Fatal(err)
+		}
+	}
+	for end := time.Now().Add(20 * time.Second); view.Len() != 2; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("%d runs in memory, want 2", view.Len())
 		}
 	}
 	data, _ := json.Marshal(model.Job{ID: "over", State: model.Completed})

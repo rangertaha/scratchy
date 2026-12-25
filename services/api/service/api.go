@@ -3,20 +3,20 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"crypto/subtle"
 	"encoding/json"
-	"errors"
 	"io"
 	"mime"
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/rangertaha/scratchy/internal/mcpserver"
 	"github.com/rangertaha/scratchy/pkg/bus"
@@ -26,28 +26,33 @@ import (
 	"github.com/rangertaha/scratchy/pkg/micro"
 	"github.com/rangertaha/scratchy/pkg/model"
 	"github.com/rangertaha/scratchy/pkg/natsctl"
+	"github.com/rangertaha/scratchy/pkg/weburl"
 	apiclient "github.com/rangertaha/scratchy/services/api/client"
 	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
 	instrumentationclient "github.com/rangertaha/scratchy/services/instrumentation/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	managerclient "github.com/rangertaha/scratchy/services/manager/client"
 	operatorclient "github.com/rangertaha/scratchy/services/operator/client"
+	storeclient "github.com/rangertaha/scratchy/services/store/client"
 )
 
 const maxBody = 1 << 20
 
 type api struct {
+	// stopping is closed when the service stops, which ends the streams.
+	stopping <-chan struct{}
 	*micro.Env
 	jobs     *jobclient.Client
 	manager  *managerclient.Client
 	metrics  *instrumentationclient.Client
 	operator *operatorclient.Client
 	pages    *downloaderclient.Client
+	db       *storeclient.Client
 }
 
 // Run runs the service.
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
-	a := &api{env, jobclient.New(env.Bus), managerclient.New(env.Bus), instrumentationclient.New(env.Bus), operatorclient.New(env.Bus), downloaderclient.New(env.Bus)}
+	a := &api{ctx.Done(), env, jobclient.New(env.Bus), managerclient.New(env.Bus), instrumentationclient.New(env.Bus), operatorclient.New(env.Bus), downloaderclient.New(env.Bus), storeclient.New(env.Bus)}
 	ln, err := net.Listen("tcp", env.Config.API.Listen)
 	if err != nil {
 		return err
@@ -61,34 +66,8 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second,
 		WriteTimeout: 60 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10,
 	}
-	errs := make(chan error, 4)
+	errs := make(chan error, 1)
 	go func() { errs <- srv.Serve(ln) }()
-	for bucket, save := range map[string]func(context.Context, []byte, uint64) error{
-		bus.JobsBucket: func(ctx context.Context, data []byte, rev uint64) error {
-			var j model.Job
-			if err := json.Unmarshal(data, &j); err != nil {
-				return err
-			}
-			j.Revision = rev
-			return env.Store.PutJob(ctx, j)
-		},
-		bus.StatsBucket: func(ctx context.Context, data []byte, rev uint64) error {
-			var s model.Stats
-			if err := json.Unmarshal(data, &s); err != nil {
-				return err
-			}
-			return env.Store.PutStats(ctx, s, rev)
-		},
-		bus.ReportsBucket: func(ctx context.Context, data []byte, rev uint64) error {
-			var r model.Report
-			if err := json.Unmarshal(data, &r); err != nil {
-				return err
-			}
-			return env.Store.PutReport(ctx, r, rev)
-		},
-	} {
-		go func() { errs <- a.mirror(ctx, bucket, save) }()
-	}
 	env.Log.Info("api listening", "address", ln.Addr().String())
 	ready()
 	select {
@@ -103,35 +82,6 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		}
 		return err
 	}
-}
-
-// mirror copies a bucket into the database as it changes, so jobs outlive
-// NATS and can be listed.
-func (a *api) mirror(ctx context.Context, bucket string, save func(context.Context, []byte, uint64) error) error {
-	w, err := a.Bus.KV(bucket).WatchAll(ctx, jetstream.IgnoreDeletes())
-	if err != nil {
-		return err
-	}
-	for e := range w.Updates() {
-		if e == nil {
-			continue
-		}
-		for try := 1; ; try++ {
-			err := save(ctx, e.Value(), e.Revision())
-			if err == nil || ctx.Err() != nil {
-				break
-			}
-			a.Log.Error("save to the database", "bucket", bucket, "key", e.Key(), "error", err)
-			if try == 5 {
-				return err // restart, and read the bucket from the start
-			}
-			time.Sleep(time.Duration(try) * time.Second)
-		}
-	}
-	if ctx.Err() == nil {
-		return errors.New("watching " + bucket + " stopped")
-	}
-	return nil
 }
 
 type handler func(*http.Request) (any, error)
@@ -157,31 +107,102 @@ func (a *api) handler(addr net.Addr) http.Handler {
 			list := r.PathValue("list")
 			return map[string]string{"deleted": list}, a.jobs.Forget(r.Context(), list)
 		},
-		"POST /v1/jobs":                a.submit,
-		"GET /v1/jobs":                 a.list,
-		"GET /v1/jobs/{id}":            a.get,
-		"DELETE /v1/jobs/{id}":         a.remove,
-		"GET /v1/jobs/{id}/items":      a.items,
-		"POST /v1/jobs/{id}/pause":     a.control(jobclient.Pause),
-		"POST /v1/jobs/{id}/resume":    a.control(jobclient.Resume),
-		"POST /v1/jobs/{id}/cancel":    a.control(jobclient.Cancel),
-		"POST /v1/saved":               a.save,
-		"POST /v1/saved/batch":         a.saveMany,
-		"GET /v1/saved":                a.saved,
-		"GET /v1/saved/{name}":         a.savedJob,
-		"POST /v1/saved/{name}/run":    a.run,
-		"POST /v1/saved/{name}/revert": a.revert,
-		"GET /v1/shared":               func(r *http.Request) (any, error) { return a.Store.Shared(r.Context()) },
-		"POST /v1/shared":              a.share,
+		"GET /v1/search":        a.search,
+		"GET /v1/review":        a.toReview,
+		"GET /v1/types":         func(r *http.Request) (any, error) { return a.db.Types(r.Context()) },
+		"POST /v1/types":        a.saveTypes,
+		"GET /v1/models":        func(r *http.Request) (any, error) { return a.db.Models(r.Context()) },
+		"GET /v1/models/{name}": func(r *http.Request) (any, error) { return a.db.Model(r.Context(), r.PathValue("name")) },
+		"PUT /v1/models/{name}": a.saveModel,
+		"DELETE /v1/models/{name}": func(r *http.Request) (any, error) {
+			return nil, a.db.ResetModel(r.Context(), r.PathValue("name"))
+		},
+		"GET /v1/types/{name}/schema": func(r *http.Request) (any, error) {
+			t, err := a.db.Type(r.Context(), r.PathValue("name"))
+			return t.Schema(), err
+		},
+		"GET /v1/draft":     a.draft,
+		"GET /v1/standards": func(r *http.Request) (any, error) { return a.db.Standards(r.Context()) },
+		"GET /v1/standard-types": func(r *http.Request) (any, error) {
+			limit, err := number(r, "limit", 100, 1000)
+			if err != nil {
+				return nil, err
+			}
+			return a.db.StandardTypes(r.Context(), r.URL.Query().Get("standard"), r.URL.Query().Get("q"), int(limit))
+		},
+		"GET /v1/standard-types/{standard}/{type}": a.standardType,
+		"DELETE /v1/types/{name}": func(r *http.Request) (any, error) {
+			name := r.PathValue("name")
+			return map[string]string{"deleted": name}, a.db.DeleteType(r.Context(), name)
+		},
+		"GET /v1/items/{seq}":         a.item,
+		"GET /v1/files/{id}":          func(r *http.Request) (any, error) { return a.db.File(r.Context(), r.PathValue("id")) },
+		"POST /v1/items/{seq}/review": a.review,
+		"GET /v1/sites": func(r *http.Request) (any, error) {
+			limit, err := number(r, "limit", 100, 1000)
+			if err != nil {
+				return nil, err
+			}
+			return a.db.Sites(r.Context(), r.URL.Query().Get("q"), r.URL.Query().Get("after"), r.URL.Query().Get("topic"), int(limit))
+		},
+		"POST /v1/sites/{name}/topics": a.tagSite,
+		"GET /v1/sites/{name}/metrics": func(r *http.Request) (any, error) {
+			days, err := number(r, "days", 7, 90)
+			if err != nil {
+				return nil, err
+			}
+			return a.db.SiteDays(r.Context(), weburl.Site(strings.ToLower(r.PathValue("name"))), int(days))
+		},
+		"GET /v1/site-metrics": func(r *http.Request) (any, error) {
+			days, err := number(r, "days", 7, 90)
+			if err != nil {
+				return nil, err
+			}
+			limit, err := number(r, "limit", 20, 1000)
+			if err != nil {
+				return nil, err
+			}
+			return a.db.SiteTotals(r.Context(), int(days), cmp.Or(r.URL.Query().Get("sort"), "fetches"), int(limit))
+		},
+		"GET /v1/topics": func(r *http.Request) (any, error) {
+			limit, err := number(r, "limit", 100, 1000)
+			if err != nil {
+				return nil, err
+			}
+			return a.db.Topics(r.Context(), r.URL.Query().Get("parent"), r.URL.Query().Get("q"), int(limit))
+		},
+		"GET /v1/sites/{name}": func(r *http.Request) (any, error) {
+			return a.db.Site(r.Context(), weburl.Site(strings.ToLower(r.PathValue("name"))), 10)
+		},
+		"GET /v1/url-patterns":          a.urlPatterns,
+		"POST /v1/jobs":                 a.submit,
+		"GET /v1/jobs":                  a.list,
+		"GET /v1/jobs/{id}":             a.get,
+		"DELETE /v1/jobs/{id}":          a.remove,
+		"GET /v1/jobs/{id}/items":       a.items,
+		"POST /v1/jobs/{id}/pause":      a.control(jobclient.Pause),
+		"POST /v1/jobs/{id}/resume":     a.control(jobclient.Resume),
+		"POST /v1/jobs/{id}/cancel":     a.control(jobclient.Cancel),
+		"POST /v1/saved":                a.save,
+		"POST /v1/saved/batch":          a.saveMany,
+		"GET /v1/saved":                 a.saved,
+		"GET /v1/saved/{name}":          a.savedJob,
+		"POST /v1/saved/{name}/run":     a.run,
+		"POST /v1/saved/{name}/revert":  a.revert,
+		"GET /v1/saved/{name}/evidence": a.evidence,
+		"GET /v1/saved/{name}/check":    a.check,
+		"POST /v1/saved/{name}/compare": a.compare,
+		"GET /v1/shared":                func(r *http.Request) (any, error) { return a.db.Shared(r.Context()) },
+		"POST /v1/shared":               a.share,
 		"DELETE /v1/shared/{kind}/{name}": func(r *http.Request) (any, error) {
-			return nil, a.Store.DeleteShared(r.Context(), r.PathValue("kind"), r.PathValue("name"))
+			return nil, a.db.DeleteShared(r.Context(), r.PathValue("kind"), r.PathValue("name"))
 		},
 		"POST /v1/saved/run":            a.runMany,
 		"POST /v1/saved/{name}/enable":  a.enable(true),
 		"POST /v1/saved/{name}/disable": a.enable(false),
 		"DELETE /v1/saved/{name}": func(r *http.Request) (any, error) {
 			name := r.PathValue("name")
-			return map[string]string{"deleted": name}, a.Store.DeleteSaved(r.Context(), name)
+			return map[string]string{"deleted": name}, a.db.DeleteSaved(r.Context(), name)
 		},
 		"GET /v1/metrics": func(r *http.Request) (any, error) {
 			return a.metrics.Values(r.Context(), r.URL.Query().Get("service"))
@@ -217,6 +238,8 @@ func (a *api) handler(addr net.Addr) http.Handler {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		_, _ = io.WriteString(w, text)
 	})
+	mux.HandleFunc("GET /v1/files/{id}/content", a.content)
+	mux.HandleFunc("GET /v1/items/stream", a.stream)
 	// Agents can also reach the MCP server here, without a process of their own.
 	self := apiclient.New("http://"+local(addr), a.Config.API.Token)
 	agents := mcpserver.New(self, func() (*natsctl.Admin, error) { return natsctl.New(a.Bus.Conn()) }, a.Version)
@@ -236,7 +259,35 @@ func (a *api) handler(addr net.Addr) http.Handler {
 	})
 	outer.Handle("/", a.guard(mux))
 	// Browsers may not call the API from another site.
-	return http.NewCrossOriginProtection().Handler(outer)
+	same := http.NewCrossOriginProtection()
+	for _, o := range a.Config.API.Origins {
+		if err := same.AddTrustedOrigin(o); err != nil {
+			a.Log.Error("trust an origin", "origin", o, "error", err)
+		}
+	}
+	return a.origins(same.Handler(outer))
+}
+
+// origins lets the pages of the origins in the settings read the answers.
+func (a *api) origins(next http.Handler) http.Handler {
+	if len(a.Config.API.Origins) == 0 {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Add("Vary", "Origin")
+		if o := r.Header.Get("Origin"); slices.Contains(a.Config.API.Origins, o) {
+			h.Set("Access-Control-Allow-Origin", o)
+			if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
+				h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE")
+				h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+				h.Set("Access-Control-Max-Age", "600")
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (a *api) guard(next http.Handler) http.Handler {
@@ -346,7 +397,7 @@ func (a *api) submit(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return j, a.Store.PutJob(r.Context(), j)
+	return j, a.db.PutJob(r.Context(), j)
 }
 
 func (a *api) control(action string) handler {
@@ -355,7 +406,7 @@ func (a *api) control(action string) handler {
 		if err != nil {
 			return nil, err
 		}
-		return j, a.Store.PutJob(r.Context(), j)
+		return j, a.db.PutJob(r.Context(), j)
 	}
 }
 
@@ -368,7 +419,7 @@ func (a *api) get(r *http.Request) (any, error) {
 		if model.AsError(err).Kind != model.KindNotFound {
 			return nil, err
 		}
-		return a.Store.Job(ctx, id)
+		return a.db.Job(ctx, id)
 	}
 	v := model.JobView{Job: j}
 	var s model.Stats
@@ -403,11 +454,7 @@ func (a *api) list(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	jobs, err := a.Store.Jobs(r.Context(), r.URL.Query().Get("before"), int(limit))
-	for i := range jobs { // a spec can be long; one job at a time has it
-		jobs[i].Spec, jobs[i].Source = model.Spec{Name: jobs[i].Spec.Name}, ""
-	}
-	return jobs, err
+	return a.db.Jobs(r.Context(), r.URL.Query().Get("before"), int(limit))
 }
 
 func (a *api) items(r *http.Request) (any, error) {
@@ -420,7 +467,7 @@ func (a *api) items(r *http.Request) (any, error) {
 		return nil, err
 	}
 	id := r.PathValue("id")
-	items, err := a.Store.Items(r.Context(), id, r.URL.Query().Get("item"), after, int(limit))
+	items, err := a.db.Items(r.Context(), id, r.URL.Query().Get("item"), after, int(limit))
 	if err == nil && len(items) == 0 {
 		_, err = a.get(r) // tell an unknown job from an empty one
 	}
@@ -434,9 +481,9 @@ func (a *api) remove(r *http.Request) (any, error) {
 			return nil, err
 		}
 		// NATS has forgotten it; the database may not have.
-		if _, err := a.Store.Job(ctx, id); err != nil {
+		if _, err := a.db.Job(ctx, id); err != nil {
 			return nil, err
 		}
 	}
-	return map[string]string{"deleted": id}, a.Store.DeleteJob(ctx, id)
+	return map[string]string{"deleted": id}, a.db.DeleteJob(ctx, id)
 }

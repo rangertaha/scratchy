@@ -11,7 +11,7 @@ extractor "article" {
     }
     selector {
       kind     = "attr"
-      value    = "meta[property='og:url']@content"
+      value    = "meta[property='og:url'], meta[name='og:url']@content"
       priority = 3
       transform "absolute_url" {}
     }
@@ -69,12 +69,12 @@ extractor "article" {
     }
     selector {
       kind     = "attr"
-      value    = "meta[property='og:title']@content"
+      value    = "meta[property='og:title'], meta[name='og:title']@content"
       priority = 2
     }
     selector {
       kind     = "attr"
-      value    = "meta[name='twitter:title']@content"
+      value    = "meta[property='twitter:title'], meta[name='twitter:title']@content"
       priority = 1
     }
     selector {
@@ -86,7 +86,7 @@ extractor "article" {
   prop "description" {
     selector {
       kind     = "attr"
-      value    = "meta[property='og:description']@content"
+      value    = "meta[property='og:description'], meta[name='og:description']@content"
       priority = 3
     }
     selector {
@@ -101,7 +101,7 @@ extractor "article" {
     }
     selector {
       kind  = "attr"
-      value = "meta[name='twitter:description']@content"
+      value = "meta[property='twitter:description'], meta[name='twitter:description']@content"
     }
   }
 
@@ -132,7 +132,7 @@ extractor "article" {
     }
     selector {
       kind     = "attr"
-      value    = "meta[property='article:published_time']@content"
+      value    = "meta[property='article:published_time'], meta[name='article:published_time']@content"
       priority = 2
     }
     selector {
@@ -160,12 +160,12 @@ extractor "article" {
     }
     selector {
       kind     = "attr"
-      value    = "meta[property='article:modified_time']@content"
+      value    = "meta[property='article:modified_time'], meta[name='article:modified_time']@content"
       priority = 2
     }
     selector {
       kind     = "attr"
-      value    = "meta[property='og:updated_time']@content"
+      value    = "meta[property='og:updated_time'], meta[name='og:updated_time']@content"
       priority = 1
     }
     selector {
@@ -202,7 +202,7 @@ extractor "article" {
     }
     selector {
       kind     = "attr"
-      value    = "meta[property='article:author']@content"
+      value    = "meta[property='article:author'], meta[name='article:author']@content"
       priority = 1
     }
     selector {
@@ -214,13 +214,13 @@ extractor "article" {
   prop "image" {
     selector {
       kind     = "attr"
-      value    = "meta[property='og:image']@content"
+      value    = "meta[property='og:image'], meta[name='og:image']@content"
       priority = 5
       transform "absolute_url" {}
     }
     selector {
       kind     = "attr"
-      value    = "meta[name='twitter:image']@content"
+      value    = "meta[property='twitter:image'], meta[name='twitter:image']@content"
       priority = 4
       transform "absolute_url" {}
     }
@@ -254,6 +254,73 @@ extractor "article" {
         value = "$.image[?match(@, 'https?://.*')]"
       }
       transform "absolute_url" {}
+    }
+  }
+
+  prop "language" {
+    selector {
+      kind     = "attr"
+      value    = "html[lang]@lang"
+      priority = 2
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:locale'], meta[name='og:locale']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[http-equiv='content-language']@content"
+    }
+  }
+
+  prop "section" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:section'], meta[name='article:section']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='parsely-section'], meta[name='parsely-section']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "topics" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:tag'], meta[name='article:tag']@content"
+      priority = 3
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='news_keywords'], meta[name='news_keywords']@content"
+      priority = 2
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='keywords'], meta[name='keywords']@content"
+      priority = 1
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='parsely-tags'], meta[name='parsely-tags']@content"
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
     }
   }
 }
@@ -367,6 +434,811 @@ extractor "person" {
     selector {
       kind  = "jsonld"
       value = "$[?(@['@type']=='ProfilePage' || @['@type'][?@=='ProfilePage'])].dateModified"
+    }
+  }
+}
+
+# What a page of any kind says about itself, whichever tags it uses for it.
+extractor "metadata" {
+  prop "url" {
+    selector {
+      kind     = "attr"
+      value    = "link[rel=canonical]@href"
+      priority = 2
+      transform "clean_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:url'], meta[name='og:url']@content"
+      priority = 1
+      transform "clean_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:url'], meta[name='twitter:url']@content"
+      transform "clean_url" {}
+    }
+  }
+
+  prop "type" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:type'], meta[name='og:type']@content"
+    }
+  }
+
+  prop "title" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:title'], meta[name='og:title']@content"
+      priority = 6
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='twitter:title'], meta[name='twitter:title']@content"
+      priority = 5
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='name']@content"
+      priority = 4
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='headline']@content"
+      priority = 3
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='parsely-title'], meta[name='parsely-title']@content"
+      priority = 2
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='title'], meta[name='title']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "css"
+      value = "head title"
+      transform "unescape" {}
+    }
+  }
+
+  prop "description" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:description'], meta[name='og:description']@content"
+      priority = 3
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='description'], meta[name='description']@content"
+      priority = 2
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='twitter:description'], meta[name='twitter:description']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[itemprop='description']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "image" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:image:secure_url'], meta[name='og:image:secure_url']@content"
+      priority = 5
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:image'], meta[name='og:image']@content"
+      priority = 4
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='twitter:image'], meta[name='twitter:image']@content"
+      priority = 3
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='twitter:image:src'], meta[name='twitter:image:src']@content"
+      priority = 2
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='image']@content"
+      priority = 1
+      transform "absolute_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "link[rel=image_src]@href"
+      transform "absolute_url" {}
+    }
+  }
+
+  prop "site_name" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:site_name'], meta[name='og:site_name']@content"
+      priority = 2
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='application-name'], meta[name='application-name']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='apple-mobile-web-app-title'], meta[name='apple-mobile-web-app-title']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "language" {
+    selector {
+      kind     = "attr"
+      value    = "html[lang]@lang"
+      priority = 2
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:locale'], meta[name='og:locale']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[http-equiv='content-language']@content"
+    }
+  }
+
+  prop "authors" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='author'], meta[name='author']@content"
+      priority = 4
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:author'], meta[name='article:author']@content"
+      priority = 3
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='parsely-author'], meta[name='parsely-author']@content"
+      priority = 2
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='dc.creator'], meta[name='dc.creator']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:creator'], meta[name='twitter:creator']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "published" {
+    type = "date"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:published_time'], meta[name='article:published_time']@content"
+      priority = 9
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:article:published_time'], meta[name='og:article:published_time']@content"
+      priority = 8
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='datePublished']@content"
+      priority = 7
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='parsely-pub-date'], meta[name='parsely-pub-date']@content"
+      priority = 6
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='pubdate'], meta[name='pubdate']@content"
+      priority = 5
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='publishdate'], meta[name='publishdate']@content"
+      priority = 4
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='publish-date'], meta[name='publish-date']@content"
+      priority = 3
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='dc.date.issued'], meta[name='dc.date.issued']@content"
+      priority = 2
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='date'], meta[name='date']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "jsonld"
+      value = "$[*].datePublished"
+    }
+  }
+
+  prop "modified" {
+    type = "date"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:modified_time'], meta[name='article:modified_time']@content"
+      priority = 5
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:article:modified_time'], meta[name='og:article:modified_time']@content"
+      priority = 4
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:updated_time'], meta[name='og:updated_time']@content"
+      priority = 3
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='dateModified']@content"
+      priority = 2
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='last-modified'], meta[name='last-modified']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "jsonld"
+      value = "$[*].dateModified"
+    }
+  }
+
+  prop "section" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:section'], meta[name='article:section']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='parsely-section'], meta[name='parsely-section']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "tags" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:tag'], meta[name='article:tag']@content"
+      priority = 3
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='news_keywords'], meta[name='news_keywords']@content"
+      priority = 2
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='keywords'], meta[name='keywords']@content"
+      priority = 1
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='parsely-tags'], meta[name='parsely-tags']@content"
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+  }
+}
+
+# The Open Graph tags, and those for articles and products.
+extractor "opengraph" {
+  prop "url" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:url'], meta[name='og:url']@content"
+      transform "clean_url" {}
+    }
+  }
+
+  prop "type" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:type'], meta[name='og:type']@content"
+    }
+  }
+
+  prop "title" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:title'], meta[name='og:title']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "description" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:description'], meta[name='og:description']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "site_name" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:site_name'], meta[name='og:site_name']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "locale" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:locale'], meta[name='og:locale']@content"
+    }
+  }
+
+  prop "images" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:image'], meta[name='og:image']@content"
+      priority = 2
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:image:url'], meta[name='og:image:url']@content"
+      priority = 1
+      transform "absolute_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:image:secure_url'], meta[name='og:image:secure_url']@content"
+      transform "absolute_url" {}
+    }
+  }
+
+  prop "image_alt" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:image:alt'], meta[name='og:image:alt']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "video" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:video:secure_url'], meta[name='og:video:secure_url']@content"
+      priority = 2
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:video:url'], meta[name='og:video:url']@content"
+      priority = 1
+      transform "absolute_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:video'], meta[name='og:video']@content"
+      transform "absolute_url" {}
+    }
+  }
+
+  prop "audio" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:audio:secure_url'], meta[name='og:audio:secure_url']@content"
+      priority = 2
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:audio:url'], meta[name='og:audio:url']@content"
+      priority = 1
+      transform "absolute_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:audio'], meta[name='og:audio']@content"
+      transform "absolute_url" {}
+    }
+  }
+
+  prop "published" {
+    type = "date"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:published_time'], meta[name='article:published_time']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:article:published_time'], meta[name='og:article:published_time']@content"
+    }
+  }
+
+  prop "modified" {
+    type = "date"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:modified_time'], meta[name='article:modified_time']@content"
+      priority = 2
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:article:modified_time'], meta[name='og:article:modified_time']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:updated_time'], meta[name='og:updated_time']@content"
+    }
+  }
+
+  prop "authors" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:author'], meta[name='article:author']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:article:author'], meta[name='og:article:author']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "section" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:section'], meta[name='article:section']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:article:section'], meta[name='og:article:section']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "tags" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:tag'], meta[name='article:tag']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:article:tag'], meta[name='og:article:tag']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "price" {
+    type = "number"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='product:price:amount'], meta[name='product:price:amount']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:price:amount'], meta[name='og:price:amount']@content"
+    }
+  }
+
+  prop "currency" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='product:price:currency'], meta[name='product:price:currency']@content"
+      priority = 1
+      transform "upper" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:price:currency'], meta[name='og:price:currency']@content"
+      transform "upper" {}
+    }
+  }
+
+  prop "availability" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='product:availability'], meta[name='product:availability']@content"
+      priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='og:availability'], meta[name='og:availability']@content"
+    }
+  }
+}
+
+# The tags of a Twitter card.
+extractor "twitter" {
+  prop "card" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:card'], meta[name='twitter:card']@content"
+    }
+  }
+
+  prop "site" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:site'], meta[name='twitter:site']@content"
+    }
+  }
+
+  prop "creator" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:creator'], meta[name='twitter:creator']@content"
+    }
+  }
+
+  prop "url" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:url'], meta[name='twitter:url']@content"
+      transform "clean_url" {}
+    }
+  }
+
+  prop "title" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:title'], meta[name='twitter:title']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "description" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:description'], meta[name='twitter:description']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "image" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='twitter:image'], meta[name='twitter:image']@content"
+      priority = 1
+      transform "absolute_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:image:src'], meta[name='twitter:image:src']@content"
+      transform "absolute_url" {}
+    }
+  }
+
+  prop "image_alt" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:image:alt'], meta[name='twitter:image:alt']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "player" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='twitter:player'], meta[name='twitter:player']@content"
+      transform "absolute_url" {}
+    }
+  }
+}
+
+# Who runs the page on Facebook. What it is about is in its Open Graph tags.
+extractor "facebook" {
+  prop "app_id" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='fb:app_id'], meta[name='fb:app_id']@content"
+    }
+  }
+
+  prop "admins" {
+    type = "list(string)"
+    selector {
+      kind  = "attr"
+      value = "meta[property='fb:admins'], meta[name='fb:admins']@content"
+      transform "split" {
+        on = ","
+      }
+    }
+  }
+
+  prop "pages" {
+    type = "list(string)"
+    selector {
+      kind  = "attr"
+      value = "meta[property='fb:pages'], meta[name='fb:pages']@content"
+      transform "split" {
+        on = ","
+      }
+    }
+  }
+
+  prop "publisher" {
+    selector {
+      kind  = "attr"
+      value = "meta[property='article:publisher'], meta[name='article:publisher']@content"
+    }
+  }
+}
+
+# The tags that are for search engines. Structured data is for article, person and
+# selectors of kind jsonld.
+extractor "google" {
+  prop "title" {
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='name']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[itemprop='headline']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "description" {
+    selector {
+      kind     = "attr"
+      value    = "meta[property='description'], meta[name='description']@content"
+      priority = 1
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[itemprop='description']@content"
+      transform "unescape" {}
+    }
+  }
+
+  prop "image" {
+    selector {
+      kind     = "attr"
+      value    = "meta[itemprop='image']@content"
+      priority = 1
+      transform "absolute_url" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[itemprop='thumbnailUrl']@content"
+      transform "absolute_url" {}
+    }
+  }
+
+  prop "published" {
+    type = "date"
+    selector {
+      kind  = "attr"
+      value = "meta[itemprop='datePublished']@content"
+    }
+  }
+
+  prop "modified" {
+    type = "date"
+    selector {
+      kind  = "attr"
+      value = "meta[itemprop='dateModified']@content"
+    }
+  }
+
+  prop "keywords" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='news_keywords'], meta[name='news_keywords']@content"
+      priority = 1
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='keywords'], meta[name='keywords']@content"
+      transform "split" {
+        on = ","
+      }
+      transform "unescape" {}
+    }
+  }
+
+  prop "robots" {
+    type = "list(string)"
+    selector {
+      kind     = "attr"
+      value    = "meta[property='googlebot'], meta[name='googlebot']@content"
+      priority = 1
+      transform "lower" {}
+      transform "split" {
+        on = ","
+      }
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='robots'], meta[name='robots']@content"
+      transform "lower" {}
+      transform "split" {
+        on = ","
+      }
+    }
+  }
+
+  prop "site_verification" {
+    type = "list(string)"
+    selector {
+      kind  = "attr"
+      value = "meta[property='google-site-verification'], meta[name='google-site-verification']@content"
     }
   }
 }

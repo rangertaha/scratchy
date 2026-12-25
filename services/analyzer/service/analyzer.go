@@ -36,6 +36,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 				return err
 			}
 			n := &notes{pages: map[string]learn.Page{}, whole: r.Seq == 0}
+			at := &sites{env: env, counts: map[string]model.SiteCounts{}, last: time.Now()}
 			var over time.Time
 			stop := func() bool {
 				if j, ok, err := jobs.Get(ctx, id); err != nil || (ok && !j.State.Terminal()) {
@@ -53,15 +54,27 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 						if seqs[i] > r.Seq { // not counted before a crash
 							add(&r, e)
 							n.add(e)
+							at.add(e)
 							r.Seq = seqs[i]
 							seen.WithLabelValues(e.Kind).Inc()
 						}
 					}
 					env.Meter.Handled.Add(int64(len(events)))
-					return env.Bus.PutJSON(ctx, bus.ReportsBucket, id, r)
+					if err := env.Bus.PutJSON(ctx, bus.ReportsBucket, id, r); err != nil {
+						return err
+					}
+					at.write(ctx, false)
+					return nil
 				})
+			at.write(ctx, true)
 			if err != nil {
 				return err
+			}
+			if n.whole && len(n.pages) > 0 {
+				r.Shapes = learn.Shapes(n.pages)
+				if err := env.Bus.PutJSON(ctx, bus.ReportsBucket, id, r); err != nil {
+					return err
+				}
 			}
 			if job, ok, err := jobs.Get(ctx, id); err == nil && ok && len(r.Learned) == 0 {
 				changes, err := improve(ctx, env, job, n)
@@ -107,6 +120,9 @@ func add(r *model.Report, e analyzerclient.Event) {
 		r.TotalMilli += e.Millis
 		r.MaxMillis = max(r.MaxMillis, e.Millis)
 		r.AvgMillis = float64(r.TotalMilli) / float64(r.Fetches-r.CacheHits)
+	case analyzerclient.Rendered:
+		r.Rendered++
+		r.Bytes += int64(e.Bytes)
 	case analyzerclient.PageLost:
 		count(&r.Errors, e.Error)
 	case analyzerclient.PageSkipped:

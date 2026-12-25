@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"net/url"
 	"slices"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 	"github.com/rangertaha/scratchy/pkg/weburl"
 	analyzerclient "github.com/rangertaha/scratchy/services/analyzer/client"
 	exporterclient "github.com/rangertaha/scratchy/services/exporter/client"
+	filesclient "github.com/rangertaha/scratchy/services/files/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	pipelineclient "github.com/rangertaha/scratchy/services/pipeline/client"
 )
@@ -27,6 +29,7 @@ type pipeline struct {
 	jobs     *jobclient.View
 	next     Handler
 	exporter *exporterclient.Client
+	files    *filesclient.Client
 	events   *analyzerclient.Client
 	items    *prometheus.CounterVec
 }
@@ -37,7 +40,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	if err != nil {
 		return err
 	}
-	p := pipeline{jobs, nil, exporterclient.New(env.Bus), analyzerclient.New(env.Bus), env.Metrics.Counter("items_total", "Items accepted or rejected.", "result")}
+	p := pipeline{jobs, nil, exporterclient.New(env.Bus), filesclient.New(env.Bus), analyzerclient.New(env.Bus), env.Metrics.Counter("items_total", "Items accepted or rejected.", "result")}
 	if p.next, err = Middleware.Wrap(env.Config.Middleware, p.accept); err != nil {
 		return err
 	}
@@ -83,9 +86,54 @@ func (p pipeline) accept(ctx context.Context, i *Item) (struct{}, error) {
 	}); err != nil {
 		return none, err
 	}
+	if err := p.attach(ctx, id, i); err != nil {
+		return none, err
+	}
 	err := p.record(ctx, i, analyzerclient.Event{Kind: analyzerclient.Accepted})
 	i.calls++
 	return none, err
+}
+
+// maxFiles is how many files one prop of an item may have.
+const maxFiles = 100
+
+// attach asks for the files that the job wants of an item.
+func (p pipeline) attach(ctx context.Context, id string, i *Item) error {
+	base, err := url.Parse(i.URL)
+	if err != nil {
+		return nil
+	}
+	s := i.Job.Spec.Settings
+	for n, prop := range slices.Concat(s.Images, s.Files) {
+		seen := map[string]bool{}
+		for _, v := range texts(i.Values[prop]) {
+			u, ok := weburl.Resolve(base, v)
+			if !ok || seen[u] || len(seen) == maxFiles {
+				continue
+			}
+			seen[u] = true
+			if err := p.files.Get(ctx, filesclient.Want{Job: i.raw.Job, Item: id, Prop: prop, URL: u, Image: n < len(s.Images)}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func texts(v any) (out []string) {
+	switch v := v.(type) {
+	case string:
+		return []string{v}
+	case []string:
+		return v
+	case []any:
+		for _, x := range v {
+			if t, ok := x.(string); ok {
+				out = append(out, t)
+			}
+		}
+	}
+	return out
 }
 
 func (p pipeline) record(ctx context.Context, i *Item, e analyzerclient.Event) error {
@@ -96,6 +144,7 @@ func (p pipeline) record(ctx context.Context, i *Item, e analyzerclient.Event) e
 	if i.calls > 0 {
 		id += fmt.Sprintf(".%d", i.calls)
 	}
+	e.Host = weburl.Host(i.raw.URL)
 	return p.events.Record(ctx, i.raw.Job, id, e)
 }
 

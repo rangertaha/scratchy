@@ -87,6 +87,7 @@ func (s *spider) compiled(j model.Job) (*extract.Rules, error) {
 	if err != nil {
 		return nil, err
 	}
+	r.Rank(learn.Ranker(j.Ranks))
 	if len(s.rules) >= 256 {
 		clear(s.rules)
 		clear(s.taken)

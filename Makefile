@@ -3,8 +3,8 @@
 MODULE   := github.com/rangertaha/scratchy
 VERSION  ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
-LDFLAGS  := -ldflags "-s -w -X $(MODULE)/internal.VERSION=$(VERSION) -X $(MODULE)/internal.COMMIT=$(COMMIT)"
-GODIRS   := cmd internal pkg
+LDFLAGS  := -ldflags "-s -w -X $(MODULE)/internal/version.Version=$(VERSION) -X $(MODULE)/internal/version.Commit=$(COMMIT)"
+GODIRS   := cmd docs internal pkg services
 STATICCHECK ?= go run honnef.co/go/tools/cmd/staticcheck@latest
 PREFIX   ?= /usr
 DESTDIR  ?=
@@ -66,16 +66,17 @@ serve: build
 ## install: install the binary, settings and systemd units (run make build first)
 install:
 	install -Dm755 bin/scratchy $(DESTDIR)$(PREFIX)/bin/scratchy
-	install -Dm644 packaging/systemd/scratchy.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy.service
-	install -Dm644 packaging/systemd/scratchy@.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy@.service
-	install -Dm644 packaging/systemd/scratchy.sysusers $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf
-	test -e $(DESTDIR)/etc/scratchy/scratchy.hcl || install -Dm640 packaging/scratchy.hcl $(DESTDIR)/etc/scratchy/scratchy.hcl
-	install -d -m750 $(DESTDIR)/etc/scratchy/jobs.d
+	install -Dm644 init/scratchy.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy.service
+	install -Dm644 init/scratchy@.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy@.service
+	install -Dm644 init/scratchy.sysusers $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf
+	install -Dm644 init/browser.conf $(DESTDIR)$(PREFIX)/share/doc/scratchy/browser.conf
+	test -e $(DESTDIR)/etc/scratchy/scratchy.hcl || install -Dm640 configs/scratchy.hcl $(DESTDIR)/etc/scratchy/scratchy.hcl
+	install -d -m750 $(DESTDIR)/etc/scratchy/jobs.d $(DESTDIR)/etc/scratchy/types.d
 	@if [ -z "$(DESTDIR)" ]; then \
 	  systemd-sysusers scratchy.conf && chown -R root:scratchy /etc/scratchy && systemctl daemon-reload && \
 	  echo "start it with: systemctl enable --now scratchy"; fi
 
 ## uninstall: remove the binary and units; settings and data stay
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/scratchy $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf
+	rm -f $(DESTDIR)$(PREFIX)/bin/scratchy $(DESTDIR)$(PREFIX)/lib/sysusers.d/scratchy.conf $(DESTDIR)$(PREFIX)/share/doc/scratchy/browser.conf
 	rm -f $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy.service $(DESTDIR)$(PREFIX)/lib/systemd/system/scratchy@.service

@@ -15,6 +15,7 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/embed"
 	"github.com/rangertaha/scratchy/pkg/files"
 	"github.com/rangertaha/scratchy/pkg/metrics"
 	"github.com/rangertaha/scratchy/pkg/micro"
@@ -22,8 +23,11 @@ import (
 	analyzer "github.com/rangertaha/scratchy/services/analyzer/service"
 	api "github.com/rangertaha/scratchy/services/api/service"
 	downloader "github.com/rangertaha/scratchy/services/downloader/service"
+	embedder "github.com/rangertaha/scratchy/services/embedder/service"
 	exporter "github.com/rangertaha/scratchy/services/exporter/service"
+	filesservice "github.com/rangertaha/scratchy/services/files/service"
 	htmlspider "github.com/rangertaha/scratchy/services/htmlspider/service"
+	images "github.com/rangertaha/scratchy/services/images/service"
 	instrumentationclient "github.com/rangertaha/scratchy/services/instrumentation/client"
 	instrumentation "github.com/rangertaha/scratchy/services/instrumentation/service"
 	job "github.com/rangertaha/scratchy/services/job/service"
@@ -32,13 +36,15 @@ import (
 	operator "github.com/rangertaha/scratchy/services/operator/service"
 	pipeline "github.com/rangertaha/scratchy/services/pipeline/service"
 	scheduler "github.com/rangertaha/scratchy/services/scheduler/service"
+	storeservice "github.com/rangertaha/scratchy/services/store/service"
+	webdriver "github.com/rangertaha/scratchy/services/webdriver/service"
 	xmlspider "github.com/rangertaha/scratchy/services/xmlspider/service"
 )
 
 var services = map[string]micro.Run{
-	"api": api.Run, "job": job.Run, "scheduler": scheduler.Run, "downloader": downloader.Run,
-	"htmlspider": htmlspider.Run, "xmlspider": xmlspider.Run, "pipeline": pipeline.Run, "exporter": exporter.Run,
-	"analyzer": analyzer.Run, "instrumentation": instrumentation.Run, "manager": manager.Run, "operator": operator.Run,
+	"store": storeservice.Run, "api": api.Run, "job": job.Run, "scheduler": scheduler.Run, "downloader": downloader.Run,
+	"htmlspider": htmlspider.Run, "xmlspider": xmlspider.Run, "pipeline": pipeline.Run, "files": filesservice.Run, "images": images.Run, "webdriver": webdriver.Run, "exporter": exporter.Run,
+	"analyzer": analyzer.Run, "instrumentation": instrumentation.Run, "manager": manager.Run, "operator": operator.Run, "embedder": embedder.Run,
 }
 
 const beat = 3 * time.Second
@@ -58,20 +64,24 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 		return slices.ContainsFunc(names, func(n string) bool { return slices.Contains(cfg.Services, n) })
 	}
 	var db *store.Store
-	if runs("api", "exporter", "job", "scheduler", "analyzer") {
+	if runs("store") {
 		if db, err = store.Open(cfg.Database, cfg.DataDir); err != nil {
 			return err
 		}
 		defer func() { _ = db.Close() }()
 	}
+	embedding, err := embed.Open(cfg.Embedding)
+	if err != nil {
+		return err
+	}
 	var fs, cache *files.Store
-	if runs("exporter") {
+	if runs("exporter", "downloader", "files", "images", "api") {
 		if fs, err = files.Open(ctx, cfg.Storage, filepath.Join(cfg.DataDir, "files")); err != nil {
 			return err
 		}
 		defer func() { _ = fs.Close() }()
 	}
-	if runs("downloader") {
+	if runs("downloader", "analyzer", "api") {
 		if cache, err = files.Open(ctx, cfg.Cache, filepath.Join(cfg.DataDir, "cache")); err != nil {
 			return fmt.Errorf("cache: %w", err)
 		}
@@ -85,8 +95,11 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 	for _, name := range cfg.Services {
 		env := &micro.Env{
 			Bus: b, Config: cfg, Log: log.With("service", name), Meter: &bus.Meter{}, Metrics: metrics.New(name), Version: version,
-			Store: db, Files: fs, Cache: cache, Reload: reload,
+			Store: db, Files: fs, Cache: cache, Embed: embedding, Reload: reload,
 		}
+		up.Add(1)
+		started := sync.OnceFunc(up.Done)
+		env.Up = started
 		m := env.Meter
 		env.Metrics.Common("messages_total", "Messages an instance has handled.", true, func() float64 { return float64(m.Handled.Load()) })
 		env.Metrics.Common("errors_total", "Messages an instance failed to handle.", true, func() float64 { return float64(m.Errors.Load()) })
@@ -95,14 +108,12 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 			start := time.Now()
 			return func() float64 { return time.Since(start).Seconds() }
 		}())
-		up.Add(1)
-		started := sync.OnceFunc(up.Done)
 		wg.Go(func() {
 			defer started()
-			err := services[name](ctx, env, func() {
+			err := services[name](ctx, env, sync.OnceFunc(func() {
 				started()
 				wg.Go(func() { announce(ctx, env, name) })
-			})
+			}))
 			if err != nil && ctx.Err() == nil {
 				cancel(fmt.Errorf("%s: %w", name, err))
 			}

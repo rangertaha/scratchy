@@ -1,0 +1,5 @@
+schema.json is made from the vocabulary of schema.org, https://schema.org, by its
+sponsors and community, under CC BY-SA 3.0,
+https://creativecommons.org/licenses/by-sa/3.0/. update-schema.sh selects the types
+and properties in use and shortens their descriptions. This adaptation is under
+CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.

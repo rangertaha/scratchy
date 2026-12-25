@@ -22,19 +22,20 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/urfave/cli/v3"
 
-	"github.com/rangertaha/scratchy/internal"
 	"github.com/rangertaha/scratchy/internal/mcpserver"
+	"github.com/rangertaha/scratchy/internal/version"
 	"github.com/rangertaha/scratchy/pkg/app"
 	"github.com/rangertaha/scratchy/pkg/config"
 	"github.com/rangertaha/scratchy/pkg/extract"
 	"github.com/rangertaha/scratchy/pkg/model"
 	"github.com/rangertaha/scratchy/pkg/natsctl"
+	"github.com/rangertaha/scratchy/pkg/standards"
 	apiclient "github.com/rangertaha/scratchy/services/api/client"
 	downloader "github.com/rangertaha/scratchy/services/downloader/service"
 )
 
 func userAgent() string {
-	return "scratchy/" + strings.TrimPrefix(internal.VERSION, "v") + " (+https://github.com/rangertaha/scratchy)"
+	return "scratchy/" + strings.TrimPrefix(version.Version, "v") + " (+https://github.com/rangertaha/scratchy)"
 }
 
 func client(c *cli.Command) *apiclient.Client {
@@ -43,10 +44,10 @@ func client(c *cli.Command) *apiclient.Client {
 
 // Execute runs the command line and returns the exit code.
 func Execute(args []string, out, errOut io.Writer) int {
-	cli.VersionPrinter = func(c *cli.Command) { fmt.Fprintf(out, "scratchy %s (%s)\n", internal.VERSION, internal.COMMIT) }
+	cli.VersionPrinter = func(c *cli.Command) { fmt.Fprintf(out, "scratchy %s (%s)\n", version.Version, version.Commit) }
 	configFlag := &cli.StringFlag{Name: "config", Aliases: []string{"c"}, Usage: "settings file (default: scratchy.hcl in ~/.config/scratchy or /etc/scratchy)"}
 	root := &cli.Command{
-		Name: "scratchy", Usage: "a web crawler made of NATS microservices", Version: internal.VERSION,
+		Name: "scratchy", Usage: "a web crawler made of NATS microservices", Version: version.Version,
 		Writer: out, ErrWriter: errOut,
 		Flags: []cli.Flag{
 			&cli.StringFlag{Name: "server", Usage: "API server", Value: "http://127.0.0.1:7410", Sources: cli.EnvVars("SCRATCHY_SERVER")},
@@ -63,7 +64,7 @@ func Execute(args []string, out, errOut io.Writer) int {
 			{
 				Name: "mcp", Usage: "serve the API to AI agents over MCP on stdin and stdout",
 				Action: func(ctx context.Context, c *cli.Command) error {
-					return mcpserver.New(client(c), redial(func() (*natsctl.Admin, error) { return dial(c) }), internal.VERSION).Run(ctx, &mcp.StdioTransport{})
+					return mcpserver.New(client(c), redial(func() (*natsctl.Admin, error) { return dial(c) }), version.Version).Run(ctx, &mcp.StdioTransport{})
 				},
 			},
 			{
@@ -155,7 +156,8 @@ func Execute(args []string, out, errOut io.Writer) int {
 								return err
 							}
 						}
-						if len(items) < n || (left > 0 && left == len(items)) {
+						// Fewer than n come when they are large.
+						if len(items) == 0 || (left > 0 && left == len(items)) {
 							return nil
 						}
 						left -= min(left, len(items))
@@ -171,6 +173,18 @@ func Execute(args []string, out, errOut io.Writer) int {
 			},
 			watch(out),
 			domains(out),
+			search(out),
+			review(out),
+			itemTypes(out),
+			models(out),
+			file(out),
+			topics(out),
+			stream(out),
+			metadata(out),
+			get(out, configFlag),
+			crawl(out, errOut),
+			tag(out),
+			sites(out),
 			shared(out),
 			natsCommand(out),
 			saved(out, errOut),
@@ -376,7 +390,7 @@ func load(c *cli.Command) (model.Spec, *extract.Rules, error) {
 	if err != nil {
 		return model.Spec{}, nil, err
 	}
-	spec, err := model.ParseSpec(name, []byte(src))
+	spec, err := extract.Resolve(name, []byte(src), standards.Library)
 	if err != nil {
 		return spec, nil, err
 	}
@@ -471,5 +485,5 @@ func serve(ctx context.Context, c *cli.Command) error {
 			}
 		}
 	}()
-	return app.Run(ctx, cfg, internal.VERSION, log, reload)
+	return app.Run(ctx, cfg, version.Version, log, reload)
 }

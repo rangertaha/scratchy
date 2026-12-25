@@ -50,6 +50,9 @@ func (l *learner) selectors(pages map[string]Page) error {
 			continue
 		}
 		for _, p := range e.Props {
+			if p.Records != nil || strings.Contains(p.Type, "object") || strings.Contains(p.Type, "dict") {
+				continue
+			}
 			have := 0
 			for _, r := range records {
 				if _, ok := r[p.Name]; ok {
@@ -63,6 +66,11 @@ func (l *learner) selectors(pages map[string]Page) error {
 			if have >= minMissed {
 				candidates = induce(p.Name, on, records)
 			}
+			for _, c := range l.common {
+				if s, ok := c.selector(); ok && c.Prop == p.Name {
+					candidates = append(candidates, s)
+				}
+			}
 			for _, b := range slices.Sorted(maps.Keys(known)) {
 				for _, bp := range known[b].Props {
 					if bp.Name == p.Name {
@@ -72,6 +80,7 @@ func (l *learner) selectors(pages map[string]Page) error {
 			}
 			if s, gain := l.best(p, candidates[:min(len(candidates), maxCandidates)], on, records); s != nil {
 				l.add(e, p, *s)
+				l.lessons = append(l.lessons, lessonOf(p.Name, *s))
 				l.changes = append(l.changes, fmt.Sprintf("extractor %s: %s is also read with %s %s, found on %d pages that lacked it", e.Name, p.Name, s.Kind, s.Value, gain))
 			}
 		}
@@ -81,7 +90,7 @@ func (l *learner) selectors(pages map[string]Page) error {
 
 func (l *learner) ran(name string, s Sample) bool {
 	for i, r := range l.full.Rules {
-		if r.Extractor == name && l.rules.RuleAt(i, s.URL) {
+		if slices.Contains(r.Takes(), name) && l.rules.RuleAt(i, s.URL) {
 			return true
 		}
 	}
@@ -157,10 +166,11 @@ func (l *learner) best(p model.Prop, candidates []model.Selector, on []Sample, r
 	return &candidates[top], scores[top].gain
 }
 
-// add puts a selector after all others of a prop.
-func (l *learner) add(e model.Extractor, p model.Prop, s model.Selector) {
+// own is the prop in the job's own extractor, which is made if a rule names a
+// built-in or shared one.
+func (l *learner) own(e model.Extractor, p model.Prop) *model.Prop {
 	i := slices.IndexFunc(l.spec.Extractors, func(x model.Extractor) bool { return x.Name == e.Name })
-	if i < 0 { // a rule names a built-in one
+	if i < 0 {
 		l.spec.Extractors = append(l.spec.Extractors, model.Extractor{Name: e.Name, Extends: e.Name})
 		i = len(l.spec.Extractors) - 1
 	}
@@ -170,11 +180,17 @@ func (l *learner) add(e model.Extractor, p model.Prop, s model.Selector) {
 		x.Props = append(x.Props, model.Prop{Name: p.Name})
 		j = len(x.Props) - 1
 	}
+	return &x.Props[j]
+}
+
+// add puts a selector after all others of a prop.
+func (l *learner) add(e model.Extractor, p model.Prop, s model.Selector) {
+	own := l.own(e, p)
 	s.Priority = -1
-	for _, o := range x.Props[j].Selectors {
+	for _, o := range own.Selectors {
 		s.Priority = min(s.Priority, o.Priority-1)
 	}
-	x.Props[j].Selectors = append(x.Props[j].Selectors, s)
+	own.Selectors = append(own.Selectors, s)
 }
 
 // unstable are class names and ids that a build or a page makes up.

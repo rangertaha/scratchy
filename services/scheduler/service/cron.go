@@ -20,7 +20,7 @@ func (s scheduler) cron(ctx context.Context) {
 			return
 		case <-t.C:
 		}
-		claims, err := s.Store.ClaimDue(ctx, s.Config.Scheduler.ConcurrentJobs)
+		claims, err := s.db.ClaimDue(ctx, s.Config.Scheduler.ConcurrentJobs)
 		if err != nil && ctx.Err() == nil {
 			s.Log.Error("look for jobs that are due", "error", err)
 		}
@@ -35,7 +35,7 @@ func (s scheduler) cron(ctx context.Context) {
 			default:
 				continue // not the job's fault: it is claimed again in a minute
 			}
-			if err := s.Store.Refuse(ctx, c, err); err != nil {
+			if err := s.db.Refuse(ctx, c, err); err != nil {
 				s.Log.Error("save to the database", "name", c.Spec.Name, "error", err)
 			}
 		}

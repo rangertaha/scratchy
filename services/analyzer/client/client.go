@@ -20,6 +20,10 @@ const (
 	PageSkipped = "skipped"
 	Accepted    = "accepted"
 	Rejected    = "rejected"
+	// File is a file that was downloaded for an item.
+	File = "file"
+	// Rendered is a page that was opened in a browser, after it was fetched.
+	Rendered = "rendered"
 	// Read is a page as a spider found it, for the analyzer to learn from.
 	Read = "read"
 )

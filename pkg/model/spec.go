@@ -4,10 +4,13 @@ package model
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"math"
 	"net/url"
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -80,6 +83,8 @@ type Rule struct {
 	// Follow queues the links on the page that some rule applies to.
 	Follow    *bool  `json:"follow,omitempty" hcl:"follow,optional"`
 	Extractor string `json:"extractor,omitempty" hcl:"extractor,optional"`
+	// Extractors are more of them. Each takes its own records from the page.
+	Extractors []string `json:"extractors,omitempty" hcl:"extractors,optional"`
 	// Origin is who wrote the rule: "manual", or "learned" once the analyzer
 	// has changed it. Reason is what it changed last.
 	Origin string `json:"origin,omitempty" hcl:"origin,optional"`
@@ -92,6 +97,10 @@ type Rule struct {
 // Extractor finds the records on a page.
 type Extractor struct {
 	Name string `json:"name" hcl:"name,label"`
+	// ItemType says what its items are, such as "article". Its props are then
+	// those of the type, by name, and have their types from there. Without it the
+	// type is told from the props.
+	ItemType string `json:"item_type,omitempty" hcl:"item_type,optional"`
 	// Extends names a built-in extractor. Its props are taken over, each with
 	// this extractor's selectors tried before its own.
 	Extends string `json:"extends,omitempty" hcl:"extends,optional"`
@@ -100,12 +109,19 @@ type Extractor struct {
 	// Unique names the props that tell two records apart. Records that agree
 	// on them are stored once.
 	Unique []string `json:"unique,omitempty" hcl:"unique,optional"`
-	Props  []Prop   `json:"props" hcl:"prop,block"`
+	// Use names shared sets of selectors that each say which prop they fill.
+	Use []string `json:"use,omitempty" hcl:"use,optional"`
+	// Selectors are a short way to write props that have nothing but selectors.
+	// Reading a spec moves them to the prop that each names.
+	Selectors []Selector `json:"selectors,omitempty" hcl:"selector,block"`
+	Props     []Prop     `json:"props" hcl:"prop,block"`
 }
 
 // Root finds the records. Many makes every match a record, not only the first.
 type Root struct {
-	Many      bool       `json:"many,omitempty" hcl:"many,optional"`
+	Many bool `json:"many,omitempty" hcl:"many,optional"`
+	// Use names shared sets of selectors, which come after its own.
+	Use       []string   `json:"use,omitempty" hcl:"use,optional"`
 	Selectors []Selector `json:"selectors" hcl:"selector,block"`
 }
 
@@ -114,16 +130,49 @@ type Prop struct {
 	Name string `json:"name" hcl:"name,label"`
 	Type string `json:"type,omitempty" hcl:"type,optional"`
 	// Page reads the prop from the whole page rather than the record's root.
-	Page      bool       `json:"page,omitempty" hcl:"page,optional"`
-	Required  bool       `json:"required,omitempty" hcl:"required,optional"`
-	Selectors []Selector `json:"selectors" hcl:"selector,block"`
+	Page     bool `json:"page,omitempty" hcl:"page,optional"`
+	Required bool `json:"required,omitempty" hcl:"required,optional"`
+	// Use names shared sets of selectors, which come after its own.
+	Use       []string   `json:"use,omitempty" hcl:"use,optional"`
+	Selectors []Selector `json:"selectors,omitempty" hcl:"selector,block"`
+	// Merge makes one value of what all selectors give, instead of taking that of
+	// the first which gives any: the value with the most weight behind it, or for
+	// a list all that they find.
+	Merge bool `json:"merge,omitempty" hcl:"merge,optional"`
+	// Transforms clean up the prop's text, whichever selector found it.
+	Transforms []Transform `json:"transforms,omitempty" hcl:"transform,block"`
+	// Records are what the prop holds when each of its values has props too, as
+	// the comments of a page. Its type is then object, for the first, or
+	// list(object).
+	Records *Records `json:"records,omitempty" hcl:"records,block"`
 }
+
+// Records are records within a record.
+type Records struct {
+	// Root is where they are, within the record that holds them.
+	Root  *Root  `json:"root,omitempty" hcl:"root,block"`
+	Props []Prop `json:"props" hcl:"prop,block"`
+	// Recurse is the key under which each holds those of its kind found within
+	// it, as the replies to a comment.
+	Recurse string `json:"recurse,omitempty" hcl:"recurse,optional"`
+}
+
+// MaxNesting is how deep records may lie within records.
+const MaxNesting = 16
 
 // Selector is one stage of finding a value. Of a prop's selectors, the one
 // with the highest priority that yields a value of the prop's type wins.
 type Selector struct {
-	Kind       string      `json:"kind" hcl:"kind"`
-	Value      string      `json:"value" hcl:"value"`
+	// Prop is the property it fills, for a selector that does not stand in one.
+	Prop string `json:"prop,omitempty" hcl:"prop,optional"`
+	// Field is the key it fills in a prop of type object. Those without one find
+	// the objects that the fields are read from.
+	Field string `json:"field,omitempty" hcl:"field,optional"`
+	Kind  string `json:"kind" hcl:"kind"`
+	Value string `json:"value" hcl:"value"`
+	// Weight is how much the selector counts when values are merged; 1 unless
+	// set. Each also counts less than the one before it.
+	Weight     *float64    `json:"weight,omitempty" hcl:"weight,optional"`
 	Priority   int         `json:"priority,omitempty" hcl:"priority,optional"`
 	Then       []Selector  `json:"then,omitempty" hcl:"then,block"`
 	Transforms []Transform `json:"transforms,omitempty" hcl:"transform,block"`
@@ -139,14 +188,20 @@ type Transform struct {
 	Timezone  string `json:"timezone,omitempty" hcl:"timezone,optional"`
 	Decimal   string `json:"decimal,omitempty" hcl:"decimal,optional"`
 	Thousands string `json:"thousands,omitempty" hcl:"thousands,optional"`
+	// Value is what default gives, and Chars the length that truncate leaves.
+	Value string `json:"value,omitempty" hcl:"value,optional"`
+	Chars int    `json:"chars,omitempty" hcl:"chars,optional"`
 }
 
 // Settings bound a crawl and say how polite it is. A limit of 0 is none.
 type Settings struct {
-	PageLimit   *int `json:"page_limit" hcl:"page_limit,optional"`
-	DepthLimit  *int `json:"depth_limit" hcl:"depth_limit,optional"`
-	Concurrency int  `json:"concurrency" hcl:"concurrency,optional"`
-	PerHost     int  `json:"per_host" hcl:"per_host,optional"`
+	PageLimit  *int `json:"page_limit" hcl:"page_limit,optional"`
+	DepthLimit *int `json:"depth_limit" hcl:"depth_limit,optional"`
+	// ByteLimit ends downloading for a run after this much, such as "500MB";
+	// empty or 0 is no limit.
+	ByteLimit   string `json:"byte_limit,omitempty" hcl:"byte_limit,optional"`
+	Concurrency int    `json:"concurrency" hcl:"concurrency,optional"`
+	PerHost     int    `json:"per_host" hcl:"per_host,optional"`
 	// ConcurrentDomains is how many of the job's domains are crawled at once;
 	// 0 is all.
 	ConcurrentDomains int    `json:"concurrent_domains,omitempty" hcl:"concurrent_domains,optional"`
@@ -154,10 +209,54 @@ type Settings struct {
 	Retries           *int   `json:"retries" hcl:"retries,optional"`
 	ObeyRobots        *bool  `json:"obey_robots" hcl:"obey_robots,optional"`
 	CacheTTL          string `json:"cache_ttl,omitempty" hcl:"cache_ttl,optional"`
+	// Render says which pages are opened in a browser, to run their scripts:
+	// those that are empty without, all, or none.
+	Render string `json:"render,omitempty" hcl:"render,optional"`
 	// Learn lets the analyzer improve the rules after a run; the server's
 	// settings decide when it is not set.
 	Learn      *bool `json:"learn,omitempty" hcl:"learn,optional"`
 	ExportFile bool  `json:"export_file,omitempty" hcl:"export_file,optional"`
+	// Images and Files name props that hold URLs, whose images or files are
+	// downloaded too.
+	Images []string `json:"images,omitempty" hcl:"images,optional"`
+	Files  []string `json:"files,omitempty" hcl:"files,optional"`
+}
+
+// Values of Render.
+const (
+	RenderAuto   = "auto"
+	RenderAlways = "always"
+	RenderNever  = "never"
+)
+
+// Bytes is ByteLimit parsed; Normalize has checked it.
+func (s *Settings) Bytes() int64 { n, _ := ParseSize(s.ByteLimit); return n }
+
+// ParseSize reads a number of bytes, such as 1048576, 500MB or 1.5 GiB.
+func ParseSize(text string) (int64, error) {
+	t := strings.ToUpper(strings.TrimSpace(text))
+	if t == "" {
+		return 0, nil
+	}
+	i := strings.LastIndexAny(t, "0123456789.") + 1
+	n, err := strconv.ParseFloat(t[:i], 64)
+	unit := strings.TrimSpace(t[i:])
+	factor := 1.0
+	if unit != "" && unit != "B" {
+		base := 1000.0
+		if strings.HasSuffix(unit, "IB") {
+			base = 1024
+		}
+		power := strings.Index("KMGT", unit[:1]) + 1
+		if rest := unit[1:]; power == 0 || (rest != "" && rest != "B" && rest != "IB") {
+			err = errors.New("unknown unit")
+		}
+		factor = math.Pow(base, float64(power))
+	}
+	if n *= factor; err != nil || n < 0 || n >= math.MaxInt64 {
+		return 0, Invalid("%q is not a size, such as 500MB", text)
+	}
+	return int64(math.Ceil(n)), nil
 }
 
 // DelayTime is Delay parsed; Normalize has checked it.
@@ -166,11 +265,19 @@ func (s *Settings) DelayTime() time.Duration { d, _ := time.ParseDuration(s.Dela
 // CacheTime is CacheTTL parsed; Normalize has checked it.
 func (s *Settings) CacheTime() time.Duration { d, _ := time.ParseDuration(s.CacheTTL); return d }
 
-// ParseSpec reads a job spec written in HCL. name is used in error messages,
+// ParseSpec reads a job spec that uses nothing shared. name is used in error messages,
 // which give the line of the mistake.
 func ParseSpec(name string, src []byte) (Spec, error) {
 	s, err := DecodeSpec(name, src)
 	if err != nil {
+		return s, err
+	}
+	// Without a database there are only the types a new one starts with.
+	types, err := FirstTypes()
+	if err != nil {
+		return s, err
+	}
+	if err := s.Resolve(Library{Types: types}); err != nil {
 		return s, err
 	}
 	return s, s.Normalize()
@@ -192,7 +299,7 @@ func DecodeSpec(name string, src []byte) (Spec, error) {
 		if d.More() {
 			return s, Invalid("%s: there is more after the job", name)
 		}
-		return s, nil
+		return s, fold(s.Extractors)
 	}
 	var f struct {
 		Job Spec `hcl:"job,block"`
@@ -203,7 +310,7 @@ func DecodeSpec(name string, src []byte) (Spec, error) {
 	if err := hclsimple.Decode(name, src, nil, &f); err != nil {
 		return f.Job, Invalid("%s", err)
 	}
-	return f.Job, nil
+	return f.Job, fold(f.Job.Extractors)
 }
 
 // Origins of a rule, besides Manual, and its statuses.
@@ -213,6 +320,20 @@ const (
 	Proposed = "proposed"
 	Rejected = "rejected"
 )
+
+// Takes lists the rule's extractors, each once.
+func (r *Rule) Takes() []string {
+	var out []string
+	if r.Extractor != "" {
+		out = append(out, r.Extractor)
+	}
+	for _, e := range r.Extractors {
+		if !slices.Contains(out, e) {
+			out = append(out, e)
+		}
+	}
+	return out
+}
 
 // Active reports whether the rule is used.
 func (r *Rule) Active() bool { return r.Status == "" || r.Status == Active }
@@ -337,13 +458,16 @@ func (s *Spec) Normalize() error {
 		if r.Follow == nil {
 			r.Follow = new(true)
 		}
-		if !*r.Follow && r.Extractor == "" {
+		takes := r.Takes()
+		if !*r.Follow && len(takes) == 0 {
 			return Invalid("%s neither follows links nor names an extractor", where)
 		}
-		if r.Extractor != "" && !names[r.Extractor] {
-			return Invalid("%s names extractor %q, which is not defined", where, r.Extractor)
+		for _, e := range takes {
+			if !names[e] {
+				return Invalid("%s names extractor %q, which is not defined", where, e)
+			}
+			used[e] = true
 		}
-		used[r.Extractor] = true
 		if err := cleanHosts(where+" hosts", r.Hosts); err != nil {
 			return err
 		}
@@ -404,8 +528,22 @@ func (s *Settings) normalize() error {
 			return Invalid("settings: %s must not be negative", f.name)
 		}
 	}
+	if _, err := ParseSize(s.ByteLimit); err != nil {
+		return Invalid("settings: byte_limit: %s", AsError(err).Message)
+	}
+	for _, p := range s.Images {
+		if slices.Contains(s.Files, p) {
+			return Invalid("settings: %q is in both images and files", p)
+		}
+	}
 	if s.ObeyRobots == nil {
 		s.ObeyRobots = new(true)
+	}
+	if s.Render == "" {
+		s.Render = RenderAuto
+	}
+	if s.Render != RenderAuto && s.Render != RenderAlways && s.Render != RenderNever {
+		return Invalid("settings: render is %q, not auto, always or never", s.Render)
 	}
 	if s.CacheTTL == "" {
 		s.CacheTTL = DefaultCacheTTL
@@ -421,26 +559,64 @@ func (s *Settings) normalize() error {
 	return nil
 }
 
+func normalizeProps(where string, props []Prop, depth int) (map[string]bool, error) {
+	names := map[string]bool{}
+	for i := range props {
+		p := &props[i]
+		if p.Name == "" || names[p.Name] {
+			return nil, Invalid("%s: prop name %q is empty or used twice", where, p.Name)
+		}
+		names[p.Name] = true
+		at := where + " prop \"" + p.Name + "\""
+		if p.Type == "" {
+			p.Type = "string"
+		}
+		r := p.Records
+		if r == nil {
+			if len(p.Selectors) == 0 {
+				return nil, Invalid("%s needs a selector", at)
+			}
+			if named(p.Selectors) {
+				return nil, Invalid("%s: its selectors fill it already, so leave out their prop", at)
+			}
+			continue
+		}
+		switch {
+		case len(p.Selectors) > 0:
+			return nil, Invalid("%s holds records, which their root finds, so it has no selectors", at)
+		case r.Root == nil || len(r.Root.Selectors) == 0:
+			return nil, Invalid("%s: its records need a root with a selector", at)
+		case r.Root.Many:
+			return nil, Invalid("%s: its type says whether there are many records, not the root", at)
+		case len(r.Props) == 0:
+			return nil, Invalid("%s: its records need at least one prop", at)
+		case depth >= MaxNesting:
+			return nil, Invalid("%s: records lie more than %d deep", at, MaxNesting)
+		}
+		in, err := normalizeProps(at, r.Props, depth+1)
+		if err != nil {
+			return nil, err
+		}
+		if in[r.Recurse] {
+			return nil, Invalid("%s: recurse %q is the name of a prop", at, r.Recurse)
+		}
+	}
+	return names, nil
+}
+
 func (e *Extractor) normalize() error {
 	if len(e.Props) == 0 {
 		return Invalid("extractor %q needs at least one prop", e.Name)
 	}
-	if e.Root != nil && len(e.Root.Selectors) == 0 {
+	if e.Root != nil && len(e.Root.Selectors) == 0 && len(e.Root.Use) == 0 {
 		return Invalid("extractor %q: root needs a selector", e.Name)
 	}
-	names := map[string]bool{}
-	for i := range e.Props {
-		p := &e.Props[i]
-		if p.Name == "" || names[p.Name] {
-			return Invalid("extractor %q: prop name %q is empty or used twice", e.Name, p.Name)
-		}
-		names[p.Name] = true
-		if len(p.Selectors) == 0 {
-			return Invalid("extractor %q prop %q needs a selector", e.Name, p.Name)
-		}
-		if p.Type == "" {
-			p.Type = "string"
-		}
+	if sets := e.Uses(); len(sets) > 0 {
+		return noSelectors(sets[0])
+	}
+	names, err := normalizeProps("extractor \""+e.Name+"\"", e.Props, 0)
+	if err != nil {
+		return err
 	}
 	for _, u := range e.Unique {
 		if !names[u] {
@@ -468,4 +644,35 @@ func (r *Rule) Reads(ct string) bool {
 		}
 	}
 	return len(r.ContentTypes) == 0
+}
+
+// fold moves the selectors of extractors into the props they name.
+func fold(in []Extractor) error {
+	for i := range in {
+		if err := in[i].fold(in[i].Selectors); err != nil {
+			return err
+		}
+		in[i].Selectors = nil
+	}
+	return nil
+}
+
+func (e *Extractor) fold(in []Selector) error {
+	for _, s := range in {
+		if s.Prop == "" {
+			return Invalid("extractor %q: a selector outside of a prop needs prop, the property it fills", e.Name)
+		}
+		i := slices.IndexFunc(e.Props, func(p Prop) bool { return p.Name == s.Prop })
+		if i < 0 {
+			i = len(e.Props)
+			e.Props = append(e.Props, Prop{Name: s.Prop})
+		}
+		s.Prop = ""
+		e.Props[i].Selectors = append(e.Props[i].Selectors, s)
+	}
+	return nil
+}
+
+func named(in []Selector) bool {
+	return slices.ContainsFunc(in, func(s Selector) bool { return s.Prop != "" || named(s.Then) })
 }

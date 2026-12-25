@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/nats-io/nats.go/jetstream"
+
+	"github.com/rangertaha/scratchy/pkg/model"
 )
 
 // ackWait is how long a message stays with a worker that says nothing. A busy
@@ -20,6 +22,10 @@ const ackWait = 15 * time.Second
 
 // maxDeliver is how often a message is tried before it is set aside.
 const maxDeliver = 5
+
+// maxAbsent is maxDeliver for work that failed because another service was not
+// there. That is not the message's fault, and takes about two hours.
+const maxAbsent = 250
 
 // Meter counts what one instance of a service has handled.
 type Meter struct {
@@ -143,7 +149,11 @@ func (w Worker[T]) one(ctx context.Context, b *Bus, m jetstream.Msg) {
 	}
 	w.Meter.Errors.Add(1)
 	b.Log.Warn("work failed", "kind", w.Kind, "try", tries, "error", err)
-	if !broken && (w.Dead == nil || tries < maxDeliver) {
+	most := uint64(maxDeliver)
+	if !broken && model.AsError(err).Kind == model.KindUnavailable {
+		most = maxAbsent
+	}
+	if !broken && (w.Dead == nil || tries < most) {
 		_ = m.NakWithDelay(min(time.Duration(tries)*time.Second, 30*time.Second))
 		return
 	}
@@ -194,6 +204,43 @@ func sleep(ctx context.Context, d time.Duration) {
 	case <-ctx.Done():
 	case <-time.After(d):
 	}
+}
+
+// Queue is how much work of one kind there is.
+type Queue struct {
+	// Waiting is what no worker has yet, and Working what one is busy with.
+	Waiting, Working int
+}
+
+// Queues returns the queues by the kind of work, those of all jobs together.
+func (b *Bus) Queues(ctx context.Context) (map[string]Queue, error) {
+	s, err := b.js.Stream(ctx, WorkStream)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]Queue{}
+	l := s.ListConsumers(ctx)
+	for c := range l.Info() {
+		kind, _, _ := strings.Cut(c.Name, "-")
+		q := out[kind]
+		q.Waiting += int(c.NumPending)
+		q.Working += c.NumAckPending
+		out[kind] = q
+	}
+	return out, l.Err()
+}
+
+// Waiting returns how much work of a kind no worker has yet. It is 0 before the
+// first of its workers has started.
+func (b *Bus) Waiting(ctx context.Context, kind string) (int, error) {
+	c, err := b.js.Consumer(ctx, WorkStream, kind)
+	if errors.Is(err, jetstream.ErrConsumerNotFound) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return int(c.CachedInfo().NumPending), nil
 }
 
 // DropConsumer removes a job's own consumer.

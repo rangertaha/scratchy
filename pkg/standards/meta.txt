@@ -1,0 +1,345 @@
+# The metadata standards beside schema.org. A standard begins with "=", a type
+# with "+" and those it takes its properties from in brackets, and then come its
+# properties: key | kind of value | what it is. A "*" marks one that can repeat.
+
+= opengraph | Open Graph | https://ogp.me | meta
++ object | Anything that can be shared.
+og:title | text | Title of the object, without the name of the site.
+og:type | text | Type of the object, such as article or video.movie.
+og:url | url | The canonical URL of the object.
+og:image* | image | Image that stands for the object.
+og:image:secure_url | image | The image over HTTPS.
+og:image:type | text | MIME type of the image.
+og:image:width | number | Width of the image in pixels.
+og:image:height | number | Height of the image in pixels.
+og:image:alt | text | What is in the image.
+og:description | text | One or two sentences about the object.
+og:site_name | text | Name of the site the object is part of.
+og:locale | text | Language and country, such as en_US.
+og:locale:alternate* | text | Other locales the page is available in.
+og:determiner | text | The word before the title: a, an, the, auto or nothing.
+og:audio | url | Audio file that goes with the object.
+og:audio:type | text | MIME type of the audio.
+og:video | url | Video file that goes with the object.
+og:video:type | text | MIME type of the video.
+og:video:width | number | Width of the video in pixels.
+og:video:height | number | Height of the video in pixels.
++ website (object) | A web site.
++ article (object) | An article.
+article:published_time | date | When it was first published.
+article:modified_time | date | When it was last changed.
+article:expiration_time | date | When it is out of date.
+article:author* | text | Who wrote it: a name or the URL of a profile.
+article:section | text | Section, such as Technology.
+article:tag* | text | Words that go with the article.
++ book (object) | A book.
+book:author* | text | Who wrote it.
+book:isbn | text | ISBN.
+book:release_date | date | When it was released.
+book:tag* | text | Words that go with the book.
++ profile (object) | A person.
+profile:first_name | text | First name.
+profile:last_name | text | Last name.
+profile:username | text | Name on the site.
+profile:gender | text | Male or female.
++ music.song (object) | A song.
+music:duration | number | Length in seconds.
+music:album* | url | Album it is on.
+music:musician* | url | Who made it.
++ music.album (object) | An album.
+music:song* | url | Song on it.
+music:release_date | date | When it was released.
++ music.playlist (object) | A playlist.
+music:creator | url | Who made it.
++ music.radio_station (object) | A radio station.
++ video (object) | What all videos have.
+video:actor* | url | Actor in it.
+video:actor:role | text | The role they played.
+video:director* | url | Director.
+video:writer* | url | Writer.
+video:duration | number | Length in seconds.
+video:release_date | date | When it was released.
+video:tag* | text | Words that go with it.
++ video.movie (video) | A film.
++ video.episode (video) | An episode of a series.
+video:series | url | The series it belongs to.
++ video.tv_show (video) | A television series.
++ video.other (video) | Any other video.
++ product (object) | Something for sale, as Facebook extended Open Graph.
+product:price:amount | number | Price.
+product:price:currency | text | Currency of the price.
+product:availability | text | In stock, out of stock or another state.
+product:condition | text | New, refurbished or used.
+product:brand | text | Brand.
+product:retailer_item_id | text | The shop's number for it.
+product:category | text | Category.
++ place (object) | A place, as Facebook extended Open Graph.
+place:location:latitude | number | Latitude.
+place:location:longitude | number | Longitude.
+
+= twitter | Twitter Cards | https://developer.x.com/en/docs/x-for-websites/cards | meta
++ card | What all cards have.
+twitter:card | text | Kind of card: summary, summary_large_image, app or player.
+twitter:site | text | Account of the site.
+twitter:site:id | text | Number of the site's account.
+twitter:title | text | Title.
+twitter:description | text | Description.
+twitter:image | image | Image.
+twitter:image:alt | text | What is in the image.
+twitter:url | url | URL of the page.
+twitter:domain | text | Domain of the site.
++ summary (card) | A title, a description and a small image.
+twitter:creator | text | Account of the author.
+twitter:creator:id | text | Number of the author's account.
+twitter:label1 | text | Name of the first extra fact.
+twitter:data1 | text | The first extra fact, such as the author.
+twitter:label2 | text | Name of the second extra fact.
+twitter:data2 | text | The second extra fact, such as the reading time.
++ summary_large_image (summary) | A summary with a large image.
++ player (card) | A video or audio that plays in the card.
+twitter:player | url | Page with the player.
+twitter:player:width | number | Width of the player in pixels.
+twitter:player:height | number | Height of the player in pixels.
+twitter:player:stream | url | The video or audio itself.
++ app (card) | An app to install.
+twitter:app:country | text | Country of the app store.
+twitter:app:name:iphone | text | Name of the iPhone app.
+twitter:app:id:iphone | text | Its number in the App Store.
+twitter:app:url:iphone | text | URL that opens it.
+twitter:app:name:ipad | text | Name of the iPad app.
+twitter:app:id:ipad | text | Its number in the App Store.
+twitter:app:url:ipad | text | URL that opens it.
+twitter:app:name:googleplay | text | Name of the Android app.
+twitter:app:id:googleplay | text | Its id in Google Play.
+twitter:app:url:googleplay | text | URL that opens it.
+
+= facebook | Facebook | https://developers.facebook.com/docs/sharing/webmasters | meta
++ page | What Facebook reads beside Open Graph.
+fb:app_id | text | App of the site, for its statistics.
+fb:admins | text | Accounts that manage the page.
+fb:pages | text | Facebook pages of the publisher.
+article:publisher | url | Facebook page of the publisher.
+article:opinion | text | Whether it is an opinion piece.
+article:content_tier | text | Free, locked or metered.
++ app_link | How to open the page in an app: App Links.
+al:ios:url | text | URL that opens it on iOS.
+al:ios:app_store_id | text | Number in the App Store.
+al:ios:app_name | text | Name of the iOS app.
+al:android:url | text | URL that opens it on Android.
+al:android:package | text | Package of the Android app.
+al:android:app_name | text | Name of the Android app.
+al:web:url | url | The page for the web.
+
+= dublincore | Dublin Core | https://www.dublincore.org/specifications/dublin-core/dcmi-terms/ | meta
++ resource | Anything that can be described.
+DC.title | text | Name of the resource.
+DC.creator* | text | Who made it.
+DC.subject* | text | What it is about.
+DC.description | text | An account of it.
+DC.publisher | text | Who made it available.
+DC.contributor* | text | Who else contributed.
+DC.date | date | A date in its life, mostly that of publication.
+DC.type | text | Its nature or genre.
+DC.format | text | File format or physical medium.
+DC.identifier | text | An unambiguous reference to it.
+DC.source | text | Something it was made from.
+DC.language | text | Its language.
+DC.relation | text | Something related.
+DC.coverage | text | Place or time it is about.
+DC.rights | text | Rights held in it.
+DCTERMS.abstract | text | A summary.
+DCTERMS.created | date | When it was made.
+DCTERMS.issued | date | When it was published.
+DCTERMS.modified | date | When it was changed.
+DCTERMS.available | date | When it became available.
+DCTERMS.valid | text | When it is valid.
+DCTERMS.license | text | Licence.
+DCTERMS.accessRights | text | Who may see it.
+DCTERMS.audience | text | Whom it is for.
+DCTERMS.bibliographicCitation | text | How to cite it.
+DCTERMS.isPartOf | text | What it is a part of.
+DCTERMS.spatial | text | Place it is about.
+DCTERMS.temporal | text | Time it is about.
+DCTERMS.rightsHolder | text | Who holds the rights.
+
+= scholar | Google Scholar and Highwire Press | https://scholar.google.com/intl/en/scholar/inclusion.html | meta
++ paper | A paper, thesis or report.
+citation_title | text | Title.
+citation_author* | text | Author.
+citation_author_institution* | text | Where the author works.
+citation_author_orcid* | text | ORCID of the author.
+citation_publication_date | date | When it was published.
+citation_online_date | date | When it went online.
+citation_abstract | text | Abstract.
+citation_keywords* | text | Keywords.
+citation_doi | text | DOI.
+citation_pmid | text | PubMed number.
+citation_arxiv_id | text | arXiv number.
+citation_language | text | Language.
+citation_pdf_url | url | The PDF.
+citation_fulltext_html_url | url | The full text as a page.
+citation_abstract_html_url | url | The page with the abstract.
+citation_reference* | text | A work it cites.
+citation_publisher | text | Publisher.
++ journal_article (paper) | A paper in a journal.
+citation_journal_title | text | Journal.
+citation_journal_abbrev | text | Short name of the journal.
+citation_issn* | text | ISSN.
+citation_volume | text | Volume.
+citation_issue | text | Issue.
+citation_firstpage | text | First page.
+citation_lastpage | text | Last page.
++ conference_paper (paper) | A paper at a conference.
+citation_conference_title | text | Conference.
+citation_isbn | text | ISBN of the proceedings.
++ dissertation (paper) | A thesis.
+citation_dissertation_institution | text | University.
++ technical_report (paper) | A report.
+citation_technical_report_institution | text | Institution.
+citation_technical_report_number | text | Number of the report.
+
+= html | HTML and browsers | https://html.spec.whatwg.org/multipage/semantics.html#standard-metadata-names | meta
++ page | What any page can say of itself.
+title | text | Title of the page.
+canonical | url | The one URL of the page.
+description | text | What the page is about.
+keywords | text | Words that go with the page.
+author | text | Who wrote the page.
+generator | text | Software that made the page.
+application-name | text | Name of the web application.
+theme-color | text | Colour for the browser around the page.
+color-scheme | text | Whether it is made for light or dark.
+referrer | text | What is sent as the referrer.
+viewport | text | How it fits small screens.
+robots | text | What search engines may do with it.
+googlebot | text | What Google may do with it.
+rating | text | Whether it is for adults.
+copyright | text | Who holds the rights.
+language | text | Language.
+revised | date | When it was changed.
+date | date | When it was published.
+last-modified | date | When it was changed.
+apple-mobile-web-app-title | text | Name on the home screen of an iPhone.
+apple-itunes-app | text | App to offer on an iPhone.
+geo.position | text | Latitude and longitude.
+geo.placename | text | Name of the place.
+geo.region | text | Country and region, such as US-NY.
+ICBM | text | Latitude and longitude, the older way.
+
+= news | News and publishing tools | https://www.parse.ly/help/integration/metatags | meta
++ article | What news sites say to the services they use.
+news_keywords | text | Keywords for Google News.
+original-source* | url | Who reported it first.
+syndication-source | url | Where it was syndicated from.
+standout | url | An article that stands out.
+parsely-title | text | Title, for Parse.ly.
+parsely-link | url | Canonical URL, for Parse.ly.
+parsely-type | text | Post, front page or section, for Parse.ly.
+parsely-author* | text | Author, for Parse.ly.
+parsely-pub-date | date | When it was published, for Parse.ly.
+parsely-section | text | Section, for Parse.ly.
+parsely-tags | text | Tags, for Parse.ly.
+parsely-image-url | image | Image, for Parse.ly.
+parsely-post-id | text | Number of the post, for Parse.ly.
+sailthru.title | text | Title, for Sailthru.
+sailthru.author | text | Author, for Sailthru.
+sailthru.date | date | When it was published, for Sailthru.
+sailthru.tags | text | Tags, for Sailthru.
+sailthru.description | text | Description, for Sailthru.
+sailthru.image.full | image | Image, for Sailthru.
+sailthru.image.thumb | image | Small image, for Sailthru.
+sailthru.expire_date | date | When it is out of date, for Sailthru.
+cXenseParse:pageclass | text | Kind of page, for Cxense.
+cXenseParse:recs:publishtime | date | When it was published, for Cxense.
+article.published | date | When it was published.
+article.updated | date | When it was changed.
+article.section | text | Section.
+article.type | text | Kind of article.
+byl | text | Byline, as the New York Times has it.
+pdate | date | When it was published, as the New York Times has it.
+
+= microformats | Microformats 2 | https://microformats.org/wiki/microformats2 | class
++ h-entry | A post or an article.
+p-name | text | Title.
+p-summary | text | Summary.
+e-content | text | The text itself.
+dt-published | date | When it was published.
+dt-updated | date | When it was changed.
+p-author* | text | Who wrote it.
+p-category* | text | Category or tag.
+u-url | url | Permanent link.
+u-photo* | image | Photo.
+u-in-reply-to | url | What it answers.
+u-syndication* | url | Copy on another site.
++ h-card | A person or an organization.
+p-name | text | Name.
+p-given-name | text | First name.
+p-family-name | text | Last name.
+p-nickname | text | Nickname.
+p-org | text | Organization.
+p-job-title | text | Job.
+p-note | text | About them.
+u-url* | url | Home page.
+u-email | text | Email address.
+p-tel | text | Telephone number.
+u-photo | image | Photo.
+u-logo | image | Logo.
+dt-bday | date | Birthday.
+p-street-address | text | Street and number.
+p-locality | text | Town or city.
+p-region | text | State or province.
+p-postal-code | text | Postal code.
+p-country-name | text | Country.
++ h-event | An event.
+p-name | text | Name.
+p-summary | text | Summary.
+dt-start | date | When it begins.
+dt-end | date | When it ends.
+p-location | text | Where it is.
+p-organizer | text | Who organizes it.
+p-category* | text | Category.
+e-description | text | Description.
+u-url | url | Permanent link.
++ h-product | A product.
+p-name | text | Name.
+p-brand | text | Brand.
+p-price | text | Price.
+p-category* | text | Category.
+e-description | text | Description.
+p-review* | text | Review.
+u-identifier | text | Number, such as an ISBN.
+u-photo | image | Photo.
+u-url | url | Permanent link.
++ h-recipe | A recipe.
+p-name | text | Name.
+p-ingredient* | text | Ingredient.
+p-yield | text | How much it makes.
+e-instructions | text | How to make it.
+dt-duration | text | How long it takes.
+p-nutrition* | text | Nutrition.
+p-author | text | Who wrote it.
+dt-published | date | When it was published.
+u-photo | image | Photo.
++ h-review | A review.
+p-name | text | Title.
+p-item | text | What is reviewed.
+p-author | text | Who wrote it.
+dt-published | date | When it was published.
+p-rating | number | Rating.
+p-best | number | Best rating there is.
+p-worst | number | Worst rating there is.
+e-content | text | The review itself.
++ h-resume | A résumé.
+p-name | text | Title.
+p-summary | text | Summary.
+p-skill* | text | Skill.
+p-experience* | text | Job.
+p-education* | text | School or course.
++ h-adr | An address.
+p-street-address | text | Street and number.
+p-locality | text | Town or city.
+p-region | text | State or province.
+p-postal-code | text | Postal code.
+p-country-name | text | Country.
+p-latitude | number | Latitude.
+p-longitude | number | Longitude.

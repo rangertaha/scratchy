@@ -7,12 +7,67 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
+	"github.com/rangertaha/scratchy/pkg/learn"
 	"github.com/rangertaha/scratchy/pkg/model"
 )
 
-// Analyzer is who a revision is by when a person did not write it.
-const Analyzer = "analyzer"
+// Who a revision is by when a person did not write it.
+const (
+	Analyzer = model.ByAnalyzer
+	Agent    = model.ByAgent
+)
+
+// lessonRow is something the analyzer learned about a job's site.
+type lessonRow struct {
+	Job   string `gorm:"primaryKey;size:32"`
+	Kind  string `gorm:"primaryKey;size:16;index:idx_lesson_what,priority:1"`
+	Prop  string `gorm:"primaryKey;index:idx_lesson_what,priority:2"`
+	Value string `gorm:"primaryKey"`
+}
+
+func (lessonRow) TableName() string { return "lesson" }
+
+// Lessons lists what was learned about at least so many jobs, the most common
+// first.
+func (s *Store) Lessons(ctx context.Context, jobs, limit int) (out []learn.Lesson, err error) {
+	return out, s.db.WithContext(ctx).Model(&lessonRow{}).Select("kind, prop, value").Group("kind, prop, value").
+		Having("count(*) >= ?", jobs).Order("count(*) DESC, kind, prop, value").Limit(limit).Scan(&out).Error
+}
+
+// ItemsOfJob returns the latest items of the saved job a run belongs to, from
+// that run and the ones before it.
+func (s *Store) ItemsOfJob(ctx context.Context, run string, limit int) ([]learn.Item, error) {
+	db := s.db.WithContext(ctx)
+	return latest(db, db.Model(&runRow{}).Select("job").Where("id = ?", run), limit)
+}
+
+// ItemsOfSaved is ItemsOfJob for a saved job by its name.
+func (s *Store) ItemsOfSaved(ctx context.Context, name string, limit int) ([]learn.Item, error) {
+	db := s.db.WithContext(ctx)
+	return latest(db, db.Model(&jobRow{}).Select("id").Where("name = ?", name), limit)
+}
+
+func latest(db, job *gorm.DB, limit int) ([]learn.Item, error) {
+	var runs []string
+	if err := db.Model(&runRow{}).Where("job = (?)", job).
+		Order("started DESC").Limit(10).Pluck("id", &runs).Error; err != nil || len(runs) == 0 {
+		return nil, err
+	}
+	var rows []itemRow
+	if err := db.Omit("vector").Where("job IN ? AND status <> ?", runs, model.Bad).Order("seq DESC").Limit(limit).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	out := make([]learn.Item, len(rows))
+	for i, r := range rows {
+		out[i] = learn.Item{URL: r.URL, Extractor: r.Item, Reviewed: r.Status == model.Valid}
+		if err := json.Unmarshal([]byte(r.Data), &out[i].Values); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
 
 // SpecOf returns the saved spec a run was started from, with its revision. It
 // reports false when the job was changed or deleted since.
@@ -37,7 +92,7 @@ func (s *Store) SpecOf(ctx context.Context, run string) (spec model.Spec, revisi
 
 // Learned saves what the analyzer made of a job, unless someone changed the job
 // in the meantime, and when it last looked. Without changes spec is not saved.
-func (s *Store) Learned(ctx context.Context, spec model.Spec, based int64, changed bool, why error) error {
+func (s *Store) Learned(ctx context.Context, spec model.Spec, based int64, changed bool, lessons []learn.Lesson, why error) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		r, found, err := locked(tx, spec.Name)
 		if err != nil || !found {
@@ -49,6 +104,11 @@ func (s *Store) Learned(ctx context.Context, spec model.Spec, based int64, chang
 		if changed {
 			if r, err = save(tx, spec, Analyzer); err != nil {
 				return err
+			}
+			for _, x := range lessons {
+				if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&lessonRow{r.ID, x.Kind, x.Prop, x.Value}).Error; err != nil {
+					return err
+				}
 			}
 		}
 		r.LearnedAt, r.LearnError = micros(time.Now()), nil
@@ -104,6 +164,10 @@ func (s *Store) Revert(ctx context.Context, name string, to int64) (out model.Sa
 			return err
 		}
 		if learned > 0 {
+			// What did not suit this site is no advice for others.
+			if err := tx.Where("job = ?", r.ID).Delete(&lessonRow{}).Error; err != nil {
+				return err
+			}
 			if spec.Settings == nil {
 				spec.Settings = &model.Settings{}
 			}

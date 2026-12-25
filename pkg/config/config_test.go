@@ -16,7 +16,7 @@ func load(t *testing.T, src string) (*Config, error) {
 }
 
 func TestShippedSettings(t *testing.T) {
-	c, err := Load("../../packaging/scratchy.hcl", "ua/1")
+	c, err := Load("../../configs/scratchy.hcl", "ua/1")
 	if err != nil {
 		t.Fatal(err)
 	}

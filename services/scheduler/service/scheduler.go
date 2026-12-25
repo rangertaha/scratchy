@@ -21,6 +21,7 @@ import (
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	operatorclient "github.com/rangertaha/scratchy/services/operator/client"
 	schedulerclient "github.com/rangertaha/scratchy/services/scheduler/client"
+	storeclient "github.com/rangertaha/scratchy/services/store/client"
 )
 
 const (
@@ -38,6 +39,7 @@ type scheduler struct {
 	downloader *downloaderclient.Client
 	events     *analyzerclient.Client
 	operator   *operatorclient.Client
+	db         *storeclient.Client
 	enqueue    Handler
 	before     Before
 
@@ -52,7 +54,7 @@ type scheduler struct {
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := scheduler{
 		Env: env, client: jobclient.New(env.Bus), downloader: downloaderclient.New(env.Bus),
-		events: analyzerclient.New(env.Bus), operator: operatorclient.New(env.Bus),
+		events: analyzerclient.New(env.Bus), operator: operatorclient.New(env.Bus), db: storeclient.New(env.Bus),
 		owned:    env.Metrics.Gauge("jobs", "Jobs whose frontier this instance keeps."),
 		sent:     env.Metrics.Counter("pages_sent_total", "Pages handed to the downloaders."),
 		links:    env.Metrics.Counter("links_queued_total", "New links added to a frontier."),
@@ -305,7 +307,7 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	if o.Redirect {
 		depth, hops = e.Depth, e.Hops+1
 	}
-	for _, l := range o.Links {
+	for _, l := range f.order(o.Links) {
 		fresh = append(fresh, s.admit(ctx, f, l, depth, hops)...)
 	}
 	next := *e
@@ -335,6 +337,11 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 		}
 	}
 	err := s.save(ctx, f, fresh)
+	for err == nil && len(f.gone) > 0 {
+		if err = s.Bus.KV(bus.FrontierBucket).Delete(ctx, o.Job+"."+f.gone[0]); err == nil {
+			f.gone = f.gone[1:]
+		}
+	}
 	if err == nil {
 		err = s.Bus.PutJSON(ctx, bus.FrontierBucket, o.Job+"."+o.FP, next)
 	}

@@ -28,6 +28,16 @@ make build
 ./bin/scratchy items <job>
 ```
 
+Or name what you want and where:
+
+```sh
+./bin/scratchy get -t recipe https://www.example.com/lasagne   # one page, no server needed
+./bin/scratchy crawl -t article example.com                    # a site
+```
+
+`scratchy types` lists what there is, and any type of schema.org works too, as in
+`-t schema:Hotel`.
+
 ## Jobs
 
 The shortest job crawls a site and extracts everything on it:
@@ -102,20 +112,35 @@ scratchy domains import news domains.txt    # or .csv; the first column counts
 scratchy domains crawl news
 ```
 
-Jobs improve their own rules from run to run, and can share patterns and
-extractors. [docs/jobs.md](docs/jobs.md#learning) says how.
+Jobs improve their own rules from run to run, and can share patterns,
+selectors and extractors. [docs/jobs.md](docs/jobs.md#learning) says how.
 
 [docs/jobs.md](docs/jobs.md#many-domains) says how to tune them one by one, or to
 crawl a whole list as one job.
 
+`scratchy stream --type article` prints new items as they come in. Jobs can also
+[download images and files](docs/jobs.md#images-and-files),
+[open pages in a browser](docs/architecture.md#the-browser) that are empty without JavaScript, and every site is tagged
+with [IPTC topics](docs/jobs.md#topics). There are item types for most things found
+online, and others can be made from [schema.org, Open Graph, Twitter Cards and
+more](docs/jobs.md#metadata-standards).
+
 ## Agents
 
 Point an MCP client at `http://127.0.0.1:7410/mcp`, or have it run
-`scratchy mcp`. The tools are `try_job`, `submit_job`, `get_job`, `list_jobs`,
-`control_job`, `get_items`, `import_domains`, `crawl_domains`,
-`list_domain_lists`, `get_saved_job`, `revert_saved_job`, `list_shared`, `save_shared`,
-`list_services`, `save_job`, `list_saved_jobs`, `run_saved_job`, `get_metrics`,
-`nats_status`, `nats_stream`, `nats_kv`, `nats_kv_delete` and `nats_purge`.
+`scratchy mcp`. An agent finds there:
+
+- **Tools** to make jobs (`draft_job`, `try_job`, `submit_job`), improve them
+  (`check_job`, `compare_job`, `save_job`), read and review items
+  (`get_items`, `search_items`, `review_item`, `get_file`), sort sites by topic
+  (`list_topics`, `find_sites`, `tag_site`), and manage the server
+  (`list_services`, `get_metrics`, `nats_status`). Each has a schema for what it
+  takes and returns. A job can be given in HCL or as an object.
+- **Resources** to read for context: the [job guide](docs/jobs.md), the schema of a
+  job, the item types, any saved job (`scratchy://jobs/{name}`) and site
+  (`scratchy://sites/{name}`).
+- **Prompts** to start it on a task: `create_job`, `fix_job`, `improve_job`, `review_items`,
+  `diagnose_run`, `tune_performance` and `define_item_type`.
 
 ## Managing NATS
 
@@ -148,6 +173,7 @@ sudo systemctl enable --now scratchy
 | Settings | `/etc/scratchy/scratchy.hcl` |
 | Secrets | `/etc/scratchy/scratchy.env` |
 | Jobs | `/etc/scratchy/jobs.d/*.hcl` |
+| Item types | `/etc/scratchy/types.d/*.hcl` |
 | Data | `/var/lib/scratchy` |
 
 Run by a user, scratchy reads `~/.config/scratchy` first and keeps its data in
@@ -171,6 +197,14 @@ make check   # format, vet, staticcheck and the tests
 ```
 
 ## License
+
+The topics in `pkg/topics/iptc.json` are the IPTC Media Topics, by the International
+Press Telecommunications Council, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+`pkg/standards/schema.json` is made from the vocabulary of [schema.org](https://schema.org),
+under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see the NOTICE
+beside it.
 
 Copyright (C) 2026 Rangertaha
 

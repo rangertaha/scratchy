@@ -15,6 +15,8 @@ const (
 	callTimeout = 10 * time.Second
 	// slowTimeout is for methods that wait for a web site.
 	slowTimeout = 50 * time.Second
+	// startTime is how long to wait for a service that is starting.
+	startTime = 3 * time.Second
 )
 
 type reply struct {
@@ -75,15 +77,21 @@ func serve[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method
 // Call asks one instance of a service. It waits a little for a service that
 // is starting.
 func Call[Req, Resp any](ctx context.Context, b *Bus, service, method string, req Req) (Resp, error) {
-	return call[Req, Resp](ctx, b, service, method, callTimeout, req)
+	return call[Req, Resp](ctx, b, service, method, callTimeout, startTime, req)
 }
 
 // CallSlow is Call for a method served with ServeSlow.
 func CallSlow[Req, Resp any](ctx context.Context, b *Bus, service, method string, req Req) (Resp, error) {
-	return call[Req, Resp](ctx, b, service, method, slowTimeout, req)
+	return call[Req, Resp](ctx, b, service, method, slowTimeout, startTime, req)
 }
 
-func call[Req, Resp any](ctx context.Context, b *Bus, service, method string, timeout time.Duration, req Req) (Resp, error) {
+// CallPatiently is Call for work that can wait while no instance is there, as
+// during a restart.
+func CallPatiently[Req, Resp any](ctx context.Context, b *Bus, service, method string, req Req) (Resp, error) {
+	return call[Req, Resp](ctx, b, service, method, slowTimeout, slowTimeout, req)
+}
+
+func call[Req, Resp any](ctx context.Context, b *Bus, service, method string, timeout, patience time.Duration, req Req) (Resp, error) {
 	var resp Resp
 	data, err := json.Marshal(req)
 	if err != nil {
@@ -93,7 +101,7 @@ func call[Req, Resp any](ctx context.Context, b *Bus, service, method string, ti
 	defer cancel()
 	for start := time.Now(); ; {
 		msg, err := b.nc.RequestWithContext(ctx, rpcPrefix+service+"."+method, data)
-		if errors.Is(err, nats.ErrNoResponders) && time.Since(start) < 3*time.Second {
+		if errors.Is(err, nats.ErrNoResponders) && time.Since(start) < patience {
 			sleep(ctx, 100*time.Millisecond)
 			continue
 		}

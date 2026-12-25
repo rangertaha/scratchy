@@ -1,0 +1,4 @@
+iptc.json holds the IPTC Media Topics NewsCodes, IPTC, International Press
+Telecommunications Council - https://iptc.org. They are licensed under CC BY
+4.0, https://creativecommons.org/licenses/by/4.0/. update-iptc.sh selects and
+renames fields; the texts are unchanged.

@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"golang.org/x/net/html"
 
@@ -34,6 +36,26 @@ func always(fn func(string) string) transform {
 	return each(func(s string) (string, bool) { return fn(s), true })
 }
 
+// Transformed runs a prop's transforms on a text that was found on a page.
+func Transformed(in []model.Transform, pageURL, text string) (string, bool) {
+	ts, err := compileTransforms("", in)
+	if err != nil {
+		return "", false
+	}
+	base, err := url.Parse(pageURL)
+	if err != nil {
+		return "", false
+	}
+	texts := []string{text}
+	for _, t := range ts {
+		texts = t(base, texts)
+	}
+	if len(texts) == 0 {
+		return "", false
+	}
+	return texts[0], true
+}
+
 func compileTransform(t model.Transform) (transform, error) {
 	switch t.Name {
 	case "trim":
@@ -44,6 +66,41 @@ func compileTransform(t model.Transform) (transform, error) {
 		return always(strings.ToUpper), nil
 	case "strip_html":
 		return always(stripHTML), nil
+	case "unescape":
+		return always(unescape), nil
+	case "sanitize":
+		return each(func(s string) (string, bool) {
+			s = clean(strings.Map(visible, stripHTML(unescape(s))))
+			return s, s != ""
+		}), nil
+	case "clean_url":
+		return func(base *url.URL, in []string) []string {
+			return each(func(s string) (string, bool) { return cleanURL(base, s) })(base, in)
+		}, nil
+	case "first":
+		return func(_ *url.URL, in []string) []string { return in[:min(len(in), 1)] }, nil
+	case "last":
+		return func(_ *url.URL, in []string) []string { return in[max(len(in)-1, 0):] }, nil
+	case "truncate":
+		if t.Chars < 1 {
+			return nil, errors.New("chars should be at least 1")
+		}
+		return always(func(s string) string {
+			if r := []rune(s); len(r) > t.Chars {
+				return strings.TrimSpace(string(r[:t.Chars]))
+			}
+			return s
+		}), nil
+	case "default":
+		if t.Value == "" {
+			return nil, errors.New("value is required")
+		}
+		return func(_ *url.URL, in []string) []string {
+			if slices.ContainsFunc(in, func(s string) bool { return strings.TrimSpace(s) != "" }) {
+				return in
+			}
+			return []string{t.Value}
+		}, nil
 	case "absolute_url":
 		return func(base *url.URL, in []string) []string {
 			return each(func(s string) (string, bool) {
@@ -131,7 +188,57 @@ func compileTransform(t model.Transform) (transform, error) {
 		}
 		return each(func(s string) (string, bool) { return date(s, layouts, loc) }), nil
 	}
-	return nil, errors.New("there is no such transform; use trim, lower, upper, strip_html, absolute_url, replace, split, join, number, bool or date")
+	return nil, errors.New("there is no such transform; use trim, lower, upper, strip_html, unescape, sanitize, absolute_url, clean_url, replace, split, join, first, last, truncate, default, number, bool or date")
+}
+
+// unescape decodes entities, which some sites escape a second time.
+func unescape(s string) string {
+	for range 3 {
+		u := html.UnescapeString(s)
+		if u == s {
+			break
+		}
+		s = u
+	}
+	return s
+}
+
+// visible drops characters that cannot be seen. A joiner stays, as scripts and
+// emoji need it.
+func visible(r rune) rune {
+	switch {
+	case unicode.IsSpace(r):
+		return ' '
+	case r == '\u200d' || r == '\u200c':
+		return r
+	case unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r) || r == unicode.ReplacementChar:
+		return -1
+	}
+	return r
+}
+
+// tracking are parameters that say where a visitor came from.
+var tracking = regexp.MustCompile(`^(utm_\w+|fbclid|gclid|dclid|msclkid|igshid|mc_cid|mc_eid|yclid)$`)
+
+// cleanURL resolves a link and leaves out its fragment and tracking parameters.
+// The others stay as they were written.
+func cleanURL(base *url.URL, s string) (string, bool) {
+	s = strings.TrimSpace(s)
+	if s == "" || strings.HasPrefix(s, "#") {
+		return "", false
+	}
+	u, err := base.Parse(s)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return "", false
+	}
+	var keep []string
+	for p := range strings.SplitSeq(u.RawQuery, "&") {
+		if name, _, _ := strings.Cut(p, "="); p != "" && !tracking.MatchString(strings.ToLower(name)) {
+			keep = append(keep, p)
+		}
+	}
+	u.RawQuery, u.ForceQuery, u.Fragment, u.RawFragment = strings.Join(keep, "&"), false, "", ""
+	return u.String(), true
 }
 
 func stripHTML(s string) string {

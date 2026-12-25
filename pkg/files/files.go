@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"gocloud.dev/blob"
+	"gocloud.dev/gcerrors"
 
 	"github.com/rangertaha/scratchy/pkg/config"
 )
@@ -74,6 +75,14 @@ func (s *Store) Write(ctx context.Context, name, contentType string, r io.Reader
 	}
 	return w.Close()
 }
+
+// Open reads a file bit by bit.
+func (s *Store) Open(ctx context.Context, name string) (io.ReadCloser, error) {
+	return s.b.NewReader(ctx, name, nil)
+}
+
+// Missing reports whether an error means that there is no such file.
+func (s *Store) Missing(err error) bool { return gcerrors.Code(err) == gcerrors.NotFound }
 
 // Delete removes a file.
 func (s *Store) Delete(ctx context.Context, name string) error { return s.b.Delete(ctx, name) }

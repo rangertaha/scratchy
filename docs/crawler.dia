@@ -2,10 +2,10 @@
 <dia:diagram xmlns:dia="http://www.lysator.liu.se/~alla/dia/">
   <dia:diagramdata>
     <dia:attribute name="background">
-      <dia:color val="#ffffffff"/>
+      <dia:color val="#ffffffff" />
     </dia:attribute>
     <dia:attribute name="pagebreak">
-      <dia:color val="#000099ff"/>
+      <dia:color val="#000099ff" />
     </dia:attribute>
     <dia:attribute name="paper">
       <dia:composite type="paper">
@@ -13,77 +13,77 @@
           <dia:string>#A4#</dia:string>
         </dia:attribute>
         <dia:attribute name="tmargin">
-          <dia:real val="2.8222"/>
+          <dia:real val="2.8222" />
         </dia:attribute>
         <dia:attribute name="bmargin">
-          <dia:real val="2.8222"/>
+          <dia:real val="2.8222" />
         </dia:attribute>
         <dia:attribute name="lmargin">
-          <dia:real val="2.8222"/>
+          <dia:real val="2.8222" />
         </dia:attribute>
         <dia:attribute name="rmargin">
-          <dia:real val="2.8222"/>
+          <dia:real val="2.8222" />
         </dia:attribute>
         <dia:attribute name="is_portrait">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="scaling">
-          <dia:real val="1"/>
+          <dia:real val="1" />
         </dia:attribute>
         <dia:attribute name="fitto">
-          <dia:boolean val="false"/>
+          <dia:boolean val="false" />
         </dia:attribute>
       </dia:composite>
     </dia:attribute>
     <dia:attribute name="grid">
       <dia:composite type="grid">
         <dia:attribute name="dynamic">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="width_x">
-          <dia:real val="1"/>
+          <dia:real val="1" />
         </dia:attribute>
         <dia:attribute name="width_y">
-          <dia:real val="1"/>
+          <dia:real val="1" />
         </dia:attribute>
         <dia:attribute name="visible_x">
-          <dia:int val="1"/>
+          <dia:int val="1" />
         </dia:attribute>
         <dia:attribute name="visible_y">
-          <dia:int val="1"/>
+          <dia:int val="1" />
         </dia:attribute>
-        <dia:composite type="color"/>
+        <dia:composite type="color" />
       </dia:composite>
     </dia:attribute>
     <dia:attribute name="color">
-      <dia:color val="#d8e5e5ff"/>
+      <dia:color val="#d8e5e5ff" />
     </dia:attribute>
-    <dia:attribute name="guides"/>
+    <dia:attribute name="guides" />
     <dia:attribute name="guide_color">
-      <dia:color val="#00ff00ff"/>
+      <dia:color val="#00ff00ff" />
     </dia:attribute>
     <dia:attribute name="display">
       <dia:composite type="display">
         <dia:attribute name="antialiased">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="snap-to-grid">
-          <dia:boolean val="false"/>
+          <dia:boolean val="false" />
         </dia:attribute>
         <dia:attribute name="snap-to-guides">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="snap-to-object">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="show-grid">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="show-guides">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
         <dia:attribute name="show-connection-points">
-          <dia:boolean val="true"/>
+          <dia:boolean val="true" />
         </dia:attribute>
       </dia:composite>
     </dia:attribute>
@@ -91,22 +91,22 @@
   <dia:layer name="Background" visible="true" connectable="true" active="true">
     <dia:object type="UML - LargePackage" version="0" id="O0">
       <dia:attribute name="obj_pos">
-        <dia:point val="6.36789,-46.669"/>
+        <dia:point val="6.4,-47" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="6.31789,-47.719;48.5292,40.8647"/>
+        <dia:rectangle val="6.35,-48.1;75.05,28.05" />
       </dia:attribute>
       <dia:attribute name="meta">
-        <dia:composite type="dict"/>
+        <dia:composite type="dict" />
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="6.36789,-46.669"/>
+        <dia:point val="6.4,-47" />
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="42.111277621477598"/>
+        <dia:real val="68.6" />
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="87.483719689109904"/>
+        <dia:real val="75" />
       </dia:attribute>
       <dia:attribute name="name">
         <dia:string>#Web Crawler NATS Microservices#</dia:string>
@@ -115,1557 +115,42 @@
         <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
+        <dia:font family="monospace" style="0" name="Courier" />
       </dia:attribute>
       <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
+        <dia:real val="0.80000000000000004" />
       </dia:attribute>
       <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="fill_colour">
-        <dia:color val="#e8f0feff"/>
+        <dia:color val="#e8f0feff" />
       </dia:attribute>
     </dia:object>
     <dia:object type="UML - LargePackage" version="0" id="O1">
       <dia:attribute name="obj_pos">
-        <dia:point val="7.62748,-0.3853"/>
+        <dia:point val="8.5,-44.4" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.57748,-1.4353;16.9325,3.0647"/>
+        <dia:rectangle val="8.45,-45.45;73.05,-39.45" />
       </dia:attribute>
       <dia:attribute name="meta">
-        <dia:composite type="dict"/>
+        <dia:composite type="dict" />
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="7.62748,-0.3853"/>
+        <dia:point val="8.5,-44.4" />
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="9.254999999999999"/>
+        <dia:real val="64.5" />
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="3.3999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Downloader Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O2">
-      <dia:attribute name="obj_pos">
-        <dia:point val="8.05499,-22.9956"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="8.00499,-24.0456;17.9107,-19.9204"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="8.05499,-22.9956"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9.8057173087682798"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.0252425819340245"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Job Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="Flowchart - Box" version="0" id="O3">
-      <dia:attribute name="obj_pos">
-        <dia:point val="8.42748,0.0146998"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="8.38748,-0.0253002;14.5804,2.43595"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="8.42748,0.0146998"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="6.1129293259768662"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.3812466793232847"/>
-      </dia:attribute>
-      <dia:attribute name="border_width">
-        <dia:real val="0.080000000000000002"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.29999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#Downloader
-(pluggable)
-HttpDownloader#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.5"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="11.4839,0.827823"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="0"/>
-      </dia:attribute>
-      <dia:childnode parent="O1"/>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O4">
-      <dia:attribute name="obj_pos">
-        <dia:point val="35.9421,-30.4187"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="35.8921,-31.4687;45.9921,-26.4687"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="35.9421,-30.4187"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="10"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.8999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Manager Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O5">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.65312,25.0614"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.60312,24.0114;17.7031,31.1114"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.65312,25.0614"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="10"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="6"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#HTMLSpider Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="Flowchart - Box" version="0" id="O6">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.65312,25.394"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.61312,25.354;16.6931,27.834"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.65312,25.394"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.3999999999999986"/>
-      </dia:attribute>
-      <dia:attribute name="border_width">
-        <dia:real val="0.080000000000000002"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.29999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#LinkExtractor#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.69999999999999996"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="12.1531,26.764"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="0"/>
-      </dia:attribute>
-      <dia:childnode parent="O5"/>
-    </dia:object>
-    <dia:object type="Flowchart - Box" version="0" id="O7">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.65312,28.2596"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.61312,28.2196;16.6931,30.6996"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.65312,28.2596"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.3999999999999986"/>
-      </dia:attribute>
-      <dia:attribute name="border_width">
-        <dia:real val="0.080000000000000002"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.29999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#PropExtractor#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.69999999999999996"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="12.1531,29.6296"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="0"/>
-      </dia:attribute>
-      <dia:childnode parent="O5"/>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O8">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.50528,10.3207"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.45528,9.27069;17.5553,16.3707"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.50528,10.3207"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="10"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="6"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#XMLSpider Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Flowchart - Box" version="0" id="O9">
-      <dia:attribute name="obj_pos">
-        <dia:point val="8.42642,13.3095"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="8.38642,13.2695;17.4664,15.7495"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="8.42642,13.3095"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.3999999999999986"/>
-      </dia:attribute>
-      <dia:attribute name="border_width">
-        <dia:real val="0.080000000000000002"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.29999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#PropExtractor#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.69999999999999996"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="12.9264,14.6795"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="0"/>
-      </dia:attribute>
-      <dia:childnode parent="O8"/>
-    </dia:object>
-    <dia:object type="Flowchart - Box" version="0" id="O10">
-      <dia:attribute name="obj_pos">
-        <dia:point val="8.09146,10.5276"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="8.05146,10.4876;17.1315,12.9676"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="8.09146,10.5276"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.3999999999999986"/>
-      </dia:attribute>
-      <dia:attribute name="border_width">
-        <dia:real val="0.080000000000000002"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.29999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#LinkExtractor#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.69999999999999996"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="12.5915,11.8976"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="0"/>
-      </dia:attribute>
-      <dia:childnode parent="O8"/>
-    </dia:object>
-    <dia:object type="Flowchart - Box" version="0" id="O11">
-      <dia:attribute name="obj_pos">
-        <dia:point val="25.7383,-40.7283"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="25.6883,-40.7783;30.0995,37.8047"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="25.7383,-40.7283"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.3111710930266156"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="78.483012326792647"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#NATS#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.80000000000000004"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="27.8939,-1.29183"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O12">
-      <dia:attribute name="obj_pos">
-        <dia:point val="20.606,-12.2803"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="20.4646,-12.5218;25.6043,-9.61047"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="20.606,-12.2803"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O13">
-      <dia:attribute name="obj_pos">
-        <dia:point val="19.4374,-0.8385"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="19.296,-1.07992;25.2707,2.24884"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="19.4374,-0.8385"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="5.69183810291978"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.84591905145989"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O14">
-      <dia:attribute name="obj_pos">
-        <dia:point val="19.4121,11.6048"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="19.2706,11.3634;25.2453,14.6922"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="19.4121,11.6048"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="5.69183810291978"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.84591905145989"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O15">
-      <dia:attribute name="obj_pos">
-        <dia:point val="19.8142,27.2279"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="19.6728,26.9865;25.6475,30.3153"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="19.8142,27.2279"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="5.69183810291978"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.84591905145989"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O16">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.74475,-12.4909"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.69475,-13.5409;17.6005,-9.4157"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.74475,-12.4909"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9.8057173087682798"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.0252425819340245"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Scheduler Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O17">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.54513,-34.8875"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.49513,-35.9375;17.4008,-31.8122"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.54513,-34.8875"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="9.8057173087682798"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.0252425819340245"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#API Server Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O18">
-      <dia:attribute name="obj_pos">
-        <dia:point val="19.8499,-34.8414"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="19.7085,-35.0828;24.8482,-32.1715"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="19.8499,-34.8414"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O19">
-      <dia:attribute name="obj_pos">
-        <dia:point val="20.5311,-22.952"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="20.3896,-23.1934;25.5294,-20.2821"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="20.5311,-22.952"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O20">
-      <dia:attribute name="obj_pos">
-        <dia:point val="30.5583,-29.8608"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.4169,-30.1023;35.5566,-27.191"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="30.5583,-29.8608"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O21">
-      <dia:attribute name="obj_pos">
-        <dia:point val="36.1637,6.00038"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="36.1137,4.95038;46.2137,9.95038"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="36.1637,6.00038"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="10"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.8999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Pipeline Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O22">
-      <dia:attribute name="obj_pos">
-        <dia:point val="30.6825,6.58283"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.5411,6.34141;35.6808,9.25269"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="30.6825,6.58283"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O23">
-      <dia:attribute name="obj_pos">
-        <dia:point val="-3.75077,-35.0528"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="-3.85077,-35.1528;3.90414,-32.2053"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="-3.75077,-35.0528"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="7.5549152631601544"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.7474489383723606"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#SQLite/PostgreSQL#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.80000000000000004"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="0.0266862,-33.2501"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Standard - Line" version="0" id="O24">
-      <dia:attribute name="obj_pos">
-        <dia:point val="3.85414,-33.5853"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="3.80293,-33.9293;7.59709,-33.1509"/>
-      </dia:attribute>
-      <dia:attribute name="conn_endpoints">
-        <dia:point val="3.85414,-33.5853"/>
-        <dia:point val="7.54588,-33.4949"/>
-      </dia:attribute>
-      <dia:attribute name="numcp">
-        <dia:int val="1"/>
-      </dia:attribute>
-      <dia:attribute name="start_arrow">
-        <dia:enum val="22"/>
-      </dia:attribute>
-      <dia:attribute name="start_arrow_length">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="start_arrow_width">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow">
-        <dia:enum val="22"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow_length">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow_width">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:connections>
-        <dia:connection handle="0" to="O23" connection="16"/>
-        <dia:connection handle="1" to="O17" connection="8"/>
-      </dia:connections>
-    </dia:object>
-    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O25">
-      <dia:attribute name="obj_pos">
-        <dia:point val="-3.42157,0.0580202"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="-3.52157,-0.0419798;4.23334,2.90547"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="-3.42157,0.0580202"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="7.5549152631601544"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.7474489383723606"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#FileStore (Cache)#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.80000000000000004"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="0.355886,1.86071"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Standard - Line" version="0" id="O26">
-      <dia:attribute name="obj_pos">
-        <dia:point val="4.18365,1.39409"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="4.13316,1.00554;7.67917,1.74876"/>
-      </dia:attribute>
-      <dia:attribute name="conn_endpoints">
-        <dia:point val="4.18365,1.39409"/>
-        <dia:point val="7.62868,1.36021"/>
-      </dia:attribute>
-      <dia:attribute name="numcp">
-        <dia:int val="1"/>
-      </dia:attribute>
-      <dia:attribute name="start_arrow">
-        <dia:enum val="22"/>
-      </dia:attribute>
-      <dia:attribute name="start_arrow_length">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="start_arrow_width">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow">
-        <dia:enum val="22"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow_length">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow_width">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:connections>
-        <dia:connection handle="0" to="O25" connection="16"/>
-        <dia:connection handle="1" to="O1" connection="8"/>
-      </dia:connections>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O27">
-      <dia:attribute name="obj_pos">
-        <dia:point val="36.2179,-18.1667"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="36.1679,-19.2167;47.4479,-14.2167"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="36.2179,-18.1667"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="11.179999999999998"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.8999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Instrumentation Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:childnode parent="O0"/>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O28">
-      <dia:attribute name="obj_pos">
-        <dia:point val="36.469,-6.70316"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="36.419,-7.75316;46.519,-2.75316"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="36.469,-6.70316"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="10"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.8999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Analyzer Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O29">
-      <dia:attribute name="obj_pos">
-        <dia:point val="30.7956,-17.793"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.6542,-18.0344;35.7939,-15.1231"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="30.7956,-17.793"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O30">
-      <dia:attribute name="obj_pos">
-        <dia:point val="30.8347,-6.27133"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.6933,-6.51275;35.833,-3.60147"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="30.8347,-6.27133"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O31">
-      <dia:attribute name="obj_pos">
-        <dia:point val="36.1994,19.7598"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="36.1494,18.7098;46.2494,23.7098"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="36.1994,19.7598"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="10"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.8999999999999999"/>
-      </dia:attribute>
-      <dia:attribute name="name">
-        <dia:string>#Operator Microservice#</dia:string>
-      </dia:attribute>
-      <dia:attribute name="stereotype">
-        <dia:string>##</dia:string>
-      </dia:attribute>
-      <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
-      </dia:attribute>
-      <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
-      </dia:attribute>
-      <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O32">
-      <dia:attribute name="obj_pos">
-        <dia:point val="30.702,20.225"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.5606,19.9836;35.7003,22.8948"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="30.702,20.225"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
-      </dia:attribute>
-      <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
-      </dia:attribute>
-      <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
-      </dia:attribute>
-      <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
-      </dia:attribute>
-      <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
-      </dia:attribute>
-      <dia:attribute name="subscale">
-        <dia:real val="1"/>
-      </dia:attribute>
-    </dia:object>
-    <dia:object type="UML - LargePackage" version="0" id="O33">
-      <dia:attribute name="obj_pos">
-        <dia:point val="7.59646,-44.0509"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="7.54646,-45.1009;46.6532,-40.7565"/>
-      </dia:attribute>
-      <dia:attribute name="meta">
-        <dia:composite type="dict"/>
-      </dia:attribute>
-      <dia:attribute name="elem_corner">
-        <dia:point val="7.59646,-44.0509"/>
-      </dia:attribute>
-      <dia:attribute name="elem_width">
-        <dia:real val="39.006712220359944"/>
-      </dia:attribute>
-      <dia:attribute name="elem_height">
-        <dia:real val="3.2444147548880125"/>
+        <dia:real val="4.9" />
       </dia:attribute>
       <dia:attribute name="name">
         <dia:string>#NATS Server (Cluster)#</dia:string>
@@ -1674,42 +159,1131 @@ HttpDownloader#</dia:string>
         <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
+        <dia:font family="monospace" style="0" name="Courier" />
       </dia:attribute>
       <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
+        <dia:real val="0.80000000000000004" />
       </dia:attribute>
       <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O2"><dia:attribute name="obj_pos"><dia:point val="9,-43.2" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="9,-43.82;60.336,-40.72" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#JetStream streams   SCRATCHY_WORK    pages, records and outcomes; each message goes to one worker; 5 tries, then SCRATCHY_DEAD
+                    SCRATCHY_EVENTS  what happened, for the analyzer, one day
+key/value buckets   jobs, stats, reports, frontier, leases (10 s), registry, metrics, robots (1 h), samples (1 d), pace, domains, database
+request/reply       scratchy.rpc.&lt;service&gt;.&lt;method&gt;, answered by one instance of the service. Built in, clustered, or a server of your own#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="9,-43.2" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Flowchart - Box" version="0" id="O3">
+      <dia:attribute name="obj_pos">
+        <dia:point val="36,-39.4" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="35.95,-39.45;45.55,26.05" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="36,-39.4" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="65.4" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="padding">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="text">
+        <dia:composite type="text">
+          <dia:attribute name="string">
+            <dia:string>#NATS#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="font">
+            <dia:font family="sans" style="0" name="Helvetica" />
+          </dia:attribute>
+          <dia:attribute name="height">
+            <dia:real val="0.80000000000000004" />
+          </dia:attribute>
+          <dia:attribute name="pos">
+            <dia:point val="27.8939,-1.29183" />
+          </dia:attribute>
+          <dia:attribute name="color">
+            <dia:color val="#000000ff" />
+          </dia:attribute>
+          <dia:attribute name="alignment">
+            <dia:enum val="1" />
+          </dia:attribute>
+        </dia:composite>
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O4">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,-37" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,-38.05;30.05,-30.35" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,-37" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="6.6" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#API Server Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O5"><dia:attribute name="obj_pos"><dia:point val="8.9,-36" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,-36.62;25.268,-31.66" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#HTTP API and MCP server on :7410
+  /v1/... JSON, /metrics for Prometheus
+  /mcp tools, resources, prompts
+  /v1/items/stream: items as they come
+reaches all others through their clients
+api middleware: before the token check
+check: what is wrong with a job, and the fix#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,-36" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O6">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,-34.9" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,-34.95;35.55,-32.45" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,-34.9" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O7">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,-28.4" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,-29.45;30.05,-20.95" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,-28.4" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="7.4" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Store Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O8"><dia:attribute name="obj_pos"><dia:point val="8.9,-27.4" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,-28.02;24.896,-22.44" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#the only one that opens the database (GORM)
+request/reply: one method per query
+copies jobs, stats, reports from NATS KV
+checks a job against its item types on save
+SQLite: one instance, held by a lease
+PostgreSQL: any number
+IPTC topics, item types, schema.org and
+other standards with shared extractors#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,-27.4" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O9">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,-25.9" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,-25.95;35.55,-23.45" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,-25.9" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O10">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,-19" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,-20.05;30.05,-13.15" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,-19" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="5.8" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Job Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O11"><dia:attribute name="obj_pos"><dia:point val="8.9,-18" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,-18.62;24.896,-14.28" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#create, pause, resume, cancel, delete
+state in KV scratchy_jobs, compare and swap
+imports types.d, then jobs.d, on reload
+domain lists; ranks selectors for each run
+completes a run once its queues are empty
+job middleware: limits#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,-18" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O12">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,-17.3" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,-17.35;35.55,-14.85" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,-17.3" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O13">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,-11.2" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,-12.25;30.05,-4.55" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,-11.2" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="6.6" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Scheduler Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O14"><dia:attribute name="obj_pos"><dia:point val="8.9,-10.2" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,-10.82;26.012,-5.86" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#cron: claims jobs that are due
+one owner per run, by a 10 s lease
+frontier in memory and KV scratchy_frontier
+hosts in heaps: ready, asleep, parked
+stories before menus, by the address
+queue: priority, fifo or lifo
+middleware: url_length, strip_params, priority#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,-10.2" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O15">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,-9.1" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,-9.15;35.55,-6.65" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,-9.1" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O16">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,-2.6" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,-3.65;30.05,4.05" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,-2.6" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="6.6" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Downloader Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O17"><dia:attribute name="obj_pos"><dia:point val="8.9,-1.6" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,-2.22;24.152,2.74" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#16 workers on scratchy.work.fetch.*
+robots.txt, then the cache, then the site
+Downloader is pluggable: HttpDownloader
+middleware: throttle, headers,
+  random_user_agent, http_auth
+try: one page; save: a file for an item
+byte_limit: one count per run, in KV#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,-1.6" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O18">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,-0.5" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,-0.55;35.55,1.95" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,-0.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O19">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,6" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,4.95;30.05,11.05" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,6" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#WebDriver Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O20"><dia:attribute name="obj_pos"><dia:point val="8.9,7" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,6.38;26.012,10.1" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#4 browsers, one page each
+Chromium or Firefox, by the WebDriver protocol
+only for pages empty without their scripts
+its own proxy: no private addresses
+answers the downloader: render#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,7" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O21">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,7.3" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,7.25;35.55,9.75" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,7.3" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O22">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,13" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,11.95;30.05,18.85" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,13" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="5.8" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#HTMLSpider Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O23"><dia:attribute name="obj_pos"><dia:point val="8.9,14" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,13.38;23.78,17.72" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#a worker per CPU on scratchy.work.html.*
+LinkExtractor: rules' allow and deny
+PropExtractor: css, xpath, attr, regex,
+  jsonld, microdata, then transforms
+sends records first, then links
+keeps sample pages for the analyzer#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,14" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O24">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,14.7" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,14.65;35.55,17.15" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,14.7" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O25">
+      <dia:attribute name="obj_pos">
+        <dia:point val="8.5,20.8" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="8.45,19.75;30.05,25.05" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="8.5,20.8" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="4.2" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#XMLSpider Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O26"><dia:attribute name="obj_pos"><dia:point val="8.9,21.8" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="8.9,21.18;23.408,24.28" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#a worker per CPU on scratchy.work.xml.*
+LinkExtractor: feeds and sitemaps
+PropExtractor: xpath, regex
+shares pkg/spider with HTMLSpider#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="8.9,21.8" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O27">
+      <dia:attribute name="obj_pos">
+        <dia:point val="30.5,21.7" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="30.45,21.65;35.55,24.15" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="30.5,21.7" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O28">
+      <dia:attribute name="obj_pos">
+        <dia:point val="51.5,-37" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="51.45,-38.05;73.05,-32.75" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="51.5,-37" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="4.2" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Pipeline Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O29"><dia:attribute name="obj_pos"><dia:point val="51.9,-36" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,-36.62;67.152,-33.52" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#4 workers on scratchy.work.item.*
+drops records without a required property
+stable id: run, extractor, unique or page
+item middleware#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,-36" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O30">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,-36.1" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,-36.15;51.05,-33.65" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,-36.1" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O31">
+      <dia:attribute name="obj_pos">
+        <dia:point val="51.5,-29.8889" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="51.45,-30.9389;73.05,-25.6389" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="51.5,-29.8889" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="4.2" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Files Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O32"><dia:attribute name="obj_pos"><dia:point val="51.9,-28.8889" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,-29.5089;68.268,-26.4089" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#4 workers on scratchy.work.file.*
+the downloader saves what items point to
+named by SHA-256: the same file is kept once
+links items to files, removes unused ones#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,-28.8889" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O33">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,-28.9889" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,-29.0389;51.05,-26.5389" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,-28.9889" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
       </dia:attribute>
     </dia:object>
     <dia:object type="UML - LargePackage" version="0" id="O34">
       <dia:attribute name="obj_pos">
-        <dia:point val="36.3245,32.7662"/>
+        <dia:point val="51.5,-22.7778" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="36.2745,31.7162;46.3745,36.7162"/>
+        <dia:rectangle val="51.45,-23.8278;73.05,-19.3278" />
       </dia:attribute>
       <dia:attribute name="meta">
-        <dia:composite type="dict"/>
+        <dia:composite type="dict" />
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="36.3245,32.7662"/>
+        <dia:point val="51.5,-22.7778" />
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="10"/>
+        <dia:real val="21.5" />
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="3.8999999999999999"/>
+        <dia:real val="3.4" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Images Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O35"><dia:attribute name="obj_pos"><dia:point val="51.9,-21.7778" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,-22.3978;65.292,-19.9178" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#2 workers on scratchy.work.image.*
+width, height and a JPEG thumbnail
+refuses images that claim to be huge#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,-21.7778" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O36">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,-22.2778" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,-22.3278;51.05,-19.8278" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,-22.2778" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O37">
+      <dia:attribute name="obj_pos">
+        <dia:point val="51.5,-16.4667" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="51.45,-17.5167;73.05,-12.2167" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="51.5,-16.4667" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="4.2" />
       </dia:attribute>
       <dia:attribute name="name">
         <dia:string>#Exporter Microservice#</dia:string>
@@ -1718,207 +1292,574 @@ HttpDownloader#</dia:string>
         <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="text_font">
-        <dia:font family="monospace" style="0" name="Courier"/>
+        <dia:font family="monospace" style="0" name="Courier" />
       </dia:attribute>
       <dia:attribute name="text_height">
-        <dia:real val="0.80000000000000004"/>
+        <dia:real val="0.80000000000000004" />
       </dia:attribute>
       <dia:attribute name="text_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
+        <dia:color val="#ffffffff" />
       </dia:attribute>
+      <dia:childnode parent="O0" />
     </dia:object>
-    <dia:object type="Geometric - Left-Right Arrow" version="1" id="O35">
+    <dia:object type="Standard - Text" version="1" id="O38"><dia:attribute name="obj_pos"><dia:point val="51.9,-15.4667" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,-16.0867;65.292,-12.9867" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#64 workers on scratchy.work.export.*
+has the store save items in batches
+writes exports/&lt;job&gt;.jsonl
+exporter middleware#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,-15.4667" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O39">
       <dia:attribute name="obj_pos">
-        <dia:point val="30.7097,33.2164"/>
+        <dia:point val="46,-15.5667" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.5683,32.975;35.708,35.8863"/>
+        <dia:rectangle val="45.95,-15.6167;51.05,-13.1167" />
       </dia:attribute>
       <dia:attribute name="meta">
-        <dia:composite type="dict"/>
+        <dia:composite type="dict" />
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="30.7097,33.2164"/>
+        <dia:point val="46,-15.5667" />
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="4.8568808059572142"/>
+        <dia:real val="5" />
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="2.4284404029786071"/>
+        <dia:real val="2.4" />
       </dia:attribute>
       <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
+        <dia:color val="#ffffffff" />
       </dia:attribute>
       <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
+        <dia:boolean val="true" />
       </dia:attribute>
       <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
+        <dia:enum val="0" />
+        <dia:real val="1" />
       </dia:attribute>
       <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
+        <dia:boolean val="false" />
       </dia:attribute>
       <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
+        <dia:boolean val="false" />
       </dia:attribute>
       <dia:attribute name="subscale">
-        <dia:real val="1"/>
+        <dia:real val="1" />
       </dia:attribute>
     </dia:object>
-    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O36">
+    <dia:object type="UML - LargePackage" version="0" id="O40">
       <dia:attribute name="obj_pos">
-        <dia:point val="51.0499,34.3791"/>
+        <dia:point val="51.5,-9.3556" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="50.9499,34.2791;58.7048,37.2266"/>
+        <dia:rectangle val="51.45,-10.4056;73.05,-2.7056" />
       </dia:attribute>
       <dia:attribute name="meta">
-        <dia:composite type="dict"/>
+        <dia:composite type="dict" />
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="51.0499,34.3791"/>
+        <dia:point val="51.5,-9.3556" />
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="7.5549152631601544"/>
+        <dia:real val="21.5" />
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="2.7474489383723606"/>
+        <dia:real val="6.6" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Analyzer Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O41"><dia:attribute name="obj_pos"><dia:point val="51.9,-8.3556" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,-8.9756;68.64,-4.0156" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#one owner per run, reads scratchy.event.*
+report: statuses, errors, props found
+learns: deny, allow, selectors, titles
+tags sites with the topics items name
+counts pages, errors and items per site a day
+undoes what loses an item or a value
+hidden Markov model: which selectors fit#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,-8.3556" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O42">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,-7.2556" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,-7.3056;51.05,-4.8056" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,-7.2556" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
       </dia:attribute>
       <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
+        <dia:boolean val="true" />
       </dia:attribute>
       <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
-      </dia:attribute>
-      <dia:attribute name="padding">
-        <dia:real val="0.10000000000000001"/>
-      </dia:attribute>
-      <dia:attribute name="text">
-        <dia:composite type="text">
-          <dia:attribute name="string">
-            <dia:string>#FileStore#</dia:string>
-          </dia:attribute>
-          <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
-          </dia:attribute>
-          <dia:attribute name="height">
-            <dia:real val="0.80000000000000004"/>
-          </dia:attribute>
-          <dia:attribute name="pos">
-            <dia:point val="54.8274,36.1818"/>
-          </dia:attribute>
-          <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
-          </dia:attribute>
-          <dia:attribute name="alignment">
-            <dia:enum val="1"/>
-          </dia:attribute>
-        </dia:composite>
-      </dia:attribute>
-      <dia:attribute name="text_fitting">
-        <dia:enum val="1"/>
+        <dia:enum val="0" />
+        <dia:real val="1" />
       </dia:attribute>
       <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
+        <dia:boolean val="false" />
       </dia:attribute>
       <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
+        <dia:boolean val="false" />
       </dia:attribute>
       <dia:attribute name="subscale">
-        <dia:real val="1"/>
+        <dia:real val="1" />
       </dia:attribute>
     </dia:object>
-    <dia:object type="Standard - Line" version="0" id="O37">
+    <dia:object type="UML - LargePackage" version="0" id="O43">
       <dia:attribute name="obj_pos">
-        <dia:point val="46.3238,35.1"/>
+        <dia:point val="51.5,0.1556" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="46.2701,35.0428;51.0533,35.7643"/>
-      </dia:attribute>
-      <dia:attribute name="conn_endpoints">
-        <dia:point val="46.3238,35.1"/>
-        <dia:point val="50.9996,35.459"/>
-      </dia:attribute>
-      <dia:attribute name="numcp">
-        <dia:int val="1"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow">
-        <dia:enum val="22"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow_length">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:attribute name="end_arrow_width">
-        <dia:real val="0.5"/>
-      </dia:attribute>
-      <dia:connections>
-        <dia:connection handle="0" to="O34" connection="8"/>
-        <dia:connection handle="1" to="O36" connection="16"/>
-      </dia:connections>
-    </dia:object>
-    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O38">
-      <dia:attribute name="obj_pos">
-        <dia:point val="50.9791,32.2746"/>
-      </dia:attribute>
-      <dia:attribute name="obj_bb">
-        <dia:rectangle val="50.8791,32.1746;58.634,35.122"/>
+        <dia:rectangle val="51.45,-0.8944;73.05,5.2056" />
       </dia:attribute>
       <dia:attribute name="meta">
-        <dia:composite type="dict"/>
+        <dia:composite type="dict" />
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="50.9791,32.2746"/>
+        <dia:point val="51.5,0.1556" />
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="7.5549152631601544"/>
+        <dia:real val="21.5" />
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="2.7474489383723606"/>
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Embedder Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="line_width">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="line_colour">
-        <dia:color val="#000000ff"/>
+        <dia:color val="#000000ff" />
       </dia:attribute>
       <dia:attribute name="fill_colour">
-        <dia:color val="#ffffffff"/>
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O44"><dia:attribute name="obj_pos"><dia:point val="51.9,1.1556" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,0.5356;68.268,4.2556" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#behind the crawl, 64 at a time
+waits while items are queued
+gives items their type and problems
+vectors of items, sites, URL patterns, types
+model: builtin, ollama, openai or off#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,1.1556" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O45">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,1.4556" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,1.4056;51.05,3.9056" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,1.4556" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
       </dia:attribute>
       <dia:attribute name="show_background">
-        <dia:boolean val="true"/>
+        <dia:boolean val="true" />
       </dia:attribute>
       <dia:attribute name="line_style">
-        <dia:enum val="0"/>
-        <dia:real val="1"/>
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O46">
+      <dia:attribute name="obj_pos">
+        <dia:point val="51.5,8.0667" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="51.45,7.0167;73.05,11.5167" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="51.5,8.0667" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="3.4" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Instrumentation Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O47"><dia:attribute name="obj_pos"><dia:point val="51.9,9.0667" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,8.4467;63.432,10.9267" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#each instance sends its metrics
+kept in KV for 15 s
+answers the API's /metrics#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,9.0667" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O48">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,8.5667" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,8.5167;51.05,11.0167" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,8.5667" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O49">
+      <dia:attribute name="obj_pos">
+        <dia:point val="51.5,14.3778" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="51.45,13.3278;73.05,17.8278" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="51.5,14.3778" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="3.4" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Manager Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O50"><dia:attribute name="obj_pos"><dia:point val="51.9,15.3778" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,14.7578;64.176,16.6178" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#heartbeats of every instance
+lists services, and those missing#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,15.3778" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O51">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,14.8778" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,14.8278;51.05,17.3278" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,14.8778" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="UML - LargePackage" version="0" id="O52">
+      <dia:attribute name="obj_pos">
+        <dia:point val="51.5,20.6889" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="51.45,19.6389;73.05,24.1389" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="51.5,20.6889" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="21.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="3.4" />
+      </dia:attribute>
+      <dia:attribute name="name">
+        <dia:string>#Operator Microservice#</dia:string>
+      </dia:attribute>
+      <dia:attribute name="stereotype">
+        <dia:string>##</dia:string>
+      </dia:attribute>
+      <dia:attribute name="text_font">
+        <dia:font family="monospace" style="0" name="Courier" />
+      </dia:attribute>
+      <dia:attribute name="text_height">
+        <dia:real val="0.80000000000000004" />
+      </dia:attribute>
+      <dia:attribute name="text_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:childnode parent="O0" />
+    </dia:object>
+    <dia:object type="Standard - Text" version="1" id="O53"><dia:attribute name="obj_pos"><dia:point val="51.9,21.6889" /></dia:attribute><dia:attribute name="obj_bb"><dia:rectangle val="51.9,21.0689;64.92,22.9289" /></dia:attribute><dia:attribute name="text"><dia:composite type="text"><dia:attribute name="string"><dia:string>#pauses runs whose pages mostly fail
+lists and redrives SCRATCHY_DEAD#</dia:string></dia:attribute><dia:attribute name="font"><dia:font family="monospace" style="0" name="Courier" /></dia:attribute><dia:attribute name="height"><dia:real val="0.62" /></dia:attribute><dia:attribute name="pos"><dia:point val="51.9,21.6889" /></dia:attribute><dia:attribute name="color"><dia:color val="#000000ff" /></dia:attribute><dia:attribute name="alignment"><dia:enum val="0" /></dia:attribute></dia:composite></dia:attribute><dia:attribute name="valign"><dia:enum val="3" /></dia:attribute></dia:object><dia:object type="Geometric - Left-Right Arrow" version="1" id="O54">
+      <dia:attribute name="obj_pos">
+        <dia:point val="46,21.1889" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="45.95,21.1389;51.05,23.6389" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="46,21.1889" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.4" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O55">
+      <dia:attribute name="obj_pos">
+        <dia:point val="-7,-26.15" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="-7.05,-26.2;2.55,-23.2" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="-7,-26.15" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.9" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
       </dia:attribute>
       <dia:attribute name="padding">
-        <dia:real val="0.10000000000000001"/>
+        <dia:real val="0.10000000000000001" />
       </dia:attribute>
       <dia:attribute name="text">
         <dia:composite type="text">
@@ -1926,62 +1867,578 @@ HttpDownloader#</dia:string>
             <dia:string>#SQLite/PostgreSQL#</dia:string>
           </dia:attribute>
           <dia:attribute name="font">
-            <dia:font family="sans" style="0" name="Helvetica"/>
+            <dia:font family="sans" style="0" name="Helvetica" />
           </dia:attribute>
           <dia:attribute name="height">
-            <dia:real val="0.80000000000000004"/>
+            <dia:real val="0.80000000000000004" />
           </dia:attribute>
           <dia:attribute name="pos">
-            <dia:point val="54.7565,34.0773"/>
+            <dia:point val="0.0266862,-33.2501" />
           </dia:attribute>
           <dia:attribute name="color">
-            <dia:color val="#000000ff"/>
+            <dia:color val="#000000ff" />
           </dia:attribute>
           <dia:attribute name="alignment">
-            <dia:enum val="1"/>
+            <dia:enum val="1" />
           </dia:attribute>
         </dia:composite>
       </dia:attribute>
       <dia:attribute name="text_fitting">
-        <dia:enum val="1"/>
+        <dia:enum val="1" />
       </dia:attribute>
       <dia:attribute name="flip_horizontal">
-        <dia:boolean val="false"/>
+        <dia:boolean val="false" />
       </dia:attribute>
       <dia:attribute name="flip_vertical">
-        <dia:boolean val="false"/>
+        <dia:boolean val="false" />
       </dia:attribute>
       <dia:attribute name="subscale">
-        <dia:real val="1"/>
+        <dia:real val="1" />
       </dia:attribute>
     </dia:object>
-    <dia:object type="Standard - Line" version="0" id="O39">
+    <dia:object type="Standard - Line" version="0" id="O56">
       <dia:attribute name="obj_pos">
-        <dia:point val="46.3238,34.3187"/>
+        <dia:point val="2.6,-24.7" />
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="46.27,33.6493;50.983,34.3725"/>
+        <dia:rectangle val="2.1,-25.2;8.95,-24.2" />
       </dia:attribute>
       <dia:attribute name="conn_endpoints">
-        <dia:point val="46.3238,34.3187"/>
-        <dia:point val="50.9292,33.9526"/>
+        <dia:point val="2.6,-24.7" />
+        <dia:point val="8.45,-24.7" />
       </dia:attribute>
       <dia:attribute name="numcp">
-        <dia:int val="1"/>
+        <dia:int val="1" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_width">
+        <dia:real val="0.5" />
       </dia:attribute>
       <dia:attribute name="end_arrow">
-        <dia:enum val="22"/>
+        <dia:enum val="22" />
       </dia:attribute>
       <dia:attribute name="end_arrow_length">
-        <dia:real val="0.5"/>
+        <dia:real val="0.5" />
       </dia:attribute>
       <dia:attribute name="end_arrow_width">
-        <dia:real val="0.5"/>
+        <dia:real val="0.5" />
       </dia:attribute>
-      <dia:connections>
-        <dia:connection handle="0" to="O34" connection="8"/>
-        <dia:connection handle="1" to="O38" connection="16"/>
-      </dia:connections>
+      </dia:object>
+    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O57">
+      <dia:attribute name="obj_pos">
+        <dia:point val="-7,-0.75" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="-7.05,-0.8;2.55,2.2" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="-7,-0.75" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.9" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="padding">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="text">
+        <dia:composite type="text">
+          <dia:attribute name="string">
+            <dia:string>#FileStore (Cache)
+local, S3, GCS, Azure#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="font">
+            <dia:font family="sans" style="0" name="Helvetica" />
+          </dia:attribute>
+          <dia:attribute name="height">
+            <dia:real val="0.80000000000000004" />
+          </dia:attribute>
+          <dia:attribute name="pos">
+            <dia:point val="0.0266862,-33.2501" />
+          </dia:attribute>
+          <dia:attribute name="color">
+            <dia:color val="#000000ff" />
+          </dia:attribute>
+          <dia:attribute name="alignment">
+            <dia:enum val="1" />
+          </dia:attribute>
+        </dia:composite>
+      </dia:attribute>
+      <dia:attribute name="text_fitting">
+        <dia:enum val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
     </dia:object>
-  </dia:layer>
+    <dia:object type="Standard - Line" version="0" id="O58">
+      <dia:attribute name="obj_pos">
+        <dia:point val="2.6,0.7" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="2.1,0.2;8.95,1.2" />
+      </dia:attribute>
+      <dia:attribute name="conn_endpoints">
+        <dia:point val="2.6,0.7" />
+        <dia:point val="8.45,0.7" />
+      </dia:attribute>
+      <dia:attribute name="numcp">
+        <dia:int val="1" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      </dia:object>
+    <dia:object type="Flowchart - Box" version="0" id="O60">
+      <dia:attribute name="obj_pos">
+        <dia:point val="-7,-35.15" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="-7.05,-35.2;2.55,-32.2" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="-7,-35.15" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.9" />
+      </dia:attribute>
+      <dia:attribute name="border_width">
+        <dia:real val="0.080000000000000002" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="padding">
+        <dia:real val="0.29999999999999999" />
+      </dia:attribute>
+      <dia:attribute name="text">
+        <dia:composite type="text">
+          <dia:attribute name="string">
+            <dia:string>#CLI and AI agents#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="font">
+            <dia:font family="sans" style="0" name="Helvetica" />
+          </dia:attribute>
+          <dia:attribute name="height">
+            <dia:real val="0.69999999999999996" />
+          </dia:attribute>
+          <dia:attribute name="pos">
+            <dia:point val="12.1531,26.764" />
+          </dia:attribute>
+          <dia:attribute name="color">
+            <dia:color val="#000000ff" />
+          </dia:attribute>
+          <dia:attribute name="alignment">
+            <dia:enum val="1" />
+          </dia:attribute>
+        </dia:composite>
+      </dia:attribute>
+      <dia:attribute name="text_fitting">
+        <dia:enum val="0" />
+      </dia:attribute>
+      <dia:childnode parent="O5" />
+    </dia:object>
+    <dia:object type="Standard - Line" version="0" id="O61">
+      <dia:attribute name="obj_pos">
+        <dia:point val="2.6,-33.7" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="2.1,-34.2;8.95,-33.2" />
+      </dia:attribute>
+      <dia:attribute name="conn_endpoints">
+        <dia:point val="2.6,-33.7" />
+        <dia:point val="8.45,-33.7" />
+      </dia:attribute>
+      <dia:attribute name="numcp">
+        <dia:int val="1" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      </dia:object>
+    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O62">
+      <dia:attribute name="obj_pos">
+        <dia:point val="78,-29.2389" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="77.95,-29.2889;87.55,-26.2889" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="78,-29.2389" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.9" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="padding">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="text">
+        <dia:composite type="text">
+          <dia:attribute name="string">
+            <dia:string>#FileStore
+local, S3, GCS, Azure#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="font">
+            <dia:font family="sans" style="0" name="Helvetica" />
+          </dia:attribute>
+          <dia:attribute name="height">
+            <dia:real val="0.80000000000000004" />
+          </dia:attribute>
+          <dia:attribute name="pos">
+            <dia:point val="0.0266862,-33.2501" />
+          </dia:attribute>
+          <dia:attribute name="color">
+            <dia:color val="#000000ff" />
+          </dia:attribute>
+          <dia:attribute name="alignment">
+            <dia:enum val="1" />
+          </dia:attribute>
+        </dia:composite>
+      </dia:attribute>
+      <dia:attribute name="text_fitting">
+        <dia:enum val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="Standard - Line" version="0" id="O63">
+      <dia:attribute name="obj_pos">
+        <dia:point val="73.05,-27.7889" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="72.55,-28.2889;78.4,-27.2889" />
+      </dia:attribute>
+      <dia:attribute name="conn_endpoints">
+        <dia:point val="73.05,-27.7889" />
+        <dia:point val="77.9,-27.7889" />
+      </dia:attribute>
+      <dia:attribute name="numcp">
+        <dia:int val="1" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      </dia:object>
+    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O64">
+      <dia:attribute name="obj_pos">
+        <dia:point val="78,-22.5278" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="77.95,-22.5778;87.55,-19.5778" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="78,-22.5278" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.9" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="padding">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="text">
+        <dia:composite type="text">
+          <dia:attribute name="string">
+            <dia:string>#FileStore#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="font">
+            <dia:font family="sans" style="0" name="Helvetica" />
+          </dia:attribute>
+          <dia:attribute name="height">
+            <dia:real val="0.80000000000000004" />
+          </dia:attribute>
+          <dia:attribute name="pos">
+            <dia:point val="0.0266862,-33.2501" />
+          </dia:attribute>
+          <dia:attribute name="color">
+            <dia:color val="#000000ff" />
+          </dia:attribute>
+          <dia:attribute name="alignment">
+            <dia:enum val="1" />
+          </dia:attribute>
+        </dia:composite>
+      </dia:attribute>
+      <dia:attribute name="text_fitting">
+        <dia:enum val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="Standard - Line" version="0" id="O65">
+      <dia:attribute name="obj_pos">
+        <dia:point val="73.05,-21.0778" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="72.55,-21.5778;78.4,-20.5778" />
+      </dia:attribute>
+      <dia:attribute name="conn_endpoints">
+        <dia:point val="73.05,-21.0778" />
+        <dia:point val="77.9,-21.0778" />
+      </dia:attribute>
+      <dia:attribute name="numcp">
+        <dia:int val="1" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      </dia:object>
+    <dia:object type="Flowchart - Magnetic Disk" version="1" id="O66">
+      <dia:attribute name="obj_pos">
+        <dia:point val="78,-15.8167" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="77.95,-15.8667;87.55,-12.8667" />
+      </dia:attribute>
+      <dia:attribute name="meta">
+        <dia:composite type="dict" />
+      </dia:attribute>
+      <dia:attribute name="elem_corner">
+        <dia:point val="78,-15.8167" />
+      </dia:attribute>
+      <dia:attribute name="elem_width">
+        <dia:real val="9.5" />
+      </dia:attribute>
+      <dia:attribute name="elem_height">
+        <dia:real val="2.9" />
+      </dia:attribute>
+      <dia:attribute name="line_width">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="line_colour">
+        <dia:color val="#000000ff" />
+      </dia:attribute>
+      <dia:attribute name="fill_colour">
+        <dia:color val="#ffffffff" />
+      </dia:attribute>
+      <dia:attribute name="show_background">
+        <dia:boolean val="true" />
+      </dia:attribute>
+      <dia:attribute name="line_style">
+        <dia:enum val="0" />
+        <dia:real val="1" />
+      </dia:attribute>
+      <dia:attribute name="padding">
+        <dia:real val="0.10000000000000001" />
+      </dia:attribute>
+      <dia:attribute name="text">
+        <dia:composite type="text">
+          <dia:attribute name="string">
+            <dia:string>#FileStore#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="font">
+            <dia:font family="sans" style="0" name="Helvetica" />
+          </dia:attribute>
+          <dia:attribute name="height">
+            <dia:real val="0.80000000000000004" />
+          </dia:attribute>
+          <dia:attribute name="pos">
+            <dia:point val="0.0266862,-33.2501" />
+          </dia:attribute>
+          <dia:attribute name="color">
+            <dia:color val="#000000ff" />
+          </dia:attribute>
+          <dia:attribute name="alignment">
+            <dia:enum val="1" />
+          </dia:attribute>
+        </dia:composite>
+      </dia:attribute>
+      <dia:attribute name="text_fitting">
+        <dia:enum val="1" />
+      </dia:attribute>
+      <dia:attribute name="flip_horizontal">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="flip_vertical">
+        <dia:boolean val="false" />
+      </dia:attribute>
+      <dia:attribute name="subscale">
+        <dia:real val="1" />
+      </dia:attribute>
+    </dia:object>
+    <dia:object type="Standard - Line" version="0" id="O67">
+      <dia:attribute name="obj_pos">
+        <dia:point val="73.05,-14.3667" />
+      </dia:attribute>
+      <dia:attribute name="obj_bb">
+        <dia:rectangle val="72.55,-14.8667;78.4,-13.8667" />
+      </dia:attribute>
+      <dia:attribute name="conn_endpoints">
+        <dia:point val="73.05,-14.3667" />
+        <dia:point val="77.9,-14.3667" />
+      </dia:attribute>
+      <dia:attribute name="numcp">
+        <dia:int val="1" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="start_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow">
+        <dia:enum val="22" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_length">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      <dia:attribute name="end_arrow_width">
+        <dia:real val="0.5" />
+      </dia:attribute>
+      </dia:object>
+    </dia:layer>
 </dia:diagram>

@@ -47,6 +47,8 @@ type page struct {
 	ld, md []any
 	ldRead bool
 	mdRead bool
+	nested int // records found within others
+	rank   map[[2]string][]string
 }
 
 // HTML applies the rules to a web page. contentType is the response's
@@ -140,6 +142,9 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 		return f, nil
 	}
 	p := &page{base: u}
+	if r.rank != nil {
+		p.rank = r.rank(pageURL)
+	}
 	links, err := parse(p)
 	if err != nil {
 		return f, err
@@ -163,13 +168,20 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 	done := map[string]bool{}
 	for _, x := range matched {
 		follow = follow || *x.Follow
-		if x.extractor != nil && !done[x.extractor.name] {
-			done[x.extractor.name] = true
-			if x.extractor.all {
+		for _, e := range x.extractors {
+			if done[e.name] {
+				continue
+			}
+			done[e.name] = true
+			if r.probe != nil {
+				r.probe(p, e)
+				continue
+			}
+			if e.all {
 				f.Records = append(f.Records, Record{Everything, everything(p, all)})
 				continue
 			}
-			f.Records = append(f.Records, x.extractor.records(p)...)
+			f.Records = append(f.Records, e.records(p)...)
 		}
 	}
 	if follow {
@@ -184,7 +196,7 @@ func (r *Rules) Extract(name, pageURL, contentType string, body []byte) ([]Recor
 	if e == nil || e.all {
 		return nil, model.Invalid("no extractor %q", name)
 	}
-	only := &Rules{domains: r.domains, rules: []rule{{Rule: model.Rule{Follow: new(false)}, extractor: e}}}
+	only := &Rules{domains: r.domains, rules: []rule{{Rule: model.Rule{Follow: new(false)}, extractors: []*extractor{e}}}}
 	f, err := only.HTML(pageURL, contentType, body)
 	return f.Records, err
 }
@@ -208,7 +220,7 @@ func (e *extractor) records(p *page) []Record {
 	shared := map[string]any{}
 	for _, x := range e.props {
 		if x.page {
-			if v, ok := x.read(p, p.doc); ok {
+			if v, ok := p.ranked(e, x).read(p, p.doc); ok {
 				shared[x.name] = v
 			}
 		}
@@ -224,7 +236,7 @@ func (e *extractor) records(p *page) []Record {
 				}
 				continue
 			}
-			if v, ok := x.read(p, root); ok {
+			if v, ok := p.ranked(e, x).read(p, root); ok {
 				values[x.name], own = v, true
 			}
 		}
@@ -240,29 +252,51 @@ func (e *extractor) records(p *page) []Record {
 // read finds a prop's value: the first selector, by priority, that yields
 // one of the prop's type.
 func (x prop) read(p *page, in value) (any, bool) {
-	for _, s := range x.selectors {
-		var texts []string
-		for _, v := range s.find(p, in) {
-			if t, ok := v.text(); ok {
-				texts = append(texts, t)
+	var all []any
+	switch {
+	case x.records != nil:
+		all = x.records.find(p, in, x.list, 1)
+	case len(x.fields) > 0:
+		all = x.objects(p, in)
+	default:
+		if x.merge {
+			all = x.merged(p, in)
+		}
+		for _, s := range x.selectors {
+			if len(all) > 0 {
+				break
+			}
+			for _, v := range x.tidy(p, s.find(p, in)) {
+				if got, ok := x.fit(v); ok {
+					if all = append(all, got); !x.list {
+						break
+					}
+				}
 			}
 		}
-		var list []any
-		for _, t := range texts {
-			v, ok := x.typed(t)
-			if !ok {
-				continue
+		if len(all) == 0 { // a default may have something to say
+			for _, v := range x.tidy(p, nil) {
+				if got, ok := x.fit(v); ok {
+					all = append(all, got)
+				}
 			}
-			if !x.list {
-				return v, true
-			}
-			list = append(list, v)
-		}
-		if len(list) > 0 {
-			return list, true
 		}
 	}
-	return nil, false
+	if len(all) == 0 {
+		return nil, false
+	}
+	if x.list {
+		return all, true
+	}
+	return all[0], true
+}
+
+// tidy runs the prop's own transforms on what a selector found.
+func (x prop) tidy(p *page, in []value) []value {
+	if len(x.transforms) == 0 {
+		return in
+	}
+	return transformed(p, in, x.transforms)
 }
 
 func (x prop) typed(s string) (any, bool) {
@@ -293,13 +327,17 @@ func (s selector) find(p *page, in value) []value {
 	if len(s.transforms) == 0 {
 		return found
 	}
+	return transformed(p, found, s.transforms)
+}
+
+func transformed(p *page, found []value, by []transform) []value {
 	var texts []string
 	for _, v := range found {
 		if t, ok := v.text(); ok {
 			texts = append(texts, t)
 		}
 	}
-	for _, t := range s.transforms {
+	for _, t := range by {
 		texts = t(p.base, texts)
 	}
 	found = nil
@@ -351,6 +389,10 @@ func (s selector) match(p *page, in value) (out []value) {
 			return nil
 		}
 		for _, m := range s.regex.FindAllStringSubmatch(t, -1) {
+			if s.named {
+				out = append(out, value{data: s.groups(m)})
+				continue
+			}
 			if len(m) > 1 {
 				m = m[1:]
 			}

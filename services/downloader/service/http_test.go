@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/rangertaha/scratchy/pkg/config"
+	"github.com/rangertaha/scratchy/pkg/guard"
 )
 
 func TestPublic(t *testing.T) {
@@ -17,7 +18,7 @@ func TestPublic(t *testing.T) {
 		"8.8.8.8": true, "2606:4700::1111": true, "127.0.0.1": false, "10.1.2.3": false, "169.254.169.254": false, "100.64.0.1": false,
 		"0.0.0.0": false, "::1": false, "::ffff:127.0.0.1": false, "fd00::1": false, "fe80::1": false, "64:ff9b::7f00:1": false, "224.0.0.1": false,
 	} {
-		if got := public(netip.MustParseAddr(a)); got != want {
+		if got := guard.Public(netip.MustParseAddr(a)); got != want {
 			t.Errorf("public(%s) = %v", a, got)
 		}
 	}
@@ -44,7 +45,7 @@ func TestDownload(t *testing.T) {
 	}))
 	defer s.Close()
 	cfg := &config.Downloader{Type: "http", UserAgent: "t/1", Timeout: "5s", MaxBody: 1000}
-	if _, err := NewHTTP(cfg).Download(t.Context(), s.URL, nil); !errors.Is(err, errPrivate) || !errors.As(err, new(permanent)) {
+	if _, err := NewHTTP(cfg).Download(t.Context(), s.URL, nil); !errors.Is(err, guard.ErrPrivate) || !errors.As(err, new(permanent)) {
 		t.Errorf("a private address: %v", err)
 	}
 	cfg.AllowPrivate = true

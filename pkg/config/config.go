@@ -126,7 +126,8 @@ func Dirs() []string {
 // and SCRATCHY_NATS_TOKEN override the file, so secrets can stay out of it.
 //
 // Without a path it reads scratchy.hcl from the first of Dirs that has one.
-func Load(path, userAgent string) (*Config, error) {
+// Services, when given, replace those the file names.
+func Load(path, userAgent string, services ...string) (*Config, error) {
 	c := &Config{}
 	if path == "" {
 		for _, d := range Dirs() {
@@ -140,6 +141,9 @@ func Load(path, userAgent string) (*Config, error) {
 		if err := hclsimple.DecodeFile(path, nil, c); err != nil {
 			return nil, err
 		}
+	}
+	if len(services) > 0 {
+		c.Services = services
 	}
 	return c, c.Finish(userAgent)
 }

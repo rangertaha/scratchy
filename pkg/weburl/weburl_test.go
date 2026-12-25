@@ -45,3 +45,15 @@ func TestInDomains(t *testing.T) {
 		}
 	}
 }
+
+func TestResolveKeepsMeaning(t *testing.T) {
+	base, _ := url.Parse("https://münchen.example/a/")
+	for ref, want := range map[string]string{
+		"/t?123": "/t?123", "/t?b=1&a": "/t?a&b=1", "/t?a=": "/t?a=", "/t?b=2&b=1&a=x y": "/t?a=x+y&b=2&b=1", "/t?x=1;y=2": "/t?x=1;y=2",
+		"/t?a=%zz&A": "/t?a=%zz&A", "/lo\nng": "/long", "https://MÜNCHEN.example/x": "/x",
+	} {
+		if got, ok := Resolve(base, ref); !ok || got != "https://xn--mnchen-3ya.example"+want {
+			t.Errorf("%q: %q %v", ref, got, ok)
+		}
+	}
+}

@@ -15,7 +15,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"syscall"
 	"text/tabwriter"
 	"time"
@@ -64,7 +63,7 @@ func Execute(args []string, out, errOut io.Writer) int {
 			{
 				Name: "mcp", Usage: "serve the API to AI agents over MCP on stdin and stdout",
 				Action: func(ctx context.Context, c *cli.Command) error {
-					return mcpserver.New(client(c), sync.OnceValues(func() (*natsctl.Admin, error) { return dial(c) }), internal.VERSION).Run(ctx, &mcp.StdioTransport{})
+					return mcpserver.New(client(c), redial(func() (*natsctl.Admin, error) { return dial(c) }), internal.VERSION).Run(ctx, &mcp.StdioTransport{})
 				},
 			},
 			{
@@ -433,15 +432,9 @@ func wait(ctx context.Context, c *apiclient.Client, id string, errOut io.Writer)
 }
 
 func serve(ctx context.Context, c *cli.Command) error {
-	cfg, err := config.Load(c.String("config"), userAgent())
+	cfg, err := config.Load(c.String("config"), userAgent(), c.StringSlice("service")...)
 	if err != nil {
 		return err
-	}
-	if s := c.StringSlice("service"); len(s) > 0 {
-		cfg.Services = s
-		if err := cfg.Finish(userAgent()); err != nil {
-			return err
-		}
 	}
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {

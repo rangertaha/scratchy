@@ -60,3 +60,13 @@ func TestNATSDefaults(t *testing.T) {
 		}
 	}
 }
+
+func TestServicesArgument(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "c.hcl")
+	if err := os.WriteFile(p, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(p, "ua/1", "downloader"); err == nil || !strings.Contains(err.Error(), "shared server") {
+		t.Errorf("one service on a NATS server of its own: %v", err)
+	}
+}

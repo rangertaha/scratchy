@@ -49,7 +49,8 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	); err != nil {
 		return err
 	}
-	go s.watchFiles(ctx)
+	loops.Go(func() { s.watchFiles(ctx) })
+	loops.Go(func() { s.tidy(ctx) })
 	loops.Go(func() { s.schedule(ctx) })
 	return bus.Work(ctx, b, bus.Worker[model.Stats]{
 		Kind: jobclient.KindDrained, Workers: 8, Timeout: time.Minute, Meter: m, Handle: s.drained,

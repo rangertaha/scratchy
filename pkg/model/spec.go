@@ -231,7 +231,7 @@ func (s *Spec) Normalize() error {
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 			return Invalid("start_urls: %q is not an http or https URL", raw)
 		}
-		if h := strings.ToLower(u.Hostname()); !weburl.NewDomains(s.Domains).Has(h) {
+		if h := weburl.ASCII(u.Hostname()); !weburl.NewDomains(s.Domains).Has(h) {
 			s.Domains = append(s.Domains, strings.TrimPrefix(h, "www."))
 		}
 	}
@@ -312,7 +312,7 @@ func (s *Spec) Normalize() error {
 func cleanHosts(where string, hosts []string) error {
 	for i, h := range hosts {
 		// A domain covers its subdomains, so *.example.com says nothing more.
-		h = strings.TrimPrefix(strings.Trim(strings.ToLower(h), ". "), "*.")
+		h = weburl.ASCII(strings.TrimPrefix(strings.Trim(h, ". "), "*."))
 		if h == "" || strings.ContainsAny(h, "/*") {
 			return Invalid("%s: %q is not a host name", where, hosts[i])
 		}

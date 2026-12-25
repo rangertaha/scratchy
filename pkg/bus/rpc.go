@@ -11,7 +11,11 @@ import (
 	"github.com/rangertaha/scratchy/pkg/model"
 )
 
-const callTimeout = 10 * time.Second
+const (
+	callTimeout = 10 * time.Second
+	// slowTimeout is for methods that wait for a web site.
+	slowTimeout = 50 * time.Second
+)
 
 type reply struct {
 	Error *model.Error    `json:"error,omitempty"`
@@ -21,6 +25,15 @@ type reply struct {
 // Serve answers requests to a service's method until ctx ends. Instances
 // share a queue group, so each request goes to one of them.
 func Serve[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method string, fn func(context.Context, Req) (Resp, error)) error {
+	return serve(ctx, b, m, service, method, callTimeout, fn)
+}
+
+// ServeSlow is Serve for a method that takes long. Ask it with CallSlow.
+func ServeSlow[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method string, fn func(context.Context, Req) (Resp, error)) error {
+	return serve(ctx, b, m, service, method, slowTimeout, fn)
+}
+
+func serve[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method string, timeout time.Duration, fn func(context.Context, Req) (Resp, error)) error {
 	return b.subscribe(ctx, rpcPrefix+service+"."+method, service, func(msg *nats.Msg) {
 		m.Busy.Add(1)
 		defer m.Busy.Add(-1)
@@ -30,7 +43,7 @@ func Serve[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method
 		if err != nil {
 			err = model.Invalid("bad request: %s", err)
 		} else {
-			hctx, cancel := context.WithTimeout(ctx, callTimeout)
+			hctx, cancel := context.WithTimeout(ctx, timeout)
 			defer cancel()
 			err = safely(func() error {
 				resp, err := fn(hctx, req)
@@ -50,6 +63,9 @@ func Serve[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method
 		}
 		m.Handled.Add(1)
 		data, _ := json.Marshal(out)
+		if int64(len(data))+1024 > b.nc.MaxPayload() {
+			data, _ = json.Marshal(reply{Error: model.AsError(model.Invalid("the answer is too large to send: %d bytes", len(data)))})
+		}
 		if err := msg.Respond(data); err != nil {
 			b.Log.Warn("respond", "service", service, "method", method, "error", err)
 		}
@@ -59,12 +75,21 @@ func Serve[Req, Resp any](ctx context.Context, b *Bus, m *Meter, service, method
 // Call asks one instance of a service. It waits a little for a service that
 // is starting.
 func Call[Req, Resp any](ctx context.Context, b *Bus, service, method string, req Req) (Resp, error) {
+	return call[Req, Resp](ctx, b, service, method, callTimeout, req)
+}
+
+// CallSlow is Call for a method served with ServeSlow.
+func CallSlow[Req, Resp any](ctx context.Context, b *Bus, service, method string, req Req) (Resp, error) {
+	return call[Req, Resp](ctx, b, service, method, slowTimeout, req)
+}
+
+func call[Req, Resp any](ctx context.Context, b *Bus, service, method string, timeout time.Duration, req Req) (Resp, error) {
 	var resp Resp
 	data, err := json.Marshal(req)
 	if err != nil {
 		return resp, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, callTimeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	for start := time.Now(); ; {
 		msg, err := b.nc.RequestWithContext(ctx, rpcPrefix+service+"."+method, data)

@@ -74,8 +74,10 @@ func (r *Rules) HTML(pageURL, contentType string, body []byte) (Found, error) {
 			case "meta":
 				if name, _ := attr(n, "name"); strings.EqualFold(name, "robots") {
 					c, _ := attr(n, "content")
-					c = strings.ToLower(c)
-					nofollow = nofollow || strings.Contains(c, "nofollow") || strings.Contains(c, "none")
+					for d := range strings.SplitSeq(strings.ToLower(c), ",") {
+						d = strings.TrimSpace(d) // max-image-preview:none is another matter
+						nofollow = nofollow || d == "nofollow" || d == "none"
+					}
 				}
 			}
 		})

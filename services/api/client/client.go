@@ -36,7 +36,7 @@ type Client struct {
 
 // New returns a client of the server at base.
 func New(base, token string) *Client {
-	return &Client{strings.TrimSuffix(base, "/"), token, &http.Client{Timeout: 30 * time.Second}}
+	return &Client{strings.TrimSuffix(base, "/"), token, &http.Client{Timeout: time.Minute}}
 }
 
 func (c *Client) do(ctx context.Context, method, path, contentType string, body io.Reader, out any) error {

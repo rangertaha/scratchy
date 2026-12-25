@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"errors"
 	"io"
 	"strings"
 	"sync"
@@ -29,8 +30,8 @@ type spider struct {
 	pipeline  *pipelineclient.Client
 	scheduler *schedulerclient.Client
 
-	pages, links, records *prometheus.CounterVec
-	took                  *prometheus.HistogramVec
+	pages, links, records, dropped *prometheus.CounterVec
+	took                           *prometheus.HistogramVec
 
 	mu    sync.Mutex
 	rules map[string]*extract.Rules
@@ -50,6 +51,7 @@ func Run(ctx context.Context, env *micro.Env, ready func(), kind string,
 		pages:   env.Metrics.Counter("pages_total", "Pages read: ok, unmatched by any rule, or broken.", "result"),
 		links:   env.Metrics.Counter("links_total", "Links found that a rule applies to."),
 		records: env.Metrics.Counter("records_total", "Records extracted."),
+		dropped: env.Metrics.Counter("records_dropped_total", "Records too large to store."),
 		took:    env.Metrics.Seconds("parse_seconds", "Time taken to read a page."),
 	}
 	return bus.Work(ctx, env.Bus, bus.Worker[Page]{
@@ -118,7 +120,10 @@ func (s *spider) page(ctx context.Context, p Page) error {
 	for i, it := range found.Records {
 		if err := s.pipeline.Submit(ctx, pipelineclient.Raw{
 			Job: p.Job, Item: it.Extractor, URL: p.URL, FP: p.FP, Index: i, FetchedAt: p.FetchedAt, Values: it.Values,
-		}); err != nil {
+		}); errors.Is(err, bus.ErrTooLarge) {
+			s.dropped.WithLabelValues().Inc()
+			s.Log.Warn("a record is too large to store", "job", p.Job, "url", p.URL, "extractor", it.Extractor)
+		} else if err != nil {
 			return err
 		}
 	}
@@ -126,5 +131,11 @@ func (s *spider) page(ctx context.Context, p Page) error {
 	o := schedulerclient.For(p.Fetch, schedulerclient.Done, "")
 	o.CrawlDelay, o.Cached = p.CrawlDelay, p.Cached
 	o.Links = found.Links
-	return s.scheduler.Report(ctx, p.Fetch, o)
+	err = s.scheduler.Report(ctx, p.Fetch, o)
+	for errors.Is(err, bus.ErrTooLarge) && len(o.Links) > 0 {
+		o.Links = o.Links[:len(o.Links)/2]
+		s.Log.Warn("a page has more links than fit in a message", "job", p.Job, "url", p.URL, "kept", len(o.Links))
+		err = s.scheduler.Report(ctx, p.Fetch, o)
+	}
+	return err
 }

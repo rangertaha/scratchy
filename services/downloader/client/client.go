@@ -57,7 +57,7 @@ func New(b *bus.Bus) *Client { return &Client{b} }
 
 // Try applies a spec to one page without starting a job.
 func (c *Client) Try(ctx context.Context, t Try) (Tried, error) {
-	return bus.Call[Try, Tried](ctx, c.b, Service, MethodTry, t)
+	return bus.CallSlow[Try, Tried](ctx, c.b, Service, MethodTry, t)
 }
 
 // Fetch queues a page for download.

@@ -69,11 +69,14 @@ type host struct {
 
 // frontier is every page of one job. It is not safe for concurrent use.
 type frontier struct {
-	job      model.Job
-	domains  weburl.Domains
-	seen     map[string]*entry
-	hosts    map[string]*host
-	away     map[string]*entry
+	job     model.Job
+	domains weburl.Domains
+	seen    map[string]*entry
+	hosts   map[string]*host
+	away    map[string]*entry
+	// pages counts what page_limit limits: a page and those it redirects to
+	// are one.
+	pages    int
 	waiting  int
 	finished model.Counts
 	seq      int
@@ -89,19 +92,34 @@ func (f *frontier) admit(link string, depth, hops int) *entry {
 	fp := weburl.Fingerprint(link)
 	if f.seen[fp] != nil || hops > maxHops ||
 		(*s.DepthLimit > 0 && depth > *s.DepthLimit) ||
-		(*s.PageLimit > 0 && len(f.seen) >= *s.PageLimit) ||
+		(*s.PageLimit > 0 && hops == 0 && f.pages >= *s.PageLimit) ||
 		!f.domains.HasURL(link) {
 		return nil
 	}
 	e := &entry{URL: link, FP: fp, Depth: depth, Hops: hops, State: queued, host: weburl.Host(link)}
-	f.seen[fp] = e
+	f.see(e)
 	return e
+}
+
+func (f *frontier) see(e *entry) {
+	f.seen[e.FP] = e
+	if e.Hops == 0 {
+		f.pages++
+	}
+}
+
+// forget undoes admit.
+func (f *frontier) forget(e *entry) {
+	delete(f.seen, e.FP)
+	if e.Hops == 0 {
+		f.pages--
+	}
 }
 
 // restore adds an entry an earlier owner stored.
 func (f *frontier) restore(e *entry) {
 	e.host = weburl.Host(e.URL)
-	f.seen[e.FP] = e
+	f.see(e)
 	if e.State == queued {
 		f.push(e)
 		return

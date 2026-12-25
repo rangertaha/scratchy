@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sync"
 	"text/tabwriter"
 	"time"
 
@@ -23,6 +24,23 @@ func dial(c *cli.Command) (*natsctl.Admin, error) {
 		token = c.String("token") // the server's default too
 	}
 	return natsctl.Dial(c.String("nats"), token)
+}
+
+// redial keeps the connection dial makes, and makes another once it is closed.
+// A failure is not kept: the server may start later.
+func redial(dial func() (*natsctl.Admin, error)) func() (*natsctl.Admin, error) {
+	var mu sync.Mutex
+	var a *natsctl.Admin
+	return func() (*natsctl.Admin, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if a != nil && !a.Closed() {
+			return a, nil
+		}
+		var err error
+		a, err = dial()
+		return a, err
+	}
 }
 
 // onNATS runs fn with a connection and exactly n arguments.

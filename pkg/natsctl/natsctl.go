@@ -49,6 +49,9 @@ func New(nc *nats.Conn) (*Admin, error) {
 // Close disconnects.
 func (a *Admin) Close() { a.nc.Close() }
 
+// Closed reports whether the connection is gone for good.
+func (a *Admin) Closed() bool { return a.nc.IsClosed() }
+
 // Info is the server and what JetStream holds.
 type Info struct {
 	Server    string   `json:"server"`

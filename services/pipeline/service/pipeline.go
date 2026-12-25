@@ -47,7 +47,8 @@ func (p pipeline) item(ctx context.Context, r pipelineclient.Raw) error {
 	if err != nil {
 		return err
 	}
-	if !ok || job.State.Terminal() {
+	// An item queued again after its job completed still counts.
+	if !ok || job.State == model.Cancelled {
 		return nil
 	}
 	i := slices.IndexFunc(job.Spec.Extractors, func(e model.Extractor) bool { return e.Name == r.Item })

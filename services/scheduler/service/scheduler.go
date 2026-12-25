@@ -291,7 +291,7 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	}
 	if err != nil {
 		for _, n := range fresh { // forgotten until the outcome comes again
-			delete(f.seen, n.FP)
+			f.forget(n)
 		}
 		return err
 	}

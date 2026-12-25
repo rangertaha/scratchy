@@ -149,13 +149,22 @@ job "%s" {
 }`, name, s.URL, settings)
 }
 
+var given sync.Map
+
+// freeAddr returns an address nobody listens on, a different one each time:
+// the system may offer a port again before the test that got it uses it.
 func freeAddr(t *testing.T) string {
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+	for {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := l.Addr().String()
+		_ = l.Close()
+		if _, used := given.LoadOrStore(a, true); !used {
+			return a
+		}
 	}
-	defer func() { _ = l.Close() }()
-	return l.Addr().String()
 }
 
 type logs struct {
@@ -359,8 +368,8 @@ func TestLimitsAndControl(t *testing.T) {
 	s := newSite(t)
 	d := start(t, settings(t))
 	j := d.until(t, d.submit(t, s.spec("few", "page_limit = 5")), model.Completed)
-	if n := j.Stats.Done + j.Stats.Failed + j.Stats.Skipped; n != 5 {
-		t.Errorf("page_limit 5 took %d pages", n)
+	if n := j.Stats.Done + j.Stats.Failed + j.Stats.Skipped; n != 6 { // the fifth redirects to the sixth
+		t.Errorf("page_limit 5 took %d pages, want 5 and one redirected to", n)
 	}
 
 	id := d.submit(t, s.spec("slow", "delay = \"200ms\"\n cache_ttl = \"0s\""))

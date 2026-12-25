@@ -137,7 +137,7 @@ extractor "article" {
 
 | Setting | Default | |
 |---------|---------|---|
-| `page_limit` | 0 | Most pages; 0 is no limit. |
+| `page_limit` | 0 | Most pages; 0 is no limit. A page and those that redirect to it count as one. |
 | `depth_limit` | 0 | Most links from a start URL, which is at depth 0. `1` crawls the start URLs and the pages they link to; 0 is no limit. A job's report counts its pages by depth. |
 | `concurrency` | 8 | Pages in progress at once. |
 | `per_host` | 2 | Of those, on one host. |

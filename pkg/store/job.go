@@ -219,7 +219,7 @@ func save(tx *gorm.DB, spec model.Spec) (jobRow, error) {
 		return r, nil
 	}
 	if on && !r.Enabled {
-		r.Streak, r.Backoff = 0, nil
+		r.Streak, r.Backoff, r.Next = 0, nil, micros(spec.Next(now))
 	}
 	if on || r.DisabledReason == nil {
 		r.Enabled, r.DisabledReason, r.Disabled = on, nil, nil
@@ -545,4 +545,23 @@ func (s *Store) PutJob(ctx context.Context, j model.Job) error {
 		run.Data, run.DataRev = string(data), j.Revision
 		return tx.Omit("pages", "items", "progress", "progress_rev", "report", "report_rev").Save(&run).Error
 	})
+}
+
+// Unfinished lists the runs that are not over, as far as the database knows.
+func (s *Store) Unfinished(ctx context.Context) (ids []string, err error) {
+	err = s.db.WithContext(ctx).Model(&runRow{}).
+		Where("status IN ? AND data <> ''", []string{string(model.Running), string(model.Paused)}).Order("id").Pluck("id", &ids).Error
+	return ids, err
+}
+
+// Lose ends a run nobody else will end, as failed.
+func (s *Store) Lose(ctx context.Context, id, why string) error {
+	v, err := s.Job(ctx, id)
+	if err != nil || v.State.Terminal() {
+		return err
+	}
+	j := v.Job
+	j.State, j.Reason, j.Finished, j.Cleanup = model.Failed, why, new(time.Now().UTC()), nil
+	j.Revision++ // newer than what is stored
+	return s.PutJob(ctx, j)
 }

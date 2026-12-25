@@ -7,7 +7,9 @@ import (
 	"net"
 	"net/url"
 	"path"
+	"slices"
 	"strings"
+	"unicode"
 
 	"golang.org/x/net/idna"
 )
@@ -21,7 +23,7 @@ func Canonical(u *url.URL) (string, bool) {
 	if (c.Scheme != "http" && c.Scheme != "https") || c.Hostname() == "" {
 		return "", false
 	}
-	host := strings.ToLower(strings.TrimSuffix(c.Hostname(), "."))
+	host := ASCII(strings.TrimSuffix(c.Hostname(), "."))
 	port := c.Port()
 	if (c.Scheme == "http" && port == "80") || (c.Scheme == "https" && port == "443") {
 		port = ""
@@ -46,16 +48,63 @@ func Canonical(u *url.URL) (string, bool) {
 		}
 		c.Path = p
 	}
-	// A query that does not parse is kept as it is.
-	if q, err := url.ParseQuery(c.RawQuery); err == nil {
-		c.RawQuery = q.Encode()
-	}
+	c.RawQuery = sortQuery(c.RawQuery)
 	return c.String(), true
+}
+
+// ASCII returns a host in lower case, and an international one as it is
+// written in the DNS.
+func ASCII(host string) string {
+	host = strings.ToLower(host)
+	if strings.IndexFunc(host, func(r rune) bool { return r > unicode.MaxASCII }) < 0 {
+		return host
+	}
+	if a, err := idna.Lookup.ToASCII(host); err == nil {
+		return a
+	}
+	return host
+}
+
+// sortQuery orders a query by key and escapes it one way. ?a and ?a= stay
+// apart, as some sites answer only one of them. A query that does not parse
+// is kept as it is.
+func sortQuery(raw string) string {
+	if raw == "" || strings.Contains(raw, ";") {
+		return raw
+	}
+	type pair struct{ key, text string }
+	var pairs []pair
+	for part := range strings.SplitSeq(raw, "&") {
+		if part == "" {
+			continue
+		}
+		k, v, has := strings.Cut(part, "=")
+		key, err := url.QueryUnescape(k)
+		if err != nil {
+			return raw
+		}
+		text := url.QueryEscape(key)
+		if has {
+			value, err := url.QueryUnescape(v)
+			if err != nil {
+				return raw
+			}
+			text += "=" + url.QueryEscape(value)
+		}
+		pairs = append(pairs, pair{key, text})
+	}
+	slices.SortStableFunc(pairs, func(a, b pair) int { return strings.Compare(a.key, b.key) })
+	out := make([]string, len(pairs))
+	for i, p := range pairs {
+		out[i] = p.text
+	}
+	return strings.Join(out, "&")
 }
 
 // Resolve resolves ref against base and returns its canonical form.
 func Resolve(base *url.URL, ref string) (string, bool) {
-	r, err := url.Parse(strings.TrimSpace(ref))
+	// Browsers drop line breaks and tabs inside a link.
+	r, err := url.Parse(strings.NewReplacer("\n", "", "\r", "", "\t", "").Replace(strings.TrimSpace(ref)))
 	if err != nil {
 		return "", false
 	}

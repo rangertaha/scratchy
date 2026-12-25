@@ -64,7 +64,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		failures:  env.Metrics.Counter("failures_total", "Downloads that got no response."),
 		took:      env.Metrics.Seconds("fetch_seconds", "Time taken to download a page."),
 	}
-	if err := bus.Serve(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodTry, s.try); err != nil {
+	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodTry, s.try); err != nil {
 		return err
 	}
 	return bus.Work(ctx, env.Bus, bus.Worker[downloaderclient.Fetch]{

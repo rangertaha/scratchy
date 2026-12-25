@@ -5,12 +5,15 @@ job "scripting.com" {
   start_urls = ["http://scripting.com/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/(scripting/)?\\d{4}/\\d{2}/\\d{2}/\\w+\\.html"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -23,12 +26,43 @@ job "scripting.com" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "title"
+        then {
+          kind  = "regex"
+          value = "^(?:Scripting News: )?(.*)"
+        }
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.divPostBody p, div.divTitledItem li, div.divTitledItem p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "div.divPostTime, div.divStoryPagePostTime"
+        then {
+          kind  = "regex"
+          value = "\\w+ \\d+, \\d{4}"
+        }
+        transform "date" {
+          format = "%B %d, %Y"
+        }
+      }
     }
   }
 

@@ -1,5 +1,7 @@
 job "pasadenahoy.com" {
-  domains    = ["pasadenahoy.com"]
+  domains = ["pasadenahoy.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://pasadenahoy.com/"]
 
   rule {

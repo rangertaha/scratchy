@@ -1,5 +1,7 @@
 job "mint.com" {
-  domains    = ["mint.intuit.com"]
+  domains = ["mint.intuit.com"]
+  # The service has closed.
+  enabled    = false
   start_urls = ["https://mint.intuit.com/"]
 
   rule {

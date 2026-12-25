@@ -1,6 +1,8 @@
 job "libertylakesplash.com" {
-  title      = "Liberty Lake Splash"
-  domains    = ["libertylakesplash.com"]
+  title   = "Liberty Lake Splash"
+  domains = ["libertylakesplash.com"]
+  # Its issues are embedded scans, without text.
+  enabled    = false
   start_urls = ["http://libertylakesplash.com/"]
 
   rule {

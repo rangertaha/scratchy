@@ -1,6 +1,8 @@
 job "penderthurston.com" {
-  title      = "Pender Times"
-  domains    = ["penderthurston.org"]
+  title   = "Pender Times"
+  domains = ["penderthurston.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.penderthurston.org/"]
 
   rule {

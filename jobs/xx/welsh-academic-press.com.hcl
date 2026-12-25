@@ -1,5 +1,7 @@
 job "welsh-academic-press.com" {
-  domains    = ["welsh-academic-press.shopfactory.com"]
+  domains = ["welsh-academic-press.shopfactory.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://welsh-academic-press.shopfactory.com/"]
 
   rule {

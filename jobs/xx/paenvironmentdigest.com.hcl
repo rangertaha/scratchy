@@ -3,12 +3,15 @@ job "paenvironmentdigest.com" {
   start_urls = ["http://paenvironmentdigest.com/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["NewsletterArticleID=\\d+"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -21,12 +24,39 @@ job "paenvironmentdigest.com" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "xpath"
+        value = "//td[p[contains(.,\"[Posted:\")]]/ancestor::table[1]//tr[1]"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "xpath"
+        value = "//td[p[contains(.,\"[Posted:\")]]/p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "td > p"
+        then {
+          kind  = "regex"
+          value = "\\[Posted: (\\w+ \\d+, \\d{4})\\]"
+        }
+        transform "date" {
+          format = "%B %d, %Y"
+        }
+      }
     }
   }
 

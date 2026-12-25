@@ -1,6 +1,8 @@
 job "lavozdebrazoriacounty.com" {
-  title      = "La Voz de Brazoria County"
-  domains    = ["lavozdebrazoriacounty.com"]
+  title   = "La Voz de Brazoria County"
+  domains = ["lavozdebrazoriacounty.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://lavozdebrazoriacounty.com/"]
 
   rule {

@@ -3,12 +3,15 @@ job "theokie.com" {
   start_urls = ["https://www.theokie.com/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/[^/]+(-[^/-]+){4,}/?$"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -21,12 +24,40 @@ job "theokie.com" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h1.cm-entry-title"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.cm-entry-summary p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "article time.published"
+      }
+    }
+
+    prop "authors" {
+      type = "list(string)"
+      selector {
+        kind  = "css"
+        value = "article span.cm-author"
+      }
     }
   }
 

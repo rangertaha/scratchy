@@ -4,12 +4,15 @@ job "newsouthernview.com" {
   start_urls = ["http://newsouthernview.com/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/pages/nsv_\\w+\\.html"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -22,12 +25,36 @@ job "newsouthernview.com" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "title"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "p.article_body"
+      }
+    }
+
+    prop "authors" {
+      type = "list(string)"
+      selector {
+        kind  = "css"
+        value = "span.authors_name"
+        then {
+          kind  = "regex"
+          value = "^by (.*)"
+        }
+      }
     }
   }
 

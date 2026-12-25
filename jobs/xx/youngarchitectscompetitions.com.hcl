@@ -1,5 +1,7 @@
 job "youngarchitectscompetitions.com" {
-  domains    = ["youngarchitectscompetitions.com"]
+  domains = ["youngarchitectscompetitions.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.youngarchitectscompetitions.com/"]
 
   rule {

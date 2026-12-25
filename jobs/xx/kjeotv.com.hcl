@@ -1,6 +1,8 @@
 job "kjeotv.com" {
-  title      = "KJEO-LD"
-  domains    = ["kjeotv.com"]
+  title   = "KJEO-LD"
+  domains = ["kjeotv.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://kjeotv.com/"]
 
   rule {

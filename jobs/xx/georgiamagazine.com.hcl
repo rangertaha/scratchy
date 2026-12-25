@@ -1,6 +1,8 @@
 job "georgiamagazine.com" {
-  title      = "Georgia Magazine"
-  domains    = ["georgiamagazine.org"]
+  title   = "Georgia Magazine"
+  domains = ["georgiamagazine.org"]
+  # It lists events, and has no articles.
+  enabled    = false
   start_urls = ["https://georgiamagazine.org/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "whitewashnews.com" {
-  domains    = ["whitewashnews.com"]
+  domains = ["whitewashnews.com"]
+  # It is a gambling site now.
+  enabled    = false
   start_urls = ["http://whitewashnews.com/"]
 
   rule {

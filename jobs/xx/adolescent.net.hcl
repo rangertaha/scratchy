@@ -3,12 +3,15 @@ job "adolescent.net" {
   start_urls = ["https://www.adolescent.net/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/a/[^/]+"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -21,12 +24,24 @@ job "adolescent.net" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "body" {
+      type     = "list(string)"
       required = true
+      selector {
+        kind  = "css"
+        value = "div#body-refresh p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "div#post-date-refresh"
+      }
     }
   }
 

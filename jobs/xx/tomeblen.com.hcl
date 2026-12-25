@@ -1,5 +1,7 @@
 job "tomeblen.com" {
-  domains    = ["tomeblen.com"]
+  domains = ["tomeblen.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.tomeblen.com/"]
 
   rule {

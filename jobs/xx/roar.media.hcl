@@ -3,12 +3,15 @@ job "roar.media" {
   start_urls = ["https://www.roar.global/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/(newsroom|roar-global-blog)/[^/]+"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -21,12 +24,39 @@ job "roar.media" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h1"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.w-richtext p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "div.news-header-div"
+        then {
+          kind  = "regex"
+          value = "\\w{3} \\d+, \\d{4}"
+        }
+        transform "date" {
+          format = "%b %d, %Y"
+        }
+      }
     }
   }
 

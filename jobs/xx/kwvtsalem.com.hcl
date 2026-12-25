@@ -1,6 +1,8 @@
 job "kwvtsalem.com" {
-  title      = "KWVT-LP"
-  domains    = ["kwvtsalem.com"]
+  title   = "KWVT-LP"
+  domains = ["kwvtsalem.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://kwvtsalem.com/"]
 
   rule {

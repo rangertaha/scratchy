@@ -4,12 +4,15 @@ job "mycaldwellcounty.com" {
   start_urls = ["http://mycaldwellcounty.com/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/(news|opinions|sports|community)/[^/]+"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -22,12 +25,39 @@ job "mycaldwellcounty.com" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h1.title"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.field-name-body p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "div.submitted span.date"
+        then {
+          kind  = "regex"
+          value = "\\d{2}/\\d{2}/\\d{4}"
+        }
+        transform "date" {
+          format = "%m/%d/%Y"
+        }
+      }
     }
   }
 

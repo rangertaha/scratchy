@@ -1,6 +1,8 @@
 job "amigonews.com" {
-  title      = "Amigo Newspaper"
-  domains    = ["amigonews.com"]
+  title   = "Amigo Newspaper"
+  domains = ["amigonews.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://amigonews.com/"]
 
   rule {

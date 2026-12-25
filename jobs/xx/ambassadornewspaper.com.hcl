@@ -1,5 +1,7 @@
 job "ambassadornewspaper.com" {
-  domains    = ["ambassadornewspaper.com"]
+  domains = ["ambassadornewspaper.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://ambassadornewspaper.com/"]
 
   rule {

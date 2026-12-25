@@ -1,5 +1,7 @@
 job "mrmobile.tech" {
-  domains    = ["mrmobile.tech"]
+  domains = ["mrmobile.tech"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.mrmobile.tech/"]
 
   rule {

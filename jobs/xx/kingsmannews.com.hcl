@@ -1,6 +1,8 @@
 job "kingsmannews.com" {
-  title      = "Kingsman Online"
-  domains    = ["kingsmannews.com"]
+  title   = "Kingsman Online"
+  domains = ["kingsmannews.com"]
+  # Another site has the domain now.
+  enabled    = false
   start_urls = ["https://www.kingsmannews.com/"]
 
   rule {

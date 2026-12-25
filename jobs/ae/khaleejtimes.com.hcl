@@ -1,7 +1,7 @@
 job "khaleejtimes.com" {
   enabled  = false
   schedule = "53 6 * * *"
-  topics   = ["competition discipline", "sport"]
+  topics   = ["competitive sport", "sport"]
   domains  = ["www.khaleejtimes.com"]
   start_urls = [
     "https://www.khaleejtimes.com/",

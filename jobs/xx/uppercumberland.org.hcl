@@ -1,6 +1,8 @@
 job "uppercumberland.org" {
-  title      = "Upper Cumberland Tourism"
-  domains    = ["uppercumberland.org"]
+  title   = "Upper Cumberland Tourism"
+  domains = ["uppercumberland.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://uppercumberland.org/"]
 
   rule {

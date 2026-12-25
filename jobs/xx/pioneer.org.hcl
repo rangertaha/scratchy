@@ -1,6 +1,8 @@
 job "pioneer.org" {
-  title      = "KSMN"
-  domains    = ["pioneer.org"]
+  title   = "KSMN"
+  domains = ["pioneer.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.pioneer.org/"]
 
   rule {

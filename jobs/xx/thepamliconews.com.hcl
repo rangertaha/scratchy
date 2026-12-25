@@ -1,6 +1,8 @@
 job "thepamliconews.com" {
-  title      = "Pamlico News"
-  domains    = ["thepamliconews.com"]
+  title   = "Pamlico News"
+  domains = ["thepamliconews.com"]
+  # Its stories have no pages of their own.
+  enabled    = false
   start_urls = ["http://thepamliconews.com/"]
 
   rule {

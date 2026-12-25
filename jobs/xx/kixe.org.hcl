@@ -1,6 +1,8 @@
 job "kixe.org" {
-  title      = "KIXE"
-  domains    = ["kixe.org"]
+  title   = "KIXE"
+  domains = ["kixe.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.kixe.org/"]
 
   rule {

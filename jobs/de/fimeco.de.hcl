@@ -1,5 +1,7 @@
 job "fimeco.de" {
-  domains    = ["fimeco.de"]
+  domains = ["fimeco.de"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://fimeco.de/"]
 
   rule {

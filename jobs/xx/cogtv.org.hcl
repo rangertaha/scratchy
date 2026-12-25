@@ -1,5 +1,7 @@
 job "cogtv.org" {
-  domains    = ["cogtv.org"]
+  domains = ["cogtv.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://cogtv.org/"]
 
   rule {

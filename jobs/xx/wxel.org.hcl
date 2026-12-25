@@ -1,6 +1,8 @@
 job "wxel.org" {
-  title      = "WXEL"
-  domains    = ["wxel.org"]
+  title   = "WXEL"
+  domains = ["wxel.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.wxel.org/"]
 
   rule {

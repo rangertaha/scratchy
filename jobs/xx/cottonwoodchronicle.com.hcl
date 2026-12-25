@@ -1,6 +1,8 @@
 job "cottonwoodchronicle.com" {
-  title      = "Cottonwood Chronicle"
-  domains    = ["cottonwoodchronicle.com"]
+  title   = "Cottonwood Chronicle"
+  domains = ["cottonwoodchronicle.com"]
+  # Its stories have no pages of their own.
+  enabled    = false
   start_urls = ["http://cottonwoodchronicle.com/"]
 
   rule {

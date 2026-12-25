@@ -1,6 +1,8 @@
 job "kckansan.com" {
-  title      = "Kansas City Kansan"
-  domains    = ["kckansan.com"]
+  title   = "Kansas City Kansan"
+  domains = ["kckansan.com"]
+  # It only posts shop offers now.
+  enabled    = false
   start_urls = ["http://kckansan.com/"]
 
   rule {

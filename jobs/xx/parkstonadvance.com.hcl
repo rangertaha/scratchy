@@ -1,6 +1,8 @@
 job "parkstonadvance.com" {
-  title      = "Parkston Advance"
-  domains    = ["parkstonadvance.com"]
+  title   = "Parkston Advance"
+  domains = ["parkstonadvance.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://parkstonadvance.com/"]
 
   rule {

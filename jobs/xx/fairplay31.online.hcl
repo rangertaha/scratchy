@@ -1,5 +1,7 @@
 job "fairplay31.online" {
-  domains    = ["fairplay31.online"]
+  domains = ["fairplay31.online"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://fairplay31.online/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "resorter.com" {
-  title      = "Straitsland Resorter"
-  domains    = ["resorter.com"]
+  title   = "Straitsland Resorter"
+  domains = ["resorter.com"]
+  # It is no longer published.
+  enabled    = false
   start_urls = ["https://www.resorter.com/"]
 
   rule {

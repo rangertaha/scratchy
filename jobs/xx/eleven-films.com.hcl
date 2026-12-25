@@ -1,5 +1,7 @@
 job "eleven-films.com" {
-  domains    = ["elevenfilms.com"]
+  domains = ["elevenfilms.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.elevenfilms.com/"]
 
   rule {

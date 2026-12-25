@@ -1,6 +1,8 @@
 job "windowontheclearwater.com" {
-  title      = "Window on the Clearwater"
-  domains    = ["windowontheclearwater.com"]
+  title   = "Window on the Clearwater"
+  domains = ["windowontheclearwater.com"]
+  # Its stories need a login.
+  enabled    = false
   start_urls = ["http://windowontheclearwater.com/"]
 
   rule {

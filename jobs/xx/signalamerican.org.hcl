@@ -1,6 +1,8 @@
 job "signalamerican.org" {
-  title      = "Signal American"
-  domains    = ["signalamerican.org"]
+  title   = "Signal American"
+  domains = ["signalamerican.org"]
+  # It is a gambling site now.
+  enabled    = false
   start_urls = ["http://signalamerican.org/"]
 
   rule {

@@ -3,12 +3,15 @@ job "people.com.cn" {
   start_urls = ["https://www.people.com.cn/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/n\\d?/\\d{4}/\\d{4}/c\\d+-\\d+\\.html"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -21,12 +24,44 @@ job "people.com.cn" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h1"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.rm_txt_con p, div.show_text p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "attr"
+        value = "meta[name=publishdate]@content"
+      }
+    }
+
+    prop "authors" {
+      type = "list(string)"
+      selector {
+        kind  = "css"
+        value = "div.author"
+      }
+      transform "replace" {
+        pattern = "^(F_)?\\d+$"
+        with    = ""
+      }
     }
   }
 

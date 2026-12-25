@@ -1,5 +1,7 @@
 job "mariposacounty.org" {
-  domains    = ["mariposacounty.gov"]
+  domains = ["mariposacounty.gov"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://www.mariposacounty.gov/"]
 
   rule {

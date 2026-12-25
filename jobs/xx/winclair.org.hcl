@@ -1,5 +1,7 @@
 job "winclair.org" {
-  domains    = ["winclair.org"]
+  domains = ["winclair.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://www.winclair.org/"]
 
   rule {

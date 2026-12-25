@@ -3,12 +3,15 @@ job "chinatoday.com.cn" {
   start_urls = ["https://www.chinatoday.com.cn/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["/\\d{6}/t\\d{8}_\\d+\\.html$"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -21,12 +24,32 @@ job "chinatoday.com.cn" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h2.CT_DetailsTitle"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.TRS_Editor p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "attr"
+        value = "meta[name=publishdate]@content"
+      }
     }
   }
 

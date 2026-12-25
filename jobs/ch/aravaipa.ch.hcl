@@ -1,5 +1,7 @@
 job "aravaipa.ch" {
-  domains    = ["aravaipa.ch"]
+  domains = ["aravaipa.ch"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.aravaipa.ch/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "spotlightoverthecity.com" {
-  domains    = ["spotlightoverthecity.com"]
+  domains = ["spotlightoverthecity.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.spotlightoverthecity.com/"]
 
   rule {

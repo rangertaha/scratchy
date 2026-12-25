@@ -1,5 +1,7 @@
 job "historic-newspapers.co.uk" {
-  domains    = ["historic-newspapers.com"]
+  domains = ["historic-newspapers.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.historic-newspapers.com/"]
 
   rule {

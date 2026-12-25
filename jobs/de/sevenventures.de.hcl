@@ -1,5 +1,7 @@
 job "sevenventures.de" {
-  domains    = ["sevenventures.com"]
+  domains = ["sevenventures.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.sevenventures.com/"]
 
   rule {

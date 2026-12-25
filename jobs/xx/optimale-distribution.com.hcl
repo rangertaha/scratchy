@@ -1,5 +1,7 @@
 job "optimale-distribution.com" {
-  domains    = ["optimale-distribution.fr"]
+  domains = ["optimale-distribution.fr"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.optimale-distribution.fr/"]
 
   rule {

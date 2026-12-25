@@ -1,6 +1,8 @@
 job "theaustinvillager.com" {
-  title      = "Villager"
-  domains    = ["theaustinvillager.com"]
+  title   = "Villager"
+  domains = ["theaustinvillager.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://theaustinvillager.com/"]
 
   rule {

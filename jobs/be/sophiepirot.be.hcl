@@ -1,5 +1,7 @@
 job "sophiepirot.be" {
-  domains    = ["sophiepirot.art"]
+  domains = ["sophiepirot.art"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.sophiepirot.art/"]
 
   rule {

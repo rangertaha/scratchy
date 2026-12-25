@@ -1,6 +1,8 @@
 job "montanapbs.org" {
-  title      = "KUFM"
-  domains    = ["montanapbs.org"]
+  title   = "KUFM"
+  domains = ["montanapbs.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.montanapbs.org/"]
 
   rule {

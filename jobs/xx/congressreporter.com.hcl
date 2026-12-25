@@ -1,5 +1,7 @@
 job "congressreporter.com" {
-  domains    = ["congressreporter.org"]
+  domains = ["congressreporter.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.congressreporter.org/"]
 
   rule {

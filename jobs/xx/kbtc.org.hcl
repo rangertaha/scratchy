@@ -1,6 +1,8 @@
 job "kbtc.org" {
-  title      = "KBTC"
-  domains    = ["kbtc.org"]
+  title   = "KBTC"
+  domains = ["kbtc.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.kbtc.org/"]
 
   rule {

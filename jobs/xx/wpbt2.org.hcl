@@ -1,6 +1,8 @@
 job "wpbt2.org" {
-  title      = "WPBT"
-  domains    = ["wpbt2.org"]
+  title   = "WPBT"
+  domains = ["wpbt2.org"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.wpbt2.org/"]
 
   rule {

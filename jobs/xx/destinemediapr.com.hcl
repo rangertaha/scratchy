@@ -1,5 +1,7 @@
 job "destinemediapr.com" {
-  domains    = ["destinemediapr.com"]
+  domains = ["destinemediapr.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://destinemediapr.com/"]
 
   rule {

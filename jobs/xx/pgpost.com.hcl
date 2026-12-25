@@ -1,6 +1,8 @@
 job "pgpost.com" {
-  title      = "Prince George's Post"
-  domains    = ["pgpost.com"]
+  title   = "Prince George's Post"
+  domains = ["pgpost.com"]
+  # Its stories have no pages of their own.
+  enabled    = false
   start_urls = ["http://pgpost.com/"]
 
   rule {

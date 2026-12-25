@@ -1,6 +1,8 @@
 job "state.ms.us" {
-  title      = "WMPN"
-  domains    = ["ms.gov"]
+  title   = "WMPN"
+  domains = ["ms.gov"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.ms.gov/"]
 
   rule {

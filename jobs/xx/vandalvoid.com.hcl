@@ -1,5 +1,7 @@
 job "vandalvoid.com" {
-  domains    = ["vandalvoid.com"]
+  domains = ["vandalvoid.com"]
+  # It is a gambling site now.
+  enabled    = false
   start_urls = ["http://vandalvoid.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "textonly.website" {
-  domains    = ["textonly.website"]
+  domains = ["textonly.website"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://textonly.website/"]
 
   rule {

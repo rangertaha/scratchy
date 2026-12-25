@@ -1,6 +1,8 @@
 job "wtvh.com" {
-  title      = "WTVH"
-  domains    = ["wtvh.com"]
+  title   = "WTVH"
+  domains = ["wtvh.com"]
+  # It is a login page now.
+  enabled    = false
   start_urls = ["http://wtvh.com/"]
 
   rule {

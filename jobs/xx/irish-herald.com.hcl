@@ -1,6 +1,8 @@
 job "irish-herald.com" {
-  title      = "Irish Herald"
-  domains    = ["irish-herald.com"]
+  title   = "Irish Herald"
+  domains = ["irish-herald.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://irish-herald.com/"]
 
   rule {

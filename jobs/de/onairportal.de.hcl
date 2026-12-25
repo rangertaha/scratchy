@@ -1,5 +1,7 @@
 job "onairportal.de" {
-  domains    = ["onairportal.de"]
+  domains = ["onairportal.de"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.onairportal.de/"]
 
   rule {

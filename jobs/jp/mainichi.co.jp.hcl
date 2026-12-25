@@ -1,5 +1,7 @@
 job "mainichi.co.jp" {
-  domains    = ["mainichi.co.jp"]
+  domains = ["mainichi.co.jp"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.mainichi.co.jp/"]
 
   rule {

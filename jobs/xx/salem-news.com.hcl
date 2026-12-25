@@ -4,12 +4,15 @@ job "salem-news.com" {
   start_urls = ["http://salem-news.com/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["^/articles/[a-z]+\\d+/[^/]+\\.php"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -22,12 +25,47 @@ job "salem-news.com" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h1.title"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "p.story"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "td.mt a"
+        then {
+          kind  = "regex"
+          value = "Articles for (\\w+ \\d+, \\d{4})"
+        }
+        transform "date" {
+          format = "%B %d, %Y"
+        }
+      }
+    }
+
+    prop "authors" {
+      type = "list(string)"
+      selector {
+        kind  = "css"
+        value = "b.byline"
+      }
     }
   }
 

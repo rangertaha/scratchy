@@ -1,7 +1,7 @@
 job "lebuteur.com" {
   enabled  = false
   schedule = "43 19 * * *"
-  topics   = ["competition discipline", "football", "sport", "sport event"]
+  topics   = ["competitive sport", "football", "sport", "sport event"]
   domains  = ["www.lebuteur.com"]
   start_urls = [
     "http://www.lebuteur.com/",

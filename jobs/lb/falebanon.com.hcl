@@ -1,7 +1,7 @@
 job "falebanon.com" {
   enabled  = false
   schedule = "14 2 * * *"
-  topics   = ["competition discipline", "football", "sport"]
+  topics   = ["competitive sport", "football", "sport"]
   domains  = ["www.falebanon.com"]
   start_urls = [
     "https://www.falebanon.com/",

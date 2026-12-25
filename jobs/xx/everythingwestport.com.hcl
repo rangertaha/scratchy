@@ -1,5 +1,7 @@
 job "everythingwestport.com" {
-  domains    = ["everythingwestport.com"]
+  domains = ["everythingwestport.com"]
+  # Another site has the domain now.
+  enabled    = false
   start_urls = ["http://everythingwestport.com/"]
 
   rule {

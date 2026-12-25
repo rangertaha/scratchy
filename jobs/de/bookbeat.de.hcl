@@ -1,5 +1,7 @@
 job "bookbeat.de" {
-  domains    = ["bookbeat.com"]
+  domains = ["bookbeat.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["https://www.bookbeat.com/"]
 
   rule {

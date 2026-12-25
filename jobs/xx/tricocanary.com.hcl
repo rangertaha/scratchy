@@ -1,6 +1,8 @@
 job "tricocanary.com" {
-  title      = "Oklee Herald"
-  domains    = ["tricocanary.com"]
+  title   = "Oklee Herald"
+  domains = ["tricocanary.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://tricocanary.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "bigislandmagazine.com" {
-  title      = "Big Island Magazine"
-  domains    = ["bigislandmagazine.com"]
+  title   = "Big Island Magazine"
+  domains = ["bigislandmagazine.com"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://bigislandmagazine.com/"]
 
   rule {

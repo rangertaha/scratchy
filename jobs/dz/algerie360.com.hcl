@@ -2,9 +2,9 @@ job "algerie360.com" {
   enabled  = false
   schedule = "35 10 * * *"
   topics = [
-    "competition discipline",
+    "competitive sport",
     "economy, business and finance",
-    "motor car racing",
+    "motor racing",
     "politics and government",
     "society",
     "sport",

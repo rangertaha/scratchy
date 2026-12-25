@@ -4,12 +4,15 @@ job "cand.com.vn" {
   start_urls = ["https://cand.vn/"]
 
   rule {
-    id = "articles"
-    deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
-    ]
+    id            = "articles"
+    allow         = ["-post\\d+\\.html"]
     content_types = ["html"]
     extractor     = "article"
+  }
+
+  rule {
+    id            = "links"
+    content_types = ["html"]
   }
 
   rule {
@@ -22,12 +25,39 @@ job "cand.com.vn" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "title" {
       required = true
+      selector {
+        kind  = "css"
+        value = "h1.article__title"
+      }
+    }
+
+    prop "body" {
+      type     = "list(string)"
+      required = true
+      selector {
+        kind  = "css"
+        value = "div.article__body p"
+      }
+    }
+
+    prop "published" {
+      type = "date"
+      selector {
+        kind  = "css"
+        value = "div.article__meta time"
+        then {
+          kind  = "regex"
+          value = "\\d{1,2}/\\d{1,2}/\\d{4}"
+        }
+        transform "date" {
+          format = "%d/%m/%Y"
+        }
+      }
     }
   }
 

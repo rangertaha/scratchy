@@ -1,6 +1,8 @@
 job "thevsn.net" {
-  title      = "Valley Springs News"
-  domains    = ["thevsn.net"]
+  title   = "Valley Springs News"
+  domains = ["thevsn.net"]
+  # It has no articles.
+  enabled    = false
   start_urls = ["http://thevsn.net/"]
 
   rule {

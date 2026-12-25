@@ -15,7 +15,6 @@ import (
 	"unicode"
 
 	"github.com/rangertaha/scratchy/internal/model"
-	"github.com/rangertaha/scratchy/internal/weburl"
 )
 
 //go:embed schema.json
@@ -26,8 +25,6 @@ var metaText string
 
 // Set is all the standards.
 type Set struct {
-	// Version changes when a standard does.
-	Version   string
 	Standards []model.Standard
 	// Types are those of all standards, each with its own props.
 	Types []model.StandardType
@@ -38,7 +35,7 @@ type Set struct {
 
 // All returns the standards.
 var All = sync.OnceValue(func() *Set {
-	s := &Set{Version: weburl.Fingerprint(string(schemaJSON) + metaText), at: map[string]int{}, props: map[string]bool{}}
+	s := &Set{at: map[string]int{}, props: map[string]bool{}}
 	if err := s.schema(); err != nil {
 		panic("standards: schema.json: " + err.Error())
 	}
@@ -80,6 +77,7 @@ func (s *Set) schema() error {
 		t.Standard = name
 		s.add(t)
 	}
+	props := int64(0) // that a type has
 	for _, p := range in.Props {
 		var values []string
 		for _, v := range p.Values {
@@ -87,13 +85,16 @@ func (s *Set) schema() error {
 				values = append(values, v)
 			}
 		}
+		if slices.ContainsFunc(p.On, func(on string) bool { _, ok := s.at[name+":"+on]; return ok }) {
+			props++
+		}
 		for _, on := range p.On {
 			if i, ok := s.at[name+":"+on]; ok {
 				s.Types[i].Props = append(s.Types[i].Props, model.StandardProp{Name: p.Name, Description: p.Description, Values: values})
 			}
 		}
 	}
-	s.Standards = append(s.Standards, model.Standard{Name: name, Title: "schema.org", URL: "https://schema.org", How: model.StandardData, Types: int64(len(in.Types)), Props: int64(len(in.Props))})
+	s.Standards = append(s.Standards, model.Standard{Name: name, Title: "schema.org", URL: "https://schema.org", How: model.StandardData, Types: int64(len(in.Types)), Props: props})
 	return nil
 }
 

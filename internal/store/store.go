@@ -65,9 +65,6 @@ func Open(cfg *config.Backend, dataDir string) (*Store, error) {
 			err = firstTopics(db)
 		}
 		if err == nil {
-			err = firstStandards(db)
-		}
-		if err == nil {
 			err = firstExtractors(db)
 		}
 		if err == nil {
@@ -79,15 +76,20 @@ func Open(cfg *config.Backend, dataDir string) (*Store, error) {
 	return nil, fmt.Errorf("create the tables: %w", err)
 }
 
-// dropUnused removes what older versions made and nothing used. The rules are in
-// the job's spec.
+// dropUnused removes what older versions made and nothing needs. The rules are in
+// the job's spec, and the standards in the program.
 func dropUnused(db *gorm.DB) error {
 	have, err := db.Migrator().ColumnTypes(&jobRow{})
 	if err != nil {
 		return err
 	}
 	return db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Exec("DROP TABLE IF EXISTS job_rule").Error; err != nil {
+		for _, t := range []string{"job_rule", "standard", "standard_type", "standard_type_parent", "standard_prop", "standard_type_prop"} {
+			if err := tx.Exec("DROP TABLE IF EXISTS " + t).Error; err != nil {
+				return err
+			}
+		}
+		if err := tx.Where("name = ?", "standards").Delete(&settingRow{}).Error; err != nil {
 			return err
 		}
 		for _, c := range have {

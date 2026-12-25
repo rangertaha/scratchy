@@ -74,7 +74,7 @@ func check(t *testing.T, cfg *config.Backend) {
 	testFiles(t, s)
 	testTopics(t, s)
 	testDropUnused(t, s)
-	testStandards(t, s)
+	testFirstTypes(t, s)
 	testMeasure(t, s)
 
 	ctx := context.Background()
@@ -484,6 +484,8 @@ func testDropUnused(t *testing.T, s *Store) {
 	for _, q := range []string{
 		"CREATE TABLE job_rule (job text, id text, PRIMARY KEY (job, id))",
 		"INSERT INTO job_rule VALUES ('a', 'b')",
+		"CREATE TABLE standard (name text PRIMARY KEY)",
+		"INSERT INTO setting (name, value) VALUES ('standards', 'x')",
 		"ALTER TABLE job ADD COLUMN ttl bigint",
 		"CREATE INDEX idx_job_ttl ON job (ttl)",
 		"ALTER TABLE job ADD COLUMN budget text NOT NULL DEFAULT '{}'",
@@ -498,8 +500,8 @@ func testDropUnused(t *testing.T, s *Store) {
 		}
 	}
 	have, err := s.db.Migrator().ColumnTypes(&jobRow{})
-	if err != nil || s.db.Migrator().HasTable("job_rule") {
-		t.Errorf("job_rule is still there, or %v", err)
+	if err != nil || s.db.Migrator().HasTable("job_rule") || s.db.Migrator().HasTable("standard") {
+		t.Errorf("a table is still there, or %v", err)
 	}
 	names := map[string]bool{}
 	for _, c := range have {
@@ -636,7 +638,7 @@ func testTopics(t *testing.T, s *Store) {
 	}
 }
 
-func testStandards(t *testing.T, s *Store) {
+func testFirstTypes(t *testing.T, s *Store) {
 	ctx := t.Context()
 	fail := func(err error) {
 		t.Helper()
@@ -644,33 +646,9 @@ func testStandards(t *testing.T, s *Store) {
 			t.Fatal(err)
 		}
 	}
-	l, err := s.Standards(ctx)
-	fail(err)
-	if len(l) != 9 {
-		t.Errorf("%d standards", len(l))
-	}
-	for _, x := range l {
-		if x.Types == 0 || x.Props == 0 {
-			t.Errorf("%s is empty: %+v", x.Name, x)
-		}
-	}
-	types, err := s.StandardTypes(ctx, "schema", "cookTime", 10)
-	fail(err)
-	if len(types) != 1 || types[0].Name != "Recipe" || len(types[0].Parents) != 1 || types[0].Parents[0] != "HowTo" {
-		t.Errorf("with a cooking time: %+v", types)
-	}
-	if types, err = s.StandardTypes(ctx, "", "_", 10); err != nil || len(types) == 0 {
-		t.Errorf("an underscore: %+v, %v", types, err)
-	}
-	for _, x := range types {
-		if x.Standard == "schema" {
-			t.Errorf("an underscore found %s", x.Name)
-		}
-	}
 	// Opening the database again fills nothing twice, and a type that someone
 	// deleted stays away.
 	fail(s.DeleteType(ctx, "recipe"))
-	fail(firstStandards(s.db))
 	fail(firstTypes(s.db))
 	if _, err := s.Type(ctx, "recipe"); model.AsError(err).Kind != model.KindNotFound {
 		t.Errorf("a deleted type: %v", err)
@@ -716,7 +694,7 @@ func testStandards(t *testing.T, s *Store) {
 	}
 	job := model.Spec{Name: "stay", StartURLs: []string{"https://stay.example/"}, Rules: []model.Rule{{Extractors: []string{"hotel", "schema:Movie"}}}}
 	filled(&job)
-	_, err = s.SaveJob(ctx, job, 0, "")
+	_, err := s.SaveJob(ctx, job, 0, "")
 	fail(err)
 	if l, err := s.Library(ctx, &job); err != nil || len(l.Extractors) != 2 {
 		t.Errorf("library %+v, %v", l, err)

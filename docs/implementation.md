@@ -200,9 +200,9 @@ and `model.Draft` writes a job that looks for them.
 
 `internal/standards` has the metadata standards: `schema.json`, made by `update-schema.sh`,
 and `meta.txt`, kept by hand. `ItemType` turns a type of theirs into an item type, and
-`For` in `extractors.go` writes the selectors for one. All of it is in
-the binary. When the store opens the database, `firstTypes` and `firstExtractors` add
-what is not there yet. The author `type` in the `extractor` table marks those made from
+`For` in `extractors.go` writes the selectors for one. `find.go` searches them. All of it
+is in the binary. When the store opens the database, `firstTypes` and `firstExtractors`
+add what is not there yet. The author `type` in the `extractor` table marks those made from
 a type, which are made again when it changes; one that somebody edited is left alone.
 
 ## Learning
@@ -355,13 +355,10 @@ service that uses `internal/store`. All tables are in `internal/store/tables.go`
 | `selector_fit` | How often a selector found its property on a kind of URL. The better ones are tried first |
 | `model` | Values of a decision model that differ from the built-in ones |
 
-**Reference**
+**The database itself**
 
 | Table | One row is |
 |-------|------------|
-| `standard` | A metadata standard, such as Open Graph or schema.org |
-| `standard_type`, `standard_type_parent` | A type of a standard, and the types above it |
-| `standard_prop`, `standard_type_prop` | A property of a standard, and the types that have it |
 | `setting` | A value about the database itself: its id, the model of its vectors and the release of the topics |
 
 Runs live in NATS while they go on. The store service watches three buckets and

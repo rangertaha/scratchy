@@ -130,10 +130,6 @@ func Serve(ctx context.Context, b *bus.Bus, m *bus.Meter, db *store.Store) error
 		serve(ctx, b, m, storeclient.MethodTopics, func(ctx context.Context, r storeclient.FindTopics) ([]model.Topic, error) {
 			return fit(db.Topics(ctx, r.Parent, r.Search, r.Limit))
 		}),
-		serve(ctx, b, m, storeclient.MethodStandards, func(ctx context.Context, _ storeclient.None) ([]model.Standard, error) { return db.Standards(ctx) }),
-		serve(ctx, b, m, storeclient.MethodStandardTypes, func(ctx context.Context, r storeclient.FindTopics) ([]model.StandardType, error) {
-			return fit(db.StandardTypes(ctx, r.Parent, r.Search, r.Limit))
-		}),
 		serve(ctx, b, m, storeclient.MethodFeed, func(ctx context.Context, f model.Feed) ([]model.FeedItem, error) { return fit(db.Feed(ctx, f)) }),
 		serve(ctx, b, m, storeclient.MethodLast, func(ctx context.Context, _ storeclient.None) (uint64, error) { return db.Last(ctx) }),
 		tell(ctx, b, m, storeclient.MethodTagSite, func(ctx context.Context, r storeclient.TagSite) error {

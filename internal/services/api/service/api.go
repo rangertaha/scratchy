@@ -33,6 +33,7 @@ import (
 	managerclient "github.com/rangertaha/scratchy/internal/services/manager/client"
 	operatorclient "github.com/rangertaha/scratchy/internal/services/operator/client"
 	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
+	"github.com/rangertaha/scratchy/internal/standards"
 	"github.com/rangertaha/scratchy/internal/weburl"
 )
 
@@ -122,13 +123,13 @@ func (a *api) handler(addr net.Addr) http.Handler {
 			return t.Schema(), err
 		},
 		"GET /v1/draft":     a.draft,
-		"GET /v1/standards": func(r *http.Request) (any, error) { return a.db.Standards(r.Context()) },
+		"GET /v1/standards": func(r *http.Request) (any, error) { return standards.All().List(), nil },
 		"GET /v1/standard-types": func(r *http.Request) (any, error) {
 			limit, err := number(r, "limit", 100, 1000)
 			if err != nil {
 				return nil, err
 			}
-			return a.db.StandardTypes(r.Context(), r.URL.Query().Get("standard"), r.URL.Query().Get("q"), int(limit))
+			return standards.All().Find(r.URL.Query().Get("standard"), r.URL.Query().Get("q"), int(limit)), nil
 		},
 		"GET /v1/standard-types/{standard}/{type}": a.standardType,
 		"DELETE /v1/types/{name}": func(r *http.Request) (any, error) {

@@ -20,8 +20,6 @@ var tables = []any{
 	&fileRow{}, &fileURLRow{}, &itemFileRow{},
 	// What the analyzer learned.
 	&lessonRow{}, &selectorFitRow{}, &modelRow{},
-	// Metadata standards.
-	&standardRow{}, &standardTypeRow{}, &standardParentRow{}, &standardPropRow{}, &standardTypePropRow{},
 	// The database itself.
 	&settingRow{},
 }
@@ -381,52 +379,6 @@ type modelRow struct {
 }
 
 func (modelRow) TableName() string { return "model" }
-
-// The vocabularies in which pages describe themselves: each standard, its types,
-// which types they build on, its props and which types have them.
-type standardRow struct {
-	Name  string `gorm:"primaryKey;size:32"`
-	Title string `gorm:"not null"`
-	URL   string `gorm:"not null"`
-	How   string `gorm:"not null"`
-}
-
-func (standardRow) TableName() string { return "standard" }
-
-type standardTypeRow struct {
-	Standard    string `gorm:"primaryKey;size:32"`
-	Name        string `gorm:"primaryKey;size:128"`
-	Description string `gorm:"not null;default:''"`
-}
-
-func (standardTypeRow) TableName() string { return "standard_type" }
-
-type standardParentRow struct {
-	Standard string `gorm:"primaryKey;size:32"`
-	Type     string `gorm:"primaryKey;size:128"`
-	Parent   string `gorm:"primaryKey;size:128;index"`
-}
-
-func (standardParentRow) TableName() string { return "standard_type_parent" }
-
-type standardPropRow struct {
-	Standard    string `gorm:"primaryKey;size:32"`
-	Name        string `gorm:"primaryKey;size:128"`
-	Description string `gorm:"not null;default:''"`
-	// Kinds are the kinds of value it has, in JSON.
-	Kinds string `gorm:"not null;default:'[]'"`
-	Many  bool   `gorm:"not null;default:false"`
-}
-
-func (standardPropRow) TableName() string { return "standard_prop" }
-
-type standardTypePropRow struct {
-	Standard string `gorm:"primaryKey;size:32"`
-	Type     string `gorm:"primaryKey;size:128"`
-	Prop     string `gorm:"primaryKey;size:128;index"`
-}
-
-func (standardTypePropRow) TableName() string { return "standard_type_prop" }
 
 // settingRow is something the database knows about itself.
 type settingRow struct {

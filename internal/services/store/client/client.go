@@ -43,8 +43,6 @@ const (
 	MethodMeasure            = "measure"
 	MethodSiteDays           = "site_days"
 	MethodSiteTotals         = "site_totals"
-	MethodStandards          = "standards"
-	MethodStandardTypes      = "standard_types"
 	MethodLast               = "last"
 	MethodTagSite            = "tag_site"
 	MethodTagByItems         = "tag_by_items"
@@ -646,17 +644,6 @@ func (c *Client) Feed(ctx context.Context, f model.Feed) ([]model.FeedItem, erro
 // Last returns the seq of the newest item.
 func (c *Client) Last(ctx context.Context) (uint64, error) {
 	return ask[uint64](ctx, c, MethodLast, None{})
-}
-
-// Standards lists the metadata standards.
-func (c *Client) Standards(ctx context.Context) ([]model.Standard, error) {
-	return ask[[]model.Standard](ctx, c, MethodStandards, None{})
-}
-
-// StandardTypes lists types of one standard or of all, those with a text in
-// their name or in that of a prop.
-func (c *Client) StandardTypes(ctx context.Context, standard, search string, limit int) ([]model.StandardType, error) {
-	return ask[[]model.StandardType](ctx, c, MethodStandardTypes, FindTopics{Parent: standard, Search: search, Limit: limit})
 }
 
 // FindMetrics asks for the numbers of a site by day, or for the totals of sites.

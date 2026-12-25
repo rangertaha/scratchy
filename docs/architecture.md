@@ -210,9 +210,8 @@ each job that may help others. `item_type` holds the kinds of item, `correction`
 known of each site. `selector_fit` holds how likely each selector fits each kind of
 page, and `model` the values of the model behind it where they were changed.
 
-`standard`, `standard_type`, `standard_type_parent`, `standard_prop` and
-`standard_type_prop` hold the metadata standards, such as schema.org: their types, what
-those build on, and which have which properties. They come from `internal/standards`.
+The metadata standards, such as schema.org, are not in the database but in the program,
+in `internal/standards`.
 
 `domain_metric` has the numbers of each site and day, added up by the analyzer from the
 events of runs. They are not among the metrics for Prometheus, which would get a

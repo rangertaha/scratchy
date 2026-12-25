@@ -1,6 +1,8 @@
 job "sagharborexpress.com" {
-  title      = "Sag Harbor Express"
-  domains    = ["sagharborexpress.com"]
+  title   = "Sag Harbor Express"
+  domains = ["sagharborexpress.com"]
+  # It leads to 27east.com.
+  enabled    = false
   start_urls = ["https://sagharborexpress.com/"]
 
   rule {

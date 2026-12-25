@@ -1,6 +1,8 @@
 job "bannergraphic.com" {
-  title      = "Banner-Graphic"
-  domains    = ["bannergraphic.com"]
+  title   = "Banner-Graphic"
+  domains = ["bannergraphic.com"]
+  # It leads to suncommercial.com.
+  enabled    = false
   start_urls = ["https://bannergraphic.com/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "beijingreview.com.cn" {
   domains    = ["beijingreview.com.cn"]
-  start_urls = ["https://beijingreview.com.cn/"]
+  start_urls = ["http://www.beijingreview.com.cn/"]
 
   rule {
     id = "articles"

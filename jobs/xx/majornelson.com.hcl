@@ -1,7 +1,9 @@
 job "majornelson.com" {
-  title      = "Xbox's Major Nelson"
-  lang       = "en"
-  domains    = ["majornelson.com"]
+  title   = "Xbox's Major Nelson"
+  lang    = "en"
+  domains = ["majornelson.com"]
+  # It leads to news.xbox.com.
+  enabled    = false
   start_urls = ["https://majornelson.com/"]
 
   rule {

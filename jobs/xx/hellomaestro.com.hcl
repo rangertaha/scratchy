@@ -1,6 +1,6 @@
 job "hellomaestro.com" {
-  domains    = ["hellomaestro.com"]
-  start_urls = ["https://hellomaestro.com/"]
+  domains    = ["hellomaestro.fr"]
+  start_urls = ["https://hellomaestro.fr/"]
 
   rule {
     id = "articles"

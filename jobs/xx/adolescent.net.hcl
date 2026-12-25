@@ -1,6 +1,6 @@
 job "adolescent.net" {
   domains    = ["adolescent.net"]
-  start_urls = ["https://adolescent.net/"]
+  start_urls = ["https://www.adolescent.net/"]
 
   rule {
     id = "articles"

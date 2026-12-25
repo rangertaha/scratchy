@@ -1,5 +1,7 @@
 job "canadianenergycentre.ca" {
-  domains    = ["canadianenergycentre.ca"]
+  domains = ["canadianenergycentre.ca"]
+  # It leads to abenergycentre.ca.
+  enabled    = false
   start_urls = ["https://canadianenergycentre.ca/"]
 
   rule {

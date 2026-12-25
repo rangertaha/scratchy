@@ -1,5 +1,7 @@
 job "innovationorigins.com" {
-  domains    = ["innovationorigins.com"]
+  domains = ["innovationorigins.com"]
+  # It leads to ioplus.nl.
+  enabled    = false
   start_urls = ["https://innovationorigins.com/"]
 
   rule {

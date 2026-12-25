@@ -1,6 +1,8 @@
 job "thehammontonnews.com" {
-  title      = "Hammonton News"
-  domains    = ["thehammontonnews.com"]
+  title   = "Hammonton News"
+  domains = ["thehammontonnews.com"]
+  # It leads to thedailyjournal.com.
+  enabled    = false
   start_urls = ["https://thehammontonnews.com/"]
 
   rule {

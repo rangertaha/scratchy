@@ -1,6 +1,8 @@
 job "free-times.com" {
-  title      = "Free Times"
-  domains    = ["free-times.com"]
+  title   = "Free Times"
+  domains = ["free-times.com"]
+  # It leads to postandcourier.com.
+  enabled    = false
   start_urls = ["https://free-times.com/"]
 
   rule {

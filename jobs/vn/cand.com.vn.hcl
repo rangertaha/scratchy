@@ -1,7 +1,7 @@
 job "cand.com.vn" {
   title      = "Báo Công an nhân dân"
-  domains    = ["cand.com.vn"]
-  start_urls = ["https://cand.com.vn/"]
+  domains    = ["cand.vn"]
+  start_urls = ["https://cand.vn/"]
 
   rule {
     id = "articles"

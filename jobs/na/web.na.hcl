@@ -1,5 +1,7 @@
 job "web.na" {
-  domains    = ["web.na"]
+  domains = ["web.na"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://web.na/"]
 
   rule {

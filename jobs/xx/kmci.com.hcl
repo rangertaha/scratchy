@@ -1,6 +1,8 @@
 job "kmci.com" {
-  title      = "KMCI"
-  domains    = ["kmci.com"]
+  title   = "KMCI"
+  domains = ["kmci.com"]
+  # It leads to thespottv.com.
+  enabled    = false
   start_urls = ["https://kmci.com/"]
 
   rule {

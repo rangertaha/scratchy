@@ -1,5 +1,7 @@
 job "mnn.com" {
-  domains    = ["mnn.com"]
+  domains = ["mnn.com"]
+  # It leads to treehugger.com.
+  enabled    = false
   start_urls = ["https://mnn.com/"]
 
   rule {

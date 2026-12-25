@@ -1,5 +1,7 @@
 job "e-racing365.com" {
-  domains    = ["e-racing365.com"]
+  domains = ["e-racing365.com"]
+  # It leads to sportscar365.com.
+  enabled    = false
   start_urls = ["https://e-racing365.com/"]
 
   rule {

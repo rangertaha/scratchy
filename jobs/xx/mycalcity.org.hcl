@@ -1,5 +1,7 @@
 job "mycalcity.org" {
-  domains    = ["mycalcity.org"]
+  domains = ["mycalcity.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mycalcity.org/"]
 
   rule {

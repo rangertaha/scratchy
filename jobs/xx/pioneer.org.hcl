@@ -1,7 +1,7 @@
 job "pioneer.org" {
   title      = "KSMN"
   domains    = ["pioneer.org"]
-  start_urls = ["https://pioneer.org/"]
+  start_urls = ["https://www.pioneer.org/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "wned.org" {
-  title      = "WNED"
-  domains    = ["wned.org"]
+  title   = "WNED"
+  domains = ["wned.org"]
+  # It leads to btpm.org.
+  enabled    = false
   start_urls = ["https://wned.org/"]
 
   rule {

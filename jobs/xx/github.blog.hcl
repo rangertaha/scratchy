@@ -1,8 +1,8 @@
 job "github.blog" {
   title      = "The GitHub Blog"
   lang       = "en"
-  domains    = ["github.blog"]
-  start_urls = ["https://github.blog/"]
+  domains    = ["blog.github.com"]
+  start_urls = ["https://blog.github.com/"]
 
   rule {
     id = "articles"

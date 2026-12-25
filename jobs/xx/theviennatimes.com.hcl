@@ -1,6 +1,8 @@
 job "theviennatimes.com" {
-  title      = "Vienna Times"
-  domains    = ["theviennatimes.com"]
+  title   = "Vienna Times"
+  domains = ["theviennatimes.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theviennatimes.com/"]
 
   rule {

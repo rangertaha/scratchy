@@ -2,7 +2,9 @@ job "desertdispatch.com" {
   title       = "Desert Dispatch"
   description = "Desert Dispatch, from Wikidata Q5263910"
   domains     = ["desertdispatch.com"]
-  start_urls  = ["http://www.desertdispatch.com/"]
+  # It leads to vvdailypress.com.
+  enabled    = false
+  start_urls = ["http://www.desertdispatch.com/"]
 
   rule {
     id = "articles"

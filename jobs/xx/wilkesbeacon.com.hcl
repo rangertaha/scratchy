@@ -1,6 +1,8 @@
 job "wilkesbeacon.com" {
-  title      = "The Beacon"
-  domains    = ["wilkesbeacon.com"]
+  title   = "The Beacon"
+  domains = ["wilkesbeacon.com"]
+  # It leads to floridainsurancequotes.net.
+  enabled    = false
   start_urls = ["https://wilkesbeacon.com/"]
 
   rule {

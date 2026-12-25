@@ -1,5 +1,7 @@
 job "damebastille.fr" {
-  domains    = ["damebastille.fr"]
+  domains = ["damebastille.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://damebastille.fr/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "ahoranoticias.cl" {
-  title      = "Meganoticias"
-  domains    = ["ahoranoticias.cl"]
+  title   = "Meganoticias"
+  domains = ["ahoranoticias.cl"]
+  # It leads to meganoticias.cl.
+  enabled    = false
   start_urls = ["https://ahoranoticias.cl/"]
 
   rule {

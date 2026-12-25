@@ -1,5 +1,7 @@
 job "fortworthpress.org" {
-  domains    = ["fortworthpress.org"]
+  domains = ["fortworthpress.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fortworthpress.org/"]
 
   rule {

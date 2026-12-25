@@ -1,6 +1,8 @@
 job "northernnhmagazine.com" {
-  title      = "Northern NH Magazine"
-  domains    = ["northernnhmagazine.com"]
+  title   = "Northern NH Magazine"
+  domains = ["northernnhmagazine.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://northernnhmagazine.com/"]
 
   rule {

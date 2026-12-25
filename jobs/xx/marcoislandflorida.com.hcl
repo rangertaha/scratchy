@@ -1,6 +1,8 @@
 job "marcoislandflorida.com" {
-  title      = "Marco Island Sun-Times"
-  domains    = ["marcoislandflorida.com"]
+  title   = "Marco Island Sun-Times"
+  domains = ["marcoislandflorida.com"]
+  # It leads to marconews.com.
+  enabled    = false
   start_urls = ["https://marcoislandflorida.com/"]
 
   rule {

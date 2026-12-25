@@ -1,6 +1,8 @@
 job "thechiefnews.com" {
-  title      = "Clatskanie Chief"
-  domains    = ["thechiefnews.com"]
+  title   = "Clatskanie Chief"
+  domains = ["thechiefnews.com"]
+  # It leads to tillamookheadlightherald.com.
+  enabled    = false
   start_urls = ["https://thechiefnews.com/"]
 
   rule {

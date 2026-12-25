@@ -3,7 +3,9 @@ job "2004.aspx" {
   description = "Machine Design, from Wikidata Q6723638"
   lang        = "en"
   domains     = ["2004.aspx"]
-  start_urls  = ["http://2004.aspx/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://2004.aspx/"]
 
   rule {
     id = "articles"

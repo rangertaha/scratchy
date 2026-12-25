@@ -1,6 +1,6 @@
 job "mint.com" {
-  domains    = ["mint.com"]
-  start_urls = ["https://mint.com/"]
+  domains    = ["mint.intuit.com"]
+  start_urls = ["https://mint.intuit.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "klamathfallsnews.org" {
-  domains    = ["klamathfallsnews.org"]
+  domains = ["klamathfallsnews.org"]
+  # It leads to jeffersondailynews.com.
+  enabled    = false
   start_urls = ["https://klamathfallsnews.org/"]
 
   rule {

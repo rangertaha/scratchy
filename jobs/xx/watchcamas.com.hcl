@@ -1,5 +1,7 @@
 job "watchcamas.com" {
-  domains    = ["watchcamas.com"]
+  domains = ["watchcamas.com"]
+  # It leads to pnwpress.wixsite.com.
+  enabled    = false
   start_urls = ["https://watchcamas.com/"]
 
   rule {

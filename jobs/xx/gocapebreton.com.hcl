@@ -1,5 +1,7 @@
 job "gocapebreton.com" {
-  domains    = ["gocapebreton.com"]
+  domains = ["gocapebreton.com"]
+  # It leads to capebreton.lokol.me.
+  enabled    = false
   start_urls = ["https://gocapebreton.com/"]
 
   rule {

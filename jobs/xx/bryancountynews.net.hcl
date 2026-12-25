@@ -1,7 +1,7 @@
 job "bryancountynews.net" {
   title      = "Bryan County News"
-  domains    = ["bryancountynews.net"]
-  start_urls = ["https://bryancountynews.net/"]
+  domains    = ["bryancountynews.com"]
+  start_urls = ["https://www.bryancountynews.com/"]
 
   rule {
     id = "articles"

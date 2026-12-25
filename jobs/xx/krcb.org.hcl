@@ -1,6 +1,8 @@
 job "krcb.org" {
-  title      = "KRCB"
-  domains    = ["krcb.org"]
+  title   = "KRCB"
+  domains = ["krcb.org"]
+  # It leads to norcalpublicmedia.org.
+  enabled    = false
   start_urls = ["https://krcb.org/"]
 
   rule {

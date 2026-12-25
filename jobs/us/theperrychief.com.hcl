@@ -1,7 +1,9 @@
 job "theperrychief.com" {
-  title      = "Perry Chief"
-  lang       = "en"
-  domains    = ["theperrychief.com"]
+  title   = "Perry Chief"
+  lang    = "en"
+  domains = ["theperrychief.com"]
+  # It leads to desmoinesregister.com.
+  enabled    = false
   start_urls = ["https://www.theperrychief.com/"]
 
   rule {

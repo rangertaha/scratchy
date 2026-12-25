@@ -3,7 +3,9 @@ job "bb-live.de" {
   description = "Böblinger Bote, from Wikidata Q1614792"
   lang        = "de"
   domains     = ["bb-live.de"]
-  start_urls  = ["http://www.bb-live.de/"]
+  # It leads to stuttgarter-zeitung.de.
+  enabled    = false
+  start_urls = ["http://www.bb-live.de/"]
 
   rule {
     id = "articles"

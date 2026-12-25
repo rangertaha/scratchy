@@ -1,7 +1,9 @@
 job "cbs7.com" {
-  title      = "CBS7"
-  lang       = "en"
-  domains    = ["cbs7.com"]
+  title   = "CBS7"
+  lang    = "en"
+  domains = ["cbs7.com"]
+  # It leads to firstalert7.com.
+  enabled    = false
   start_urls = ["https://www.cbs7.com/"]
 
   rule {

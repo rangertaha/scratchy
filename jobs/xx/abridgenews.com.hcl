@@ -1,5 +1,7 @@
 job "abridgenews.com" {
-  domains    = ["abridgenews.com"]
+  domains = ["abridgenews.com"]
+  # It leads to bendera138.ai.
+  enabled    = false
   start_urls = ["https://abridgenews.com/"]
 
   rule {

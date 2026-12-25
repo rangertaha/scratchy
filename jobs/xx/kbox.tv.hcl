@@ -1,5 +1,7 @@
 job "kbox.tv" {
-  domains    = ["kbox.tv"]
+  domains = ["kbox.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kbox.tv/"]
 
   rule {

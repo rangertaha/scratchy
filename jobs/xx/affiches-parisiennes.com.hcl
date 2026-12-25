@@ -1,5 +1,7 @@
 job "affiches-parisiennes.com" {
-  domains    = ["affiches-parisiennes.com"]
+  domains = ["affiches-parisiennes.com"]
+  # It leads to mesinfos.fr.
+  enabled    = false
   start_urls = ["https://affiches-parisiennes.com/"]
 
   rule {

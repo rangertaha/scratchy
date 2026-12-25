@@ -1,6 +1,8 @@
 job "recordstar.com" {
-  title      = "Nueces County Record Star"
-  domains    = ["recordstar.com"]
+  title   = "Nueces County Record Star"
+  domains = ["recordstar.com"]
+  # It leads to caller.com.
+  enabled    = false
   start_urls = ["https://recordstar.com/"]
 
   rule {

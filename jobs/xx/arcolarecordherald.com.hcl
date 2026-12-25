@@ -1,6 +1,8 @@
 job "arcolarecordherald.com" {
-  title      = "Arcola Record-Herald"
-  domains    = ["arcolarecordherald.com"]
+  title   = "Arcola Record-Herald"
+  domains = ["arcolarecordherald.com"]
+  # It leads to thecounty-chronicle.com.
+  enabled    = false
   start_urls = ["https://arcolarecordherald.com/"]
 
   rule {

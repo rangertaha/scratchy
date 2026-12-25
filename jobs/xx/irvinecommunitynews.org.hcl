@@ -1,5 +1,7 @@
 job "irvinecommunitynews.org" {
-  domains    = ["irvinecommunitynews.org"]
+  domains = ["irvinecommunitynews.org"]
+  # It leads to irvinecommunitynewsandviews.org.
+  enabled    = false
   start_urls = ["https://irvinecommunitynews.org/"]
 
   rule {

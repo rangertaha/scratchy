@@ -1,7 +1,7 @@
 job "highlandsranchherald.net" {
   title      = "Highlands Ranch Herald"
-  domains    = ["highlandsranchherald.net"]
-  start_urls = ["https://highlandsranchherald.net/"]
+  domains    = ["highlandsranchherald.com"]
+  start_urls = ["https://www.highlandsranchherald.com/"]
 
   rule {
     id = "articles"

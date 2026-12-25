@@ -1,5 +1,7 @@
 job "asn.sr" {
-  domains    = ["asn.sr"]
+  domains = ["asn.sr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://asn.sr/"]
 
   rule {

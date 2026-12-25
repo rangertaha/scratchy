@@ -1,6 +1,8 @@
 job "rep-am.com" {
-  title      = "Waterbury Republican"
-  domains    = ["rep-am.com"]
+  title   = "Waterbury Republican"
+  domains = ["rep-am.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://rep-am.com/"]
 
   rule {

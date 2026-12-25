@@ -1,6 +1,8 @@
 job "jewishpresspinellas.com" {
-  title      = "Jewish Press Group"
-  domains    = ["jewishpresspinellas.com"]
+  title   = "Jewish Press Group"
+  domains = ["jewishpresspinellas.com"]
+  # It leads to jewishpressgulfcoast.com.
+  enabled    = false
   start_urls = ["https://jewishpresspinellas.com/"]
 
   rule {

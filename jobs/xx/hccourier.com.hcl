@@ -1,6 +1,8 @@
 job "hccourier.com" {
-  title      = "Houston County Courier"
-  domains    = ["hccourier.com"]
+  title   = "Houston County Courier"
+  domains = ["hccourier.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hccourier.com/"]
 
   rule {

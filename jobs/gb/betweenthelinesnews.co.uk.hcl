@@ -1,5 +1,7 @@
 job "betweenthelinesnews.co.uk" {
-  domains    = ["betweenthelinesnews.co.uk"]
+  domains = ["betweenthelinesnews.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://betweenthelinesnews.co.uk/"]
 
   rule {

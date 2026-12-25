@@ -1,5 +1,7 @@
 job "kommersant.uk" {
-  domains    = ["kommersant.uk"]
+  domains = ["kommersant.uk"]
+  # It leads to akcent.uk.
+  enabled    = false
   start_urls = ["https://kommersant.uk/"]
 
   rule {

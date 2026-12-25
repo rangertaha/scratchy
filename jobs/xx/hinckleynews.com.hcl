@@ -1,6 +1,8 @@
 job "hinckleynews.com" {
-  title      = "Hinckley News"
-  domains    = ["hinckleynews.com"]
+  title   = "Hinckley News"
+  domains = ["hinckleynews.com"]
+  # It leads to pinecountynews.com.
+  enabled    = false
   start_urls = ["https://hinckleynews.com/"]
 
   rule {

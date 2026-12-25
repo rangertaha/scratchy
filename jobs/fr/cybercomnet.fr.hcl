@@ -1,6 +1,6 @@
 job "cybercomnet.fr" {
   domains    = ["cybercomnet.fr"]
-  start_urls = ["https://cybercomnet.fr/"]
+  start_urls = ["http://cybercomnet.fr/"]
 
   rule {
     id = "articles"

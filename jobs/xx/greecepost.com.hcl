@@ -1,6 +1,8 @@
 job "greecepost.com" {
-  title      = "Greece Post"
-  domains    = ["greecepost.com"]
+  title   = "Greece Post"
+  domains = ["greecepost.com"]
+  # It leads to democratandchronicle.com.
+  enabled    = false
   start_urls = ["https://greecepost.com/"]
 
   rule {

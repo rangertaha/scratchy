@@ -3,7 +3,9 @@ job "dua.com.ua" {
   description = "Democratic Ukraine, from Wikidata Q4157643"
   lang        = "uk"
   domains     = ["dua.com.ua"]
-  start_urls  = ["http://www.dua.com.ua/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.dua.com.ua/"]
 
   rule {
     id = "articles"

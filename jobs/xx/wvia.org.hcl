@@ -1,7 +1,7 @@
 job "wvia.org" {
   title      = "WVIA"
   domains    = ["wvia.org"]
-  start_urls = ["https://wvia.org/"]
+  start_urls = ["https://www.wvia.org/"]
 
   rule {
     id = "articles"

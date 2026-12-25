@@ -1,5 +1,7 @@
 job "6portal.ru" {
-  domains    = ["6portal.ru"]
+  domains = ["6portal.ru"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://6portal.ru/"]
 
   rule {

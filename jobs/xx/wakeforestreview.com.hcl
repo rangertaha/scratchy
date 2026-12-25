@@ -1,5 +1,7 @@
 job "wakeforestreview.com" {
-  domains    = ["wakeforestreview.com"]
+  domains = ["wakeforestreview.com"]
+  # It leads to professionalrealtyservices.com.
+  enabled    = false
   start_urls = ["https://wakeforestreview.com/"]
 
   rule {

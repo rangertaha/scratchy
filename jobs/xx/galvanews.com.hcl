@@ -1,6 +1,8 @@
 job "galvanews.com" {
-  title      = "Galva News"
-  domains    = ["galvanews.com"]
+  title   = "Galva News"
+  domains = ["galvanews.com"]
+  # It leads to geneseorepublic.com.
+  enabled    = false
   start_urls = ["https://galvanews.com/"]
 
   rule {

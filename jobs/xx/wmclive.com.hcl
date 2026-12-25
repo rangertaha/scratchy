@@ -1,5 +1,7 @@
 job "wmclive.com" {
-  domains    = ["wmclive.com"]
+  domains = ["wmclive.com"]
+  # It leads to womensmediacenter.com.
+  enabled    = false
   start_urls = ["https://wmclive.com/"]
 
   rule {

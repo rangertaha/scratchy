@@ -1,6 +1,6 @@
 job "kyhealthnews.org" {
-  domains    = ["kyhealthnews.org"]
-  start_urls = ["https://kyhealthnews.org/"]
+  domains    = ["kyhealthnews.net"]
+  start_urls = ["https://kyhealthnews.net/"]
 
   rule {
     id = "articles"

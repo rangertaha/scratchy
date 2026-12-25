@@ -1,5 +1,7 @@
 job "kerncast.com" {
-  domains    = ["kerncast.com"]
+  domains = ["kerncast.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kerncast.com/"]
 
   rule {

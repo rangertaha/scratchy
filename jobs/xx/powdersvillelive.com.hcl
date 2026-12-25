@@ -1,5 +1,7 @@
 job "powdersvillelive.com" {
-  domains    = ["powdersvillelive.com"]
+  domains = ["powdersvillelive.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://powdersvillelive.com/"]
 
   rule {

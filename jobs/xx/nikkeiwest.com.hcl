@@ -1,7 +1,7 @@
 job "nikkeiwest.com" {
   title      = "NikkeiWest"
-  domains    = ["nikkeiwest.com"]
-  start_urls = ["https://nikkeiwest.com/"]
+  domains    = ["nikkeiwest.org"]
+  start_urls = ["https://nikkeiwest.org/"]
 
   rule {
     id = "articles"

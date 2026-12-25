@@ -1,5 +1,7 @@
 job "buzzfuse.net" {
-  domains    = ["buzzfuse.net"]
+  domains = ["buzzfuse.net"]
+  # It leads to cravecafeandcatering.com.
+  enabled    = false
   start_urls = ["https://buzzfuse.net/"]
 
   rule {

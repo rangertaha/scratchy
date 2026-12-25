@@ -1,5 +1,7 @@
 job "telewizjaopolskie.pl" {
-  domains    = ["telewizjaopolskie.pl"]
+  domains = ["telewizjaopolskie.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://telewizjaopolskie.pl/"]
 
   rule {

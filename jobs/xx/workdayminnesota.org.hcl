@@ -1,5 +1,7 @@
 job "workdayminnesota.org" {
-  domains    = ["workdayminnesota.org"]
+  domains = ["workdayminnesota.org"]
+  # It leads to workdaymagazine.org.
+  enabled    = false
   start_urls = ["https://workdayminnesota.org/"]
 
   rule {

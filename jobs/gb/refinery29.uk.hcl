@@ -1,5 +1,7 @@
 job "refinery29.uk" {
-  domains    = ["refinery29.uk"]
+  domains = ["refinery29.uk"]
+  # It leads to refinery29.com.
+  enabled    = false
   start_urls = ["https://www.refinery29.uk/"]
 
   rule {

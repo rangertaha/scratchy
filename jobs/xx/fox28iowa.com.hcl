@@ -1,6 +1,8 @@
 job "fox28iowa.com" {
-  title      = "KFXA"
-  domains    = ["fox28iowa.com"]
+  title   = "KFXA"
+  domains = ["fox28iowa.com"]
+  # It leads to cbs2iowa.com.
+  enabled    = false
   start_urls = ["https://fox28iowa.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kenvtv.com" {
-  title      = "KENV"
-  domains    = ["kenvtv.com"]
+  title   = "KENV"
+  domains = ["kenvtv.com"]
+  # It leads to gcd.com.
+  enabled    = false
   start_urls = ["https://kenvtv.com/"]
 
   rule {

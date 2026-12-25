@@ -1,5 +1,7 @@
 job "itsrealnews.co.uk" {
-  domains    = ["itsrealnews.co.uk"]
+  domains = ["itsrealnews.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://itsrealnews.co.uk/"]
 
   rule {

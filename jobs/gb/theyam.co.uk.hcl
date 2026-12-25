@@ -1,5 +1,7 @@
 job "theyam.co.uk" {
-  domains    = ["theyam.co.uk"]
+  domains = ["theyam.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theyam.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "hockessincommunitynews.com" {
-  title      = "Community News"
-  domains    = ["hockessincommunitynews.com"]
+  title   = "Community News"
+  domains = ["hockessincommunitynews.com"]
+  # It leads to delawareonline.com.
+  enabled    = false
   start_urls = ["https://hockessincommunitynews.com/"]
 
   rule {

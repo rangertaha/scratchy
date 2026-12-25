@@ -1,7 +1,9 @@
 job "stargazete.com" {
-  title      = "STARGAZETE.COM"
-  lang       = "tr"
-  domains    = ["stargazete.com"]
+  title   = "STARGAZETE.COM"
+  lang    = "tr"
+  domains = ["stargazete.com"]
+  # It leads to star.com.tr.
+  enabled    = false
   start_urls = ["https://www.stargazete.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "isanticountynews.com" {
-  title      = "Isanti County News"
-  domains    = ["isanticountynews.com"]
+  title   = "Isanti County News"
+  domains = ["isanticountynews.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://isanticountynews.com/"]
 
   rule {

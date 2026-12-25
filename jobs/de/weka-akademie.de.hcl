@@ -1,5 +1,7 @@
 job "weka-akademie.de" {
-  domains    = ["weka-akademie.de"]
+  domains = ["weka-akademie.de"]
+  # It leads to asi-seminare.de.
+  enabled    = false
   start_urls = ["https://weka-akademie.de/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "blissfieldadvance.com" {
-  title      = "Blissfield Advance"
-  domains    = ["blissfieldadvance.com"]
+  title   = "Blissfield Advance"
+  domains = ["blissfieldadvance.com"]
+  # It leads to mylenaweenews.com.
+  enabled    = false
   start_urls = ["https://blissfieldadvance.com/"]
 
   rule {

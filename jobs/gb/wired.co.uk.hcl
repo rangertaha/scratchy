@@ -1,5 +1,7 @@
 job "wired.co.uk" {
-  domains    = ["wired.co.uk"]
+  domains = ["wired.co.uk"]
+  # It leads to wired.com.
+  enabled    = false
   start_urls = ["https://www.wired.co.uk/"]
 
   rule {

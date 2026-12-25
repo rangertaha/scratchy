@@ -1,5 +1,7 @@
 job "beetpress.com" {
-  domains    = ["beetpress.com"]
+  domains = ["beetpress.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://beetpress.com/"]
 
   rule {

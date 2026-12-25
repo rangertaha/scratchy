@@ -1,5 +1,7 @@
 job "fairwarning.org" {
-  domains    = ["fairwarning.org"]
+  domains = ["fairwarning.org"]
+  # It leads to archon.library.illinois.edu.
+  enabled    = false
   start_urls = ["https://fairwarning.org/"]
 
   rule {

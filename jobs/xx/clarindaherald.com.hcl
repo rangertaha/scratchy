@@ -1,6 +1,8 @@
 job "clarindaherald.com" {
-  title      = "Clarinda Herald-Journal"
-  domains    = ["clarindaherald.com"]
+  title   = "Clarinda Herald-Journal"
+  domains = ["clarindaherald.com"]
+  # It leads to valleynewstoday.com.
+  enabled    = false
   start_urls = ["https://clarindaherald.com/"]
 
   rule {

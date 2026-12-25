@@ -1,6 +1,8 @@
 job "ellenvillejournal.com" {
-  title      = "Shawangunk Journal"
-  domains    = ["ellenvillejournal.com"]
+  title   = "Shawangunk Journal"
+  domains = ["ellenvillejournal.com"]
+  # It leads to shawangunkjournal.com.
+  enabled    = false
   start_urls = ["https://ellenvillejournal.com/"]
 
   rule {

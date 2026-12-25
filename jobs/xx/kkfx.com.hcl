@@ -1,6 +1,8 @@
 job "kkfx.com" {
-  title      = "KKFX-CD"
-  domains    = ["kkfx.com"]
+  title   = "KKFX-CD"
+  domains = ["kkfx.com"]
+  # It leads to keyt.com.
+  enabled    = false
   start_urls = ["https://kkfx.com/"]
 
   rule {

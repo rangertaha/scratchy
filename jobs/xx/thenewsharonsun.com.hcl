@@ -1,6 +1,8 @@
 job "thenewsharonsun.com" {
-  title      = "New Sharon Sun"
-  domains    = ["thenewsharonsun.com"]
+  title   = "New Sharon Sun"
+  domains = ["thenewsharonsun.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thenewsharonsun.com/"]
 
   rule {

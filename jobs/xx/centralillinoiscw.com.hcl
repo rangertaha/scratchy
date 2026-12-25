@@ -1,6 +1,8 @@
 job "centralillinoiscw.com" {
-  title      = "WBUI"
-  domains    = ["centralillinoiscw.com"]
+  title   = "WBUI"
+  domains = ["centralillinoiscw.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://centralillinoiscw.com/"]
 
   rule {

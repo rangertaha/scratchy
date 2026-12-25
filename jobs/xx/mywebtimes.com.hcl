@@ -1,6 +1,8 @@
 job "mywebtimes.com" {
-  title      = "Daily Times"
-  domains    = ["mywebtimes.com"]
+  title   = "Daily Times"
+  domains = ["mywebtimes.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://mywebtimes.com/"]
 
   rule {

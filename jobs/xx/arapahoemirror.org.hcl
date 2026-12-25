@@ -1,6 +1,8 @@
 job "arapahoemirror.org" {
-  title      = "Arapahoe Public Mirror"
-  domains    = ["arapahoemirror.org"]
+  title   = "Arapahoe Public Mirror"
+  domains = ["arapahoemirror.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://arapahoemirror.org/"]
 
   rule {

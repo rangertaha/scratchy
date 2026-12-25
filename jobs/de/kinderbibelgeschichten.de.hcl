@@ -1,5 +1,7 @@
 job "kinderbibelgeschichten.de" {
-  domains    = ["kinderbibelgeschichten.de"]
+  domains = ["kinderbibelgeschichten.de"]
+  # It leads to donbosco-medien.de.
+  enabled    = false
   start_urls = ["https://kinderbibelgeschichten.de/"]
 
   rule {

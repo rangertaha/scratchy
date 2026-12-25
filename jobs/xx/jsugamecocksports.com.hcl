@@ -1,6 +1,8 @@
 job "jsugamecocksports.com" {
-  title      = "Jacksonville State University"
-  domains    = ["jsugamecocksports.com"]
+  title   = "Jacksonville State University"
+  domains = ["jsugamecocksports.com"]
+  # It leads to jaxstatesports.com.
+  enabled    = false
   start_urls = ["https://jsugamecocksports.com/"]
 
   rule {

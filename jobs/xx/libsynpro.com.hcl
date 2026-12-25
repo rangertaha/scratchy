@@ -1,5 +1,7 @@
 job "libsynpro.com" {
-  domains    = ["libsynpro.com"]
+  domains = ["libsynpro.com"]
+  # It leads to libsyn.com.
+  enabled    = false
   start_urls = ["https://libsynpro.com/"]
 
   rule {

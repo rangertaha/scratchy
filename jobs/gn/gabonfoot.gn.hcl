@@ -1,5 +1,7 @@
 job "gabonfoot.gn" {
-  domains    = ["gabonfoot.gn"]
+  domains = ["gabonfoot.gn"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://gabonfoot.gn/"]
 
   rule {

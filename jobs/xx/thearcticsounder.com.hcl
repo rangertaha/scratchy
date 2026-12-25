@@ -1,6 +1,8 @@
 job "thearcticsounder.com" {
-  title      = "Arctic Sounder"
-  domains    = ["thearcticsounder.com"]
+  title   = "Arctic Sounder"
+  domains = ["thearcticsounder.com"]
+  # It leads to adn.com.
+  enabled    = false
   start_urls = ["https://thearcticsounder.com/"]
 
   rule {

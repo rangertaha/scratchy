@@ -1,5 +1,7 @@
 job "mcr.news" {
-  domains    = ["mcr.news"]
+  domains = ["mcr.news"]
+  # It leads to manchestergazette.co.uk.
+  enabled    = false
   start_urls = ["https://mcr.news/"]
 
   rule {

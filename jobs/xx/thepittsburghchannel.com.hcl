@@ -1,6 +1,8 @@
 job "thepittsburghchannel.com" {
-  title      = "WTAE"
-  domains    = ["thepittsburghchannel.com"]
+  title   = "WTAE"
+  domains = ["thepittsburghchannel.com"]
+  # It leads to wtae.com.
+  enabled    = false
   start_urls = ["https://thepittsburghchannel.com/"]
 
   rule {

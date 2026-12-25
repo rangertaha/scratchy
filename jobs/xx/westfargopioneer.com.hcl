@@ -1,6 +1,8 @@
 job "westfargopioneer.com" {
-  title      = "West Fargo Pioneer"
-  domains    = ["westfargopioneer.com"]
+  title   = "West Fargo Pioneer"
+  domains = ["westfargopioneer.com"]
+  # It leads to inforum.com.
+  enabled    = false
   start_urls = ["https://westfargopioneer.com/"]
 
   rule {

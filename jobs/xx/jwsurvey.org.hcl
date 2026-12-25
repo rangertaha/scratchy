@@ -1,5 +1,7 @@
 job "jwsurvey.org" {
-  domains    = ["jwsurvey.org"]
+  domains = ["jwsurvey.org"]
+  # It leads to jwwatch.org.
+  enabled    = false
   start_urls = ["https://jwsurvey.org/"]
 
   rule {

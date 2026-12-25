@@ -1,5 +1,7 @@
 job "richmondpulse.org" {
-  domains    = ["richmondpulse.org"]
+  domains = ["richmondpulse.org"]
+  # It leads to ccpulse.org.
+  enabled    = false
   start_urls = ["https://richmondpulse.org/"]
 
   rule {

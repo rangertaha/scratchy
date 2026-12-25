@@ -1,6 +1,8 @@
 job "kqdsfox21.tv" {
-  title      = "KQDS"
-  domains    = ["kqdsfox21.tv"]
+  title   = "KQDS"
+  domains = ["kqdsfox21.tv"]
+  # It leads to fox21online.com.
+  enabled    = false
   start_urls = ["https://kqdsfox21.tv/"]
 
   rule {

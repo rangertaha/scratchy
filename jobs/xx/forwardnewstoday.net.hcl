@@ -1,5 +1,7 @@
 job "forwardnewstoday.net" {
-  domains    = ["forwardnewstoday.net"]
+  domains = ["forwardnewstoday.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://forwardnewstoday.net/"]
 
   rule {

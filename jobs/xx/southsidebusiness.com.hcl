@@ -1,6 +1,8 @@
 job "southsidebusiness.com" {
-  title      = "Southside Business"
-  domains    = ["southsidebusiness.com"]
+  title   = "Southside Business"
+  domains = ["southsidebusiness.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://southsidebusiness.com/"]
 
   rule {

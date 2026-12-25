@@ -1,6 +1,8 @@
 job "nevadamagazine.com" {
-  title      = "Nevada Magazine"
-  domains    = ["nevadamagazine.com"]
+  title   = "Nevada Magazine"
+  domains = ["nevadamagazine.com"]
+  # It leads to travelnevada.com.
+  enabled    = false
   start_urls = ["https://nevadamagazine.com/"]
 
   rule {

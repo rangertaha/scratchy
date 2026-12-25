@@ -1,6 +1,8 @@
 job "augustatimes.net" {
-  title      = "Augusta Area Times"
-  domains    = ["augustatimes.net"]
+  title   = "Augusta Area Times"
+  domains = ["augustatimes.net"]
+  # It leads to gmdmedia.net.
+  enabled    = false
   start_urls = ["https://augustatimes.net/"]
 
   rule {

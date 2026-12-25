@@ -1,5 +1,7 @@
 job "newsscape.com" {
-  domains    = ["newsscape.com"]
+  domains = ["newsscape.com"]
+  # It leads to domains.usp.net.
+  enabled    = false
   start_urls = ["https://newsscape.com/"]
 
   rule {

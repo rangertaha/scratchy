@@ -1,7 +1,9 @@
 job "newsrepublican.com" {
-  title      = "Boone News Republican"
-  lang       = "en"
-  domains    = ["newsrepublican.com"]
+  title   = "Boone News Republican"
+  lang    = "en"
+  domains = ["newsrepublican.com"]
+  # It leads to amestrib.com.
+  enabled    = false
   start_urls = ["https://www.newsrepublican.com/"]
 
   rule {

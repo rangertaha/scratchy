@@ -1,6 +1,8 @@
 job "islandadvantages.com" {
-  title      = "Island Ad-Vantages"
-  domains    = ["islandadvantages.com"]
+  title   = "Island Ad-Vantages"
+  domains = ["islandadvantages.com"]
+  # It leads to penobscotbaypress.com.
+  enabled    = false
   start_urls = ["https://islandadvantages.com/"]
 
   rule {

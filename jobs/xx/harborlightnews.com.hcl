@@ -1,7 +1,7 @@
 job "harborlightnews.com" {
   title      = "Harbor Light News"
   domains    = ["harborlightnews.com"]
-  start_urls = ["https://harborlightnews.com/"]
+  start_urls = ["https://www.harborlightnews.com/"]
 
   rule {
     id = "articles"

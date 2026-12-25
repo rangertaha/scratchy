@@ -1,6 +1,8 @@
 job "westondemocrat.com" {
-  title      = "Weston Democrat"
-  domains    = ["westondemocrat.com"]
+  title   = "Weston Democrat"
+  domains = ["westondemocrat.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://westondemocrat.com/"]
 
   rule {

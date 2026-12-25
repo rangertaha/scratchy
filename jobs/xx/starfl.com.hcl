@@ -1,6 +1,8 @@
 job "starfl.com" {
-  title      = "Star"
-  domains    = ["starfl.com"]
+  title   = "Star"
+  domains = ["starfl.com"]
+  # It leads to nevespublishing.com.
+  enabled    = false
   start_urls = ["https://starfl.com/"]
 
   rule {

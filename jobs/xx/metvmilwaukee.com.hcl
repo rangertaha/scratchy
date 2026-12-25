@@ -1,6 +1,8 @@
 job "metvmilwaukee.com" {
-  title      = "WBME-CD"
-  domains    = ["metvmilwaukee.com"]
+  title   = "WBME-CD"
+  domains = ["metvmilwaukee.com"]
+  # It leads to metv.com.
+  enabled    = false
   start_urls = ["https://metvmilwaukee.com/"]
 
   rule {

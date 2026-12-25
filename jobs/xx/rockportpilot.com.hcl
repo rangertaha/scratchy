@@ -1,6 +1,8 @@
 job "rockportpilot.com" {
-  title      = "Rockport Pilot"
-  domains    = ["rockportpilot.com"]
+  title   = "Rockport Pilot"
+  domains = ["rockportpilot.com"]
+  # It leads to southtexasnews.com.
+  enabled    = false
   start_urls = ["https://rockportpilot.com/"]
 
   rule {

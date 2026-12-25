@@ -3,7 +3,9 @@ job "deia.com" {
   description = "Deia, from Wikidata Q4892059"
   lang        = "eu"
   domains     = ["deia.com"]
-  start_urls  = ["http://www.deia.com/"]
+  # It leads to deia.eus.
+  enabled    = false
+  start_urls = ["http://www.deia.com/"]
 
   rule {
     id = "articles"

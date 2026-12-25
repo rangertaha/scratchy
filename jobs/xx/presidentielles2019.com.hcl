@@ -1,5 +1,7 @@
 job "presidentielles2019.com" {
-  domains    = ["presidentielles2019.com"]
+  domains = ["presidentielles2019.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://presidentielles2019.com/"]
 
   rule {

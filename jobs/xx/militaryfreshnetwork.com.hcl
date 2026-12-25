@@ -1,5 +1,7 @@
 job "militaryfreshnetwork.com" {
-  domains    = ["militaryfreshnetwork.com"]
+  domains = ["militaryfreshnetwork.com"]
+  # It leads to expireddomains.com.
+  enabled    = false
   start_urls = ["https://militaryfreshnetwork.com/"]
 
   rule {

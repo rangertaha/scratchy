@@ -1,5 +1,7 @@
 job "educationarena.com" {
-  domains    = ["educationarena.com"]
+  domains = ["educationarena.com"]
+  # It leads to teechallaclothing.com.
+  enabled    = false
   start_urls = ["https://educationarena.com/"]
 
   rule {

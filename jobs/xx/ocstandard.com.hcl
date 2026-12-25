@@ -1,6 +1,8 @@
 job "ocstandard.com" {
-  title      = "OCStandard"
-  domains    = ["ocstandard.com"]
+  title   = "OCStandard"
+  domains = ["ocstandard.com"]
+  # It leads to ocfoodies.com.
+  enabled    = false
   start_urls = ["https://ocstandard.com/"]
 
   rule {

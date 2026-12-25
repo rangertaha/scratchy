@@ -1,6 +1,8 @@
 job "freepressonline.com" {
-  title      = "Free Press"
-  domains    = ["freepressonline.com"]
+  title   = "Free Press"
+  domains = ["freepressonline.com"]
+  # It leads to midcoastvillager.com.
+  enabled    = false
   start_urls = ["https://freepressonline.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "extrafakty.pl" {
-  domains    = ["extrafakty.pl"]
+  domains = ["extrafakty.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://extrafakty.pl/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "thatvitaminmovie.com" {
-  domains    = ["thatvitaminmovie.com"]
+  domains = ["thatvitaminmovie.com"]
+  # It leads to thelivebettergroup.com.
+  enabled    = false
   start_urls = ["https://thatvitaminmovie.com/"]
 
   rule {

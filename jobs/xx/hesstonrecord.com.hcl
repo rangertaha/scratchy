@@ -1,6 +1,8 @@
 job "hesstonrecord.com" {
-  title      = "Hesston Record"
-  domains    = ["hesstonrecord.com"]
+  title   = "Hesston Record"
+  domains = ["hesstonrecord.com"]
+  # It leads to harveycountynow.com.
+  enabled    = false
   start_urls = ["https://hesstonrecord.com/"]
 
   rule {

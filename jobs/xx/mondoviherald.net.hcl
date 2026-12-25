@@ -1,6 +1,8 @@
 job "mondoviherald.net" {
-  title      = "Herald-News"
-  domains    = ["mondoviherald.net"]
+  title   = "Herald-News"
+  domains = ["mondoviherald.net"]
+  # It leads to gmdmedia.net.
+  enabled    = false
   start_urls = ["https://mondoviherald.net/"]
 
   rule {

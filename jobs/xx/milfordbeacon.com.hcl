@@ -1,6 +1,8 @@
 job "milfordbeacon.com" {
-  title      = "Milford Beacon"
-  domains    = ["milfordbeacon.com"]
+  title   = "Milford Beacon"
+  domains = ["milfordbeacon.com"]
+  # It leads to delawareonline.com.
+  enabled    = false
   start_urls = ["https://milfordbeacon.com/"]
 
   rule {

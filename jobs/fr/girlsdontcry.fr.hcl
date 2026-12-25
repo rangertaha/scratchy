@@ -1,5 +1,7 @@
 job "girlsdontcry.fr" {
-  domains    = ["girlsdontcry.fr"]
+  domains = ["girlsdontcry.fr"]
+  # It leads to lapetite.fr.
+  enabled    = false
   start_urls = ["https://girlsdontcry.fr/"]
 
   rule {

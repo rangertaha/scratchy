@@ -1,6 +1,8 @@
 job "wtgs.com" {
-  title      = "WTGS"
-  domains    = ["wtgs.com"]
+  title   = "WTGS"
+  domains = ["wtgs.com"]
+  # It leads to fox28savannah.com.
+  enabled    = false
   start_urls = ["https://wtgs.com/"]
 
   rule {

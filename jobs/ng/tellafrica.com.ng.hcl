@@ -1,5 +1,7 @@
 job "tellafrica.com.ng" {
-  domains    = ["tellafrica.com.ng"]
+  domains = ["tellafrica.com.ng"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tellafrica.com.ng/"]
 
   rule {

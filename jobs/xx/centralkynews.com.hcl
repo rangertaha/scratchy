@@ -1,6 +1,8 @@
 job "centralkynews.com" {
-  title      = "Advocate Messenger"
-  domains    = ["centralkynews.com"]
+  title   = "Advocate Messenger"
+  domains = ["centralkynews.com"]
+  # It leads to amnews.com.
+  enabled    = false
   start_urls = ["https://centralkynews.com/"]
 
   rule {

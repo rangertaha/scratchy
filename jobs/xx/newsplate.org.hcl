@@ -1,5 +1,7 @@
 job "newsplate.org" {
-  domains    = ["newsplate.org"]
+  domains = ["newsplate.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://newsplate.org/"]
 
   rule {

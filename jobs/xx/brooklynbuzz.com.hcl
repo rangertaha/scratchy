@@ -1,5 +1,7 @@
 job "brooklynbuzz.com" {
-  domains    = ["brooklynbuzz.com"]
+  domains = ["brooklynbuzz.com"]
+  # It leads to nycnewsnetwork.com.
+  enabled    = false
   start_urls = ["https://brooklynbuzz.com/"]
 
   rule {

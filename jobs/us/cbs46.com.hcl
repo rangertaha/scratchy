@@ -1,7 +1,9 @@
 job "cbs46.com" {
-  title      = "CBS46"
-  lang       = "en"
-  domains    = ["cbs46.com"]
+  title   = "CBS46"
+  lang    = "en"
+  domains = ["cbs46.com"]
+  # It leads to atlantanewsfirst.com.
+  enabled    = false
   start_urls = ["https://www.cbs46.com/"]
 
   rule {

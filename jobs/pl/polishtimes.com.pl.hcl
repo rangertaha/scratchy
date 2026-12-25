@@ -1,5 +1,7 @@
 job "polishtimes.com.pl" {
-  domains    = ["polishtimes.com.pl"]
+  domains = ["polishtimes.com.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://polishtimes.com.pl/"]
 
   rule {

@@ -3,7 +3,9 @@ job "eastbourneherald.co.uk" {
   description = "Eastbourne Herald, from Wikidata Q5329821"
   lang        = "en"
   domains     = ["eastbourneherald.co.uk"]
-  start_urls  = ["http://www.eastbourneherald.co.uk/"]
+  # It leads to sussexexpress.co.uk.
+  enabled    = false
+  start_urls = ["http://www.eastbourneherald.co.uk/"]
 
   rule {
     id = "articles"

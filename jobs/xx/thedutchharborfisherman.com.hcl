@@ -1,6 +1,8 @@
 job "thedutchharborfisherman.com" {
-  title      = "Dutch Harbor Fisherman"
-  domains    = ["thedutchharborfisherman.com"]
+  title   = "Dutch Harbor Fisherman"
+  domains = ["thedutchharborfisherman.com"]
+  # It leads to adn.com.
+  enabled    = false
   start_urls = ["https://thedutchharborfisherman.com/"]
 
   rule {

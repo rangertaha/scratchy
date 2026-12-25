@@ -1,6 +1,8 @@
 job "kldotv.com" {
-  title      = "KETF-CA"
-  domains    = ["kldotv.com"]
+  title   = "KETF-CA"
+  domains = ["kldotv.com"]
+  # It leads to noticiaslaredo.com.
+  enabled    = false
   start_urls = ["https://kldotv.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "summersvillebeacon.com" {
-  title      = "Summersville Beacon"
-  domains    = ["summersvillebeacon.com"]
+  title   = "Summersville Beacon"
+  domains = ["summersvillebeacon.com"]
+  # It leads to sbeacon.com.
+  enabled    = false
   start_urls = ["https://summersvillebeacon.com/"]
 
   rule {

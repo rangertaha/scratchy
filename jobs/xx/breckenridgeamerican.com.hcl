@@ -1,6 +1,8 @@
 job "breckenridgeamerican.com" {
-  title      = "Breckenridge American"
-  domains    = ["breckenridgeamerican.com"]
+  title   = "Breckenridge American"
+  domains = ["breckenridgeamerican.com"]
+  # It leads to grahamleader.com.
+  enabled    = false
   start_urls = ["https://breckenridgeamerican.com/"]
 
   rule {

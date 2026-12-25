@@ -1,5 +1,7 @@
 job "henrydearborn.org" {
-  domains    = ["henrydearborn.org"]
+  domains = ["henrydearborn.org"]
+  # It leads to our-republic.org.
+  enabled    = false
   start_urls = ["https://henrydearborn.org/"]
 
   rule {

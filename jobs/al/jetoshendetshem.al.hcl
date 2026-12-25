@@ -1,5 +1,7 @@
 job "jetoshendetshem.al" {
-  domains    = ["jetoshendetshem.al"]
+  domains = ["jetoshendetshem.al"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://jetoshendetshem.al/"]
 
   rule {

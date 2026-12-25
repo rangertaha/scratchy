@@ -1,5 +1,7 @@
 job "northbendtoday.com" {
-  domains    = ["northbendtoday.com"]
+  domains = ["northbendtoday.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://northbendtoday.com/"]
 
   rule {

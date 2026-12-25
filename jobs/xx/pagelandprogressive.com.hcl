@@ -1,6 +1,8 @@
 job "pagelandprogressive.com" {
-  title      = "Progressive Journal"
-  domains    = ["pagelandprogressive.com"]
+  title   = "Progressive Journal"
+  domains = ["pagelandprogressive.com"]
+  # It leads to pmg-sc.com.
+  enabled    = false
   start_urls = ["https://pagelandprogressive.com/"]
 
   rule {

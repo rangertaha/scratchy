@@ -1,5 +1,7 @@
 job "fathersrightsmovement.us" {
-  domains    = ["fathersrightsmovement.us"]
+  domains = ["fathersrightsmovement.us"]
+  # It leads to tfrm.org.
+  enabled    = false
   start_urls = ["https://fathersrightsmovement.us/"]
 
   rule {

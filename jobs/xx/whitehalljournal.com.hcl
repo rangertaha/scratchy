@@ -1,6 +1,8 @@
 job "whitehalljournal.com" {
-  title      = "White Hall Journal"
-  domains    = ["whitehalljournal.com"]
+  title   = "White Hall Journal"
+  domains = ["whitehalljournal.com"]
+  # It leads to pbcommercial.com.
+  enabled    = false
   start_urls = ["https://whitehalljournal.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "newsdriver.com" {
-  domains    = ["newsdriver.com"]
+  domains = ["newsdriver.com"]
+  # It leads to insightmedialabs.com.
+  enabled    = false
   start_urls = ["https://newsdriver.com/"]
 
   rule {

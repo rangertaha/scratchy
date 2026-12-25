@@ -1,5 +1,7 @@
 job "home-ideas.net" {
-  domains    = ["home-ideas.net"]
+  domains = ["home-ideas.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://home-ideas.net/"]
 
   rule {

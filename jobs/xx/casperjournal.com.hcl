@@ -1,6 +1,8 @@
 job "casperjournal.com" {
-  title      = "Casper Journal"
-  domains    = ["casperjournal.com"]
+  title   = "Casper Journal"
+  domains = ["casperjournal.com"]
+  # It leads to trib.com.
+  enabled    = false
   start_urls = ["https://casperjournal.com/"]
 
   rule {

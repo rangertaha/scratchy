@@ -1,6 +1,8 @@
 job "cullmansense.com" {
-  title      = "CullmanSense"
-  domains    = ["cullmansense.com"]
+  title   = "CullmanSense"
+  domains = ["cullmansense.com"]
+  # It leads to cullmantribune.com.
+  enabled    = false
   start_urls = ["https://cullmansense.com/"]
 
   rule {

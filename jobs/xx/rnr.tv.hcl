@@ -1,5 +1,7 @@
 job "rnr.tv" {
-  domains    = ["rnr.tv"]
+  domains = ["rnr.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rnr.tv/"]
 
   rule {

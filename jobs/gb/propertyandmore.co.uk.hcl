@@ -1,5 +1,7 @@
 job "propertyandmore.co.uk" {
-  domains    = ["propertyandmore.co.uk"]
+  domains = ["propertyandmore.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://propertyandmore.co.uk/"]
 
   rule {

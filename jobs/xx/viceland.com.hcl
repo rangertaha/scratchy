@@ -1,5 +1,7 @@
 job "viceland.com" {
-  domains    = ["viceland.com"]
+  domains = ["viceland.com"]
+  # It leads to vicetv.com.
+  enabled    = false
   start_urls = ["https://viceland.com/"]
 
   rule {

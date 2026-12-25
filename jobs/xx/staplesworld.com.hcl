@@ -1,7 +1,7 @@
 job "staplesworld.com" {
   title      = "Staples World"
   domains    = ["staplesworld.com"]
-  start_urls = ["https://staplesworld.com/"]
+  start_urls = ["http://staplesworld.com/"]
 
   rule {
     id = "articles"

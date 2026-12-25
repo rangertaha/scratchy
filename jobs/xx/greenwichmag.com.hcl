@@ -1,6 +1,8 @@
 job "greenwichmag.com" {
-  title      = "Greenwich Magazine"
-  domains    = ["greenwichmag.com"]
+  title   = "Greenwich Magazine"
+  domains = ["greenwichmag.com"]
+  # It leads to mofflylifestylemedia.com.
+  enabled    = false
   start_urls = ["https://greenwichmag.com/"]
 
   rule {

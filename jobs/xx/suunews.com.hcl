@@ -1,6 +1,8 @@
 job "suunews.com" {
-  title      = "SUU News"
-  domains    = ["suunews.com"]
+  title   = "SUU News"
+  domains = ["suunews.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://suunews.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "pushjunction.com" {
-  domains    = ["pushjunction.com"]
+  domains = ["pushjunction.com"]
+  # It leads to pushjunction.substack.com.
+  enabled    = false
   start_urls = ["https://pushjunction.com/"]
 
   rule {

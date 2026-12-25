@@ -1,7 +1,7 @@
 job "thevsn.net" {
   title      = "Valley Springs News"
   domains    = ["thevsn.net"]
-  start_urls = ["https://thevsn.net/"]
+  start_urls = ["http://thevsn.net/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "alhambrasource.org" {
-  domains    = ["alhambrasource.org"]
+  domains = ["alhambrasource.org"]
+  # It leads to fxregister.com.
+  enabled    = false
   start_urls = ["https://alhambrasource.org/"]
 
   rule {

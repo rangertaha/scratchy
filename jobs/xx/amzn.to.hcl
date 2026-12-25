@@ -1,5 +1,7 @@
 job "amzn.to" {
-  domains    = ["amzn.to"]
+  domains = ["amzn.to"]
+  # It leads to amazon.com.
+  enabled    = false
   start_urls = ["https://amzn.to/"]
 
   rule {

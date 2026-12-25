@@ -1,5 +1,7 @@
 job "lawfareblog.com" {
-  domains    = ["lawfareblog.com"]
+  domains = ["lawfareblog.com"]
+  # It leads to lawfaremedia.org.
+  enabled    = false
   start_urls = ["https://lawfareblog.com/"]
 
   rule {

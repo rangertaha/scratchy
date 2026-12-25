@@ -1,5 +1,7 @@
 job "lessgovernment.org" {
-  domains    = ["lessgovernment.org"]
+  domains = ["lessgovernment.org"]
+  # It leads to lessgovt.org.
+  enabled    = false
   start_urls = ["https://lessgovernment.org/"]
 
   rule {

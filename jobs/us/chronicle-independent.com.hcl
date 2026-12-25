@@ -3,7 +3,9 @@ job "chronicle-independent.com" {
   description = "Chronicle-Independent, from Wikidata Q56236936"
   lang        = "en"
   domains     = ["chronicle-independent.com"]
-  start_urls  = ["https://www.chronicle-independent.com/"]
+  # It leads to pmg-sc.com.
+  enabled    = false
+  start_urls = ["https://www.chronicle-independent.com/"]
 
   rule {
     id = "articles"

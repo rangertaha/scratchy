@@ -1,6 +1,8 @@
 job "q13.com" {
-  title      = "KCPQ"
-  domains    = ["q13.com"]
+  title   = "KCPQ"
+  domains = ["q13.com"]
+  # It leads to fox13seattle.com.
+  enabled    = false
   start_urls = ["https://q13.com/"]
 
   rule {

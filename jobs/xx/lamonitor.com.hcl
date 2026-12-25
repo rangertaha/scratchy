@@ -1,6 +1,8 @@
 job "lamonitor.com" {
-  title      = "Los Alamos Monitor"
-  domains    = ["lamonitor.com"]
+  title   = "Los Alamos Monitor"
+  domains = ["lamonitor.com"]
+  # It leads to xoilac-xembongda.live.
+  enabled    = false
   start_urls = ["https://lamonitor.com/"]
 
   rule {

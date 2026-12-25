@@ -1,5 +1,7 @@
 job "abomus.co.il" {
-  domains    = ["abomus.co.il"]
+  domains = ["abomus.co.il"]
+  # It leads to gramodo.com.
+  enabled    = false
   start_urls = ["https://abomus.co.il/"]
 
   rule {

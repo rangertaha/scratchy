@@ -1,5 +1,7 @@
 job "greaterbritain.net" {
-  domains    = ["greaterbritain.net"]
+  domains = ["greaterbritain.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://greaterbritain.net/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "univision27.com" {
-  title      = "KUCO-LP"
-  domains    = ["univision27.com"]
+  title   = "KUCO-LP"
+  domains = ["univision27.com"]
+  # It leads to gcd.com.
+  enabled    = false
   start_urls = ["https://univision27.com/"]
 
   rule {

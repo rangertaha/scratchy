@@ -1,6 +1,8 @@
 job "hceronline.org" {
-  title      = "Harvard Economics Review"
-  domains    = ["hceronline.org"]
+  title   = "Harvard Economics Review"
+  domains = ["hceronline.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hceronline.org/"]
 
   rule {

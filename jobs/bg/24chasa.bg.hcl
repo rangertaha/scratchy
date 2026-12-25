@@ -3,7 +3,7 @@ job "24chasa.bg" {
   description = "24 Chasa, from Wikidata Q217309"
   lang        = "bg"
   domains     = ["24chasa.bg"]
-  start_urls  = ["http://www.24chasa.bg/"]
+  start_urls  = ["https://24chasa.bg/"]
 
   rule {
     id = "articles"

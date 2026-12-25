@@ -1,6 +1,8 @@
 job "the33tv.com" {
-  title      = "KDAF"
-  domains    = ["the33tv.com"]
+  title   = "KDAF"
+  domains = ["the33tv.com"]
+  # It leads to cw33.com.
+  enabled    = false
   start_urls = ["https://the33tv.com/"]
 
   rule {

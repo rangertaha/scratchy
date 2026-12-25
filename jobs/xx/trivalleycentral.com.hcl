@@ -1,6 +1,8 @@
 job "trivalleycentral.com" {
-  title      = "Arizona City Independent"
-  domains    = ["trivalleycentral.com"]
+  title   = "Arizona City Independent"
+  domains = ["trivalleycentral.com"]
+  # It leads to pinalcentral.com.
+  enabled    = false
   start_urls = ["https://trivalleycentral.com/"]
 
   rule {

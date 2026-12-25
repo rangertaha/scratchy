@@ -1,5 +1,7 @@
 job "murawa.online" {
-  domains    = ["murawa.online"]
+  domains = ["murawa.online"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://murawa.online/"]
 
   rule {

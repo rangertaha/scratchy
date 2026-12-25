@@ -1,7 +1,7 @@
 job "nbcnews.to" {
   title      = "NBC Politics"
-  domains    = ["nbcnews.to"]
-  start_urls = ["https://nbcnews.to/"]
+  domains    = ["nbcnews.com"]
+  start_urls = ["https://www.nbcnews.com/"]
 
   rule {
     id = "articles"

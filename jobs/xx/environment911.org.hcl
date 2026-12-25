@@ -1,5 +1,7 @@
 job "environment911.org" {
-  domains    = ["environment911.org"]
+  domains = ["environment911.org"]
+  # It leads to tru.earth.
+  enabled    = false
   start_urls = ["https://www.environment911.org/"]
 
   rule {

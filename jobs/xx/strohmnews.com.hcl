@@ -1,6 +1,8 @@
 job "strohmnews.com" {
-  title      = "Casey Westfield News-Sun"
-  domains    = ["strohmnews.com"]
+  title   = "Casey Westfield News-Sun"
+  domains = ["strohmnews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://strohmnews.com/"]
 
   rule {

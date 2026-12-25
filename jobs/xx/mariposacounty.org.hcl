@@ -1,6 +1,6 @@
 job "mariposacounty.org" {
-  domains    = ["mariposacounty.org"]
-  start_urls = ["https://mariposacounty.org/"]
+  domains    = ["mariposacounty.gov"]
+  start_urls = ["http://www.mariposacounty.gov/"]
 
   rule {
     id = "articles"

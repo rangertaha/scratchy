@@ -1,5 +1,7 @@
 job "getleashedmag.com" {
-  domains    = ["getleashedmag.com"]
+  domains = ["getleashedmag.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://getleashedmag.com/"]
 
   rule {

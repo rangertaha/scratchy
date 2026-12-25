@@ -1,5 +1,7 @@
 job "boxnews.mn" {
-  domains    = ["boxnews.mn"]
+  domains = ["boxnews.mn"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://boxnews.mn/"]
 
   rule {

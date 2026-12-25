@@ -1,5 +1,7 @@
 job "lateleprompter.com" {
-  domains    = ["lateleprompter.com"]
+  domains = ["lateleprompter.com"]
+  # It leads to losangelesteleprompter.com.
+  enabled    = false
   start_urls = ["https://lateleprompter.com/"]
 
   rule {

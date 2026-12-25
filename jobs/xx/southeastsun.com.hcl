@@ -1,6 +1,8 @@
 job "southeastsun.com" {
-  title      = "Daleville Sun-Courier"
-  domains    = ["southeastsun.com"]
+  title   = "Daleville Sun-Courier"
+  domains = ["southeastsun.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://southeastsun.com/"]
 
   rule {

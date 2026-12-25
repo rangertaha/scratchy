@@ -1,6 +1,8 @@
 job "lovelycitizen.com" {
-  title      = "Lovely County Citizen"
-  domains    = ["lovelycitizen.com"]
+  title   = "Lovely County Citizen"
+  domains = ["lovelycitizen.com"]
+  # It leads to lafayettemonews.com.
+  enabled    = false
   start_urls = ["https://lovelycitizen.com/"]
 
   rule {

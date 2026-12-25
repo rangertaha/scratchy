@@ -2,7 +2,9 @@ job "badrnewspaper.com" {
   title       = "Badr Newspaper"
   description = "Badr Newspaper, from Wikidata Q50309075"
   domains     = ["badrnewspaper.com"]
-  start_urls  = ["http://badrnewspaper.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://badrnewspaper.com/"]
 
   rule {
     id = "articles"

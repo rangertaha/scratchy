@@ -1,5 +1,7 @@
 job "gazette20.com" {
-  domains    = ["gazette20.com"]
+  domains = ["gazette20.com"]
+  # It leads to westhillsgazette.com.
+  enabled    = false
   start_urls = ["https://gazette20.com/"]
 
   rule {

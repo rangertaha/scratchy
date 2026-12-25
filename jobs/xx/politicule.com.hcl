@@ -1,5 +1,7 @@
 job "politicule.com" {
-  domains    = ["politicule.com"]
+  domains = ["politicule.com"]
+  # It leads to pelarislotkalcer.com.
+  enabled    = false
   start_urls = ["https://politicule.com/"]
 
   rule {

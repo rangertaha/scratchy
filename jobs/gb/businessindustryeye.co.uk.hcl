@@ -1,5 +1,7 @@
 job "businessindustryeye.co.uk" {
-  domains    = ["businessindustryeye.co.uk"]
+  domains = ["businessindustryeye.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://businessindustryeye.co.uk/"]
 
   rule {

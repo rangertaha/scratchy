@@ -1,6 +1,8 @@
 job "lemarssentinel.com" {
-  title      = "Daily Sentinel"
-  domains    = ["lemarssentinel.com"]
+  title   = "Daily Sentinel"
+  domains = ["lemarssentinel.com"]
+  # It leads to nwestiowa.com.
+  enabled    = false
   start_urls = ["https://lemarssentinel.com/"]
 
   rule {

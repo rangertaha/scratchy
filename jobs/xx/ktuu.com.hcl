@@ -1,6 +1,8 @@
 job "ktuu.com" {
-  title      = "KTUU"
-  domains    = ["ktuu.com"]
+  title   = "KTUU"
+  domains = ["ktuu.com"]
+  # It leads to alaskasnewssource.com.
+  enabled    = false
   start_urls = ["https://ktuu.com/"]
 
   rule {

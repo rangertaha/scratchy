@@ -1,6 +1,8 @@
 job "skyhidailynews.com" {
-  title      = "Sky-Hi News"
-  domains    = ["skyhidailynews.com"]
+  title   = "Sky-Hi News"
+  domains = ["skyhidailynews.com"]
+  # It leads to skyhinews.com.
+  enabled    = false
   start_urls = ["https://skyhidailynews.com/"]
 
   rule {

@@ -2,7 +2,9 @@ job "sullivan-times.com" {
   title       = "Daily Times"
   description = "Daily Times, from Wikidata Q56030688"
   domains     = ["sullivan-times.com"]
-  start_urls  = ["https://www.sullivan-times.com/"]
+  # It leads to suncommercial.com.
+  enabled    = false
+  start_urls = ["https://www.sullivan-times.com/"]
 
   rule {
     id = "articles"

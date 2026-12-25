@@ -3,7 +3,9 @@ job "belfasttoday.net" {
   description = "The News Letter, from Wikidata Q7753920"
   lang        = "en"
   domains     = ["belfasttoday.net"]
-  start_urls  = ["http://www.belfasttoday.net/"]
+  # It leads to newsletter.co.uk.
+  enabled    = false
+  start_urls = ["http://www.belfasttoday.net/"]
 
   rule {
     id = "articles"

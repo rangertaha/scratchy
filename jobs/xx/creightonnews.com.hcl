@@ -1,6 +1,8 @@
 job "creightonnews.com" {
-  title      = "Creighton News"
-  domains    = ["creightonnews.com"]
+  title   = "Creighton News"
+  domains = ["creightonnews.com"]
+  # It leads to klikme88super.com.
+  enabled    = false
   start_urls = ["https://creightonnews.com/"]
 
   rule {

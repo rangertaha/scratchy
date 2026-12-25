@@ -1,5 +1,7 @@
 job "bytomskiportal.pl" {
-  domains    = ["bytomskiportal.pl"]
+  domains = ["bytomskiportal.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bytomskiportal.pl/"]
 
   rule {

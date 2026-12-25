@@ -1,5 +1,7 @@
 job "vegasnewspaper.com" {
-  domains    = ["vegasnewspaper.com"]
+  domains = ["vegasnewspaper.com"]
+  # It leads to lasvegasnews.co.
+  enabled    = false
   start_urls = ["https://vegasnewspaper.com/"]
 
   rule {

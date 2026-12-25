@@ -1,5 +1,7 @@
 job "routebaycity.com" {
-  domains    = ["routebaycity.com"]
+  domains = ["routebaycity.com"]
+  # It leads to confluenceglb.com.
+  enabled    = false
   start_urls = ["https://routebaycity.com/"]
 
   rule {

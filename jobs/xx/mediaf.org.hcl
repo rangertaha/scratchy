@@ -1,5 +1,7 @@
 job "mediaf.org" {
-  domains    = ["mediaf.org"]
+  domains = ["mediaf.org"]
+  # It leads to sw-r2.com.
+  enabled    = false
   start_urls = ["https://mediaf.org/"]
 
   rule {

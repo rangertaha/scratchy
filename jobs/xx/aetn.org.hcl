@@ -1,6 +1,8 @@
 job "aetn.org" {
-  title      = "KETS"
-  domains    = ["aetn.org"]
+  title   = "KETS"
+  domains = ["aetn.org"]
+  # It leads to arkansastv.gov.
+  enabled    = false
   start_urls = ["https://aetn.org/"]
 
   rule {

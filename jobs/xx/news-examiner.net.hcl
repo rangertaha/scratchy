@@ -1,6 +1,8 @@
 job "news-examiner.net" {
-  title      = "News-Examiner"
-  domains    = ["news-examiner.net"]
+  title   = "News-Examiner"
+  domains = ["news-examiner.net"]
+  # It leads to hjnews.com.
+  enabled    = false
   start_urls = ["https://news-examiner.net/"]
 
   rule {

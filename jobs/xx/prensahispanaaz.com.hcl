@@ -1,6 +1,8 @@
 job "prensahispanaaz.com" {
-  title      = "Prensa Hispana"
-  domains    = ["prensahispanaaz.com"]
+  title   = "Prensa Hispana"
+  domains = ["prensahispanaaz.com"]
+  # It leads to usedfurnituresbuyeruae.com.
+  enabled    = false
   start_urls = ["https://prensahispanaaz.com/"]
 
   rule {

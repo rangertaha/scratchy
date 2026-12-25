@@ -1,6 +1,8 @@
 job "laughlinentertainer.com" {
-  title      = "Laughlin Entertainer"
-  domains    = ["laughlinentertainer.com"]
+  title   = "Laughlin Entertainer"
+  domains = ["laughlinentertainer.com"]
+  # It leads to mohavedailynews.com.
+  enabled    = false
   start_urls = ["https://laughlinentertainer.com/"]
 
   rule {

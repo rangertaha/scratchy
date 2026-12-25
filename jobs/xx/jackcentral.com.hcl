@@ -1,7 +1,7 @@
 job "jackcentral.com" {
   title      = "Lumberjack"
-  domains    = ["jackcentral.com"]
-  start_urls = ["https://jackcentral.com/"]
+  domains    = ["jackcentral.org"]
+  start_urls = ["https://www.jackcentral.org/"]
 
   rule {
     id = "articles"

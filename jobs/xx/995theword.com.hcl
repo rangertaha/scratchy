@@ -1,5 +1,7 @@
 job "995theword.com" {
-  domains    = ["995theword.com"]
+  domains = ["995theword.com"]
+  # It leads to thewordhonolulu.com.
+  enabled    = false
   start_urls = ["https://995theword.com/"]
 
   rule {

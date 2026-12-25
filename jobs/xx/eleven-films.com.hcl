@@ -1,6 +1,6 @@
 job "eleven-films.com" {
-  domains    = ["eleven-films.com"]
-  start_urls = ["https://eleven-films.com/"]
+  domains    = ["elevenfilms.com"]
+  start_urls = ["https://www.elevenfilms.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "optiveelive.com" {
-  domains    = ["optiveelive.com"]
+  domains = ["optiveelive.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://optiveelive.com/"]
 
   rule {

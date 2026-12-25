@@ -1,5 +1,7 @@
 job "m.me" {
-  domains    = ["m.me"]
+  domains = ["m.me"]
+  # It leads to messenger.com.
+  enabled    = false
   start_urls = ["https://m.me/"]
 
   rule {

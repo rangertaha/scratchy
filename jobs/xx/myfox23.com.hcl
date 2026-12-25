@@ -1,5 +1,7 @@
 job "myfox23.com" {
-  domains    = ["myfox23.com"]
+  domains = ["myfox23.com"]
+  # It leads to wdam.com.
+  enabled    = false
   start_urls = ["https://myfox23.com/"]
 
   rule {

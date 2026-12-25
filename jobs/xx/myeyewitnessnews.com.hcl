@@ -1,6 +1,8 @@
 job "myeyewitnessnews.com" {
-  title      = "WLMT"
-  domains    = ["myeyewitnessnews.com"]
+  title   = "WLMT"
+  domains = ["myeyewitnessnews.com"]
+  # It leads to localmemphis.com.
+  enabled    = false
   start_urls = ["https://myeyewitnessnews.com/"]
 
   rule {

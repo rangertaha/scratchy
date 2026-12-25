@@ -1,5 +1,7 @@
 job "newsb4u.ng" {
-  domains    = ["newsb4u.ng"]
+  domains = ["newsb4u.ng"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://newsb4u.ng/"]
 
   rule {

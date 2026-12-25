@@ -1,7 +1,9 @@
 job "consequenceofsound.net" {
-  title      = "Consequence"
-  lang       = "en"
-  domains    = ["consequenceofsound.net"]
+  title   = "Consequence"
+  lang    = "en"
+  domains = ["consequenceofsound.net"]
+  # It leads to consequence.net.
+  enabled    = false
   start_urls = ["https://consequenceofsound.net/"]
 
   rule {

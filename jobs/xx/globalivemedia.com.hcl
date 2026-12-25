@@ -1,5 +1,7 @@
 job "globalivemedia.com" {
-  domains    = ["globalivemedia.com"]
+  domains = ["globalivemedia.com"]
+  # It leads to beyondinnovation.tv.
+  enabled    = false
   start_urls = ["https://globalivemedia.com/"]
 
   rule {

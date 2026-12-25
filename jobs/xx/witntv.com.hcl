@@ -1,6 +1,8 @@
 job "witntv.com" {
-  title      = "WITN"
-  domains    = ["witntv.com"]
+  title   = "WITN"
+  domains = ["witntv.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://witntv.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "americansecuritytoday.com" {
-  domains    = ["americansecuritytoday.com"]
+  domains = ["americansecuritytoday.com"]
+  # It leads to xoilac-xembongda.cc.
+  enabled    = false
   start_urls = ["https://americansecuritytoday.com/"]
 
   rule {

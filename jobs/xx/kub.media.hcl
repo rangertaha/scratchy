@@ -1,5 +1,7 @@
 job "kub.media" {
-  domains    = ["kub.media"]
+  domains = ["kub.media"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kub.media/"]
 
   rule {

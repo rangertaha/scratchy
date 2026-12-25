@@ -1,5 +1,7 @@
 job "whatshappeningphillynewspaper.com" {
-  domains    = ["whatshappeningphillynewspaper.com"]
+  domains = ["whatshappeningphillynewspaper.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://whatshappeningphillynewspaper.com/"]
 
   rule {

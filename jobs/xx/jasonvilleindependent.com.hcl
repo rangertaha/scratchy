@@ -1,6 +1,8 @@
 job "jasonvilleindependent.com" {
-  title      = "Jasonville Independent"
-  domains    = ["jasonvilleindependent.com"]
+  title   = "Jasonville Independent"
+  domains = ["jasonvilleindependent.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://jasonvilleindependent.com/"]
 
   rule {

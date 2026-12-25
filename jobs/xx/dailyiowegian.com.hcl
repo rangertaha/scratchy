@@ -1,6 +1,8 @@
 job "dailyiowegian.com" {
-  title      = "Centerville Daily Iowegian"
-  domains    = ["dailyiowegian.com"]
+  title   = "Centerville Daily Iowegian"
+  domains = ["dailyiowegian.com"]
+  # It leads to ottumwacourier.com.
+  enabled    = false
   start_urls = ["https://dailyiowegian.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "myfoxmemphis.com" {
-  title      = "WHBQ"
-  domains    = ["myfoxmemphis.com"]
+  title   = "WHBQ"
+  domains = ["myfoxmemphis.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://myfoxmemphis.com/"]
 
   rule {

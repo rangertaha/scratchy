@@ -1,6 +1,8 @@
 job "clarionpaper.com" {
-  title      = "Mount Hope Clarion"
-  domains    = ["clarionpaper.com"]
+  title   = "Mount Hope Clarion"
+  domains = ["clarionpaper.com"]
+  # It leads to hutchtribune.com.
+  enabled    = false
   start_urls = ["https://clarionpaper.com/"]
 
   rule {

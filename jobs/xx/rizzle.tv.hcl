@@ -1,5 +1,7 @@
 job "rizzle.tv" {
-  domains    = ["rizzle.tv"]
+  domains = ["rizzle.tv"]
+  # It leads to rizzle.com.
+  enabled    = false
   start_urls = ["https://rizzle.tv/"]
 
   rule {

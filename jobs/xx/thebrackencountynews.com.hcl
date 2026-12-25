@@ -1,6 +1,8 @@
 job "thebrackencountynews.com" {
-  title      = "Bracken County News"
-  domains    = ["thebrackencountynews.com"]
+  title   = "Bracken County News"
+  domains = ["thebrackencountynews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thebrackencountynews.com/"]
 
   rule {

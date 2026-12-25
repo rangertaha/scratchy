@@ -1,6 +1,8 @@
 job "advocatepress.com" {
-  title      = "Clay County Advocate-Press"
-  domains    = ["advocatepress.com"]
+  title   = "Clay County Advocate-Press"
+  domains = ["advocatepress.com"]
+  # It leads to hometownregister.com.
+  enabled    = false
   start_urls = ["https://advocatepress.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "wkrk.love" {
-  domains    = ["wkrk.love"]
+  domains = ["wkrk.love"]
+  # It leads to 1320am.com.
+  enabled    = false
   start_urls = ["https://wkrk.love/"]
 
   rule {

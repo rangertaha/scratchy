@@ -1,5 +1,7 @@
 job "eliteteamgloballegacy.com" {
-  domains    = ["eliteteamgloballegacy.com"]
+  domains = ["eliteteamgloballegacy.com"]
+  # It leads to pg888play.info.
+  enabled    = false
   start_urls = ["https://eliteteamgloballegacy.com/"]
 
   rule {

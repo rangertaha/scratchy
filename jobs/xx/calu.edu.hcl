@@ -1,6 +1,8 @@
 job "calu.edu" {
-  title      = "California Times"
-  domains    = ["calu.edu"]
+  title   = "California Times"
+  domains = ["calu.edu"]
+  # It leads to pennwest.edu.
+  enabled    = false
   start_urls = ["https://calu.edu/"]
 
   rule {

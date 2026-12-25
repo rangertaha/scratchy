@@ -1,5 +1,7 @@
 job "proyectopolonia.pl" {
-  domains    = ["proyectopolonia.pl"]
+  domains = ["proyectopolonia.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://proyectopolonia.pl/"]
 
   rule {

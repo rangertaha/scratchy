@@ -1,5 +1,7 @@
 job "blackhammer.org" {
-  domains    = ["blackhammer.org"]
+  domains = ["blackhammer.org"]
+  # It leads to ipo138utama.com.
+  enabled    = false
   start_urls = ["https://blackhammer.org/"]
 
   rule {

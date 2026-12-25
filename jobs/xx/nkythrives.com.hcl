@@ -1,5 +1,7 @@
 job "nkythrives.com" {
-  domains    = ["nkythrives.com"]
+  domains = ["nkythrives.com"]
+  # It leads to soapboxmedia.com.
+  enabled    = false
   start_urls = ["https://nkythrives.com/"]
 
   rule {

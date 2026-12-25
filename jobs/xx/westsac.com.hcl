@@ -1,6 +1,8 @@
 job "westsac.com" {
-  title      = "West Sacramento News Ledger"
-  domains    = ["westsac.com"]
+  title   = "West Sacramento News Ledger"
+  domains = ["westsac.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://westsac.com/"]
 
   rule {

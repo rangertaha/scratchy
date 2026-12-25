@@ -1,6 +1,8 @@
 job "impact360.ms" {
-  title      = "Smith County Reformer"
-  domains    = ["impact360.ms"]
+  title   = "Smith County Reformer"
+  domains = ["impact360.ms"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://impact360.ms/"]
 
   rule {

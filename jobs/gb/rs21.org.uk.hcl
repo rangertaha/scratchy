@@ -1,5 +1,7 @@
 job "rs21.org.uk" {
-  domains    = ["rs21.org.uk"]
+  domains = ["rs21.org.uk"]
+  # It leads to revsoc21.uk.
+  enabled    = false
   start_urls = ["https://rs21.org.uk/"]
 
   rule {

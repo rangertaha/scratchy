@@ -1,6 +1,6 @@
 job "theokie.com" {
   domains    = ["theokie.com"]
-  start_urls = ["https://theokie.com/"]
+  start_urls = ["https://www.theokie.com/"]
 
   rule {
     id = "articles"

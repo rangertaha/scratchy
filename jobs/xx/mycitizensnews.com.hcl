@@ -1,6 +1,8 @@
 job "mycitizensnews.com" {
-  title      = "Naugatuck Citizen's News"
-  domains    = ["mycitizensnews.com"]
+  title   = "Naugatuck Citizen's News"
+  domains = ["mycitizensnews.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://mycitizensnews.com/"]
 
   rule {

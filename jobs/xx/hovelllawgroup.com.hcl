@@ -1,5 +1,7 @@
 job "hovelllawgroup.com" {
-  domains    = ["hovelllawgroup.com"]
+  domains = ["hovelllawgroup.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hovelllawgroup.com/"]
 
   rule {

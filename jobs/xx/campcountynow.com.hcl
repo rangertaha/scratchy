@@ -1,6 +1,8 @@
 job "campcountynow.com" {
-  title      = "Pittsburg Gazette"
-  domains    = ["campcountynow.com"]
+  title   = "Pittsburg Gazette"
+  domains = ["campcountynow.com"]
+  # It leads to tribnow.com.
+  enabled    = false
   start_urls = ["https://campcountynow.com/"]
 
   rule {

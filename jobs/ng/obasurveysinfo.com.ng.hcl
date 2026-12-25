@@ -1,5 +1,7 @@
 job "obasurveysinfo.com.ng" {
-  domains    = ["obasurveysinfo.com.ng"]
+  domains = ["obasurveysinfo.com.ng"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://obasurveysinfo.com.ng/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "thaifacenews.com" {
-  domains    = ["thaifacenews.com"]
+  domains = ["thaifacenews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thaifacenews.com/"]
 
   rule {

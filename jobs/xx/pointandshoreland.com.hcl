@@ -1,6 +1,8 @@
 job "pointandshoreland.com" {
-  title      = "Point & Shoreland Journal"
-  domains    = ["pointandshoreland.com"]
+  title   = "Point & Shoreland Journal"
+  domains = ["pointandshoreland.com"]
+  # It leads to voetverzorgingreeland.nl.
+  enabled    = false
   start_urls = ["https://pointandshoreland.com/"]
 
   rule {

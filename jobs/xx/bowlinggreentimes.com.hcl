@@ -1,6 +1,8 @@
 job "bowlinggreentimes.com" {
-  title      = "Bowling Green Times"
-  domains    = ["bowlinggreentimes.com"]
+  title   = "Bowling Green Times"
+  domains = ["bowlinggreentimes.com"]
+  # It leads to pikecountynews.com.
+  enabled    = false
   start_urls = ["https://bowlinggreentimes.com/"]
 
   rule {

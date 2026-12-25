@@ -1,6 +1,8 @@
 job "kued.org" {
-  title      = "KUED"
-  domains    = ["kued.org"]
+  title   = "KUED"
+  domains = ["kued.org"]
+  # It leads to pbsutah.org.
+  enabled    = false
   start_urls = ["https://kued.org/"]
 
   rule {

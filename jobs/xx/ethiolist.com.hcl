@@ -1,5 +1,7 @@
 job "ethiolist.com" {
-  domains    = ["ethiolist.com"]
+  domains = ["ethiolist.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://ethiolist.com/"]
 
   rule {

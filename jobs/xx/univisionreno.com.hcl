@@ -1,6 +1,8 @@
 job "univisionreno.com" {
-  title      = "KREN"
-  domains    = ["univisionreno.com"]
+  title   = "KREN"
+  domains = ["univisionreno.com"]
+  # It leads to idbet-asli.xyz.
+  enabled    = false
   start_urls = ["https://univisionreno.com/"]
 
   rule {

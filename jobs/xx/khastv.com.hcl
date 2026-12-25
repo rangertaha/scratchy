@@ -1,6 +1,8 @@
 job "khastv.com" {
-  title      = "KHAS"
-  domains    = ["khastv.com"]
+  title   = "KHAS"
+  domains = ["khastv.com"]
+  # It leads to ksnblocal4.com.
+  enabled    = false
   start_urls = ["https://khastv.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "recordernews.com" {
-  title      = "Recorder Online"
-  domains    = ["recordernews.com"]
+  title   = "Recorder Online"
+  domains = ["recordernews.com"]
+  # It leads to dailygazette.com.
+  enabled    = false
   start_urls = ["https://recordernews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "skywrighter.com" {
-  title      = "Wright-Patterson Skywrighter"
-  domains    = ["skywrighter.com"]
+  title   = "Wright-Patterson Skywrighter"
+  domains = ["skywrighter.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://skywrighter.com/"]
 
   rule {

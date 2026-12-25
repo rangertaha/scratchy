@@ -1,5 +1,7 @@
 job "rmc.photo" {
-  domains    = ["rmc.photo"]
+  domains = ["rmc.photo"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rmc.photo/"]
 
   rule {

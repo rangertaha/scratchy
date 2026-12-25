@@ -1,5 +1,7 @@
 job "enquiringminds.media" {
-  domains    = ["enquiringminds.media"]
+  domains = ["enquiringminds.media"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://enquiringminds.media/"]
 
   rule {

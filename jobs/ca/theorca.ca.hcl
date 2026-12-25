@@ -1,5 +1,7 @@
 job "theorca.ca" {
-  domains    = ["theorca.ca"]
+  domains = ["theorca.ca"]
+  # It leads to biv.com.
+  enabled    = false
   start_urls = ["https://theorca.ca/"]
 
   rule {

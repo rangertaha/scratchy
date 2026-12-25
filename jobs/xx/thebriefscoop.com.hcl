@@ -1,5 +1,7 @@
 job "thebriefscoop.com" {
-  domains    = ["thebriefscoop.com"]
+  domains = ["thebriefscoop.com"]
+  # It leads to briefscoop.com.
+  enabled    = false
   start_urls = ["https://thebriefscoop.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "glo.bo" {
-  title      = "O Globo"
-  domains    = ["glo.bo"]
+  title   = "O Globo"
+  domains = ["glo.bo"]
+  # It leads to globo.com.
+  enabled    = false
   start_urls = ["https://glo.bo/"]
 
   rule {

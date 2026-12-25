@@ -1,6 +1,8 @@
 job "titusvilleherald.com" {
-  title      = "Titusville Herald"
-  domains    = ["titusvilleherald.com"]
+  title   = "Titusville Herald"
+  domains = ["titusvilleherald.com"]
+  # It leads to spotbetlya.com.
+  enabled    = false
   start_urls = ["https://titusvilleherald.com/"]
 
   rule {

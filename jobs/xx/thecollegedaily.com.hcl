@@ -1,5 +1,7 @@
 job "thecollegedaily.com" {
-  domains    = ["thecollegedaily.com"]
+  domains = ["thecollegedaily.com"]
+  # It leads to digitalarchitects.org.
+  enabled    = false
   start_urls = ["https://thecollegedaily.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "piazzapretoria.net" {
-  domains    = ["piazzapretoria.net"]
+  domains = ["piazzapretoria.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://piazzapretoria.net/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "completedeveloperpodcast.com" {
-  domains    = ["completedeveloperpodcast.com"]
+  domains = ["completedeveloperpodcast.com"]
+  # It leads to shows.acast.com.
+  enabled    = false
   start_urls = ["https://completedeveloperpodcast.com/"]
 
   rule {

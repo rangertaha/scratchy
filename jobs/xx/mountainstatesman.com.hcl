@@ -1,6 +1,8 @@
 job "mountainstatesman.com" {
-  title      = "Mountain Statesman"
-  domains    = ["mountainstatesman.com"]
+  title   = "Mountain Statesman"
+  domains = ["mountainstatesman.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://mountainstatesman.com/"]
 
   rule {

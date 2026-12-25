@@ -1,6 +1,8 @@
 job "suwanneedemocrat.com" {
-  title      = "Suwannee Democrat"
-  domains    = ["suwanneedemocrat.com"]
+  title   = "Suwannee Democrat"
+  domains = ["suwanneedemocrat.com"]
+  # It leads to valdostadailytimes.com.
+  enabled    = false
   start_urls = ["https://suwanneedemocrat.com/"]
 
   rule {

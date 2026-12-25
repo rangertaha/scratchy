@@ -1,6 +1,8 @@
 job "thebraziltimes.com" {
-  title      = "Brazil Times"
-  domains    = ["thebraziltimes.com"]
+  title   = "Brazil Times"
+  domains = ["thebraziltimes.com"]
+  # It leads to suncommercial.com.
+  enabled    = false
   start_urls = ["https://thebraziltimes.com/"]
 
   rule {

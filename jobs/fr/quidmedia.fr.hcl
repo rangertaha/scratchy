@@ -1,6 +1,6 @@
 job "quidmedia.fr" {
   domains    = ["quidmedia.fr"]
-  start_urls = ["https://quidmedia.fr/"]
+  start_urls = ["http://quidmedia.fr/"]
 
   rule {
     id = "articles"

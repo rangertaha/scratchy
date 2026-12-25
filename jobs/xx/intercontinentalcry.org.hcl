@@ -1,5 +1,7 @@
 job "intercontinentalcry.org" {
-  domains    = ["intercontinentalcry.org"]
+  domains = ["intercontinentalcry.org"]
+  # It leads to icmagazine.org.
+  enabled    = false
   start_urls = ["https://intercontinentalcry.org/"]
 
   rule {

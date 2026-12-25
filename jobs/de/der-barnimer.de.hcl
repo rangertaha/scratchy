@@ -1,5 +1,7 @@
 job "der-barnimer.de" {
-  domains    = ["der-barnimer.de"]
+  domains = ["der-barnimer.de"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://der-barnimer.de/"]
 
   rule {

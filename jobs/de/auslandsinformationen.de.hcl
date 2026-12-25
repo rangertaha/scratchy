@@ -1,5 +1,7 @@
 job "auslandsinformationen.de" {
-  domains    = ["auslandsinformationen.de"]
+  domains = ["auslandsinformationen.de"]
+  # It leads to kas.de.
+  enabled    = false
   start_urls = ["https://auslandsinformationen.de/"]
 
   rule {

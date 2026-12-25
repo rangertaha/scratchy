@@ -1,6 +1,6 @@
 job "maxi-flash.fr" {
-  domains    = ["maxi-flash.fr"]
-  start_urls = ["https://maxi-flash.fr/"]
+  domains    = ["maxi-flash.com"]
+  start_urls = ["https://maxi-flash.com/"]
 
   rule {
     id = "articles"

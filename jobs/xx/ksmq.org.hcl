@@ -1,6 +1,8 @@
 job "ksmq.org" {
-  title      = "KSMQ"
-  domains    = ["ksmq.org"]
+  title   = "KSMQ"
+  domains = ["ksmq.org"]
+  # It leads to minnesotapbs.org.
+  enabled    = false
   start_urls = ["https://ksmq.org/"]
 
   rule {

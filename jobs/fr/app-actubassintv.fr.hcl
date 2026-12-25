@@ -1,5 +1,7 @@
 job "app-actubassintv.fr" {
-  domains    = ["app-actubassintv.fr"]
+  domains = ["app-actubassintv.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://app-actubassintv.fr/"]
 
   rule {

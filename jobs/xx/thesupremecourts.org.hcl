@@ -1,5 +1,7 @@
 job "thesupremecourts.org" {
-  domains    = ["thesupremecourts.org"]
+  domains = ["thesupremecourts.org"]
+  # It leads to lowcarb-ernaehrung.info.
+  enabled    = false
   start_urls = ["https://thesupremecourts.org/"]
 
   rule {

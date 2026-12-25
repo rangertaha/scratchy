@@ -1,6 +1,8 @@
 job "wyowtv34.com" {
-  title      = "WYOW"
-  domains    = ["wyowtv34.com"]
+  title   = "WYOW"
+  domains = ["wyowtv34.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wyowtv34.com/"]
 
   rule {

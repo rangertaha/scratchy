@@ -1,6 +1,8 @@
 job "wuacc.edu" {
-  title      = "KTWU"
-  domains    = ["wuacc.edu"]
+  title   = "KTWU"
+  domains = ["wuacc.edu"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wuacc.edu/"]
 
   rule {

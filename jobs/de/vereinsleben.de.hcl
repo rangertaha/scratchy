@@ -1,5 +1,7 @@
 job "vereinsleben.de" {
-  domains    = ["vereinsleben.de"]
+  domains = ["vereinsleben.de"]
+  # It leads to rpr1.de.
+  enabled    = false
   start_urls = ["https://vereinsleben.de/"]
 
   rule {

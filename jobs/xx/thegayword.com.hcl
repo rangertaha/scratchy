@@ -1,6 +1,8 @@
 job "thegayword.com" {
-  title      = "Word"
-  domains    = ["thegayword.com"]
+  title   = "Word"
+  domains = ["thegayword.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thegayword.com/"]
 
   rule {

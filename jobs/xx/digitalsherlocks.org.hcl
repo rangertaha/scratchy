@@ -1,5 +1,7 @@
 job "digitalsherlocks.org" {
-  domains    = ["digitalsherlocks.org"]
+  domains = ["digitalsherlocks.org"]
+  # It leads to dfrlab.org.
+  enabled    = false
   start_urls = ["https://digitalsherlocks.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "southstrandnews.com" {
-  title      = "South Strand News"
-  domains    = ["southstrandnews.com"]
+  title   = "South Strand News"
+  domains = ["southstrandnews.com"]
+  # It leads to postandcourier.com.
+  enabled    = false
   start_urls = ["https://southstrandnews.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "banglapress.com" {
-  domains    = ["banglapress.com"]
+  domains = ["banglapress.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://banglapress.com/"]
 
   rule {

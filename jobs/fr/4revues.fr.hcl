@@ -1,5 +1,7 @@
 job "4revues.fr" {
-  domains    = ["4revues.fr"]
+  domains = ["4revues.fr"]
+  # It leads to larevuedessinee.fr.
+  enabled    = false
   start_urls = ["https://4revues.fr/"]
 
   rule {

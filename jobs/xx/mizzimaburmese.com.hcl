@@ -1,6 +1,8 @@
 job "mizzimaburmese.com" {
-  title      = "Mizzima - News in Burmese"
-  domains    = ["mizzimaburmese.com"]
+  title   = "Mizzima - News in Burmese"
+  domains = ["mizzimaburmese.com"]
+  # It leads to bur.mizzima.com.
+  enabled    = false
   start_urls = ["https://mizzimaburmese.com/"]
 
   rule {

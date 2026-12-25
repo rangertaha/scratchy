@@ -1,5 +1,7 @@
 job "changedwomanoutreach.com" {
-  domains    = ["changedwomanoutreach.com"]
+  domains = ["changedwomanoutreach.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://changedwomanoutreach.com/"]
 
   rule {

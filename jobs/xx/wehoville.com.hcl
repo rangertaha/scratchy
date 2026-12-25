@@ -1,5 +1,7 @@
 job "wehoville.com" {
-  domains    = ["wehoville.com"]
+  domains = ["wehoville.com"]
+  # It leads to wehoonline.com.
+  enabled    = false
   start_urls = ["https://wehoville.com/"]
 
   rule {

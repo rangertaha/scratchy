@@ -1,6 +1,8 @@
 job "syossetjerichotribune.com" {
-  title      = "Syosset Jericho Tribune"
-  domains    = ["syossetjerichotribune.com"]
+  title   = "Syosset Jericho Tribune"
+  domains = ["syossetjerichotribune.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://syossetjerichotribune.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kcet.org" {
-  title      = "KCET"
-  domains    = ["kcet.org"]
+  title   = "KCET"
+  domains = ["kcet.org"]
+  # It leads to pbssocal.org.
+  enabled    = false
   start_urls = ["https://kcet.org/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "dailynurse.com" {
-  domains    = ["dailynurse.com"]
-  start_urls = ["https://www.dailynurse.com/"]
+  domains    = ["dailynurse.springerpub.com"]
+  start_urls = ["https://dailynurse.springerpub.com/"]
 
   rule {
     id = "articles"

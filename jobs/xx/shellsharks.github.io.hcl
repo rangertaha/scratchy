@@ -1,5 +1,7 @@
 job "shellsharks.github.io" {
-  domains    = ["shellsharks.github.io"]
+  domains = ["shellsharks.github.io"]
+  # It leads to shellsharks.com.
+  enabled    = false
   start_urls = ["https://shellsharks.github.io/"]
 
   rule {

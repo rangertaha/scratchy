@@ -1,7 +1,7 @@
 job "wpi.edu" {
   title      = "Worcester Polytechnic Institute (WPI)"
   domains    = ["wpi.edu"]
-  start_urls = ["https://wpi.edu/"]
+  start_urls = ["https://www.wpi.edu/"]
 
   rule {
     id = "articles"

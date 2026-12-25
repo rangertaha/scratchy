@@ -1,6 +1,6 @@
 job "women-elife.com" {
-  domains    = ["women-elife.com"]
-  start_urls = ["https://women-elife.com/"]
+  domains    = ["women-elife.fr"]
+  start_urls = ["https://www.women-elife.fr/"]
 
   rule {
     id = "articles"

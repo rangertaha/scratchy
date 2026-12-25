@@ -1,6 +1,8 @@
 job "kearnstimes.com" {
-  title      = "Kearns Times"
-  domains    = ["kearnstimes.com"]
+  title   = "Kearns Times"
+  domains = ["kearnstimes.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kearnstimes.com/"]
 
   rule {

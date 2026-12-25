@@ -1,5 +1,7 @@
 job "whooshkaa.com" {
-  domains    = ["whooshkaa.com"]
+  domains = ["whooshkaa.com"]
+  # It leads to megaphone.spotify.com.
+  enabled    = false
   start_urls = ["https://whooshkaa.com/"]
 
   rule {

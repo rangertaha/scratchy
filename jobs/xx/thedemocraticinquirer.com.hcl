@@ -1,5 +1,7 @@
 job "thedemocraticinquirer.com" {
-  domains    = ["thedemocraticinquirer.com"]
+  domains = ["thedemocraticinquirer.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thedemocraticinquirer.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "kwip.co.uk" {
-  domains    = ["kwip.co.uk"]
+  domains = ["kwip.co.uk"]
+  # It leads to domains.atom.com.
+  enabled    = false
   start_urls = ["https://kwip.co.uk/"]
 
   rule {

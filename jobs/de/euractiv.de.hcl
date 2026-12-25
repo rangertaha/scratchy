@@ -1,5 +1,7 @@
 job "euractiv.de" {
-  domains    = ["euractiv.de"]
+  domains = ["euractiv.de"]
+  # It leads to rapporteur.com.
+  enabled    = false
   start_urls = ["https://euractiv.de/"]
 
   rule {

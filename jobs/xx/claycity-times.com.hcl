@@ -1,6 +1,8 @@
 job "claycity-times.com" {
-  title      = "Clay City Times"
-  domains    = ["claycity-times.com"]
+  title   = "Clay City Times"
+  domains = ["claycity-times.com"]
+  # It leads to takenoko.jpn.com.
+  enabled    = false
   start_urls = ["https://claycity-times.com/"]
 
   rule {

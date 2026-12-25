@@ -1,6 +1,8 @@
 job "brooklyndaily.com" {
-  title      = "Brooklyn Daily Bay News"
-  domains    = ["brooklyndaily.com"]
+  title   = "Brooklyn Daily Bay News"
+  domains = ["brooklyndaily.com"]
+  # It leads to brooklynpaper.com.
+  enabled    = false
   start_urls = ["https://brooklyndaily.com/"]
 
   rule {

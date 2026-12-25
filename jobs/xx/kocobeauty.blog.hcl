@@ -1,5 +1,7 @@
 job "kocobeauty.blog" {
-  domains    = ["kocobeauty.blog"]
+  domains = ["kocobeauty.blog"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kocobeauty.blog/"]
 
   rule {

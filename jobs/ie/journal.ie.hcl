@@ -1,5 +1,7 @@
 job "journal.ie" {
-  domains    = ["journal.ie"]
+  domains = ["journal.ie"]
+  # It leads to thejournal.ie.
+  enabled    = false
   start_urls = ["https://journal.ie/"]
 
   rule {

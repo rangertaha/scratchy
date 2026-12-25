@@ -1,5 +1,7 @@
 job "americanblackjournal.org" {
-  domains    = ["americanblackjournal.org"]
+  domains = ["americanblackjournal.org"]
+  # It leads to detroitpbs.org.
+  enabled    = false
   start_urls = ["https://americanblackjournal.org/"]
 
   rule {

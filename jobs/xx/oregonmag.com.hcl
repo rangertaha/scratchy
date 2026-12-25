@@ -1,6 +1,8 @@
 job "oregonmag.com" {
-  title      = "Oregon Magazine"
-  domains    = ["oregonmag.com"]
+  title   = "Oregon Magazine"
+  domains = ["oregonmag.com"]
+  # It leads to unmask.com.
+  enabled    = false
   start_urls = ["https://oregonmag.com/"]
 
   rule {

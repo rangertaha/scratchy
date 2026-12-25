@@ -1,5 +1,7 @@
 job "granthamjournal.co.uk" {
-  domains    = ["granthamjournal.co.uk"]
+  domains = ["granthamjournal.co.uk"]
+  # It leads to lincsonline.co.uk.
+  enabled    = false
   start_urls = ["https://www.granthamjournal.co.uk/"]
 
   rule {

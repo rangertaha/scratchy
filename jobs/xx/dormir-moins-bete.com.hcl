@@ -1,5 +1,7 @@
 job "dormir-moins-bete.com" {
-  domains    = ["dormir-moins-bete.com"]
+  domains = ["dormir-moins-bete.com"]
+  # It leads to dormirmoinsbete.blogspot.com.
+  enabled    = false
   start_urls = ["https://dormir-moins-bete.com/"]
 
   rule {

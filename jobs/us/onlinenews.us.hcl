@@ -1,5 +1,7 @@
 job "onlinenews.us" {
-  domains    = ["onlinenews.us"]
+  domains = ["onlinenews.us"]
+  # It leads to sportsreportmedia.com.
+  enabled    = false
   start_urls = ["https://onlinenews.us/"]
 
   rule {

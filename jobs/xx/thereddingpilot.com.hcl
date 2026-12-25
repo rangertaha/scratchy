@@ -1,6 +1,8 @@
 job "thereddingpilot.com" {
-  title      = "Redding Pilot"
-  domains    = ["thereddingpilot.com"]
+  title   = "Redding Pilot"
+  domains = ["thereddingpilot.com"]
+  # It leads to americantv.com.
+  enabled    = false
   start_urls = ["https://thereddingpilot.com/"]
 
   rule {

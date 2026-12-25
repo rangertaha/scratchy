@@ -1,7 +1,9 @@
 job "fivethirtyeight.com" {
-  title      = "FiveThirtyEight"
-  lang       = "en"
-  domains    = ["fivethirtyeight.com"]
+  title   = "FiveThirtyEight"
+  lang    = "en"
+  domains = ["fivethirtyeight.com"]
+  # It leads to abcnews.com.
+  enabled    = false
   start_urls = ["https://fivethirtyeight.com/"]
 
   rule {

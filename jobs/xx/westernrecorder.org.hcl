@@ -1,5 +1,7 @@
 job "westernrecorder.org" {
-  domains    = ["westernrecorder.org"]
+  domains = ["westernrecorder.org"]
+  # It leads to kybaptist.org.
+  enabled    = false
   start_urls = ["https://westernrecorder.org/"]
 
   rule {

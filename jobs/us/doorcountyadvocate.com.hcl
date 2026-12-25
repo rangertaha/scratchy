@@ -2,7 +2,9 @@ job "doorcountyadvocate.com" {
   title       = "Door County Advocate"
   description = "Door County Advocate, from Wikidata Q55671472"
   domains     = ["doorcountyadvocate.com"]
-  start_urls  = ["https://www.doorcountyadvocate.com/"]
+  # It leads to greenbaypressgazette.com.
+  enabled    = false
+  start_urls = ["https://www.doorcountyadvocate.com/"]
 
   rule {
     id = "articles"

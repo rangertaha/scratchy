@@ -1,5 +1,7 @@
 job "dmt.events" {
-  domains    = ["dmt.events"]
+  domains = ["dmt.events"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://dmt.events/"]
 
   rule {

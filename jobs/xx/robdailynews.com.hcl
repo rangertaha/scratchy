@@ -1,6 +1,8 @@
 job "robdailynews.com" {
-  title      = "Robinson Daily News"
-  domains    = ["robdailynews.com"]
+  title   = "Robinson Daily News"
+  domains = ["robdailynews.com"]
+  # It leads to hometownregister.com.
+  enabled    = false
   start_urls = ["https://robdailynews.com/"]
 
   rule {

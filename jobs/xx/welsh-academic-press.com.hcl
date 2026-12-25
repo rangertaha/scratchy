@@ -1,6 +1,6 @@
 job "welsh-academic-press.com" {
-  domains    = ["welsh-academic-press.com"]
-  start_urls = ["https://welsh-academic-press.com/"]
+  domains    = ["welsh-academic-press.shopfactory.com"]
+  start_urls = ["https://welsh-academic-press.shopfactory.com/"]
 
   rule {
     id = "articles"

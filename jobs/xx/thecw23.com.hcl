@@ -1,6 +1,8 @@
 job "thecw23.com" {
-  title      = "WUCW"
-  domains    = ["thecw23.com"]
+  title   = "WUCW"
+  domains = ["thecw23.com"]
+  # It leads to thecwtc.com.
+  enabled    = false
   start_urls = ["https://thecw23.com/"]
 
   rule {

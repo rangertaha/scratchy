@@ -1,6 +1,8 @@
 job "kint.com" {
-  title      = "KINT"
-  domains    = ["kint.com"]
+  title   = "KINT"
+  domains = ["kint.com"]
+  # It leads to noticiaselpaso.com.
+  enabled    = false
   start_urls = ["https://kint.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wcsh6.com" {
-  title      = "WCSH"
-  domains    = ["wcsh6.com"]
+  title   = "WCSH"
+  domains = ["wcsh6.com"]
+  # It leads to newscentermaine.com.
+  enabled    = false
   start_urls = ["https://wcsh6.com/"]
 
   rule {

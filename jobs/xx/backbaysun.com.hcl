@@ -1,6 +1,8 @@
 job "backbaysun.com" {
-  title      = "Back Bay Sun"
-  domains    = ["backbaysun.com"]
+  title   = "Back Bay Sun"
+  domains = ["backbaysun.com"]
+  # It leads to thebostonsun.com.
+  enabled    = false
   start_urls = ["https://backbaysun.com/"]
 
   rule {

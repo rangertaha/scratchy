@@ -1,6 +1,8 @@
 job "family49.com" {
-  title      = "WGCB"
-  domains    = ["family49.com"]
+  title   = "WGCB"
+  domains = ["family49.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://family49.com/"]
 
   rule {

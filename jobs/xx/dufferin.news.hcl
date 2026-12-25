@@ -1,5 +1,7 @@
 job "dufferin.news" {
-  domains    = ["dufferin.news"]
+  domains = ["dufferin.news"]
+  # It leads to dufferinnews.subscribepage.io.
+  enabled    = false
   start_urls = ["https://dufferin.news/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "topangamessenger.com" {
-  title      = "Messenger"
-  domains    = ["topangamessenger.com"]
+  title   = "Messenger"
+  domains = ["topangamessenger.com"]
+  # It leads to cdnc.ucr.edu.
+  enabled    = false
   start_urls = ["https://topangamessenger.com/"]
 
   rule {

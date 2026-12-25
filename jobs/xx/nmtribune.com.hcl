@@ -1,6 +1,8 @@
 job "nmtribune.com" {
-  title      = "New Mexico Tribune"
-  domains    = ["nmtribune.com"]
+  title   = "New Mexico Tribune"
+  domains = ["nmtribune.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nmtribune.com/"]
 
   rule {

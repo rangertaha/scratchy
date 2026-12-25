@@ -1,6 +1,6 @@
 job "jornaldascaldas.com" {
-  domains    = ["jornaldascaldas.com"]
-  start_urls = ["https://jornaldascaldas.com/"]
+  domains    = ["jornaldascaldas.pt"]
+  start_urls = ["https://jornaldascaldas.pt/"]
 
   rule {
     id = "articles"

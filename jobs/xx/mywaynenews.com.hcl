@@ -1,6 +1,8 @@
 job "mywaynenews.com" {
-  title      = "Wayne Herald"
-  domains    = ["mywaynenews.com"]
+  title   = "Wayne Herald"
+  domains = ["mywaynenews.com"]
+  # It leads to thewayneherald.com.
+  enabled    = false
   start_urls = ["https://mywaynenews.com/"]
 
   rule {

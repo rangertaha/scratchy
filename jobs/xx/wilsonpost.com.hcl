@@ -1,6 +1,8 @@
 job "wilsonpost.com" {
-  title      = "Wilson Post"
-  domains    = ["wilsonpost.com"]
+  title   = "Wilson Post"
+  domains = ["wilsonpost.com"]
+  # It leads to mainstreetmediatn.com.
+  enabled    = false
   start_urls = ["https://wilsonpost.com/"]
 
   rule {

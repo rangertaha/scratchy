@@ -1,5 +1,7 @@
 job "jbtalkradio.com" {
-  domains    = ["jbtalkradio.com"]
+  domains = ["jbtalkradio.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://jbtalkradio.com/"]
 
   rule {

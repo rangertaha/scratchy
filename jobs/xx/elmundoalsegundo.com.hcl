@@ -1,5 +1,7 @@
 job "elmundoalsegundo.com" {
-  domains    = ["elmundoalsegundo.com"]
+  domains = ["elmundoalsegundo.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://elmundoalsegundo.com/"]
 
   rule {

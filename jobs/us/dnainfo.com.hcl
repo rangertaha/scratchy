@@ -2,7 +2,9 @@ job "dnainfo.com" {
   title       = "DNAinfo"
   description = "DNAinfo, from Wikidata Q21189308"
   domains     = ["dnainfo.com"]
-  start_urls  = ["http://dnainfo.com/"]
+  # It leads to blockclubchicago.org.
+  enabled    = false
+  start_urls = ["http://dnainfo.com/"]
 
   rule {
     id = "articles"

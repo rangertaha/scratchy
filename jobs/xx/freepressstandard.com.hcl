@@ -1,6 +1,8 @@
 job "freepressstandard.com" {
-  title      = "Free Press Standard"
-  domains    = ["freepressstandard.com"]
+  title   = "Free Press Standard"
+  domains = ["freepressstandard.com"]
+  # It leads to yourohionews.com.
+  enabled    = false
   start_urls = ["https://freepressstandard.com/"]
 
   rule {

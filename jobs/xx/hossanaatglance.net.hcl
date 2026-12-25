@@ -1,5 +1,7 @@
 job "hossanaatglance.net" {
-  domains    = ["hossanaatglance.net"]
+  domains = ["hossanaatglance.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hossanaatglance.net/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "livingfacts.org" {
-  domains    = ["livingfacts.org"]
+  domains = ["livingfacts.org"]
+  # It leads to pew.org.
+  enabled    = false
   start_urls = ["https://livingfacts.org/"]
 
   rule {

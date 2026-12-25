@@ -1,5 +1,7 @@
 job "theindianaprogressive.com" {
-  domains    = ["theindianaprogressive.com"]
+  domains = ["theindianaprogressive.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theindianaprogressive.com/"]
 
   rule {

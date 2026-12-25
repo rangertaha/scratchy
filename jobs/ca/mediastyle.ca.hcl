@@ -1,5 +1,7 @@
 job "mediastyle.ca" {
-  domains    = ["mediastyle.ca"]
+  domains = ["mediastyle.ca"]
+  # It leads to emdashagency.ca.
+  enabled    = false
   start_urls = ["https://mediastyle.ca/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "myatltv.com" {
-  title      = "WATL"
-  domains    = ["myatltv.com"]
+  title   = "WATL"
+  domains = ["myatltv.com"]
+  # It leads to 11alive.com.
+  enabled    = false
   start_urls = ["https://myatltv.com/"]
 
   rule {

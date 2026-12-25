@@ -1,5 +1,7 @@
 job "tasteandseetampabay.com" {
-  domains    = ["tasteandseetampabay.com"]
+  domains = ["tasteandseetampabay.com"]
+  # It leads to tampabay28.com.
+  enabled    = false
   start_urls = ["https://tasteandseetampabay.com/"]
 
   rule {

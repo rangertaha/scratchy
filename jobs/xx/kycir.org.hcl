@@ -1,5 +1,7 @@
 job "kycir.org" {
-  domains    = ["kycir.org"]
+  domains = ["kycir.org"]
+  # It leads to lpm.org.
+  enabled    = false
   start_urls = ["https://kycir.org/"]
 
   rule {

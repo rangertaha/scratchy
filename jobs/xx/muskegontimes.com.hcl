@@ -1,5 +1,7 @@
 job "muskegontimes.com" {
-  domains    = ["muskegontimes.com"]
+  domains = ["muskegontimes.com"]
+  # It leads to cakhiatv-live.cab.
+  enabled    = false
   start_urls = ["https://muskegontimes.com/"]
 
   rule {

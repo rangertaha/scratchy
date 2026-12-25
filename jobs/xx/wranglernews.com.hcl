@@ -1,6 +1,8 @@
 job "wranglernews.com" {
-  title      = "Wrangler News"
-  domains    = ["wranglernews.com"]
+  title   = "Wrangler News"
+  domains = ["wranglernews.com"]
+  # It leads to yourvalley.net.
+  enabled    = false
   start_urls = ["https://wranglernews.com/"]
 
   rule {

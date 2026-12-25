@@ -1,6 +1,8 @@
 job "danapointtimes.com" {
-  title      = "Dana Point Times"
-  domains    = ["danapointtimes.com"]
+  title   = "Dana Point Times"
+  domains = ["danapointtimes.com"]
+  # It leads to picketfencemedia.com.
+  enabled    = false
   start_urls = ["https://danapointtimes.com/"]
 
   rule {

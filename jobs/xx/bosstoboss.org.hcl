@@ -1,5 +1,7 @@
 job "bosstoboss.org" {
-  domains    = ["bosstoboss.org"]
+  domains = ["bosstoboss.org"]
+  # It leads to mary.co.uk.
+  enabled    = false
   start_urls = ["https://bosstoboss.org/"]
 
   rule {

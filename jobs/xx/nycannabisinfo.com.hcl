@@ -1,5 +1,7 @@
 job "nycannabisinfo.com" {
-  domains    = ["nycannabisinfo.com"]
+  domains = ["nycannabisinfo.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nycannabisinfo.com/"]
 
   rule {

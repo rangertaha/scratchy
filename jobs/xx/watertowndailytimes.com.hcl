@@ -1,6 +1,8 @@
 job "watertowndailytimes.com" {
-  title      = "Watertown Daily Times"
-  domains    = ["watertowndailytimes.com"]
+  title   = "Watertown Daily Times"
+  domains = ["watertowndailytimes.com"]
+  # It leads to nny360.com.
+  enabled    = false
   start_urls = ["https://watertowndailytimes.com/"]
 
   rule {

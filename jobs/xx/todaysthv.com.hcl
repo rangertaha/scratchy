@@ -1,6 +1,8 @@
 job "todaysthv.com" {
-  title      = "KTHV"
-  domains    = ["todaysthv.com"]
+  title   = "KTHV"
+  domains = ["todaysthv.com"]
+  # It leads to thv11.com.
+  enabled    = false
   start_urls = ["https://todaysthv.com/"]
 
   rule {

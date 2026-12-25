@@ -1,5 +1,7 @@
 job "hulafrog.com" {
-  domains    = ["hulafrog.com"]
+  domains = ["hulafrog.com"]
+  # It leads to national.macaronikid.com.
+  enabled    = false
   start_urls = ["https://hulafrog.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "rvtv.io" {
-  domains    = ["rvtv.io"]
+  domains = ["rvtv.io"]
+  # It leads to realvision.com.
+  enabled    = false
   start_urls = ["https://rvtv.io/"]
 
   rule {

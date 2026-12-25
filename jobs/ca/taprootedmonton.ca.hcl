@@ -1,5 +1,7 @@
 job "taprootedmonton.ca" {
-  domains    = ["taprootedmonton.ca"]
+  domains = ["taprootedmonton.ca"]
+  # It leads to edmonton.taproot.news.
+  enabled    = false
   start_urls = ["https://taprootedmonton.ca/"]
 
   rule {

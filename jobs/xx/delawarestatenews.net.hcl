@@ -1,6 +1,8 @@
 job "delawarestatenews.net" {
-  title      = "Delaware State News"
-  domains    = ["delawarestatenews.net"]
+  title   = "Delaware State News"
+  domains = ["delawarestatenews.net"]
+  # It leads to baytobaynews.com.
+  enabled    = false
   start_urls = ["https://delawarestatenews.net/"]
 
   rule {

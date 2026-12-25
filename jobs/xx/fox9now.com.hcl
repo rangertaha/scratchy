@@ -1,6 +1,8 @@
 job "fox9now.com" {
-  title      = "KNIN"
-  domains    = ["fox9now.com"]
+  title   = "KNIN"
+  domains = ["fox9now.com"]
+  # It leads to fox9now.revrocket.us.
+  enabled    = false
   start_urls = ["https://fox9now.com/"]
 
   rule {

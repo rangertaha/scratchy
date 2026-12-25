@@ -1,6 +1,8 @@
 job "wqcw.com" {
-  title      = "WQCW"
-  domains    = ["wqcw.com"]
+  title   = "WQCW"
+  domains = ["wqcw.com"]
+  # It leads to wsaz.com.
+  enabled    = false
   start_urls = ["https://wqcw.com/"]
 
   rule {

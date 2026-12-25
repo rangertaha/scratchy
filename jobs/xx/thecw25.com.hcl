@@ -1,6 +1,8 @@
 job "thecw25.com" {
-  title      = "WMWB-LP"
-  domains    = ["thecw25.com"]
+  title   = "WMWB-LP"
+  domains = ["thecw25.com"]
+  # It leads to abc57.com.
+  enabled    = false
   start_urls = ["https://thecw25.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "bibletruthandprophecy.com" {
-  domains    = ["bibletruthandprophecy.com"]
+  domains = ["bibletruthandprophecy.com"]
+  # It leads to christadelphianvideo.org.
+  enabled    = false
   start_urls = ["https://bibletruthandprophecy.com/"]
 
   rule {

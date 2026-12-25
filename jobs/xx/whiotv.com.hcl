@@ -1,6 +1,8 @@
 job "whiotv.com" {
-  title      = "WHIO"
-  domains    = ["whiotv.com"]
+  title   = "WHIO"
+  domains = ["whiotv.com"]
+  # It leads to whio.com.
+  enabled    = false
   start_urls = ["https://whiotv.com/"]
 
   rule {

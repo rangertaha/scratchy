@@ -1,5 +1,7 @@
 job "joystiq.com" {
-  domains    = ["joystiq.com"]
+  domains = ["joystiq.com"]
+  # It leads to engadget.com.
+  enabled    = false
   start_urls = ["https://joystiq.com/"]
 
   rule {

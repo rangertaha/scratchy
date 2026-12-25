@@ -1,6 +1,8 @@
 job "thelancasternews.com" {
-  title      = "Lancaster News"
-  domains    = ["thelancasternews.com"]
+  title   = "Lancaster News"
+  domains = ["thelancasternews.com"]
+  # It leads to pmg-sc.com.
+  enabled    = false
   start_urls = ["https://thelancasternews.com/"]
 
   rule {

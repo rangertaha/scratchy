@@ -1,5 +1,7 @@
 job "theotherhudsonvalley.com" {
-  domains    = ["theotherhudsonvalley.com"]
+  domains = ["theotherhudsonvalley.com"]
+  # It leads to jellyslot-topvvip08.xyz.
+  enabled    = false
   start_urls = ["https://theotherhudsonvalley.com/"]
 
   rule {

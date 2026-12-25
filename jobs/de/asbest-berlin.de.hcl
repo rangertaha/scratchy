@@ -1,5 +1,7 @@
 job "asbest-berlin.de" {
-  domains    = ["asbest-berlin.de"]
+  domains = ["asbest-berlin.de"]
+  # It leads to berliner-asbest-skandal.de.
+  enabled    = false
   start_urls = ["https://asbest-berlin.de/"]
 
   rule {

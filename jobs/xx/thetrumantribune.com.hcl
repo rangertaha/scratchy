@@ -1,6 +1,8 @@
 job "thetrumantribune.com" {
-  title      = "Truman Tribune"
-  domains    = ["thetrumantribune.com"]
+  title   = "Truman Tribune"
+  domains = ["thetrumantribune.com"]
+  # It leads to trumantribune.com.
+  enabled    = false
   start_urls = ["https://thetrumantribune.com/"]
 
   rule {

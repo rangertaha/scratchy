@@ -3,7 +3,9 @@ job "aftabeyazd.ir" {
   description = "Aftab Yazd, from Wikidata Q4690431"
   lang        = "fa"
   domains     = ["aftabeyazd.ir"]
-  start_urls  = ["http://www.aftabeyazd.ir/"]
+  # It leads to rond.ir.
+  enabled    = false
+  start_urls = ["http://www.aftabeyazd.ir/"]
 
   rule {
     id = "articles"

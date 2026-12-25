@@ -1,7 +1,7 @@
 job "diariosinfronteras.pe" {
   title      = "Diario Sin Fronteras"
-  domains    = ["diariosinfronteras.pe"]
-  start_urls = ["https://diariosinfronteras.pe/"]
+  domains    = ["diariosinfronteras.com.pe"]
+  start_urls = ["https://diariosinfronteras.com.pe/"]
 
   rule {
     id = "articles"

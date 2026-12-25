@@ -1,6 +1,8 @@
 job "theregionalnews.com" {
-  title      = "Regional News"
-  domains    = ["theregionalnews.com"]
+  title   = "Regional News"
+  domains = ["theregionalnews.com"]
+  # It leads to southwestregionalpublishing.com.
+  enabled    = false
   start_urls = ["https://theregionalnews.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "abd-media.de" {
-  domains    = ["abd-media.de"]
+  domains = ["abd-media.de"]
+  # It leads to franchise-top-10.de.
+  enabled    = false
   start_urls = ["https://abd-media.de/"]
 
   rule {

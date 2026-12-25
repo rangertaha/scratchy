@@ -1,6 +1,8 @@
 job "nbc11news.com" {
-  title      = "KKCO"
-  domains    = ["nbc11news.com"]
+  title   = "KKCO"
+  domains = ["nbc11news.com"]
+  # It leads to kkco11news.com.
+  enabled    = false
   start_urls = ["https://nbc11news.com/"]
 
   rule {

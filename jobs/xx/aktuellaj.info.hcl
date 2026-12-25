@@ -1,5 +1,7 @@
 job "aktuellaj.info" {
-  domains    = ["aktuellaj.info"]
+  domains = ["aktuellaj.info"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://aktuellaj.info/"]
 
   rule {

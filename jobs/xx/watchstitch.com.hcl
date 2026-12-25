@@ -1,5 +1,7 @@
 job "watchstitch.com" {
-  domains    = ["watchstitch.com"]
+  domains = ["watchstitch.com"]
+  # It leads to verylocal.com.
+  enabled    = false
   start_urls = ["https://watchstitch.com/"]
 
   rule {

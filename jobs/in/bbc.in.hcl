@@ -1,6 +1,8 @@
 job "bbc.in" {
-  title      = "BBC News عربي"
-  domains    = ["bbc.in"]
+  title   = "BBC News عربي"
+  domains = ["bbc.in"]
+  # It leads to bbc.co.uk.
+  enabled    = false
   start_urls = ["https://bbc.in/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "6bshirts.com" {
-  domains    = ["6bshirts.com"]
+  domains = ["6bshirts.com"]
+  # It leads to livefromstudio6b.com.
+  enabled    = false
   start_urls = ["https://6bshirts.com/"]
 
   rule {

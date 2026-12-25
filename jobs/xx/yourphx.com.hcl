@@ -1,6 +1,8 @@
 job "yourphx.com" {
-  title      = "KASW"
-  domains    = ["yourphx.com"]
+  title   = "KASW"
+  domains = ["yourphx.com"]
+  # It leads to thespottv.com.
+  enabled    = false
   start_urls = ["https://yourphx.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "apmed.fr" {
-  domains    = ["apmed.fr"]
+  domains = ["apmed.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://apmed.fr/"]
 
   rule {

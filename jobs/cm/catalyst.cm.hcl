@@ -1,5 +1,7 @@
 job "catalyst.cm" {
-  domains    = ["catalyst.cm"]
+  domains = ["catalyst.cm"]
+  # It leads to catalystplanet.com.
+  enabled    = false
   start_urls = ["https://catalyst.cm/"]
 
   rule {

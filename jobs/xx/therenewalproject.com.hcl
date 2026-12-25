@@ -1,5 +1,7 @@
 job "therenewalproject.com" {
-  domains    = ["therenewalproject.com"]
+  domains = ["therenewalproject.com"]
+  # It leads to allstate.com.
+  enabled    = false
   start_urls = ["https://therenewalproject.com/"]
 
   rule {

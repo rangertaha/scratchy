@@ -1,7 +1,9 @@
 job "reporter.bz" {
-  title      = "The Reporter"
-  lang       = "en"
-  domains    = ["reporter.bz"]
+  title   = "The Reporter"
+  lang    = "en"
+  domains = ["reporter.bz"]
+  # It leads to bachthulo.vip.
+  enabled    = false
   start_urls = ["https://www.reporter.bz/"]
 
   rule {

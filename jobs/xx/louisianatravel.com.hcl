@@ -1,5 +1,7 @@
 job "louisianatravel.com" {
-  domains    = ["louisianatravel.com"]
+  domains = ["louisianatravel.com"]
+  # It leads to explorelouisiana.com.
+  enabled    = false
   start_urls = ["https://louisianatravel.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "westendword.com" {
-  title      = "West End Word"
-  domains    = ["westendword.com"]
+  title   = "West End Word"
+  domains = ["westendword.com"]
+  # It leads to timesnewspapers.com.
+  enabled    = false
   start_urls = ["https://westendword.com/"]
 
   rule {

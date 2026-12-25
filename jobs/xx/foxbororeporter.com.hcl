@@ -1,6 +1,8 @@
 job "foxbororeporter.com" {
-  title      = "Foxboro Reporter"
-  domains    = ["foxbororeporter.com"]
+  title   = "Foxboro Reporter"
+  domains = ["foxbororeporter.com"]
+  # It leads to thesunchronicle.com.
+  enabled    = false
   start_urls = ["https://foxbororeporter.com/"]
 
   rule {

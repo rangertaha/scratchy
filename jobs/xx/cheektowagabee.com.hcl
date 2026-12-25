@@ -1,6 +1,8 @@
 job "cheektowagabee.com" {
-  title      = "Cheektowaga Bee"
-  domains    = ["cheektowagabee.com"]
+  title   = "Cheektowaga Bee"
+  domains = ["cheektowagabee.com"]
+  # It leads to beenews.com.
+  enabled    = false
   start_urls = ["https://cheektowagabee.com/"]
 
   rule {

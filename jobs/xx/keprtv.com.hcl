@@ -1,6 +1,8 @@
 job "keprtv.com" {
-  title      = "KEPR Action News"
-  domains    = ["keprtv.com"]
+  title   = "KEPR Action News"
+  domains = ["keprtv.com"]
+  # It leads to triyaknews.com.
+  enabled    = false
   start_urls = ["https://keprtv.com/"]
 
   rule {

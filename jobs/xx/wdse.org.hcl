@@ -1,6 +1,8 @@
 job "wdse.org" {
-  title      = "WDSE"
-  domains    = ["wdse.org"]
+  title   = "WDSE"
+  domains = ["wdse.org"]
+  # It leads to pbsnorth.org.
+  enabled    = false
   start_urls = ["https://wdse.org/"]
 
   rule {

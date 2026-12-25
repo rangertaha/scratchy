@@ -1,5 +1,7 @@
 job "nocarne.nyc" {
-  domains    = ["nocarne.nyc"]
+  domains = ["nocarne.nyc"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nocarne.nyc/"]
 
   rule {

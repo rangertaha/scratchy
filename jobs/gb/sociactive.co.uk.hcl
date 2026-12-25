@@ -1,5 +1,7 @@
 job "sociactive.co.uk" {
-  domains    = ["sociactive.co.uk"]
+  domains = ["sociactive.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sociactive.co.uk/"]
 
   rule {

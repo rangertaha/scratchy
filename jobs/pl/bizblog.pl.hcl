@@ -1,6 +1,6 @@
 job "bizblog.pl" {
-  domains    = ["bizblog.pl"]
-  start_urls = ["https://bizblog.pl/"]
+  domains    = ["bizblog.spidersweb.pl"]
+  start_urls = ["https://bizblog.spidersweb.pl/"]
 
   rule {
     id = "articles"

@@ -1,7 +1,9 @@
 job "nn.by" {
-  title      = "Nasha Niva"
-  lang       = "en"
-  domains    = ["nn.by"]
+  title   = "Nasha Niva"
+  lang    = "en"
+  domains = ["nn.by"]
+  # It leads to nashaniva.com.
+  enabled    = false
   start_urls = ["https://nn.by/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "mohavecountyrattler.com" {
-  domains    = ["mohavecountyrattler.com"]
+  domains = ["mohavecountyrattler.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mohavecountyrattler.com/"]
 
   rule {

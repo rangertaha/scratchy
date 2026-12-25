@@ -1,5 +1,7 @@
 job "occupy-calgary.ca" {
-  domains    = ["occupy-calgary.ca"]
+  domains = ["occupy-calgary.ca"]
+  # It leads to dank.ca.
+  enabled    = false
   start_urls = ["https://occupy-calgary.ca/"]
 
   rule {

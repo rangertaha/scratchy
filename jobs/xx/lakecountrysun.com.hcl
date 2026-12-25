@@ -1,6 +1,8 @@
 job "lakecountrysun.com" {
-  title      = "Lake Country Sun"
-  domains    = ["lakecountrysun.com"]
+  title   = "Lake Country Sun"
+  domains = ["lakecountrysun.com"]
+  # It leads to grahamleader.com.
+  enabled    = false
   start_urls = ["https://lakecountrysun.com/"]
 
   rule {

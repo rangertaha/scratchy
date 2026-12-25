@@ -1,6 +1,8 @@
 job "fvshopper.com" {
-  title      = "Fox Valley News Shopper"
-  domains    = ["fvshopper.com"]
+  title   = "Fox Valley News Shopper"
+  domains = ["fvshopper.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fvshopper.com/"]
 
   rule {

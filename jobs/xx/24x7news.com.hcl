@@ -1,5 +1,7 @@
 job "24x7news.com" {
-  domains    = ["24x7news.com"]
+  domains = ["24x7news.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://24x7news.com/"]
 
   rule {

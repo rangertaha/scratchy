@@ -1,6 +1,8 @@
 job "wbgttv.com" {
-  title      = "WBGT-LP"
-  domains    = ["wbgttv.com"]
+  title   = "WBGT-LP"
+  domains = ["wbgttv.com"]
+  # It leads to dropcatch.com.
+  enabled    = false
   start_urls = ["https://wbgttv.com/"]
 
   rule {

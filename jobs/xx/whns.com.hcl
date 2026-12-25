@@ -1,6 +1,8 @@
 job "whns.com" {
-  title      = "WHNS"
-  domains    = ["whns.com"]
+  title   = "WHNS"
+  domains = ["whns.com"]
+  # It leads to foxcarolina.com.
+  enabled    = false
   start_urls = ["https://whns.com/"]
 
   rule {

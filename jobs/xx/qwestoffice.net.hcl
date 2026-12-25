@@ -1,6 +1,8 @@
 job "qwestoffice.net" {
-  title      = "North Weld Herald"
-  domains    = ["qwestoffice.net"]
+  title   = "North Weld Herald"
+  domains = ["qwestoffice.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://qwestoffice.net/"]
 
   rule {

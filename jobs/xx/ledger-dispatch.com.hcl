@@ -1,6 +1,8 @@
 job "ledger-dispatch.com" {
-  title      = "Amador Ledger Dispatch"
-  domains    = ["ledger-dispatch.com"]
+  title   = "Amador Ledger Dispatch"
+  domains = ["ledger-dispatch.com"]
+  # It leads to cakhia54.xyz.
+  enabled    = false
   start_urls = ["https://ledger-dispatch.com/"]
 
   rule {

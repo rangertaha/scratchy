@@ -1,5 +1,7 @@
 job "rad.ca" {
-  domains    = ["rad.ca"]
+  domains = ["rad.ca"]
+  # It leads to ici.radio-canada.ca.
+  enabled    = false
   start_urls = ["https://rad.ca/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "florala.net" {
-  title      = "The Flor-Ala"
-  domains    = ["florala.net"]
+  title   = "The Flor-Ala"
+  domains = ["florala.net"]
+  # It leads to bonanza88jpnews.com.
+  enabled    = false
   start_urls = ["https://florala.net/"]
 
   rule {

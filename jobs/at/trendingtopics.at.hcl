@@ -1,6 +1,6 @@
 job "trendingtopics.at" {
-  domains    = ["trendingtopics.at"]
-  start_urls = ["https://trendingtopics.at/"]
+  domains    = ["trendingtopics.eu"]
+  start_urls = ["https://www.trendingtopics.eu/"]
 
   rule {
     id = "articles"

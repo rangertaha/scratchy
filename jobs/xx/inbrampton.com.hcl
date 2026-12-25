@@ -1,5 +1,7 @@
 job "inbrampton.com" {
-  domains    = ["inbrampton.com"]
+  domains = ["inbrampton.com"]
+  # It leads to insauga.com.
+  enabled    = false
   start_urls = ["https://inbrampton.com/"]
 
   rule {

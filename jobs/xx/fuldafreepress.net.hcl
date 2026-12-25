@@ -1,6 +1,8 @@
 job "fuldafreepress.net" {
-  title      = "Fulda Free Press"
-  domains    = ["fuldafreepress.net"]
+  title   = "Fulda Free Press"
+  domains = ["fuldafreepress.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fuldafreepress.net/"]
 
   rule {

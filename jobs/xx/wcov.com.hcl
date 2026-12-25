@@ -1,6 +1,8 @@
 job "wcov.com" {
-  title      = "WCOV"
-  domains    = ["wcov.com"]
+  title   = "WCOV"
+  domains = ["wcov.com"]
+  # It leads to wsfa.com.
+  enabled    = false
   start_urls = ["https://wcov.com/"]
 
   rule {

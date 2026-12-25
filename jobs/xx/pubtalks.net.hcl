@@ -1,5 +1,7 @@
 job "pubtalks.net" {
-  domains    = ["pubtalks.net"]
+  domains = ["pubtalks.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://pubtalks.net/"]
 
   rule {

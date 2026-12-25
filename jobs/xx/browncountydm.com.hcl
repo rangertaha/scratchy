@@ -1,6 +1,8 @@
 job "browncountydm.com" {
-  title      = "Brown County Democrat-Message"
-  domains    = ["browncountydm.com"]
+  title   = "Brown County Democrat-Message"
+  domains = ["browncountydm.com"]
+  # It leads to pikecountyexpress.com.
+  enabled    = false
   start_urls = ["https://browncountydm.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "philosophication.net" {
-  domains    = ["philosophication.net"]
+  domains = ["philosophication.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://philosophication.net/"]
 
   rule {

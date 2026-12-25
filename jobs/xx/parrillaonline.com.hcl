@@ -1,5 +1,7 @@
 job "parrillaonline.com" {
-  domains    = ["parrillaonline.com"]
+  domains = ["parrillaonline.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://parrillaonline.com/"]
 
   rule {

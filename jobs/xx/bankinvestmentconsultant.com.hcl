@@ -1,5 +1,7 @@
 job "bankinvestmentconsultant.com" {
-  domains    = ["bankinvestmentconsultant.com"]
+  domains = ["bankinvestmentconsultant.com"]
+  # It leads to financial-planning.com.
+  enabled    = false
   start_urls = ["https://bankinvestmentconsultant.com/"]
 
   rule {

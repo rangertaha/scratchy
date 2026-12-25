@@ -1,6 +1,8 @@
 job "abc19.tv" {
-  title      = "WKPT"
-  domains    = ["abc19.tv"]
+  title   = "WKPT"
+  domains = ["abc19.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://abc19.tv/"]
 
   rule {

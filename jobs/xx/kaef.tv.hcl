@@ -1,6 +1,8 @@
 job "kaef.tv" {
-  title      = "KAEF"
-  domains    = ["kaef.tv"]
+  title   = "KAEF"
+  domains = ["kaef.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kaef.tv/"]
 
   rule {

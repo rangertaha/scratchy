@@ -1,5 +1,7 @@
 job "raceacrossamerica20.com" {
-  domains    = ["raceacrossamerica20.com"]
+  domains = ["raceacrossamerica20.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://raceacrossamerica20.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kakm.org" {
-  title      = "KAKM"
-  domains    = ["kakm.org"]
+  title   = "KAKM"
+  domains = ["kakm.org"]
+  # It leads to alaskapublic.org.
+  enabled    = false
   start_urls = ["https://kakm.org/"]
 
   rule {

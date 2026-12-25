@@ -1,6 +1,8 @@
 job "kazq32.org" {
-  title      = "KAZQ"
-  domains    = ["kazq32.org"]
+  title   = "KAZQ"
+  domains = ["kazq32.org"]
+  # It leads to aobroadcasting.org.
+  enabled    = false
   start_urls = ["https://kazq32.org/"]
 
   rule {

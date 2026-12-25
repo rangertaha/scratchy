@@ -1,5 +1,7 @@
 job "tvespanol.net" {
-  domains    = ["tvespanol.net"]
+  domains = ["tvespanol.net"]
+  # It leads to cyrusson.com.
+  enabled    = false
   start_urls = ["https://tvespanol.net/"]
 
   rule {

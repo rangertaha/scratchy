@@ -1,6 +1,8 @@
 job "klewtv.com" {
-  title      = "KLEW"
-  domains    = ["klewtv.com"]
+  title   = "KLEW"
+  domains = ["klewtv.com"]
+  # It leads to triyaknews.com.
+  enabled    = false
   start_urls = ["https://klewtv.com/"]
 
   rule {

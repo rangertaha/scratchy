@@ -1,5 +1,7 @@
 job "usdollarreports.com" {
-  domains    = ["usdollarreports.com"]
+  domains = ["usdollarreports.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://usdollarreports.com/"]
 
   rule {

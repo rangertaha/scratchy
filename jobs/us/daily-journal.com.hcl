@@ -3,7 +3,9 @@ job "daily-journal.com" {
   description = "Daily Journal, from Wikidata Q48970035"
   lang        = "en"
   domains     = ["daily-journal.com"]
-  start_urls  = ["http://www.daily-journal.com/"]
+  # It leads to shawlocal.com.
+  enabled    = false
+  start_urls = ["http://www.daily-journal.com/"]
 
   rule {
     id = "articles"

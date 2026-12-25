@@ -1,6 +1,6 @@
 job "lereveilcitoyen.fr" {
   domains    = ["lereveilcitoyen.fr"]
-  start_urls = ["https://lereveilcitoyen.fr/"]
+  start_urls = ["http://lereveilcitoyen.fr/"]
 
   rule {
     id = "articles"

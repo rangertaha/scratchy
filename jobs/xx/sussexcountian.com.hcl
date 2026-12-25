@@ -1,6 +1,8 @@
 job "sussexcountian.com" {
-  title      = "Sussex Countian"
-  domains    = ["sussexcountian.com"]
+  title   = "Sussex Countian"
+  domains = ["sussexcountian.com"]
+  # It leads to delawareonline.com.
+  enabled    = false
   start_urls = ["https://sussexcountian.com/"]
 
   rule {

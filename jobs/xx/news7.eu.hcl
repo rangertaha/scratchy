@@ -1,5 +1,7 @@
 job "news7.eu" {
-  domains    = ["news7.eu"]
+  domains = ["news7.eu"]
+  # It leads to sedo.com.
+  enabled    = false
   start_urls = ["https://news7.eu/"]
 
   rule {

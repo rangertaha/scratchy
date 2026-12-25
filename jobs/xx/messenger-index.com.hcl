@@ -1,6 +1,8 @@
 job "messenger-index.com" {
-  title      = "Messenger Index"
-  domains    = ["messenger-index.com"]
+  title   = "Messenger Index"
+  domains = ["messenger-index.com"]
+  # It leads to idahopress.com.
+  enabled    = false
   start_urls = ["https://messenger-index.com/"]
 
   rule {

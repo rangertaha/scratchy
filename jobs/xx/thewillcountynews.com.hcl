@@ -1,5 +1,7 @@
 job "thewillcountynews.com" {
-  domains    = ["thewillcountynews.com"]
+  domains = ["thewillcountynews.com"]
+  # It leads to dewamuda.de.
+  enabled    = false
   start_urls = ["https://thewillcountynews.com/"]
 
   rule {

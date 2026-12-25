@@ -1,6 +1,8 @@
 job "thefayettecountyunion.com" {
-  title      = "Elgin Echo"
-  domains    = ["thefayettecountyunion.com"]
+  title   = "Elgin Echo"
+  domains = ["thefayettecountyunion.com"]
+  # It leads to communitynewspapergroup.com.
+  enabled    = false
   start_urls = ["https://thefayettecountyunion.com/"]
 
   rule {

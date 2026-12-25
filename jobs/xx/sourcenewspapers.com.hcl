@@ -1,6 +1,8 @@
 job "sourcenewspapers.com" {
-  title      = "The Source"
-  domains    = ["sourcenewspapers.com"]
+  title   = "The Source"
+  domains = ["sourcenewspapers.com"]
+  # It leads to macombdaily.com.
+  enabled    = false
   start_urls = ["https://sourcenewspapers.com/"]
 
   rule {

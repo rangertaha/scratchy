@@ -1,5 +1,7 @@
 job "impeachfourtyfive.com" {
-  domains    = ["impeachfourtyfive.com"]
+  domains = ["impeachfourtyfive.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://impeachfourtyfive.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "thecolumbusgazette.com" {
-  title      = "Columbus Gazette"
-  domains    = ["thecolumbusgazette.com"]
+  title   = "Columbus Gazette"
+  domains = ["thecolumbusgazette.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://thecolumbusgazette.com/"]
 
   rule {

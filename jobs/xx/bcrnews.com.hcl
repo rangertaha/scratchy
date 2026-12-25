@@ -1,6 +1,8 @@
 job "bcrnews.com" {
-  title      = "Bureau County Republican"
-  domains    = ["bcrnews.com"]
+  title   = "Bureau County Republican"
+  domains = ["bcrnews.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://bcrnews.com/"]
 
   rule {

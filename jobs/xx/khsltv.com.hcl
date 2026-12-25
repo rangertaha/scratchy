@@ -1,6 +1,8 @@
 job "khsltv.com" {
-  title      = "KHSL"
-  domains    = ["khsltv.com"]
+  title   = "KHSL"
+  domains = ["khsltv.com"]
+  # It leads to actionnewsnow.com.
+  enabled    = false
   start_urls = ["https://khsltv.com/"]
 
   rule {

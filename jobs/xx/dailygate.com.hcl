@@ -1,6 +1,8 @@
 job "dailygate.com" {
-  title      = "Daily Gate City"
-  domains    = ["dailygate.com"]
+  title   = "Daily Gate City"
+  domains = ["dailygate.com"]
+  # It leads to mississippivalleypublishing.com.
+  enabled    = false
   start_urls = ["https://dailygate.com/"]
 
   rule {

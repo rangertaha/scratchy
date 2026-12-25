@@ -1,6 +1,8 @@
 job "laughspin.com" {
-  title      = "LaughSpin"
-  domains    = ["laughspin.com"]
+  title   = "LaughSpin"
+  domains = ["laughspin.com"]
+  # It leads to boxstopshop.com.
+  enabled    = false
   start_urls = ["https://laughspin.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "warricknews.com" {
-  title      = "Standard"
-  domains    = ["warricknews.com"]
+  title   = "Standard"
+  domains = ["warricknews.com"]
+  # It leads to pdclarion.com.
+  enabled    = false
   start_urls = ["https://warricknews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "minicassia.com" {
-  title      = "Weekly Mailer"
-  domains    = ["minicassia.com"]
+  title   = "Weekly Mailer"
+  domains = ["minicassia.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://minicassia.com/"]
 
   rule {

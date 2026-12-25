@@ -1,6 +1,8 @@
 job "kabb.com" {
-  title      = "KABB"
-  domains    = ["kabb.com"]
+  title   = "KABB"
+  domains = ["kabb.com"]
+  # It leads to foxsanantonio.com.
+  enabled    = false
   start_urls = ["https://kabb.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "b97.com" {
-  title      = "B97"
-  domains    = ["b97.com"]
+  title   = "B97"
+  domains = ["b97.com"]
+  # It leads to audacy.com.
+  enabled    = false
   start_urls = ["https://b97.com/"]
 
   rule {

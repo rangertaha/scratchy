@@ -1,6 +1,8 @@
 job "dothanfirst.com" {
-  title      = "WDHN"
-  domains    = ["dothanfirst.com"]
+  title   = "WDHN"
+  domains = ["dothanfirst.com"]
+  # It leads to wdhn.com.
+  enabled    = false
   start_urls = ["https://dothanfirst.com/"]
 
   rule {

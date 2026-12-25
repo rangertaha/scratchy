@@ -2,7 +2,9 @@ job "banner-tribune.com" {
   title       = "Franklin Banner-Tribune"
   description = "Franklin Banner-Tribune, from Wikidata Q5491295"
   domains     = ["banner-tribune.com"]
-  start_urls  = ["http://www.banner-tribune.com/"]
+  # It leads to stmarynow.com.
+  enabled    = false
+  start_urls = ["http://www.banner-tribune.com/"]
 
   rule {
     id = "articles"

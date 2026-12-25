@@ -1,5 +1,7 @@
 job "nbcnewstools.net" {
-  domains    = ["nbcnewstools.net"]
+  domains = ["nbcnewstools.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nbcnewstools.net/"]
 
   rule {

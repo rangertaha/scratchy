@@ -1,6 +1,8 @@
 job "klft21.com" {
-  title      = "KLFT-LP"
-  domains    = ["klft21.com"]
+  title   = "KLFT-LP"
+  domains = ["klft21.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://klft21.com/"]
 
   rule {

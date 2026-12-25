@@ -1,6 +1,8 @@
 job "eurekatelevision.tv" {
-  title      = "KEUV-LP"
-  domains    = ["eurekatelevision.tv"]
+  title   = "KEUV-LP"
+  domains = ["eurekatelevision.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://eurekatelevision.tv/"]
 
   rule {

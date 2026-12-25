@@ -1,6 +1,8 @@
 job "zimeye.org" {
-  title      = "ZimEye"
-  domains    = ["zimeye.org"]
+  title   = "ZimEye"
+  domains = ["zimeye.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.zimeye.org/"]
 
   rule {

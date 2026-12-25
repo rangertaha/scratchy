@@ -1,7 +1,9 @@
 job "dailyheraldtribune.com" {
-  title      = "Grande Prairie Daily Herald"
-  lang       = "en"
-  domains    = ["dailyheraldtribune.com"]
+  title   = "Grande Prairie Daily Herald"
+  lang    = "en"
+  domains = ["dailyheraldtribune.com"]
+  # It leads to edmontonjournal.com.
+  enabled    = false
   start_urls = ["https://www.dailyheraldtribune.com/"]
 
   rule {

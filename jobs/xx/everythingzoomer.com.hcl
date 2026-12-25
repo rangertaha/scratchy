@@ -1,5 +1,7 @@
 job "everythingzoomer.com" {
-  domains    = ["everythingzoomer.com"]
+  domains = ["everythingzoomer.com"]
+  # It leads to zoomer.com.
+  enabled    = false
   start_urls = ["https://everythingzoomer.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "extranews.net" {
-  title      = "Extra Bilingual Newspaper"
-  domains    = ["extranews.net"]
+  title   = "Extra Bilingual Newspaper"
+  domains = ["extranews.net"]
+  # It leads to fruits.co.
+  enabled    = false
   start_urls = ["https://extranews.net/"]
 
   rule {

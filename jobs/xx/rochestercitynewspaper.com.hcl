@@ -1,5 +1,7 @@
 job "rochestercitynewspaper.com" {
-  domains    = ["rochestercitynewspaper.com"]
+  domains = ["rochestercitynewspaper.com"]
+  # It leads to roccitymag.com.
+  enabled    = false
   start_urls = ["https://www.rochestercitynewspaper.com/"]
 
   rule {

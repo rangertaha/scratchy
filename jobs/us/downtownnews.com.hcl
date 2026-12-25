@@ -2,7 +2,9 @@ job "downtownnews.com" {
   title       = "Los Angeles Downtown News"
   description = "Los Angeles Downtown News, from Wikidata Q6682126"
   domains     = ["downtownnews.com"]
-  start_urls  = ["http://downtownnews.com/"]
+  # It leads to ladowntownnews.com.
+  enabled    = false
+  start_urls = ["http://downtownnews.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "centexproud.com" {
-  title      = "KYLE"
-  domains    = ["centexproud.com"]
+  title   = "KYLE"
+  domains = ["centexproud.com"]
+  # It leads to fox44news.com.
+  enabled    = false
   start_urls = ["https://centexproud.com/"]
 
   rule {

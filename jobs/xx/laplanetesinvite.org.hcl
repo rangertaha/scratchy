@@ -1,5 +1,7 @@
 job "laplanetesinvite.org" {
-  domains    = ["laplanetesinvite.org"]
+  domains = ["laplanetesinvite.org"]
+  # It leads to koreanrecipes.org.
+  enabled    = false
   start_urls = ["https://laplanetesinvite.org/"]
 
   rule {

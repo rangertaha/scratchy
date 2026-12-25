@@ -1,6 +1,8 @@
 job "willspointchronicle.com" {
-  title      = "Wills Point Chronicle"
-  domains    = ["willspointchronicle.com"]
+  title   = "Wills Point Chronicle"
+  domains = ["willspointchronicle.com"]
+  # It leads to vanzandtnews.com.
+  enabled    = false
   start_urls = ["https://willspointchronicle.com/"]
 
   rule {

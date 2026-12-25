@@ -1,5 +1,7 @@
 job "title21usc.com" {
-  domains    = ["title21usc.com"]
+  domains = ["title21usc.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://title21usc.com/"]
 
   rule {

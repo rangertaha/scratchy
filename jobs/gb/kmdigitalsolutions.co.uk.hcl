@@ -1,5 +1,7 @@
 job "kmdigitalsolutions.co.uk" {
-  domains    = ["kmdigitalsolutions.co.uk"]
+  domains = ["kmdigitalsolutions.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kmdigitalsolutions.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "frankfortstation.com" {
-  title      = "Frankfort Station"
-  domains    = ["frankfortstation.com"]
+  title   = "Frankfort Station"
+  domains = ["frankfortstation.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://frankfortstation.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "tecumsehherald.com" {
-  title      = "Tecumseh Herald"
-  domains    = ["tecumsehherald.com"]
+  title   = "Tecumseh Herald"
+  domains = ["tecumsehherald.com"]
+  # It leads to mylenaweenews.com.
+  enabled    = false
   start_urls = ["https://tecumsehherald.com/"]
 
   rule {

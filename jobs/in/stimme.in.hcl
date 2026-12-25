@@ -1,5 +1,7 @@
 job "stimme.in" {
-  domains    = ["stimme.in"]
+  domains = ["stimme.in"]
+  # It leads to xn--ingolstdter-stimme-rtb.de.
+  enabled    = false
   start_urls = ["https://stimme.in/"]
 
   rule {

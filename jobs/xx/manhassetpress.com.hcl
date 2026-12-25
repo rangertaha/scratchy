@@ -1,6 +1,8 @@
 job "manhassetpress.com" {
-  title      = "Manhasset Press"
-  domains    = ["manhassetpress.com"]
+  title   = "Manhasset Press"
+  domains = ["manhassetpress.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://manhassetpress.com/"]
 
   rule {

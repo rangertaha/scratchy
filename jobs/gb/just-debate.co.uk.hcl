@@ -1,5 +1,7 @@
 job "just-debate.co.uk" {
-  domains    = ["just-debate.co.uk"]
+  domains = ["just-debate.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://just-debate.co.uk/"]
 
   rule {

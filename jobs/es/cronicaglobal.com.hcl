@@ -2,8 +2,8 @@ job "cronicaglobal.com" {
   title       = "Crónica Global"
   description = "Crónica Global, from Wikidata Q20105526"
   lang        = "es"
-  domains     = ["cronicaglobal.com"]
-  start_urls  = ["https://cronicaglobal.com/"]
+  domains     = ["cronicaglobal.elespanol.com"]
+  start_urls  = ["https://cronicaglobal.elespanol.com/"]
 
   rule {
     id = "articles"

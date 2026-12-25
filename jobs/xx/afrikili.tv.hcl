@@ -1,5 +1,7 @@
 job "afrikili.tv" {
-  domains    = ["afrikili.tv"]
+  domains = ["afrikili.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://afrikili.tv/"]
 
   rule {

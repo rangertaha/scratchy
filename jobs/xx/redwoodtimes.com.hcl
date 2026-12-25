@@ -1,6 +1,8 @@
 job "redwoodtimes.com" {
-  title      = "Redwood Times"
-  domains    = ["redwoodtimes.com"]
+  title   = "Redwood Times"
+  domains = ["redwoodtimes.com"]
+  # It leads to times-standard.com.
+  enabled    = false
   start_urls = ["https://redwoodtimes.com/"]
 
   rule {

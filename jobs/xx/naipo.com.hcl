@@ -1,6 +1,6 @@
 job "naipo.com" {
   domains    = ["naipo.com"]
-  start_urls = ["https://naipo.com/"]
+  start_urls = ["https://www.naipo.com/"]
 
   rule {
     id = "articles"

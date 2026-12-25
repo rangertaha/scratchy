@@ -1,6 +1,8 @@
 job "kfsm.com" {
-  title      = "KFSM"
-  domains    = ["kfsm.com"]
+  title   = "KFSM"
+  domains = ["kfsm.com"]
+  # It leads to 5newsonline.com.
+  enabled    = false
   start_urls = ["https://kfsm.com/"]
 
   rule {

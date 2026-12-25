@@ -1,6 +1,8 @@
 job "week.com" {
-  title      = "WEEK"
-  domains    = ["week.com"]
+  title   = "WEEK"
+  domains = ["week.com"]
+  # It leads to 25newsnow.com.
+  enabled    = false
   start_urls = ["https://week.com/"]
 
   rule {

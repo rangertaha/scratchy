@@ -1,6 +1,8 @@
 job "gardencountynews.com" {
-  title      = "Garden County News"
-  domains    = ["gardencountynews.com"]
+  title   = "Garden County News"
+  domains = ["gardencountynews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://gardencountynews.com/"]
 
   rule {

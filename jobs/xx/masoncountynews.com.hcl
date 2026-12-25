@@ -1,6 +1,8 @@
 job "masoncountynews.com" {
-  title      = "Mason County News"
-  domains    = ["masoncountynews.com"]
+  title   = "Mason County News"
+  domains = ["masoncountynews.com"]
+  # It leads to hillcountrypassport.com.
+  enabled    = false
   start_urls = ["https://masoncountynews.com/"]
 
   rule {

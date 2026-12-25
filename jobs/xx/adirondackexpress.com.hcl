@@ -1,6 +1,8 @@
 job "adirondackexpress.com" {
-  title      = "Adirondack Express"
-  domains    = ["adirondackexpress.com"]
+  title   = "Adirondack Express"
+  domains = ["adirondackexpress.com"]
+  # It leads to weeklyexpressnews.com.
+  enabled    = false
   start_urls = ["https://adirondackexpress.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "blacknewschannel.com" {
-  domains    = ["blacknewschannel.com"]
+  domains = ["blacknewschannel.com"]
+  # It leads to apecollector.io.
+  enabled    = false
   start_urls = ["https://blacknewschannel.com/"]
 
   rule {

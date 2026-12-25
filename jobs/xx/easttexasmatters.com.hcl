@@ -1,6 +1,8 @@
 job "easttexasmatters.com" {
-  title      = "KETK"
-  domains    = ["easttexasmatters.com"]
+  title   = "KETK"
+  domains = ["easttexasmatters.com"]
+  # It leads to ketk.com.
+  enabled    = false
   start_urls = ["https://easttexasmatters.com/"]
 
   rule {

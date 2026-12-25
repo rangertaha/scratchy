@@ -1,6 +1,8 @@
 job "abc22now.com" {
-  title      = "WKEF"
-  domains    = ["abc22now.com"]
+  title   = "WKEF"
+  domains = ["abc22now.com"]
+  # It leads to dayton247now.com.
+  enabled    = false
   start_urls = ["https://abc22now.com/"]
 
   rule {

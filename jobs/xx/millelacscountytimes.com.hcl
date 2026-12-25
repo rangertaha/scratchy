@@ -1,6 +1,8 @@
 job "millelacscountytimes.com" {
-  title      = "Mille Lacs County Times"
-  domains    = ["millelacscountytimes.com"]
+  title   = "Mille Lacs County Times"
+  domains = ["millelacscountytimes.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://millelacscountytimes.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "anyfeeder.com" {
-  domains    = ["anyfeeder.com"]
+  domains = ["anyfeeder.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://anyfeeder.com/"]
 
   rule {

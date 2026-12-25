@@ -1,7 +1,9 @@
 job "thecity.nyc" {
-  title      = "The City"
-  lang       = "en"
-  domains    = ["thecity.nyc"]
+  title   = "The City"
+  lang    = "en"
+  domains = ["thecity.nyc"]
+  # It leads to thecityreporter.nyc.
+  enabled    = false
   start_urls = ["https://www.thecity.nyc/"]
 
   rule {

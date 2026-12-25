@@ -1,5 +1,7 @@
 job "bwstimes.com" {
-  domains    = ["bwstimes.com"]
+  domains = ["bwstimes.com"]
+  # It leads to theblackwallsttimes.com.
+  enabled    = false
   start_urls = ["https://bwstimes.com/"]
 
   rule {

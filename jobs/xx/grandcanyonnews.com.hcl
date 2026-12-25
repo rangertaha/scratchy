@@ -1,6 +1,8 @@
 job "grandcanyonnews.com" {
-  title      = "Grand Canyon News"
-  domains    = ["grandcanyonnews.com"]
+  title   = "Grand Canyon News"
+  domains = ["grandcanyonnews.com"]
+  # It leads to williamsnews.com.
+  enabled    = false
   start_urls = ["https://grandcanyonnews.com/"]
 
   rule {

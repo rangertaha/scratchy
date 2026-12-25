@@ -1,7 +1,9 @@
 job "animalpolitico.com" {
-  title      = "Animal Político"
-  lang       = "es"
-  domains    = ["animalpolitico.com"]
+  title   = "Animal Político"
+  lang    = "es"
+  domains = ["animalpolitico.com"]
+  # It leads to grupoanimal.mx.
+  enabled    = false
   start_urls = ["https://www.animalpolitico.com/"]
 
   rule {

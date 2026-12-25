@@ -1,6 +1,8 @@
 job "allegannews.com" {
-  title      = "Allegan County News"
-  domains    = ["allegannews.com"]
+  title   = "Allegan County News"
+  domains = ["allegannews.com"]
+  # It leads to wilcoxnewspapers.com.
+  enabled    = false
   start_urls = ["https://allegannews.com/"]
 
   rule {

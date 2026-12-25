@@ -2,7 +2,9 @@ job "doverpost.com" {
   title       = "Dover Post"
   description = "Dover Post, from Wikidata Q5302512"
   domains     = ["doverpost.com"]
-  start_urls  = ["http://www.doverpost.com/"]
+  # It leads to delawareonline.com.
+  enabled    = false
+  start_urls = ["http://www.doverpost.com/"]
 
   rule {
     id = "articles"

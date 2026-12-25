@@ -1,5 +1,7 @@
 job "impressioncommunications.co.uk" {
-  domains    = ["impressioncommunications.co.uk"]
+  domains = ["impressioncommunications.co.uk"]
+  # It leads to impressionuk.co.uk.
+  enabled    = false
   start_urls = ["https://impressioncommunications.co.uk/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "mpacmedia.com" {
-  domains    = ["mpacmedia.com"]
+  domains = ["mpacmedia.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mpacmedia.com/"]
 
   rule {

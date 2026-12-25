@@ -1,6 +1,8 @@
 job "waaytv.com" {
-  title      = "WAAY"
-  domains    = ["waaytv.com"]
+  title   = "WAAY"
+  domains = ["waaytv.com"]
+  # It leads to waff.com.
+  enabled    = false
   start_urls = ["https://waaytv.com/"]
 
   rule {

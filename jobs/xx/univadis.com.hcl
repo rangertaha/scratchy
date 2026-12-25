@@ -1,5 +1,7 @@
 job "univadis.com" {
-  domains    = ["univadis.com"]
+  domains = ["univadis.com"]
+  # It leads to medscape.com.
+  enabled    = false
   start_urls = ["https://univadis.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "atlanta.net" {
-  title      = "Atlanta's Web"
-  domains    = ["atlanta.net"]
+  title   = "Atlanta's Web"
+  domains = ["atlanta.net"]
+  # It leads to discoveratlanta.com.
+  enabled    = false
   start_urls = ["https://atlanta.net/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "abcstlouis.com" {
-  title      = "KDNL"
-  domains    = ["abcstlouis.com"]
+  title   = "KDNL"
+  domains = ["abcstlouis.com"]
+  # It leads to stl30.com.
+  enabled    = false
   start_urls = ["https://abcstlouis.com/"]
 
   rule {

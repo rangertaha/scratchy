@@ -2,7 +2,9 @@ job "clovisindependent.co" {
   title       = "Clovis Independent"
   description = "Clovis Independent, from Wikidata Q55665494"
   domains     = ["clovisindependent.co"]
-  start_urls  = ["https://clovisindependent.co/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["https://clovisindependent.co/"]
 
   rule {
     id = "articles"

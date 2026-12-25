@@ -1,6 +1,8 @@
 job "cadizrecord.com" {
-  title      = "Cadiz Record"
-  domains    = ["cadizrecord.com"]
+  title   = "Cadiz Record"
+  domains = ["cadizrecord.com"]
+  # It leads to kentuckynewera.com.
+  enabled    = false
   start_urls = ["https://cadizrecord.com/"]
 
   rule {

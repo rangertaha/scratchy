@@ -1,6 +1,8 @@
 job "stowsentry.com" {
-  title      = "Stow Sentry"
-  domains    = ["stowsentry.com"]
+  title   = "Stow Sentry"
+  domains = ["stowsentry.com"]
+  # It leads to beaconjournal.com.
+  enabled    = false
   start_urls = ["https://stowsentry.com/"]
 
   rule {

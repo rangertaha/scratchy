@@ -1,5 +1,7 @@
 job "parenting.com" {
-  domains    = ["parenting.com"]
+  domains = ["parenting.com"]
+  # It leads to comingsoon.markmonitor.com.
+  enabled    = false
   start_urls = ["https://parenting.com/"]
 
   rule {

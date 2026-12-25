@@ -1,6 +1,8 @@
 job "gallatinnews.com" {
-  title      = "Gallatin News"
-  domains    = ["gallatinnews.com"]
+  title   = "Gallatin News"
+  domains = ["gallatinnews.com"]
+  # It leads to mainstreetmediatn.com.
+  enabled    = false
   start_urls = ["https://gallatinnews.com/"]
 
   rule {

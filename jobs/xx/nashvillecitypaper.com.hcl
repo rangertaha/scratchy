@@ -1,6 +1,8 @@
 job "nashvillecitypaper.com" {
-  title      = "City Paper"
-  domains    = ["nashvillecitypaper.com"]
+  title   = "City Paper"
+  domains = ["nashvillecitypaper.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nashvillecitypaper.com/"]
 
   rule {

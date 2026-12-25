@@ -1,6 +1,8 @@
 job "fox54.com" {
-  title      = "WZDX"
-  domains    = ["fox54.com"]
+  title   = "WZDX"
+  domains = ["fox54.com"]
+  # It leads to rocketcitynow.com.
+  enabled    = false
   start_urls = ["https://fox54.com/"]
 
   rule {

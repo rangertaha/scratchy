@@ -1,5 +1,7 @@
 job "sonomacountygazette.com" {
-  domains    = ["sonomacountygazette.com"]
+  domains = ["sonomacountygazette.com"]
+  # It leads to pressdemocrat.com.
+  enabled    = false
   start_urls = ["https://sonomacountygazette.com/"]
 
   rule {

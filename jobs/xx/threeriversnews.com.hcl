@@ -1,6 +1,8 @@
 job "threeriversnews.com" {
-  title      = "Commercial-News"
-  domains    = ["threeriversnews.com"]
+  title   = "Commercial-News"
+  domains = ["threeriversnews.com"]
+  # It leads to wilcoxnewspapers.com.
+  enabled    = false
   start_urls = ["https://threeriversnews.com/"]
 
   rule {

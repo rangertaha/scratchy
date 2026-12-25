@@ -1,5 +1,7 @@
 job "montanabusinessquarterly.com" {
-  domains    = ["montanabusinessquarterly.com"]
+  domains = ["montanabusinessquarterly.com"]
+  # It leads to montanaeconomist.org.
+  enabled    = false
   start_urls = ["https://montanabusinessquarterly.com/"]
 
   rule {

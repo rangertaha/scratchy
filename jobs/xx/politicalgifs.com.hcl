@@ -1,6 +1,6 @@
 job "politicalgifs.com" {
-  domains    = ["politicalgifs.com"]
-  start_urls = ["https://politicalgifs.com/"]
+  domains    = ["politicalgifs.wordpress.com"]
+  start_urls = ["https://politicalgifs.wordpress.com/"]
 
   rule {
     id = "articles"

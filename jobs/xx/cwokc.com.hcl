@@ -1,6 +1,8 @@
 job "cwokc.com" {
-  title      = "KOCB"
-  domains    = ["cwokc.com"]
+  title   = "KOCB"
+  domains = ["cwokc.com"]
+  # It leads to kocb.com.
+  enabled    = false
   start_urls = ["https://cwokc.com/"]
 
   rule {

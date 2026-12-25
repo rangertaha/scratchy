@@ -1,5 +1,7 @@
 job "cert.org" {
-  domains    = ["cert.org"]
+  domains = ["cert.org"]
+  # It leads to sei.cmu.edu.
+  enabled    = false
   start_urls = ["https://cert.org/"]
 
   rule {

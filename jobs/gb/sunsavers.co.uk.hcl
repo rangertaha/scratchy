@@ -1,5 +1,7 @@
 job "sunsavers.co.uk" {
-  domains    = ["sunsavers.co.uk"]
+  domains = ["sunsavers.co.uk"]
+  # It leads to savers.thesun.co.uk.
+  enabled    = false
   start_urls = ["https://sunsavers.co.uk/"]
 
   rule {

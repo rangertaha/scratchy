@@ -1,6 +1,6 @@
 job "transylvanianow.com" {
-  domains    = ["transylvanianow.com"]
-  start_urls = ["https://transylvanianow.com/"]
+  domains    = ["transylvanianow.ro"]
+  start_urls = ["https://transylvanianow.ro/"]
 
   rule {
     id = "articles"

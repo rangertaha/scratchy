@@ -1,6 +1,8 @@
 job "wbph.org" {
-  title      = "WBPH"
-  domains    = ["wbph.org"]
+  title   = "WBPH"
+  domains = ["wbph.org"]
+  # It leads to lighthousetv.org.
+  enabled    = false
   start_urls = ["https://wbph.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "westernoregonjournal.com" {
-  title      = "Journal"
-  domains    = ["westernoregonjournal.com"]
+  title   = "Journal"
+  domains = ["westernoregonjournal.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://westernoregonjournal.com/"]
 
   rule {

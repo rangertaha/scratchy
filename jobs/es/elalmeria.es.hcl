@@ -3,7 +3,9 @@ job "elalmeria.es" {
   description = "Diario de Almería, from Wikidata Q5805361"
   lang        = "es"
   domains     = ["elalmeria.es"]
-  start_urls  = ["http://www.elalmeria.es/"]
+  # It leads to diariodealmeria.es.
+  enabled    = false
+  start_urls = ["http://www.elalmeria.es/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "songsofsovereignty.com" {
-  domains    = ["songsofsovereignty.com"]
+  domains = ["songsofsovereignty.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://songsofsovereignty.com/"]
 
   rule {

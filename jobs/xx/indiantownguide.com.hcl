@@ -1,5 +1,7 @@
 job "indiantownguide.com" {
-  domains    = ["indiantownguide.com"]
+  domains = ["indiantownguide.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://indiantownguide.com/"]
 
   rule {

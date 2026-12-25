@@ -1,6 +1,8 @@
 job "chathamnewsandrecord.com" {
-  title      = "Chatham News"
-  domains    = ["chathamnewsandrecord.com"]
+  title   = "Chatham News"
+  domains = ["chathamnewsandrecord.com"]
+  # It leads to abangempire.it.com.
+  enabled    = false
   start_urls = ["https://chathamnewsandrecord.com/"]
 
   rule {

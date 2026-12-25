@@ -3,7 +3,9 @@ job "cengage.com" {
   description = "The News & Observer, from Wikidata Q7753904"
   lang        = "en"
   domains     = ["cengage.com"]
-  start_urls  = ["http://gale.cengage.com/usnewspapers/"]
+  # It leads to gale.com.
+  enabled    = false
+  start_urls = ["http://gale.cengage.com/usnewspapers/"]
 
   rule {
     id = "articles"

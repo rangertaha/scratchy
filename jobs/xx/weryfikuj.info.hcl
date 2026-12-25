@@ -1,5 +1,7 @@
 job "weryfikuj.info" {
-  domains    = ["weryfikuj.info"]
+  domains = ["weryfikuj.info"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://weryfikuj.info/"]
 
   rule {

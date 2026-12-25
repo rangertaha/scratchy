@@ -1,6 +1,6 @@
 job "fcir.org" {
   domains    = ["fcir.org"]
-  start_urls = ["https://fcir.org/"]
+  start_urls = ["http://fcir.org/"]
 
   rule {
     id = "articles"

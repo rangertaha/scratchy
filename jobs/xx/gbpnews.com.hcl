@@ -1,6 +1,8 @@
 job "gbpnews.com" {
-  title      = "Charlestown Leader"
-  domains    = ["gbpnews.com"]
+  title   = "Charlestown Leader"
+  domains = ["gbpnews.com"]
+  # It leads to sanfelipenews.com.
+  enabled    = false
   start_urls = ["https://gbpnews.com/"]
 
   rule {

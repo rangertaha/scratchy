@@ -1,6 +1,8 @@
 job "capital.com.pe" {
-  title      = "RPP Noticias"
-  domains    = ["capital.com.pe"]
+  title   = "RPP Noticias"
+  domains = ["capital.com.pe"]
+  # It leads to rpp.pe.
+  enabled    = false
   start_urls = ["https://capital.com.pe/"]
 
   rule {

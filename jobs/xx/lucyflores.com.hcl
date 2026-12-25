@@ -1,5 +1,7 @@
 job "lucyflores.com" {
-  domains    = ["lucyflores.com"]
+  domains = ["lucyflores.com"]
+  # It leads to luzmedia.co.
+  enabled    = false
   start_urls = ["https://lucyflores.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "bransonwebzine.com" {
-  title      = "Branson Webzine"
-  domains    = ["bransonwebzine.com"]
+  title   = "Branson Webzine"
+  domains = ["bransonwebzine.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bransonwebzine.com/"]
 
   rule {

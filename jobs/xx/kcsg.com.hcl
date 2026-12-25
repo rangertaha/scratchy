@@ -1,6 +1,8 @@
 job "kcsg.com" {
-  title      = "KCSG"
-  domains    = ["kcsg.com"]
+  title   = "KCSG"
+  domains = ["kcsg.com"]
+  # It leads to handitv.com.
+  enabled    = false
   start_urls = ["https://kcsg.com/"]
 
   rule {

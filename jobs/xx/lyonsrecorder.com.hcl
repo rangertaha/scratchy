@@ -1,7 +1,7 @@
 job "lyonsrecorder.com" {
   title      = "Lyons Recorder"
-  domains    = ["lyonsrecorder.com"]
-  start_urls = ["https://lyonsrecorder.com/"]
+  domains    = ["lyonsrecorder.org"]
+  start_urls = ["https://lyonsrecorder.org/"]
 
   rule {
     id = "articles"

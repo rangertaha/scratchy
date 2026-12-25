@@ -1,6 +1,8 @@
 job "chevychaser.com" {
-  title      = "Chevy Chaser Magazine"
-  domains    = ["chevychaser.com"]
+  title   = "Chevy Chaser Magazine"
+  domains = ["chevychaser.com"]
+  # It leads to smileypete.com.
+  enabled    = false
   start_urls = ["https://chevychaser.com/"]
 
   rule {

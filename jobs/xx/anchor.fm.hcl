@@ -1,5 +1,7 @@
 job "anchor.fm" {
-  domains    = ["anchor.fm"]
+  domains = ["anchor.fm"]
+  # It leads to creators.spotify.com.
+  enabled    = false
   start_urls = ["https://anchor.fm/"]
 
   rule {

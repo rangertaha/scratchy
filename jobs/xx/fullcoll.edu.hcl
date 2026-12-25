@@ -1,7 +1,7 @@
 job "fullcoll.edu" {
   title      = "The Hornet"
   domains    = ["fullcoll.edu"]
-  start_urls = ["https://fullcoll.edu/"]
+  start_urls = ["https://www.fullcoll.edu/"]
 
   rule {
     id = "articles"

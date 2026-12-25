@@ -1,5 +1,7 @@
 job "tabloid.co" {
-  domains    = ["tabloid.co"]
+  domains = ["tabloid.co"]
+  # It leads to anonymous.qub.ca.
+  enabled    = false
   start_urls = ["https://tabloid.co/"]
 
   rule {

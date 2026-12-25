@@ -1,5 +1,7 @@
 job "forumdialog.eu" {
-  domains    = ["forumdialog.eu"]
+  domains = ["forumdialog.eu"]
+  # It leads to dialogonline.net.
+  enabled    = false
   start_urls = ["https://forumdialog.eu/"]
 
   rule {

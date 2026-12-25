@@ -1,6 +1,8 @@
 job "westlibertyindex.com" {
-  title      = "West Liberty Index"
-  domains    = ["westlibertyindex.com"]
+  title   = "West Liberty Index"
+  domains = ["westlibertyindex.com"]
+  # It leads to northscottpress.com.
+  enabled    = false
   start_urls = ["https://westlibertyindex.com/"]
 
   rule {

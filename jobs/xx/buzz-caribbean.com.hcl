@@ -1,5 +1,7 @@
 job "buzz-caribbean.com" {
-  domains    = ["buzz-caribbean.com"]
+  domains = ["buzz-caribbean.com"]
+  # It leads to jamaicaobserver.com.
+  enabled    = false
   start_urls = ["https://buzz-caribbean.com/"]
 
   rule {

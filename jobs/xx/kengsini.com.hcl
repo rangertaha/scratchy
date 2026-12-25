@@ -1,5 +1,7 @@
 job "kengsini.com" {
-  domains    = ["kengsini.com"]
+  domains = ["kengsini.com"]
+  # It leads to nugrye.vip.
+  enabled    = false
   start_urls = ["https://kengsini.com/"]
 
   rule {

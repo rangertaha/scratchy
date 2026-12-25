@@ -3,7 +3,9 @@ job "bathchronicle.co.uk" {
   description = "Bath Chronicle, from Wikidata Q2891203"
   lang        = "en"
   domains     = ["bathchronicle.co.uk"]
-  start_urls  = ["http://www.bathchronicle.co.uk/"]
+  # It leads to somersetlive.co.uk.
+  enabled    = false
+  start_urls = ["http://www.bathchronicle.co.uk/"]
 
   rule {
     id = "articles"

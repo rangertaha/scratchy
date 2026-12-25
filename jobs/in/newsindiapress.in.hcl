@@ -1,5 +1,7 @@
 job "newsindiapress.in" {
-  domains    = ["newsindiapress.in"]
+  domains = ["newsindiapress.in"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://newsindiapress.in/"]
 
   rule {

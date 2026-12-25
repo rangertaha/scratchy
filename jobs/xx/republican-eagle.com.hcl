@@ -1,7 +1,7 @@
 job "republican-eagle.com" {
   title      = "Republican Eagle"
-  domains    = ["republican-eagle.com"]
-  start_urls = ["https://republican-eagle.com/"]
+  domains    = ["republicaneagle.com"]
+  start_urls = ["https://www.republicaneagle.com/"]
 
   rule {
     id = "articles"

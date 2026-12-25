@@ -1,6 +1,8 @@
 job "southvalleyjournal.com" {
-  title      = "South Valley Journal"
-  domains    = ["southvalleyjournal.com"]
+  title   = "South Valley Journal"
+  domains = ["southvalleyjournal.com"]
+  # It leads to rivertonjournal.com.
+  enabled    = false
   start_urls = ["https://southvalleyjournal.com/"]
 
   rule {

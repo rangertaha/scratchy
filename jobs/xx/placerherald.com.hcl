@@ -1,6 +1,8 @@
 job "placerherald.com" {
-  title      = "Placer Herald"
-  domains    = ["placerherald.com"]
+  title   = "Placer Herald"
+  domains = ["placerherald.com"]
+  # It leads to goldmountaincanews.com.
+  enabled    = false
   start_urls = ["https://placerherald.com/"]
 
   rule {

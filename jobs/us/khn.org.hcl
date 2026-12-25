@@ -1,7 +1,9 @@
 job "khn.org" {
-  title      = "KFF Health News"
-  lang       = "en"
-  domains    = ["khn.org"]
+  title   = "KFF Health News"
+  lang    = "en"
+  domains = ["khn.org"]
+  # It leads to kffhealthnews.org.
+  enabled    = false
   start_urls = ["https://khn.org/"]
 
   rule {

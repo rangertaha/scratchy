@@ -1,5 +1,7 @@
 job "to.com.pl" {
-  domains    = ["to.com.pl"]
+  domains = ["to.com.pl"]
+  # It leads to ostroleka.naszemiasto.pl.
+  enabled    = false
   start_urls = ["https://to.com.pl/"]
 
   rule {

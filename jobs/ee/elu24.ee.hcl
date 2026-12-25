@@ -1,8 +1,8 @@
 job "elu24.ee" {
   title      = "Elu24 meelelahutusuudised"
   lang       = "et"
-  domains    = ["elu24.ee"]
-  start_urls = ["https://elu24.ee/"]
+  domains    = ["elu24.postimees.ee"]
+  start_urls = ["https://elu24.postimees.ee/"]
 
   rule {
     id = "articles"

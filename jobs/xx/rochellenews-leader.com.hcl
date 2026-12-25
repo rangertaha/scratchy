@@ -1,6 +1,8 @@
 job "rochellenews-leader.com" {
-  title      = "Rochelle News-Leader"
-  domains    = ["rochellenews-leader.com"]
+  title   = "Rochelle News-Leader"
+  domains = ["rochellenews-leader.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://rochellenews-leader.com/"]
 
   rule {

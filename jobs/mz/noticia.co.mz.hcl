@@ -1,5 +1,7 @@
 job "noticia.co.mz" {
-  domains    = ["noticia.co.mz"]
+  domains = ["noticia.co.mz"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://noticia.co.mz/"]
 
   rule {

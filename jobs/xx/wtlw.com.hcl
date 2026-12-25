@@ -1,6 +1,8 @@
 job "wtlw.com" {
-  title      = "WTLW"
-  domains    = ["wtlw.com"]
+  title   = "WTLW"
+  domains = ["wtlw.com"]
+  # It leads to actsministries.com.
+  enabled    = false
   start_urls = ["https://wtlw.com/"]
 
   rule {

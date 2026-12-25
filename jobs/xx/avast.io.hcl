@@ -1,5 +1,7 @@
 job "avast.io" {
-  domains    = ["avast.io"]
+  domains = ["avast.io"]
+  # It leads to gendigital.com.
+  enabled    = false
   start_urls = ["https://avast.io/"]
 
   rule {

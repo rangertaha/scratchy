@@ -1,6 +1,8 @@
 job "beachesleader.com" {
-  title      = "Beaches Leader"
-  domains    = ["beachesleader.com"]
+  title   = "Beaches Leader"
+  domains = ["beachesleader.com"]
+  # It leads to etypeservices.com.
+  enabled    = false
   start_urls = ["https://beachesleader.com/"]
 
   rule {

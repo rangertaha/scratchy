@@ -1,6 +1,8 @@
 job "mountainviewstandard.com" {
-  title      = "Mountain View Standard"
-  domains    = ["mountainviewstandard.com"]
+  title   = "Mountain View Standard"
+  domains = ["mountainviewstandard.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://mountainviewstandard.com/"]
 
   rule {

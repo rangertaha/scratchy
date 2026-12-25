@@ -1,6 +1,8 @@
 job "oaklandlakefront.com" {
-  title      = "Oakland Lakefront"
-  domains    = ["oaklandlakefront.com"]
+  title   = "Oakland Lakefront"
+  domains = ["oaklandlakefront.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://oaklandlakefront.com/"]
 
   rule {

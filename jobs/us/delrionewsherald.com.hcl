@@ -2,7 +2,9 @@ job "delrionewsherald.com" {
   title       = "Del Rio News-Herald"
   description = "Del Rio News-Herald, from Wikidata Q5252986"
   domains     = ["delrionewsherald.com"]
-  start_urls  = ["http://delrionewsherald.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://delrionewsherald.com/"]
 
   rule {
     id = "articles"

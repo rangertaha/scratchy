@@ -2,7 +2,7 @@ job "frmheadtotoe.com" {
   title      = "From Head To Toe"
   lang       = "en"
   domains    = ["frmheadtotoe.com"]
-  start_urls = ["https://www.frmheadtotoe.com/"]
+  start_urls = ["https://frmheadtotoe.com/"]
 
   rule {
     id = "articles"

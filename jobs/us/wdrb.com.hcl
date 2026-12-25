@@ -1,7 +1,9 @@
 job "wdrb.com" {
-  title      = "WDRB News"
-  lang       = "en"
-  domains    = ["wdrb.com"]
+  title   = "WDRB News"
+  lang    = "en"
+  domains = ["wdrb.com"]
+  # It leads to wdrbwave.com.
+  enabled    = false
   start_urls = ["https://www.wdrb.com/"]
 
   rule {

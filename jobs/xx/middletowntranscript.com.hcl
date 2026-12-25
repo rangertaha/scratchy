@@ -1,6 +1,8 @@
 job "middletowntranscript.com" {
-  title      = "Middletown Transcript"
-  domains    = ["middletowntranscript.com"]
+  title   = "Middletown Transcript"
+  domains = ["middletowntranscript.com"]
+  # It leads to delawareonline.com.
+  enabled    = false
   start_urls = ["https://middletowntranscript.com/"]
 
   rule {

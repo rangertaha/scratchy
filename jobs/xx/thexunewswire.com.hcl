@@ -1,6 +1,8 @@
 job "thexunewswire.com" {
-  title      = "Xavier Newswire"
-  domains    = ["thexunewswire.com"]
+  title   = "Xavier Newswire"
+  domains = ["thexunewswire.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thexunewswire.com/"]
 
   rule {

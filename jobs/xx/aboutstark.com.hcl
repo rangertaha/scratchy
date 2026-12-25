@@ -1,6 +1,8 @@
 job "aboutstark.com" {
-  title      = "About Stark"
-  domains    = ["aboutstark.com"]
+  title   = "About Stark"
+  domains = ["aboutstark.com"]
+  # It leads to cantonrep.com.
+  enabled    = false
   start_urls = ["https://aboutstark.com/"]
 
   rule {

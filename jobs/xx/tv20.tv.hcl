@@ -1,6 +1,8 @@
 job "tv20.tv" {
-  title      = "KTMW"
-  domains    = ["tv20.tv"]
+  title   = "KTMW"
+  domains = ["tv20.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tv20.tv/"]
 
   rule {

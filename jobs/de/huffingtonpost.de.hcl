@@ -1,6 +1,8 @@
 job "huffingtonpost.de" {
-  title      = "Gut für Mich"
-  domains    = ["huffingtonpost.de"]
+  title   = "Gut für Mich"
+  domains = ["huffingtonpost.de"]
+  # It leads to huffpost.com.
+  enabled    = false
   start_urls = ["https://huffingtonpost.de/"]
 
   rule {

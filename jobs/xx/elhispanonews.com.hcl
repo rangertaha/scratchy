@@ -1,6 +1,8 @@
 job "elhispanonews.com" {
-  title      = "El Hispano News"
-  domains    = ["elhispanonews.com"]
+  title   = "El Hispano News"
+  domains = ["elhispanonews.com"]
+  # It leads to australia-opening-times.com.
+  enabled    = false
   start_urls = ["https://elhispanonews.com/"]
 
   rule {

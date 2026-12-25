@@ -1,5 +1,7 @@
 job "gregor-calendar-award.com" {
-  domains    = ["gregor-calendar-award.com"]
+  domains = ["gregor-calendar-award.com"]
+  # It leads to graphischer-klub-stuttgart.de.
+  enabled    = false
   start_urls = ["https://gregor-calendar-award.com/"]
 
   rule {

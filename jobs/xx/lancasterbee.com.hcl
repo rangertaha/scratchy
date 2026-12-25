@@ -1,6 +1,8 @@
 job "lancasterbee.com" {
-  title      = "Lancaster Depew Bee"
-  domains    = ["lancasterbee.com"]
+  title   = "Lancaster Depew Bee"
+  domains = ["lancasterbee.com"]
+  # It leads to beenews.com.
+  enabled    = false
   start_urls = ["https://lancasterbee.com/"]
 
   rule {

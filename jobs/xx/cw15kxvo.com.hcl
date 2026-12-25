@@ -1,6 +1,8 @@
 job "cw15kxvo.com" {
-  title      = "KXVO"
-  domains    = ["cw15kxvo.com"]
+  title   = "KXVO"
+  domains = ["cw15kxvo.com"]
+  # It leads to cwomaha.tv.
+  enabled    = false
   start_urls = ["https://cw15kxvo.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "guamc4pa.org" {
-  domains    = ["guamc4pa.org"]
+  domains = ["guamc4pa.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://guamc4pa.org/"]
 
   rule {

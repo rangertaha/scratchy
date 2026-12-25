@@ -1,6 +1,8 @@
 job "forumfortnightly.com" {
-  title      = "The Forum"
-  domains    = ["forumfortnightly.com"]
+  title   = "The Forum"
+  domains = ["forumfortnightly.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://forumfortnightly.com/"]
 
   rule {

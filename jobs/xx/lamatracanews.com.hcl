@@ -1,5 +1,7 @@
 job "lamatracanews.com" {
-  domains    = ["lamatracanews.com"]
+  domains = ["lamatracanews.com"]
+  # It leads to miboleto.com.
+  enabled    = false
   start_urls = ["https://lamatracanews.com/"]
 
   rule {

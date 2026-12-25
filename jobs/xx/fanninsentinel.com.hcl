@@ -1,6 +1,8 @@
 job "fanninsentinel.com" {
-  title      = "Fannin Sentinel"
-  domains    = ["fanninsentinel.com"]
+  title   = "Fannin Sentinel"
+  domains = ["fanninsentinel.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fanninsentinel.com/"]
 
   rule {

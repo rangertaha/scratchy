@@ -1,5 +1,7 @@
 job "cerebromedia.us" {
-  domains    = ["cerebromedia.us"]
+  domains = ["cerebromedia.us"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cerebromedia.us/"]
 
   rule {

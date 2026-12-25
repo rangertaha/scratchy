@@ -1,6 +1,8 @@
 job "wgbctv.com" {
-  title      = "WGBC"
-  domains    = ["wgbctv.com"]
+  title   = "WGBC"
+  domains = ["wgbctv.com"]
+  # It leads to twinstates.news.
+  enabled    = false
   start_urls = ["https://wgbctv.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "theloomisnews.com" {
-  title      = "Loomis News"
-  domains    = ["theloomisnews.com"]
+  title   = "Loomis News"
+  domains = ["theloomisnews.com"]
+  # It leads to goldmountaincanews.com.
+  enabled    = false
   start_urls = ["https://theloomisnews.com/"]
 
   rule {

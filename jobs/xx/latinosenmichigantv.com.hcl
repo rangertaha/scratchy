@@ -1,5 +1,7 @@
 job "latinosenmichigantv.com" {
-  domains    = ["latinosenmichigantv.com"]
+  domains = ["latinosenmichigantv.com"]
+  # It leads to latinosenmiusa.com.
+  enabled    = false
   start_urls = ["https://latinosenmichigantv.com/"]
 
   rule {

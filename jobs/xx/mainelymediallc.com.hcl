@@ -1,6 +1,8 @@
 job "mainelymediallc.com" {
-  title      = "Biddeford-Saco-OOB Courier"
-  domains    = ["mainelymediallc.com"]
+  title   = "Biddeford-Saco-OOB Courier"
+  domains = ["mainelymediallc.com"]
+  # It leads to pressherald.com.
+  enabled    = false
   start_urls = ["https://mainelymediallc.com/"]
 
   rule {

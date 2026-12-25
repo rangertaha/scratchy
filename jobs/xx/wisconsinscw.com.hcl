@@ -1,6 +1,8 @@
 job "wisconsinscw.com" {
-  title      = "WIWB"
-  domains    = ["wisconsinscw.com"]
+  title   = "WIWB"
+  domains = ["wisconsinscw.com"]
+  # It leads to cw14online.com.
+  enabled    = false
   start_urls = ["https://wisconsinscw.com/"]
 
   rule {

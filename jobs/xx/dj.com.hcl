@@ -1,5 +1,7 @@
 job "dj.com" {
-  domains    = ["dj.com"]
+  domains = ["dj.com"]
+  # It leads to dowjones.com.
+  enabled    = false
   start_urls = ["https://dj.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "fox25boston.com" {
-  title      = "Boston 25 News"
-  domains    = ["fox25boston.com"]
+  title   = "Boston 25 News"
+  domains = ["fox25boston.com"]
+  # It leads to boston25news.com.
+  enabled    = false
   start_urls = ["https://fox25boston.com/"]
 
   rule {

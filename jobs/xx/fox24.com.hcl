@@ -1,6 +1,8 @@
 job "fox24.com" {
-  title      = "WGXA"
-  domains    = ["fox24.com"]
+  title   = "WGXA"
+  domains = ["fox24.com"]
+  # It leads to wgxa.tv.
+  enabled    = false
   start_urls = ["https://fox24.com/"]
 
   rule {

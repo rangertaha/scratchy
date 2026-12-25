@@ -1,5 +1,7 @@
 job "kogc.co.uk" {
-  domains    = ["kogc.co.uk"]
+  domains = ["kogc.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kogc.co.uk/"]
 
   rule {

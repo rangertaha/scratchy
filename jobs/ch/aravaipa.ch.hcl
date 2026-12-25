@@ -1,6 +1,6 @@
 job "aravaipa.ch" {
   domains    = ["aravaipa.ch"]
-  start_urls = ["https://aravaipa.ch/"]
+  start_urls = ["https://www.aravaipa.ch/"]
 
   rule {
     id = "articles"

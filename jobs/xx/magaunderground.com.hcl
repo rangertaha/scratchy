@@ -1,5 +1,7 @@
 job "magaunderground.com" {
-  domains    = ["magaunderground.com"]
+  domains = ["magaunderground.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://magaunderground.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "samorzad2020.pl" {
-  domains    = ["samorzad2020.pl"]
+  domains = ["samorzad2020.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://samorzad2020.pl/"]
 
   rule {

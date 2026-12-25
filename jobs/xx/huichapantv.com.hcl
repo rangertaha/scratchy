@@ -1,5 +1,7 @@
 job "huichapantv.com" {
-  domains    = ["huichapantv.com"]
+  domains = ["huichapantv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://huichapantv.com/"]
 
   rule {

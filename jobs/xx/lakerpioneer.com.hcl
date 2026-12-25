@@ -1,6 +1,8 @@
 job "lakerpioneer.com" {
-  title      = "Laker & Pioneer"
-  domains    = ["lakerpioneer.com"]
+  title   = "Laker & Pioneer"
+  domains = ["lakerpioneer.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://lakerpioneer.com/"]
 
   rule {

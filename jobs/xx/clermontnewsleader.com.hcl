@@ -1,6 +1,8 @@
 job "clermontnewsleader.com" {
-  title      = "Clermont News Leader"
-  domains    = ["clermontnewsleader.com"]
+  title   = "Clermont News Leader"
+  domains = ["clermontnewsleader.com"]
+  # It leads to midfloridanewspapers.com.
+  enabled    = false
   start_urls = ["https://clermontnewsleader.com/"]
 
   rule {

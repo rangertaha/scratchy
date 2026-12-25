@@ -1,6 +1,8 @@
 job "mydallaspost.com" {
-  title      = "Dallas Post"
-  domains    = ["mydallaspost.com"]
+  title   = "Dallas Post"
+  domains = ["mydallaspost.com"]
+  # It leads to backmountainnews.com.
+  enabled    = false
   start_urls = ["https://mydallaspost.com/"]
 
   rule {

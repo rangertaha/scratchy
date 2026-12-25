@@ -1,5 +1,7 @@
 job "leakers.ng" {
-  domains    = ["leakers.ng"]
+  domains = ["leakers.ng"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://leakers.ng/"]
 
   rule {

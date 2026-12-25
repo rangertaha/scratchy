@@ -1,6 +1,8 @@
 job "appalachianhighways.com" {
-  title      = "Appalachian Highways"
-  domains    = ["appalachianhighways.com"]
+  title   = "Appalachian Highways"
+  domains = ["appalachianhighways.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://appalachianhighways.com/"]
 
   rule {

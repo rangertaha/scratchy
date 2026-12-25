@@ -1,6 +1,8 @@
 job "silvertonstandard.com" {
-  title      = "Silverton Standard"
-  domains    = ["silvertonstandard.com"]
+  title   = "Silverton Standard"
+  domains = ["silvertonstandard.com"]
+  # It leads to thesilvertonstandard.com.
+  enabled    = false
   start_urls = ["https://silvertonstandard.com/"]
 
   rule {

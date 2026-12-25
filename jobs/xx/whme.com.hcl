@@ -1,6 +1,8 @@
 job "whme.com" {
-  title      = "WHME"
-  domains    = ["whme.com"]
+  title   = "WHME"
+  domains = ["whme.com"]
+  # It leads to whmetv46.com.
+  enabled    = false
   start_urls = ["https://whme.com/"]
 
   rule {

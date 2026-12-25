@@ -1,7 +1,9 @@
 job "rt.com" {
-  title      = "RT"
-  lang       = "en"
-  domains    = ["rt.com"]
+  title   = "RT"
+  lang    = "en"
+  domains = ["rt.com"]
+  # It leads to rt-english.com.
+  enabled    = false
   start_urls = ["https://www.rt.com/"]
 
   rule {

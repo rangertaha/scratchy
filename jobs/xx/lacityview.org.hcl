@@ -1,5 +1,7 @@
 job "lacityview.org" {
-  domains    = ["lacityview.org"]
+  domains = ["lacityview.org"]
+  # It leads to lacity.gov.
+  enabled    = false
   start_urls = ["https://lacityview.org/"]
 
   rule {

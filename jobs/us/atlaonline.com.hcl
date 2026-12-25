@@ -3,7 +3,9 @@ job "atlaonline.com" {
   description = "Mennonite Quarterly Review, from Wikidata Q6817207"
   lang        = "en"
   domains     = ["atlaonline.com"]
-  start_urls  = ["http://www.search.atlaonline.com/pls/eli/eli_bd.volsuper?TXT=n0025-9373"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.search.atlaonline.com/pls/eli/eli_bd.volsuper?TXT=n0025-9373"]
 
   rule {
     id = "articles"

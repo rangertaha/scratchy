@@ -1,6 +1,8 @@
 job "pasadenajournal.com" {
-  title      = "Pasadena Journal"
-  domains    = ["pasadenajournal.com"]
+  title   = "Pasadena Journal"
+  domains = ["pasadenajournal.com"]
+  # It leads to 0f3e917.netsolhost.com.
+  enabled    = false
   start_urls = ["https://pasadenajournal.com/"]
 
   rule {

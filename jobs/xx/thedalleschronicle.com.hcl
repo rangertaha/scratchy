@@ -1,6 +1,8 @@
 job "thedalleschronicle.com" {
-  title      = "Dalles Chronicle"
-  domains    = ["thedalleschronicle.com"]
+  title   = "Dalles Chronicle"
+  domains = ["thedalleschronicle.com"]
+  # It leads to columbiagorgenews.com.
+  enabled    = false
   start_urls = ["https://thedalleschronicle.com/"]
 
   rule {

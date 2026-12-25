@@ -1,5 +1,7 @@
 job "thecitymagazineelp.com" {
-  domains    = ["thecitymagazineelp.com"]
+  domains = ["thecitymagazineelp.com"]
+  # It leads to thecityep.com.
+  enabled    = false
   start_urls = ["https://thecitymagazineelp.com/"]
 
   rule {

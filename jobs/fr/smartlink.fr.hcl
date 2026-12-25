@@ -1,5 +1,7 @@
 job "smartlink.fr" {
-  domains    = ["smartlink.fr"]
+  domains = ["smartlink.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://smartlink.fr/"]
 
   rule {

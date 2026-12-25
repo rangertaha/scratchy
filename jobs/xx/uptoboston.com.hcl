@@ -1,5 +1,7 @@
 job "uptoboston.com" {
-  domains    = ["uptoboston.com"]
+  domains = ["uptoboston.com"]
+  # It leads to hoodline.com.
+  enabled    = false
   start_urls = ["https://uptoboston.com/"]
 
   rule {

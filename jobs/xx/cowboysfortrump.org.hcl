@@ -1,5 +1,7 @@
 job "cowboysfortrump.org" {
-  domains    = ["cowboysfortrump.org"]
+  domains = ["cowboysfortrump.org"]
+  # It leads to yalerumpus.com.
+  enabled    = false
   start_urls = ["https://cowboysfortrump.org/"]
 
   rule {

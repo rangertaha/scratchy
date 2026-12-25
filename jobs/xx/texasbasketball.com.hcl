@@ -1,6 +1,8 @@
 job "texasbasketball.com" {
-  title      = "Texas Basketball"
-  domains    = ["texasbasketball.com"]
+  title   = "Texas Basketball"
+  domains = ["texasbasketball.com"]
+  # It leads to davecampbells.com.
+  enabled    = false
   start_urls = ["https://texasbasketball.com/"]
 
   rule {

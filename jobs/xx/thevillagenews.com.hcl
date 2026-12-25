@@ -1,6 +1,8 @@
 job "thevillagenews.com" {
-  title      = "Village News"
-  domains    = ["thevillagenews.com"]
+  title   = "Village News"
+  domains = ["thevillagenews.com"]
+  # It leads to villagenews.com.
+  enabled    = false
   start_urls = ["https://thevillagenews.com/"]
 
   rule {

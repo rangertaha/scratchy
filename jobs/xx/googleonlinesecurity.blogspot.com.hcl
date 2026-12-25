@@ -1,5 +1,7 @@
 job "googleonlinesecurity.blogspot.com" {
-  domains    = ["googleonlinesecurity.blogspot.com"]
+  domains = ["googleonlinesecurity.blogspot.com"]
+  # It leads to blog.google.
+  enabled    = false
   start_urls = ["https://googleonlinesecurity.blogspot.com/"]
 
   rule {

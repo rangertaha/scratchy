@@ -1,7 +1,7 @@
 job "vtc.vn" {
   title      = "VTC News"
-  domains    = ["vtc.vn"]
-  start_urls = ["https://vtc.vn/"]
+  domains    = ["vtc.org.vn"]
+  start_urls = ["https://vtc.org.vn/"]
 
   rule {
     id = "articles"

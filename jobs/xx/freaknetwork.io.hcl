@@ -1,5 +1,7 @@
 job "freaknetwork.io" {
-  domains    = ["freaknetwork.io"]
+  domains = ["freaknetwork.io"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://freaknetwork.io/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "mptv.org" {
-  title      = "WMVS"
-  domains    = ["mptv.org"]
+  title   = "WMVS"
+  domains = ["mptv.org"]
+  # It leads to milwaukeepbs.org.
+  enabled    = false
   start_urls = ["https://mptv.org/"]
 
   rule {

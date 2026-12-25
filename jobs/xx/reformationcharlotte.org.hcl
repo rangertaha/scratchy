@@ -1,5 +1,7 @@
 job "reformationcharlotte.org" {
-  domains    = ["reformationcharlotte.org"]
+  domains = ["reformationcharlotte.org"]
+  # It leads to disntr.com.
+  enabled    = false
   start_urls = ["https://reformationcharlotte.org/"]
 
   rule {

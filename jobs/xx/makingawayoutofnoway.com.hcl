@@ -1,5 +1,7 @@
 job "makingawayoutofnoway.com" {
-  domains    = ["makingawayoutofnoway.com"]
+  domains = ["makingawayoutofnoway.com"]
+  # It leads to sherylrenee.com.
+  enabled    = false
   start_urls = ["https://makingawayoutofnoway.com/"]
 
   rule {

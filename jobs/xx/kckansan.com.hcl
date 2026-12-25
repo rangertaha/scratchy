@@ -1,7 +1,7 @@
 job "kckansan.com" {
   title      = "Kansas City Kansan"
   domains    = ["kckansan.com"]
-  start_urls = ["https://kckansan.com/"]
+  start_urls = ["http://kckansan.com/"]
 
   rule {
     id = "articles"

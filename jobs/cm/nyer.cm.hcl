@@ -1,6 +1,8 @@
 job "nyer.cm" {
-  title      = "The New Yorker"
-  domains    = ["nyer.cm"]
+  title   = "The New Yorker"
+  domains = ["nyer.cm"]
+  # It leads to trib.al.
+  enabled    = false
   start_urls = ["https://nyer.cm/"]
 
   rule {

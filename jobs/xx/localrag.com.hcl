@@ -1,6 +1,8 @@
 job "localrag.com" {
-  title      = "Red Lodge Local Rag"
-  domains    = ["localrag.com"]
+  title   = "Red Lodge Local Rag"
+  domains = ["localrag.com"]
+  # It leads to garydrobson.com.
+  enabled    = false
   start_urls = ["https://localrag.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "desplainesvalleynews.com" {
-  title      = "Desplaines Valley News"
-  domains    = ["desplainesvalleynews.com"]
+  title   = "Desplaines Valley News"
+  domains = ["desplainesvalleynews.com"]
+  # It leads to southwestregionalpublishing.com.
+  enabled    = false
   start_urls = ["https://desplainesvalleynews.com/"]
 
   rule {

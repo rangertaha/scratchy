@@ -1,6 +1,6 @@
 job "africafocus.org" {
   domains    = ["africafocus.org"]
-  start_urls = ["https://africafocus.org/"]
+  start_urls = ["http://africafocus.org/"]
 
   rule {
     id = "articles"

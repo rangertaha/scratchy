@@ -1,5 +1,7 @@
 job "freedomok.net" {
-  domains    = ["freedomok.net"]
+  domains = ["freedomok.net"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://freedomok.net/"]
 
   rule {

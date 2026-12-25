@@ -1,5 +1,7 @@
 job "fginsight.com" {
-  domains    = ["fginsight.com"]
+  domains = ["fginsight.com"]
+  # It leads to cropimages.org.
+  enabled    = false
   start_urls = ["https://fginsight.com/"]
 
   rule {

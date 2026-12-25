@@ -1,6 +1,8 @@
 job "burnetbulletin.com" {
-  title      = "Burnet Bulletin"
-  domains    = ["burnetbulletin.com"]
+  title   = "Burnet Bulletin"
+  domains = ["burnetbulletin.com"]
+  # It leads to marblefallsmessenger.com.
+  enabled    = false
   start_urls = ["https://burnetbulletin.com/"]
 
   rule {

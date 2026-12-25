@@ -1,5 +1,7 @@
 job "thevoiceoffreeport.com" {
-  domains    = ["thevoiceoffreeport.com"]
+  domains = ["thevoiceoffreeport.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://thevoiceoffreeport.com/"]
 
   rule {

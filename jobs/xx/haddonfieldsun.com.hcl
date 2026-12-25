@@ -1,6 +1,8 @@
 job "haddonfieldsun.com" {
-  title      = "Haddonfield Sun"
-  domains    = ["haddonfieldsun.com"]
+  title   = "Haddonfield Sun"
+  domains = ["haddonfieldsun.com"]
+  # It leads to southjersey.media.
+  enabled    = false
   start_urls = ["https://haddonfieldsun.com/"]
 
   rule {

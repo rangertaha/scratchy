@@ -1,6 +1,8 @@
 job "lakecountysuburbanlife.com" {
-  title      = "Lake County Journal"
-  domains    = ["lakecountysuburbanlife.com"]
+  title   = "Lake County Journal"
+  domains = ["lakecountysuburbanlife.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lakecountysuburbanlife.com/"]
 
   rule {

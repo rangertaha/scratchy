@@ -2,7 +2,9 @@ job "chronotype.com" {
   title       = "Rice Lake Chronotype"
   description = "Rice Lake Chronotype, from Wikidata Q55671459"
   domains     = ["chronotype.com"]
-  start_urls  = ["https://chronotype.com/"]
+  # It leads to apg-wi.com.
+  enabled    = false
+  start_urls = ["https://chronotype.com/"]
 
   rule {
     id = "articles"

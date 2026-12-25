@@ -1,5 +1,7 @@
 job "awesome.re" {
-  domains    = ["awesome.re"]
+  domains = ["awesome.re"]
+  # It leads to github.com.
+  enabled    = false
   start_urls = ["https://awesome.re/"]
 
   rule {

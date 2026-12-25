@@ -1,6 +1,8 @@
 job "barrowjournal.com" {
-  title      = "Barrow Journal"
-  domains    = ["barrowjournal.com"]
+  title   = "Barrow Journal"
+  domains = ["barrowjournal.com"]
+  # It leads to mainstreetnews.com.
+  enabled    = false
   start_urls = ["https://barrowjournal.com/"]
 
   rule {

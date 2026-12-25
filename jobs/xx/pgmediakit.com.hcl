@@ -1,6 +1,6 @@
 job "pgmediakit.com" {
   domains    = ["pgmediakit.com"]
-  start_urls = ["https://pgmediakit.com/"]
+  start_urls = ["http://pgmediakit.com/"]
 
   rule {
     id = "articles"

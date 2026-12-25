@@ -1,6 +1,8 @@
 job "hclocal.com" {
-  title      = "Henry County Local"
-  domains    = ["hclocal.com"]
+  title   = "Henry County Local"
+  domains = ["hclocal.com"]
+  # It leads to pmg-ky1.com.
+  enabled    = false
   start_urls = ["https://hclocal.com/"]
 
   rule {

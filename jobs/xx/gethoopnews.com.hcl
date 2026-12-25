@@ -1,5 +1,7 @@
 job "gethoopnews.com" {
-  domains    = ["gethoopnews.com"]
+  domains = ["gethoopnews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://gethoopnews.com/"]
 
   rule {

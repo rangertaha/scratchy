@@ -1,5 +1,7 @@
 job "welivesecurity.com" {
-  domains    = ["welivesecurity.com"]
+  domains = ["welivesecurity.com"]
+  # It leads to eset.com.
+  enabled    = false
   start_urls = ["https://welivesecurity.com/"]
 
   rule {

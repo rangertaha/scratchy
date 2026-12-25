@@ -1,6 +1,8 @@
 job "wfts.com" {
-  title      = "WFTS"
-  domains    = ["wfts.com"]
+  title   = "WFTS"
+  domains = ["wfts.com"]
+  # It leads to tampabay28.com.
+  enabled    = false
   start_urls = ["https://wfts.com/"]
 
   rule {

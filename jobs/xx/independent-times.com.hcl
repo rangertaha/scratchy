@@ -1,5 +1,7 @@
 job "independent-times.com" {
-  domains    = ["independent-times.com"]
+  domains = ["independent-times.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://independent-times.com/"]
 
   rule {

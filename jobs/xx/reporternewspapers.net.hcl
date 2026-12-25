@@ -1,6 +1,8 @@
 job "reporternewspapers.net" {
-  title      = "Buckhead Reporter"
-  domains    = ["reporternewspapers.net"]
+  title   = "Buckhead Reporter"
+  domains = ["reporternewspapers.net"]
+  # It leads to roughdraftatlanta.com.
+  enabled    = false
   start_urls = ["https://reporternewspapers.net/"]
 
   rule {

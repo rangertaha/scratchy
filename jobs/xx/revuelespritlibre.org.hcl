@@ -1,5 +1,7 @@
 job "revuelespritlibre.org" {
-  domains    = ["revuelespritlibre.org"]
+  domains = ["revuelespritlibre.org"]
+  # It leads to lespritlibre.org.
+  enabled    = false
   start_urls = ["https://revuelespritlibre.org/"]
 
   rule {

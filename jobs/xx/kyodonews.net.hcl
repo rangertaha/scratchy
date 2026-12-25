@@ -1,6 +1,6 @@
 job "kyodonews.net" {
   domains    = ["kyodonews.net"]
-  start_urls = ["https://kyodonews.net/"]
+  start_urls = ["https://www.kyodonews.net/"]
 
   rule {
     id = "articles"

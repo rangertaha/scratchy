@@ -1,5 +1,7 @@
 job "volksblatt.at" {
-  domains    = ["volksblatt.at"]
+  domains = ["volksblatt.at"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://volksblatt.at/"]
 
   rule {

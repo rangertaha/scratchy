@@ -1,5 +1,7 @@
 job "dailyfeed.co.uk" {
-  domains    = ["dailyfeed.co.uk"]
+  domains = ["dailyfeed.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://dailyfeed.co.uk/"]
 
   rule {

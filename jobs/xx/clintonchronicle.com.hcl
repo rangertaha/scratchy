@@ -1,6 +1,8 @@
 job "clintonchronicle.com" {
-  title      = "Clinton Chronicle"
-  domains    = ["clintonchronicle.com"]
+  title   = "Clinton Chronicle"
+  domains = ["clintonchronicle.com"]
+  # It leads to myclintonnews.com.
+  enabled    = false
   start_urls = ["https://clintonchronicle.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "livingwithenergyiniowa.com" {
-  domains    = ["livingwithenergyiniowa.com"]
+  domains = ["livingwithenergyiniowa.com"]
+  # It leads to marinovini.com.
+  enabled    = false
   start_urls = ["https://livingwithenergyiniowa.com/"]
 
   rule {

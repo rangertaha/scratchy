@@ -1,6 +1,8 @@
 job "perryvillenews.com" {
-  title      = "Republic-Monitor"
-  domains    = ["perryvillenews.com"]
+  title   = "Republic-Monitor"
+  domains = ["perryvillenews.com"]
+  # It leads to republicmonitor.com.
+  enabled    = false
   start_urls = ["https://perryvillenews.com/"]
 
   rule {

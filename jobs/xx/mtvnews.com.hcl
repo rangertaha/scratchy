@@ -1,5 +1,7 @@
 job "mtvnews.com" {
-  domains    = ["mtvnews.com"]
+  domains = ["mtvnews.com"]
+  # It leads to mtv.com.
+  enabled    = false
   start_urls = ["https://mtvnews.com/"]
 
   rule {

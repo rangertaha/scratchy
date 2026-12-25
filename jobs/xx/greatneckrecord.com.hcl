@@ -1,6 +1,8 @@
 job "greatneckrecord.com" {
-  title      = "Great Neck Record"
-  domains    = ["greatneckrecord.com"]
+  title   = "Great Neck Record"
+  domains = ["greatneckrecord.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://greatneckrecord.com/"]
 
   rule {

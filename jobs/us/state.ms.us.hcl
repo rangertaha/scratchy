@@ -1,7 +1,7 @@
 job "state.ms.us" {
   title      = "WMPN"
-  domains    = ["state.ms.us"]
-  start_urls = ["https://state.ms.us/"]
+  domains    = ["ms.gov"]
+  start_urls = ["https://www.ms.gov/"]
 
   rule {
     id = "articles"

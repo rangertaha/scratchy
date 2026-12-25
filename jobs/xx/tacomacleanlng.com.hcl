@@ -1,5 +1,7 @@
 job "tacomacleanlng.com" {
-  domains    = ["tacomacleanlng.com"]
+  domains = ["tacomacleanlng.com"]
+  # It leads to pse.com.
+  enabled    = false
   start_urls = ["https://tacomacleanlng.com/"]
 
   rule {

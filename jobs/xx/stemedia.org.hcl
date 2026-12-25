@@ -1,6 +1,6 @@
 job "stemedia.org" {
-  domains    = ["stemedia.org"]
-  start_urls = ["https://stemedia.org/"]
+  domains    = ["stemedia.com"]
+  start_urls = ["https://www.stemedia.com/"]
 
   rule {
     id = "articles"

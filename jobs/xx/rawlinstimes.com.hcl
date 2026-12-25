@@ -1,6 +1,8 @@
 job "rawlinstimes.com" {
-  title      = "Daily Times"
-  domains    = ["rawlinstimes.com"]
+  title   = "Daily Times"
+  domains = ["rawlinstimes.com"]
+  # It leads to wyomingnews.com.
+  enabled    = false
   start_urls = ["https://rawlinstimes.com/"]
 
   rule {

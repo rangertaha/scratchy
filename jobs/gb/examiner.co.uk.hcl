@@ -1,5 +1,7 @@
 job "examiner.co.uk" {
-  domains    = ["examiner.co.uk"]
+  domains = ["examiner.co.uk"]
+  # It leads to examinerlive.co.uk.
+  enabled    = false
   start_urls = ["https://examiner.co.uk/"]
 
   rule {

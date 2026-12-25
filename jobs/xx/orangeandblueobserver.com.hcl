@@ -1,6 +1,8 @@
 job "orangeandblueobserver.com" {
-  title      = "Orange and Blue Observer"
-  domains    = ["orangeandblueobserver.com"]
+  title   = "Orange and Blue Observer"
+  domains = ["orangeandblueobserver.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://orangeandblueobserver.com/"]
 
   rule {

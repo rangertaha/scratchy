@@ -1,6 +1,6 @@
 job "krumlovaci.cz" {
-  domains    = ["krumlovaci.cz"]
-  start_urls = ["https://krumlovaci.cz/"]
+  domains    = ["krumlovaci.info"]
+  start_urls = ["https://www.krumlovaci.info/"]
 
   rule {
     id = "articles"

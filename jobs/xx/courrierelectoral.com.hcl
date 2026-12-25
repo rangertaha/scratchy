@@ -1,5 +1,7 @@
 job "courrierelectoral.com" {
-  domains    = ["courrierelectoral.com"]
+  domains = ["courrierelectoral.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://courrierelectoral.com/"]
 
   rule {

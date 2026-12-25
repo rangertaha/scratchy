@@ -1,6 +1,8 @@
 job "pickensprogressonline.com" {
-  title      = "Pickens County Progress"
-  domains    = ["pickensprogressonline.com"]
+  title   = "Pickens County Progress"
+  domains = ["pickensprogressonline.com"]
+  # It leads to pickensprogress.com.
+  enabled    = false
   start_urls = ["https://pickensprogressonline.com/"]
 
   rule {

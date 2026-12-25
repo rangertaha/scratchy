@@ -3,7 +3,9 @@ job "dailyhome.com" {
   description = "The Daily Home, from Wikidata Q7728658"
   lang        = "en"
   domains     = ["dailyhome.com"]
-  start_urls  = ["http://www.dailyhome.com/"]
+  # It leads to annistonstar.com.
+  enabled    = false
+  start_urls = ["http://www.dailyhome.com/"]
 
   rule {
     id = "articles"

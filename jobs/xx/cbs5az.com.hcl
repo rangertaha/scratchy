@@ -1,6 +1,8 @@
 job "cbs5az.com" {
-  title      = "KPHO"
-  domains    = ["cbs5az.com"]
+  title   = "KPHO"
+  domains = ["cbs5az.com"]
+  # It leads to azfamily.com.
+  enabled    = false
   start_urls = ["https://cbs5az.com/"]
 
   rule {

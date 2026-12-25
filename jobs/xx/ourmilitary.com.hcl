@@ -1,5 +1,7 @@
 job "ourmilitary.com" {
-  domains    = ["ourmilitary.com"]
+  domains = ["ourmilitary.com"]
+  # It leads to forsale.godaddy.com.
+  enabled    = false
   start_urls = ["https://ourmilitary.com/"]
 
   rule {

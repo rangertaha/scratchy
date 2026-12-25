@@ -1,6 +1,8 @@
 job "wsjk-wkop.org" {
-  title      = "WETP"
-  domains    = ["wsjk-wkop.org"]
+  title   = "WETP"
+  domains = ["wsjk-wkop.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wsjk-wkop.org/"]
 
   rule {

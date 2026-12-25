@@ -1,5 +1,7 @@
 job "23republic.com" {
-  domains    = ["23republic.com"]
+  domains = ["23republic.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://23republic.com/"]
 
   rule {

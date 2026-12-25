@@ -1,6 +1,8 @@
 job "jeffersonpost.com" {
-  title      = "Jefferson Post"
-  domains    = ["jeffersonpost.com"]
+  title   = "Jefferson Post"
+  domains = ["jeffersonpost.com"]
+  # It leads to ashepostandtimes.com.
+  enabled    = false
   start_urls = ["https://jeffersonpost.com/"]
 
   rule {

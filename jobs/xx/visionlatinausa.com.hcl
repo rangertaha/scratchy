@@ -1,5 +1,7 @@
 job "visionlatinausa.com" {
-  domains    = ["visionlatinausa.com"]
+  domains = ["visionlatinausa.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://visionlatinausa.com/"]
 
   rule {

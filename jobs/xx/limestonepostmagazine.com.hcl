@@ -1,5 +1,7 @@
 job "limestonepostmagazine.com" {
-  domains    = ["limestonepostmagazine.com"]
+  domains = ["limestonepostmagazine.com"]
+  # It leads to limestonepost.org.
+  enabled    = false
   start_urls = ["https://limestonepostmagazine.com/"]
 
   rule {

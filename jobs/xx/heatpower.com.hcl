@@ -1,5 +1,7 @@
 job "heatpower.com" {
-  domains    = ["heatpower.com"]
+  domains = ["heatpower.com"]
+  # It leads to climeon.com.
+  enabled    = false
   start_urls = ["https://heatpower.com/"]
 
   rule {

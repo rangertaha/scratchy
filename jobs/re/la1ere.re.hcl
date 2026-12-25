@@ -1,6 +1,6 @@
 job "la1ere.re" {
-  domains    = ["la1ere.re"]
-  start_urls = ["https://la1ere.re/"]
+  domains    = ["la1ere.franceinfo.fr"]
+  start_urls = ["https://la1ere.franceinfo.fr/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "sideeffectspublicmedia.org" {
-  domains    = ["sideeffectspublicmedia.org"]
+  domains = ["sideeffectspublicmedia.org"]
+  # It leads to wfyi.org.
+  enabled    = false
   start_urls = ["https://sideeffectspublicmedia.org/"]
 
   rule {

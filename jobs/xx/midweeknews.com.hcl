@@ -1,6 +1,8 @@
 job "midweeknews.com" {
-  title      = "DeKalb MidWeek"
-  domains    = ["midweeknews.com"]
+  title   = "DeKalb MidWeek"
+  domains = ["midweeknews.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://midweeknews.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "offensive-security.com" {
-  domains    = ["offensive-security.com"]
+  domains = ["offensive-security.com"]
+  # It leads to offsec.com.
+  enabled    = false
   start_urls = ["https://offensive-security.com/"]
 
   rule {

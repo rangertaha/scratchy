@@ -1,5 +1,7 @@
 job "essentiel-sante-magazine.fr" {
-  domains    = ["essentiel-sante-magazine.fr"]
+  domains = ["essentiel-sante-magazine.fr"]
+  # It leads to harmonie-sante.fr.
+  enabled    = false
   start_urls = ["https://essentiel-sante-magazine.fr/"]
 
   rule {

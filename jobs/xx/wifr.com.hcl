@@ -1,6 +1,8 @@
 job "wifr.com" {
-  title      = "WIFR"
-  domains    = ["wifr.com"]
+  title   = "WIFR"
+  domains = ["wifr.com"]
+  # It leads to rockfordnewsfirst.com.
+  enabled    = false
   start_urls = ["https://wifr.com/"]
 
   rule {

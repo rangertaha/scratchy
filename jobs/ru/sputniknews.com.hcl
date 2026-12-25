@@ -1,7 +1,9 @@
 job "sputniknews.com" {
-  title      = "Sputnik"
-  lang       = "en"
-  domains    = ["sputniknews.com"]
+  title   = "Sputnik"
+  lang    = "en"
+  domains = ["sputniknews.com"]
+  # It leads to sputnikglobe.com.
+  enabled    = false
   start_urls = ["https://sputniknews.com/"]
 
   rule {

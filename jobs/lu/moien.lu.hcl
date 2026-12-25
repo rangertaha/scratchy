@@ -1,5 +1,7 @@
 job "moien.lu" {
-  domains    = ["moien.lu"]
+  domains = ["moien.lu"]
+  # It leads to mental.lu.
+  enabled    = false
   start_urls = ["https://moien.lu/"]
 
   rule {

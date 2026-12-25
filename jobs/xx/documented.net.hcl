@@ -1,6 +1,6 @@
 job "documented.net" {
-  domains    = ["documented.net"]
-  start_urls = ["https://documented.net/"]
+  domains    = ["documented.org"]
+  start_urls = ["https://documented.org/"]
 
   rule {
     id = "articles"

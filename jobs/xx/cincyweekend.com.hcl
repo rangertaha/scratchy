@@ -1,5 +1,7 @@
 job "cincyweekend.com" {
-  domains    = ["cincyweekend.com"]
+  domains = ["cincyweekend.com"]
+  # It leads to nowinthenati.com.
+  enabled    = false
   start_urls = ["https://cincyweekend.com/"]
 
   rule {

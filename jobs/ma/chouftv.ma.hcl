@@ -2,8 +2,8 @@ job "chouftv.ma" {
   title       = "Chouf TV"
   description = "Chouf TV, from Wikidata Q97174255"
   lang        = "ar"
-  domains     = ["chouftv.ma"]
-  start_urls  = ["https://chouftv.ma/"]
+  domains     = ["chouftv.net"]
+  start_urls  = ["https://chouftv.net/"]
 
   rule {
     id = "articles"

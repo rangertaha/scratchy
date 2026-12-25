@@ -1,6 +1,8 @@
 job "newcanaandarienmag.com" {
-  title      = "New Canaan Magazine"
-  domains    = ["newcanaandarienmag.com"]
+  title   = "New Canaan Magazine"
+  domains = ["newcanaandarienmag.com"]
+  # It leads to mofflylifestylemedia.com.
+  enabled    = false
   start_urls = ["https://newcanaandarienmag.com/"]
 
   rule {

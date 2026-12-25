@@ -1,6 +1,8 @@
 job "k5thehometeam.com" {
-  title      = "KFVE"
-  domains    = ["k5thehometeam.com"]
+  title   = "KFVE"
+  domains = ["k5thehometeam.com"]
+  # It leads to hawaiinewsnow.com.
+  enabled    = false
   start_urls = ["https://k5thehometeam.com/"]
 
   rule {

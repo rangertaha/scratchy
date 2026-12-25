@@ -1,5 +1,7 @@
 job "paperclipsmagazine.com" {
-  domains    = ["paperclipsmagazine.com"]
+  domains = ["paperclipsmagazine.com"]
+  # It leads to afrbankingsummit.com.
+  enabled    = false
   start_urls = ["https://paperclipsmagazine.com/"]
 
   rule {

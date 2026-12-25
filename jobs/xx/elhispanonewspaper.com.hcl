@@ -1,6 +1,8 @@
 job "elhispanonewspaper.com" {
-  title      = "El Hispano de Denver"
-  domains    = ["elhispanonewspaper.com"]
+  title   = "El Hispano de Denver"
+  domains = ["elhispanonewspaper.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://elhispanonewspaper.com/"]
 
   rule {

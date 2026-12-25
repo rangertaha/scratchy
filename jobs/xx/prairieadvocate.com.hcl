@@ -1,6 +1,8 @@
 job "prairieadvocate.com" {
-  title      = "Prairie Advocate"
-  domains    = ["prairieadvocate.com"]
+  title   = "Prairie Advocate"
+  domains = ["prairieadvocate.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://prairieadvocate.com/"]
 
   rule {

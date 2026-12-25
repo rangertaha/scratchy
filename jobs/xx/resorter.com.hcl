@@ -1,7 +1,7 @@
 job "resorter.com" {
   title      = "Straitsland Resorter"
   domains    = ["resorter.com"]
-  start_urls = ["https://resorter.com/"]
+  start_urls = ["https://www.resorter.com/"]
 
   rule {
     id = "articles"

@@ -2,7 +2,7 @@ job "carmelpinecone.com" {
   title       = "Carmel Pine Cone"
   description = "Carmel Pine Cone, from Wikidata Q55665481"
   domains     = ["carmelpinecone.com"]
-  start_urls  = ["http://www.carmelpinecone.com/"]
+  start_urls  = ["https://carmelpinecone.com/"]
 
   rule {
     id = "articles"

@@ -1,7 +1,9 @@
 job "puntlandpost.com" {
-  title      = "Puntland Post"
-  lang       = "en"
-  domains    = ["puntlandpost.com"]
+  title   = "Puntland Post"
+  lang    = "en"
+  domains = ["puntlandpost.com"]
+  # It leads to puntlandpost.net.
+  enabled    = false
   start_urls = ["https://www.puntlandpost.com/"]
 
   rule {

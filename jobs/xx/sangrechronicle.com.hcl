@@ -1,6 +1,8 @@
 job "sangrechronicle.com" {
-  title      = "Sangre de Cristo Chronicle"
-  domains    = ["sangrechronicle.com"]
+  title   = "Sangre de Cristo Chronicle"
+  domains = ["sangrechronicle.com"]
+  # It leads to ww547.inthemountains.us.
+  enabled    = false
   start_urls = ["https://sangrechronicle.com/"]
 
   rule {

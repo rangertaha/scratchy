@@ -1,6 +1,8 @@
 job "cbslocal.com" {
-  title      = "cbslocal"
-  domains    = ["cbslocal.com"]
+  title   = "cbslocal"
+  domains = ["cbslocal.com"]
+  # It leads to cbsnews.com.
+  enabled    = false
   start_urls = ["https://cbslocal.com/"]
 
   rule {

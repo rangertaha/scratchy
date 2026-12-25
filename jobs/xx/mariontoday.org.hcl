@@ -1,6 +1,8 @@
 job "mariontoday.org" {
-  title      = "Marion Times"
-  domains    = ["mariontoday.org"]
+  title   = "Marion Times"
+  domains = ["mariontoday.org"]
+  # It leads to gameshub.com.
+  enabled    = false
   start_urls = ["https://mariontoday.org/"]
 
   rule {

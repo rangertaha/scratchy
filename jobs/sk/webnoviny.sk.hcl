@@ -1,6 +1,8 @@
 job "webnoviny.sk" {
-  title      = "Webnoviny.sk"
-  domains    = ["webnoviny.sk"]
+  title   = "Webnoviny.sk"
+  domains = ["webnoviny.sk"]
+  # It leads to sita.sk.
+  enabled    = false
   start_urls = ["https://webnoviny.sk/"]
 
   rule {

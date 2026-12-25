@@ -1,6 +1,8 @@
 job "wherela.com" {
-  title      = "Where/L.A. Magazine"
-  domains    = ["wherela.com"]
+  title   = "Where/L.A. Magazine"
+  domains = ["wherela.com"]
+  # It leads to socalpulse.com.
+  enabled    = false
   start_urls = ["https://wherela.com/"]
 
   rule {

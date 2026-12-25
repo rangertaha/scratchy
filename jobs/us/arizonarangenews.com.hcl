@@ -2,7 +2,9 @@ job "arizonarangenews.com" {
   title       = "Arizona Range News"
   description = "Arizona Range News, from Wikidata Q13447061"
   domains     = ["arizonarangenews.com"]
-  start_urls  = ["https://www.arizonarangenews.com/"]
+  # It leads to myheraldreview.com.
+  enabled    = false
+  start_urls = ["https://www.arizonarangenews.com/"]
 
   rule {
     id = "articles"

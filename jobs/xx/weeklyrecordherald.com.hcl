@@ -1,6 +1,8 @@
 job "weeklyrecordherald.com" {
-  title      = "Weekly Record Herald"
-  domains    = ["weeklyrecordherald.com"]
+  title   = "Weekly Record Herald"
+  domains = ["weeklyrecordherald.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://weeklyrecordherald.com/"]
 
   rule {

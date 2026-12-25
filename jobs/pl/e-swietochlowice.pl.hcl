@@ -1,5 +1,7 @@
 job "e-swietochlowice.pl" {
-  domains    = ["e-swietochlowice.pl"]
+  domains = ["e-swietochlowice.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://e-swietochlowice.pl/"]
 
   rule {

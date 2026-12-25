@@ -1,6 +1,8 @@
 job "sunthisweek.com" {
-  title      = "Sun Thisweek"
-  domains    = ["sunthisweek.com"]
+  title   = "Sun Thisweek"
+  domains = ["sunthisweek.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://sunthisweek.com/"]
 
   rule {

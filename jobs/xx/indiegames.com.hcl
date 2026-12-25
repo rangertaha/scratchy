@@ -1,5 +1,7 @@
 job "indiegames.com" {
-  domains    = ["indiegames.com"]
+  domains = ["indiegames.com"]
+  # It leads to indiegamesplus.com.
+  enabled    = false
   start_urls = ["https://indiegames.com/"]
 
   rule {

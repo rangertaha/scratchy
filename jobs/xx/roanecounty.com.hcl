@@ -1,6 +1,8 @@
 job "roanecounty.com" {
-  title      = "Roane County News"
-  domains    = ["roanecounty.com"]
+  title   = "Roane County News"
+  domains = ["roanecounty.com"]
+  # It leads to themountainpress.com.
+  enabled    = false
   start_urls = ["https://roanecounty.com/"]
 
   rule {

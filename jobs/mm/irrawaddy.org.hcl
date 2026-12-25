@@ -1,6 +1,8 @@
 job "irrawaddy.org" {
-  title      = "The Irrawaddy"
-  domains    = ["irrawaddy.org"]
+  title   = "The Irrawaddy"
+  domains = ["irrawaddy.org"]
+  # It leads to irrawaddy.com.
+  enabled    = false
   start_urls = ["https://irrawaddy.org/"]
 
   rule {

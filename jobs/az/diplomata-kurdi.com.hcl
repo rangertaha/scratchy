@@ -3,7 +3,9 @@ job "diplomata-kurdi.com" {
   description = "Dîplomata Kurdî, from Wikidata Q6979483"
   lang        = "tr"
   domains     = ["diplomata-kurdi.com"]
-  start_urls  = ["http://diplomata-kurdi.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://diplomata-kurdi.com/"]
 
   rule {
     id = "articles"

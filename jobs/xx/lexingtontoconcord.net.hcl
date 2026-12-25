@@ -1,5 +1,7 @@
 job "lexingtontoconcord.net" {
-  domains    = ["lexingtontoconcord.net"]
+  domains = ["lexingtontoconcord.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lexingtontoconcord.net/"]
 
   rule {

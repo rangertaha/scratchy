@@ -1,6 +1,8 @@
 job "pioneertimes-me.com" {
-  title      = "Houlton Pioneer Times"
-  domains    = ["pioneertimes-me.com"]
+  title   = "Houlton Pioneer Times"
+  domains = ["pioneertimes-me.com"]
+  # It leads to thecounty.me.
+  enabled    = false
   start_urls = ["https://pioneertimes-me.com/"]
 
   rule {

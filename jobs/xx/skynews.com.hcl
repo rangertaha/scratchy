@@ -1,7 +1,9 @@
 job "skynews.com" {
-  title      = "Sports News - Latest Sports and Football News | Sky News"
-  lang       = "en"
-  domains    = ["skynews.com"]
+  title   = "Sports News - Latest Sports and Football News | Sky News"
+  lang    = "en"
+  domains = ["skynews.com"]
+  # It leads to news.sky.com.
+  enabled    = false
   start_urls = ["https://skynews.com/"]
 
   rule {

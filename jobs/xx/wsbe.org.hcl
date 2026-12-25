@@ -1,6 +1,8 @@
 job "wsbe.org" {
-  title      = "WSBE"
-  domains    = ["wsbe.org"]
+  title   = "WSBE"
+  domains = ["wsbe.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wsbe.org/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "radiozagranica.pl" {
-  domains    = ["radiozagranica.pl"]
+  domains = ["radiozagranica.pl"]
+  # It leads to polskieradio.pl.
+  enabled    = false
   start_urls = ["https://radiozagranica.pl/"]
 
   rule {

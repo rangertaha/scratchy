@@ -1,5 +1,7 @@
 job "moneymappress.com" {
-  domains    = ["moneymappress.com"]
+  domains = ["moneymappress.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://moneymappress.com/"]
 
   rule {

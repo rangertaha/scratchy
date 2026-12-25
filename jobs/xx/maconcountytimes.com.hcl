@@ -1,6 +1,8 @@
 job "maconcountytimes.com" {
-  title      = "Macon County Times"
-  domains    = ["maconcountytimes.com"]
+  title   = "Macon County Times"
+  domains = ["maconcountytimes.com"]
+  # It leads to lebanondemocrat.com.
+  enabled    = false
   start_urls = ["https://maconcountytimes.com/"]
 
   rule {

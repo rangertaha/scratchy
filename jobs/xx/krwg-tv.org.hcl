@@ -1,6 +1,8 @@
 job "krwg-tv.org" {
-  title      = "KRWG"
-  domains    = ["krwg-tv.org"]
+  title   = "KRWG"
+  domains = ["krwg-tv.org"]
+  # It leads to krwg.org.
+  enabled    = false
   start_urls = ["https://krwg-tv.org/"]
 
   rule {

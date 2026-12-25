@@ -1,5 +1,7 @@
 job "powerpulse.net" {
-  domains    = ["powerpulse.net"]
+  domains = ["powerpulse.net"]
+  # It leads to eepower.com.
+  enabled    = false
   start_urls = ["https://powerpulse.net/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "wwnytv.net" {
   title      = "WWNY"
-  domains    = ["wwnytv.net"]
-  start_urls = ["https://wwnytv.net/"]
+  domains    = ["wwnytv.com"]
+  start_urls = ["https://www.wwnytv.com/"]
 
   rule {
     id = "articles"

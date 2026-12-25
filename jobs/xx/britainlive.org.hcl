@@ -1,5 +1,7 @@
 job "britainlive.org" {
-  domains    = ["britainlive.org"]
+  domains = ["britainlive.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://britainlive.org/"]
 
   rule {

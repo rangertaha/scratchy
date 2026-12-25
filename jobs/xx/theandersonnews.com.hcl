@@ -1,6 +1,8 @@
 job "theandersonnews.com" {
-  title      = "Anderson News"
-  domains    = ["theandersonnews.com"]
+  title   = "Anderson News"
+  domains = ["theandersonnews.com"]
+  # It leads to pmg-ky1.com.
+  enabled    = false
   start_urls = ["https://theandersonnews.com/"]
 
   rule {

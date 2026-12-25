@@ -1,5 +1,7 @@
 job "gazetteoise.fr" {
-  domains    = ["gazetteoise.fr"]
+  domains = ["gazetteoise.fr"]
+  # It leads to lagazettefrance.fr.
+  enabled    = false
   start_urls = ["https://gazetteoise.fr/"]
 
   rule {

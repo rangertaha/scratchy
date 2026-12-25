@@ -1,6 +1,8 @@
 job "eastpeoriatimescourier.com" {
-  title      = "East Peoria Times-Courier"
-  domains    = ["eastpeoriatimescourier.com"]
+  title   = "East Peoria Times-Courier"
+  domains = ["eastpeoriatimescourier.com"]
+  # It leads to pjstar.com.
+  enabled    = false
   start_urls = ["https://eastpeoriatimescourier.com/"]
 
   rule {

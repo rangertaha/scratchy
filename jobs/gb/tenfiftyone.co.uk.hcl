@@ -1,5 +1,7 @@
 job "tenfiftyone.co.uk" {
-  domains    = ["tenfiftyone.co.uk"]
+  domains = ["tenfiftyone.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tenfiftyone.co.uk/"]
 
   rule {

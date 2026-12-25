@@ -1,6 +1,8 @@
 job "cicourierinc.com" {
-  title      = "Crosby-Ironton Courier"
-  domains    = ["cicourierinc.com"]
+  title   = "Crosby-Ironton Courier"
+  domains = ["cicourierinc.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cicourierinc.com/"]
 
   rule {

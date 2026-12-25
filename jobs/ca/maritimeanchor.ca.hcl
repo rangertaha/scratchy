@@ -1,5 +1,7 @@
 job "maritimeanchor.ca" {
-  domains    = ["maritimeanchor.ca"]
+  domains = ["maritimeanchor.ca"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://maritimeanchor.ca/"]
 
   rule {

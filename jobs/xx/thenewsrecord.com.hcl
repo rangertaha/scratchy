@@ -1,6 +1,8 @@
 job "thenewsrecord.com" {
-  title      = "News and Record"
-  domains    = ["thenewsrecord.com"]
+  title   = "News and Record"
+  domains = ["thenewsrecord.com"]
+  # It leads to sovanow.com.
+  enabled    = false
   start_urls = ["https://thenewsrecord.com/"]
 
   rule {

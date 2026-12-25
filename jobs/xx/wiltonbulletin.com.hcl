@@ -1,6 +1,8 @@
 job "wiltonbulletin.com" {
-  title      = "Wilton Bulletin"
-  domains    = ["wiltonbulletin.com"]
+  title   = "Wilton Bulletin"
+  domains = ["wiltonbulletin.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://wiltonbulletin.com/"]
 
   rule {

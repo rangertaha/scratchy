@@ -1,5 +1,7 @@
 job "jaapa.com" {
-  domains    = ["jaapa.com"]
+  domains = ["jaapa.com"]
+  # It leads to ovid.com.
+  enabled    = false
   start_urls = ["https://jaapa.com/"]
 
   rule {

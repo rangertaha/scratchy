@@ -2,7 +2,7 @@ job "tvr.ro" {
   title      = "Televiziunea Română (TVR)"
   lang       = "ro"
   domains    = ["tvr.ro"]
-  start_urls = ["https://www.tvr.ro/"]
+  start_urls = ["http://www.tvr.ro/"]
 
   rule {
     id = "articles"

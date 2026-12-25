@@ -1,6 +1,8 @@
 job "gonzalestribune.com" {
-  title      = "Gonzales Tribune"
-  domains    = ["gonzalestribune.com"]
+  title   = "Gonzales Tribune"
+  domains = ["gonzalestribune.com"]
+  # It leads to salinasvalleytribune.com.
+  enabled    = false
   start_urls = ["https://gonzalestribune.com/"]
 
   rule {

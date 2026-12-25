@@ -1,6 +1,8 @@
 job "ohio.com" {
-  title      = "Akron Beacon Journal"
-  domains    = ["ohio.com"]
+  title   = "Akron Beacon Journal"
+  domains = ["ohio.com"]
+  # It leads to beaconjournal.com.
+  enabled    = false
   start_urls = ["https://ohio.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "590amtheword.com" {
-  domains    = ["590amtheword.com"]
+  domains = ["590amtheword.com"]
+  # It leads to wezeradio.com.
+  enabled    = false
   start_urls = ["https://590amtheword.com/"]
 
   rule {

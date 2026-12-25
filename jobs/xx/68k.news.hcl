@@ -1,5 +1,7 @@
 job "68k.news" {
-  domains    = ["68k.news"]
+  domains = ["68k.news"]
+  # It leads to frogfind.com.
+  enabled    = false
   start_urls = ["https://68k.news/"]
 
   rule {

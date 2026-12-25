@@ -1,5 +1,7 @@
 job "lirealestatefinder.com" {
-  domains    = ["lirealestatefinder.com"]
+  domains = ["lirealestatefinder.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lirealestatefinder.com/"]
 
   rule {

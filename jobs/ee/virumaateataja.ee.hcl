@@ -1,8 +1,8 @@
 job "virumaateataja.ee" {
   title      = "Virumaa Teataja"
   lang       = "et"
-  domains    = ["virumaateataja.ee"]
-  start_urls = ["https://virumaateataja.ee/"]
+  domains    = ["virumaateataja.postimees.ee"]
+  start_urls = ["https://virumaateataja.postimees.ee/"]
 
   rule {
     id = "articles"

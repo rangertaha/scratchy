@@ -3,7 +3,9 @@ job "dailyreportonline.com" {
   description = "Fulton County Daily Report, from Wikidata Q5508418"
   lang        = "en"
   domains     = ["dailyreportonline.com"]
-  start_urls  = ["http://www.dailyreportonline.com/"]
+  # It leads to law.com.
+  enabled    = false
+  start_urls = ["http://www.dailyreportonline.com/"]
 
   rule {
     id = "articles"

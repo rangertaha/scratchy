@@ -1,5 +1,7 @@
 job "benjiirby.com" {
-  domains    = ["benjiirby.com"]
+  domains = ["benjiirby.com"]
+  # It leads to linktr.ee.
+  enabled    = false
   start_urls = ["https://benjiirby.com/"]
 
   rule {

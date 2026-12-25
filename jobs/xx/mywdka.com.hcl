@@ -1,6 +1,8 @@
 job "mywdka.com" {
-  title      = "WDKA"
-  domains    = ["mywdka.com"]
+  title   = "WDKA"
+  domains = ["mywdka.com"]
+  # It leads to kbsi23.com.
+  enabled    = false
   start_urls = ["https://mywdka.com/"]
 
   rule {

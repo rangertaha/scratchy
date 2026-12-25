@@ -1,5 +1,7 @@
 job "stanlyjournal.com" {
-  domains    = ["stanlyjournal.com"]
+  domains = ["stanlyjournal.com"]
+  # It leads to stanlynewsjournal.com.
+  enabled    = false
   start_urls = ["https://stanlyjournal.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "clarionherald.info" {
-  title      = "Clarion Herald"
-  domains    = ["clarionherald.info"]
+  title   = "Clarion Herald"
+  domains = ["clarionherald.info"]
+  # It leads to revenuefair.com.
+  enabled    = false
   start_urls = ["https://clarionherald.info/"]
 
   rule {

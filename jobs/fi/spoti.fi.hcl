@@ -1,5 +1,7 @@
 job "spoti.fi" {
-  domains    = ["spoti.fi"]
+  domains = ["spoti.fi"]
+  # It leads to open.spotify.com.
+  enabled    = false
   start_urls = ["https://spoti.fi/"]
 
   rule {

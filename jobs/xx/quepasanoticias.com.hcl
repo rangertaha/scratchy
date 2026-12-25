@@ -1,6 +1,8 @@
 job "quepasanoticias.com" {
-  title      = "Mi Gente de Charlotte"
-  domains    = ["quepasanoticias.com"]
+  title   = "Mi Gente de Charlotte"
+  domains = ["quepasanoticias.com"]
+  # It leads to quepasamedia.com.
+  enabled    = false
   start_urls = ["https://quepasanoticias.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "chron.it" {
-  title      = "Duke Chronicle"
-  domains    = ["chron.it"]
+  title   = "Duke Chronicle"
+  domains = ["chron.it"]
+  # It leads to dukechronicle.com.
+  enabled    = false
   start_urls = ["https://chron.it/"]
 
   rule {

@@ -2,7 +2,9 @@ job "dowagiacnews.com" {
   title       = "Daily News"
   description = "Daily News, from Wikidata Q56236649"
   domains     = ["dowagiacnews.com"]
-  start_urls  = ["https://www.dowagiacnews.com/"]
+  # It leads to heraldpalladium.com.
+  enabled    = false
+  start_urls = ["https://www.dowagiacnews.com/"]
 
   rule {
     id = "articles"

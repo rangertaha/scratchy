@@ -1,5 +1,7 @@
 job "kfia.com" {
-  domains    = ["kfia.com"]
+  domains = ["kfia.com"]
+  # It leads to thewordsacramento.com.
+  enabled    = false
   start_urls = ["https://kfia.com/"]
 
   rule {

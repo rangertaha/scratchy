@@ -1,6 +1,8 @@
 job "adaircountyfreepress.com" {
-  title      = "Adair County Free Press"
-  domains    = ["adaircountyfreepress.com"]
+  title   = "Adair County Free Press"
+  domains = ["adaircountyfreepress.com"]
+  # It leads to expireddomains.com.
+  enabled    = false
   start_urls = ["https://adaircountyfreepress.com/"]
 
   rule {

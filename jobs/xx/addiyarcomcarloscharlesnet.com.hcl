@@ -1,5 +1,7 @@
 job "addiyarcomcarloscharlesnet.com" {
-  domains    = ["addiyarcomcarloscharlesnet.com"]
+  domains = ["addiyarcomcarloscharlesnet.com"]
+  # It leads to addiyar.com.
+  enabled    = false
   start_urls = ["https://addiyarcomcarloscharlesnet.com/"]
 
   rule {

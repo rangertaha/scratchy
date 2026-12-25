@@ -1,7 +1,9 @@
 job "sf.tv" {
-  title      = "SRF Sport"
-  lang       = "ger"
-  domains    = ["sf.tv"]
+  title   = "SRF Sport"
+  lang    = "ger"
+  domains = ["sf.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sf.tv/"]
 
   rule {

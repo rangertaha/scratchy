@@ -1,6 +1,8 @@
 job "mytvmonterey.com" {
-  title      = "KOTR-LP"
-  domains    = ["mytvmonterey.com"]
+  title   = "KOTR-LP"
+  domains = ["mytvmonterey.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mytvmonterey.com/"]
 
   rule {

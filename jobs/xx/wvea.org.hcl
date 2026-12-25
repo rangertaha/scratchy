@@ -1,6 +1,8 @@
 job "wvea.org" {
-  title      = "WV School Journal"
-  domains    = ["wvea.org"]
+  title   = "WV School Journal"
+  domains = ["wvea.org"]
+  # It leads to educationwv.org.
+  enabled    = false
   start_urls = ["https://wvea.org/"]
 
   rule {

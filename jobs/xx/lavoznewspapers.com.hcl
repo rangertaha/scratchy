@@ -1,7 +1,7 @@
 job "lavoznewspapers.com" {
   title      = "La Voz de Austin"
   domains    = ["lavoznewspapers.com"]
-  start_urls = ["https://lavoznewspapers.com/"]
+  start_urls = ["http://lavoznewspapers.com/"]
 
   rule {
     id = "articles"

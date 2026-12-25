@@ -1,6 +1,8 @@
 job "nbc12.com" {
-  title      = "NBC12"
-  domains    = ["nbc12.com"]
+  title   = "NBC12"
+  domains = ["nbc12.com"]
+  # It leads to 12onyourside.com.
+  enabled    = false
   start_urls = ["https://nbc12.com/"]
 
   rule {

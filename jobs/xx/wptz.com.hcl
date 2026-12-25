@@ -1,6 +1,8 @@
 job "wptz.com" {
-  title      = "WPTZ"
-  domains    = ["wptz.com"]
+  title   = "WPTZ"
+  domains = ["wptz.com"]
+  # It leads to mynbc5.com.
+  enabled    = false
   start_urls = ["https://wptz.com/"]
 
   rule {

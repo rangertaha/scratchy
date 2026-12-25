@@ -1,6 +1,8 @@
 job "southsidermagazine.com" {
-  title      = "Southsider Magazine"
-  domains    = ["southsidermagazine.com"]
+  title   = "Southsider Magazine"
+  domains = ["southsidermagazine.com"]
+  # It leads to smileypete.com.
+  enabled    = false
   start_urls = ["https://southsidermagazine.com/"]
 
   rule {

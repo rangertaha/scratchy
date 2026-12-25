@@ -1,5 +1,7 @@
 job "walesartsreview.org" {
-  domains    = ["walesartsreview.org"]
+  domains = ["walesartsreview.org"]
+  # It leads to mooping168new.top.
+  enabled    = false
   start_urls = ["https://walesartsreview.org/"]
 
   rule {

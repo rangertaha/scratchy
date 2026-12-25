@@ -1,5 +1,7 @@
 job "lifedaily.com" {
-  domains    = ["lifedaily.com"]
+  domains = ["lifedaily.com"]
+  # It leads to kaizenmediagrp.com.
+  enabled    = false
   start_urls = ["https://lifedaily.com/"]
 
   rule {

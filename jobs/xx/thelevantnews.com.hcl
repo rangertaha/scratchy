@@ -1,5 +1,7 @@
 job "thelevantnews.com" {
-  domains    = ["thelevantnews.com"]
+  domains = ["thelevantnews.com"]
+  # It leads to levant-news.com.
+  enabled    = false
   start_urls = ["https://thelevantnews.com/"]
 
   rule {

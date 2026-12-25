@@ -1,5 +1,7 @@
 job "logically.co.uk" {
-  domains    = ["logically.co.uk"]
+  domains = ["logically.co.uk"]
+  # It leads to logically.ai.
+  enabled    = false
   start_urls = ["https://logically.co.uk/"]
 
   rule {

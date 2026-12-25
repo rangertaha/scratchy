@@ -1,6 +1,8 @@
 job "kccall.com" {
-  title      = "Kansas City Call"
-  domains    = ["kccall.com"]
+  title   = "Kansas City Call"
+  domains = ["kccall.com"]
+  # It leads to sw-r2.com.
+  enabled    = false
   start_urls = ["https://kccall.com/"]
 
   rule {

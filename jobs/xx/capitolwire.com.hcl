@@ -1,5 +1,7 @@
 job "capitolwire.com" {
-  domains    = ["capitolwire.com"]
+  domains = ["capitolwire.com"]
+  # It leads to pro.stateaffairs.com.
+  enabled    = false
   start_urls = ["https://capitolwire.com/"]
 
   rule {

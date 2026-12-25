@@ -1,6 +1,8 @@
 job "my9nj.com" {
-  title      = "WWOR"
-  domains    = ["my9nj.com"]
+  title   = "WWOR"
+  domains = ["my9nj.com"]
+  # It leads to fox5ny.com.
+  enabled    = false
   start_urls = ["https://my9nj.com/"]
 
   rule {

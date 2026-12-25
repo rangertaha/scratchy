@@ -1,6 +1,8 @@
 job "stratfordstar.com" {
-  title      = "Stratford Star"
-  domains    = ["stratfordstar.com"]
+  title   = "Stratford Star"
+  domains = ["stratfordstar.com"]
+  # It leads to hexxen.com.
+  enabled    = false
   start_urls = ["https://stratfordstar.com/"]
 
   rule {

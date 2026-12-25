@@ -1,5 +1,7 @@
 job "greatbigstory.com" {
-  domains    = ["greatbigstory.com"]
+  domains = ["greatbigstory.com"]
+  # It leads to whynowmedia.com.
+  enabled    = false
   start_urls = ["https://greatbigstory.com/"]
 
   rule {

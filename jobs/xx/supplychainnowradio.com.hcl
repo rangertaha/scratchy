@@ -1,5 +1,7 @@
 job "supplychainnowradio.com" {
-  domains    = ["supplychainnowradio.com"]
+  domains = ["supplychainnowradio.com"]
+  # It leads to supplychainnow.com.
+  enabled    = false
   start_urls = ["https://supplychainnowradio.com/"]
 
   rule {

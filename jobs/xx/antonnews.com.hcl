@@ -1,6 +1,8 @@
 job "antonnews.com" {
-  title      = "Anton Community Newspapers"
-  domains    = ["antonnews.com"]
+  title   = "Anton Community Newspapers"
+  domains = ["antonnews.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://antonnews.com/"]
 
   rule {

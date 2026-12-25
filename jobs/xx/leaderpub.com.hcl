@@ -1,6 +1,8 @@
 job "leaderpub.com" {
-  title      = "Cassopolis Vigilant"
-  domains    = ["leaderpub.com"]
+  title   = "Cassopolis Vigilant"
+  domains = ["leaderpub.com"]
+  # It leads to heraldpalladium.com.
+  enabled    = false
   start_urls = ["https://leaderpub.com/"]
 
   rule {

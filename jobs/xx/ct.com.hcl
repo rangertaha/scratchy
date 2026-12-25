@@ -1,6 +1,8 @@
 job "ct.com" {
-  title      = "WCCT"
-  domains    = ["ct.com"]
+  title   = "WCCT"
+  domains = ["ct.com"]
+  # It leads to cointelegraph.com.
+  enabled    = false
   start_urls = ["https://ct.com/"]
 
   rule {

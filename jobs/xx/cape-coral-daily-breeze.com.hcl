@@ -1,6 +1,8 @@
 job "cape-coral-daily-breeze.com" {
-  title      = "Cape Coral Daily Breeze"
-  domains    = ["cape-coral-daily-breeze.com"]
+  title   = "Cape Coral Daily Breeze"
+  domains = ["cape-coral-daily-breeze.com"]
+  # It leads to capecoralbreeze.com.
+  enabled    = false
   start_urls = ["https://cape-coral-daily-breeze.com/"]
 
   rule {

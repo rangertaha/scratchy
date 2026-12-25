@@ -1,6 +1,8 @@
 job "lslonline.net" {
-  title      = "Lone Star Lutheran"
-  domains    = ["lslonline.net"]
+  title   = "Lone Star Lutheran"
+  domains = ["lslonline.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lslonline.net/"]
 
   rule {

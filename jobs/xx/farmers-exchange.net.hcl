@@ -1,7 +1,7 @@
 job "farmers-exchange.net" {
   title      = "Farmer's Exchange"
   domains    = ["farmers-exchange.net"]
-  start_urls = ["https://farmers-exchange.net/"]
+  start_urls = ["http://farmers-exchange.net/"]
 
   rule {
     id = "articles"

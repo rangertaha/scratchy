@@ -1,6 +1,8 @@
 job "wgnt.com" {
-  title      = "WGNT*"
-  domains    = ["wgnt.com"]
+  title   = "WGNT*"
+  domains = ["wgnt.com"]
+  # It leads to thespottv.com.
+  enabled    = false
   start_urls = ["https://wgnt.com/"]
 
   rule {

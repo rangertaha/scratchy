@@ -1,5 +1,7 @@
 job "independencefornewburgh.com" {
-  domains    = ["independencefornewburgh.com"]
+  domains = ["independencefornewburgh.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://independencefornewburgh.com/"]
 
   rule {

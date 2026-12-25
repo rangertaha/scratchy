@@ -1,5 +1,7 @@
 job "thefanatic.com" {
-  domains    = ["thefanatic.com"]
+  domains = ["thefanatic.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://thefanatic.com/"]
 
   rule {

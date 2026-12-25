@@ -1,5 +1,7 @@
 job "looping.group" {
-  domains    = ["looping.group"]
+  domains = ["looping.group"]
+  # It leads to looping-one.com.
+  enabled    = false
   start_urls = ["https://looping.group/"]
 
   rule {

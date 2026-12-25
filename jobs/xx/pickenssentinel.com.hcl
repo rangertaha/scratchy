@@ -1,6 +1,8 @@
 job "pickenssentinel.com" {
-  title      = "Pickens Sentinel"
-  domains    = ["pickenssentinel.com"]
+  title   = "Pickens Sentinel"
+  domains = ["pickenssentinel.com"]
+  # It leads to sentinelprogress.com.
+  enabled    = false
   start_urls = ["https://pickenssentinel.com/"]
 
   rule {

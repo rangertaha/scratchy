@@ -1,5 +1,7 @@
 job "montgomerycountygazette.com" {
-  domains    = ["montgomerycountygazette.com"]
+  domains = ["montgomerycountygazette.com"]
+  # It leads to emcgazette.com.
+  enabled    = false
   start_urls = ["https://montgomerycountygazette.com/"]
 
   rule {

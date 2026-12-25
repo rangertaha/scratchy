@@ -1,6 +1,8 @@
 job "yourcwtv.com" {
-  title      = "KUVU-LP"
-  domains    = ["yourcwtv.com"]
+  title   = "KUVU-LP"
+  domains = ["yourcwtv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://yourcwtv.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "cumberland-advocate.com" {
   title      = "Cumberland Advocate"
   domains    = ["cumberland-advocate.com"]
-  start_urls = ["https://cumberland-advocate.com/"]
+  start_urls = ["http://cumberland-advocate.com/"]
 
   rule {
     id = "articles"

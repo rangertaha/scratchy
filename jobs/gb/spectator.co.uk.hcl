@@ -1,8 +1,8 @@
 job "spectator.co.uk" {
   title      = "Spectator"
   lang       = "en"
-  domains    = ["spectator.co.uk"]
-  start_urls = ["https://www.spectator.co.uk/"]
+  domains    = ["spectator.com"]
+  start_urls = ["https://spectator.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "patriotdetroit.com" {
-  domains    = ["patriotdetroit.com"]
+  domains = ["patriotdetroit.com"]
+  # It leads to theanswerdetroit.com.
+  enabled    = false
   start_urls = ["https://patriotdetroit.com/"]
 
   rule {

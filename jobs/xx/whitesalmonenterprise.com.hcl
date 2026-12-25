@@ -1,6 +1,8 @@
 job "whitesalmonenterprise.com" {
-  title      = "Enterprise"
-  domains    = ["whitesalmonenterprise.com"]
+  title   = "Enterprise"
+  domains = ["whitesalmonenterprise.com"]
+  # It leads to columbiagorgenews.com.
+  enabled    = false
   start_urls = ["https://whitesalmonenterprise.com/"]
 
   rule {

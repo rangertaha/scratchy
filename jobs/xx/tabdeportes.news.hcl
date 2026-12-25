@@ -1,5 +1,7 @@
 job "tabdeportes.news" {
-  domains    = ["tabdeportes.news"]
+  domains = ["tabdeportes.news"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tabdeportes.news/"]
 
   rule {

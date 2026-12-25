@@ -1,5 +1,7 @@
 job "whatshappeningbirmingham.com" {
-  domains    = ["whatshappeningbirmingham.com"]
+  domains = ["whatshappeningbirmingham.com"]
+  # It leads to whatshappeningbham.com.
+  enabled    = false
   start_urls = ["https://whatshappeningbirmingham.com/"]
 
   rule {

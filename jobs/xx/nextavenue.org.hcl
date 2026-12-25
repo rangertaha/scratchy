@@ -1,5 +1,7 @@
 job "nextavenue.org" {
-  domains    = ["nextavenue.org"]
+  domains = ["nextavenue.org"]
+  # It leads to discover.minnesotapbs.org.
+  enabled    = false
   start_urls = ["https://nextavenue.org/"]
 
   rule {

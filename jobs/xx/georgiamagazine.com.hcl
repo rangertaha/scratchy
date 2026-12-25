@@ -1,7 +1,7 @@
 job "georgiamagazine.com" {
   title      = "Georgia Magazine"
-  domains    = ["georgiamagazine.com"]
-  start_urls = ["https://georgiamagazine.com/"]
+  domains    = ["georgiamagazine.org"]
+  start_urls = ["https://georgiamagazine.org/"]
 
   rule {
     id = "articles"

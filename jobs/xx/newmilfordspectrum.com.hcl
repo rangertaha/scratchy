@@ -1,6 +1,8 @@
 job "newmilfordspectrum.com" {
-  title      = "New Milford Spectrum"
-  domains    = ["newmilfordspectrum.com"]
+  title   = "New Milford Spectrum"
+  domains = ["newmilfordspectrum.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://newmilfordspectrum.com/"]
 
   rule {

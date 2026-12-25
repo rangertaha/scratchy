@@ -1,6 +1,8 @@
 job "scsuntimes.com" {
-  title      = "Sun-Times"
-  domains    = ["scsuntimes.com"]
+  title   = "Sun-Times"
+  domains = ["scsuntimes.com"]
+  # It leads to delawareonline.com.
+  enabled    = false
   start_urls = ["https://scsuntimes.com/"]
 
   rule {

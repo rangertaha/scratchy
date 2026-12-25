@@ -1,6 +1,8 @@
 job "pellachronicle.com" {
-  title      = "Pella Chronicle"
-  domains    = ["pellachronicle.com"]
+  title   = "Pella Chronicle"
+  domains = ["pellachronicle.com"]
+  # It leads to oskaloosa.com.
+  enabled    = false
   start_urls = ["https://pellachronicle.com/"]
 
   rule {

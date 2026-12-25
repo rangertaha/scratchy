@@ -1,6 +1,8 @@
 job "spencermagnet.com" {
-  title      = "Spencer Magnet"
-  domains    = ["spencermagnet.com"]
+  title   = "Spencer Magnet"
+  domains = ["spencermagnet.com"]
+  # It leads to pmg-ky1.com.
+  enabled    = false
   start_urls = ["https://spencermagnet.com/"]
 
   rule {

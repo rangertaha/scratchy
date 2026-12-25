@@ -1,6 +1,8 @@
 job "sespesun.com" {
-  title      = "Sespe Sun"
-  domains    = ["sespesun.com"]
+  title   = "Sespe Sun"
+  domains = ["sespesun.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://sespesun.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "pawpawcourierleader.com" {
-  title      = "Courier-Leader"
-  domains    = ["pawpawcourierleader.com"]
+  title   = "Courier-Leader"
+  domains = ["pawpawcourierleader.com"]
+  # It leads to wilcoxnewspapers.com.
+  enabled    = false
   start_urls = ["https://pawpawcourierleader.com/"]
 
   rule {

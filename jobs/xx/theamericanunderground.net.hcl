@@ -1,5 +1,7 @@
 job "theamericanunderground.net" {
-  domains    = ["theamericanunderground.net"]
+  domains = ["theamericanunderground.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theamericanunderground.net/"]
 
   rule {

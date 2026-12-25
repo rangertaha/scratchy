@@ -1,6 +1,8 @@
 job "crossroadschronicle.com" {
-  title      = "Crossroads Chronicle"
-  domains    = ["crossroadschronicle.com"]
+  title   = "Crossroads Chronicle"
+  domains = ["crossroadschronicle.com"]
+  # It leads to highlandsnews.com.
+  enabled    = false
   start_urls = ["https://crossroadschronicle.com/"]
 
   rule {

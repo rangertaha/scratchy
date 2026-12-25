@@ -1,6 +1,8 @@
 job "batesvilleheraldtribune.com" {
-  title      = "Herald Tribune"
-  domains    = ["batesvilleheraldtribune.com"]
+  title   = "Herald Tribune"
+  domains = ["batesvilleheraldtribune.com"]
+  # It leads to greensburgdailynews.com.
+  enabled    = false
   start_urls = ["https://batesvilleheraldtribune.com/"]
 
   rule {

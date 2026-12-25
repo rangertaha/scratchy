@@ -1,6 +1,8 @@
 job "indianas4.com" {
-  title      = "WTTV"
-  domains    = ["indianas4.com"]
+  title   = "WTTV"
+  domains = ["indianas4.com"]
+  # It leads to cbs4indy.com.
+  enabled    = false
   start_urls = ["https://indianas4.com/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "discord.gg" {
-  domains    = ["discord.gg"]
-  start_urls = ["https://discord.gg/"]
+  domains    = ["discord.com"]
+  start_urls = ["https://discord.com/"]
 
   rule {
     id = "articles"

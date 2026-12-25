@@ -1,6 +1,8 @@
 job "oceancitytoday.net" {
-  title      = "Ocean City Today"
-  domains    = ["oceancitytoday.net"]
+  title   = "Ocean City Today"
+  domains = ["oceancitytoday.net"]
+  # It leads to octodaydispatch.com.
+  enabled    = false
   start_urls = ["https://oceancitytoday.net/"]
 
   rule {

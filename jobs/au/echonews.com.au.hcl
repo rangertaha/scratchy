@@ -2,7 +2,9 @@ job "echonews.com.au" {
   title       = "Lismore Echo"
   description = "Lismore Echo, from Wikidata Q68939712"
   domains     = ["echonews.com.au"]
-  start_urls  = ["https://www.echonews.com.au/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["https://www.echonews.com.au/"]
 
   rule {
     id = "articles"

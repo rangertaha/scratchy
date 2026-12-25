@@ -1,5 +1,7 @@
 job "wave.tv" {
-  domains    = ["wave.tv"]
+  domains = ["wave.tv"]
+  # It leads to wavesportsandentertainment.com.
+  enabled    = false
   start_urls = ["https://wave.tv/"]
 
   rule {

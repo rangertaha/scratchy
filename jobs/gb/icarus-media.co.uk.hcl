@@ -1,5 +1,7 @@
 job "icarus-media.co.uk" {
-  domains    = ["icarus-media.co.uk"]
+  domains = ["icarus-media.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://icarus-media.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "abc6.com" {
-  title      = "ABC6 News"
-  domains    = ["abc6.com"]
+  title   = "ABC6 News"
+  domains = ["abc6.com"]
+  # It leads to coastalabc.com.
+  enabled    = false
   start_urls = ["https://abc6.com/"]
 
   rule {

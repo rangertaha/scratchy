@@ -1,6 +1,8 @@
 job "oppnewsonline.com" {
-  title      = "Geneva County Reaper"
-  domains    = ["oppnewsonline.com"]
+  title   = "Geneva County Reaper"
+  domains = ["oppnewsonline.com"]
+  # It leads to tonydspizzawestwood.com.
+  enabled    = false
   start_urls = ["https://oppnewsonline.com/"]
 
   rule {

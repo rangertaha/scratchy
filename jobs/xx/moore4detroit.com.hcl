@@ -1,5 +1,7 @@
 job "moore4detroit.com" {
-  domains    = ["moore4detroit.com"]
+  domains = ["moore4detroit.com"]
+  # It leads to angkasahi.com.
+  enabled    = false
   start_urls = ["https://moore4detroit.com/"]
 
   rule {

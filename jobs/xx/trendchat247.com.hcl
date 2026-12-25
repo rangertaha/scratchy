@@ -1,5 +1,7 @@
 job "trendchat247.com" {
-  domains    = ["trendchat247.com"]
+  domains = ["trendchat247.com"]
+  # It leads to linktr.ee.
+  enabled    = false
   start_urls = ["https://trendchat247.com/"]
 
   rule {

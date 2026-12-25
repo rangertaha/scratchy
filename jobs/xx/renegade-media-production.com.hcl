@@ -1,5 +1,7 @@
 job "renegade-media-production.com" {
-  domains    = ["renegade-media-production.com"]
+  domains = ["renegade-media-production.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://renegade-media-production.com/"]
 
   rule {

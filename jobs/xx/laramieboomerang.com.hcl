@@ -1,6 +1,8 @@
 job "laramieboomerang.com" {
-  title      = "Laramie Boomerang"
-  domains    = ["laramieboomerang.com"]
+  title   = "Laramie Boomerang"
+  domains = ["laramieboomerang.com"]
+  # It leads to wyomingnews.com.
+  enabled    = false
   start_urls = ["https://laramieboomerang.com/"]
 
   rule {

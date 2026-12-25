@@ -1,6 +1,8 @@
 job "newstrib.com" {
-  title      = "News Tribune"
-  domains    = ["newstrib.com"]
+  title   = "News Tribune"
+  domains = ["newstrib.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://newstrib.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "stratfor.com" {
-  domains    = ["stratfor.com"]
+  domains = ["stratfor.com"]
+  # It leads to worldview.ranenetwork.com.
+  enabled    = false
   start_urls = ["https://www.stratfor.com/"]
 
   rule {

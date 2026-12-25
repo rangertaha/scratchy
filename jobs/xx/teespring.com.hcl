@@ -1,5 +1,7 @@
 job "teespring.com" {
-  domains    = ["teespring.com"]
+  domains = ["teespring.com"]
+  # It leads to amazecommerce.com.
+  enabled    = false
   start_urls = ["https://teespring.com/"]
 
   rule {

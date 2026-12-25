@@ -1,6 +1,8 @@
 job "bedfordbulletin.com" {
-  title      = "Bedford Bulletin"
-  domains    = ["bedfordbulletin.com"]
+  title   = "Bedford Bulletin"
+  domains = ["bedfordbulletin.com"]
+  # It leads to pmg-va.com.
+  enabled    = false
   start_urls = ["https://bedfordbulletin.com/"]
 
   rule {

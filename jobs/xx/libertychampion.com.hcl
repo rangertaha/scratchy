@@ -1,6 +1,8 @@
 job "libertychampion.com" {
-  title      = "Liberty Champion"
-  domains    = ["libertychampion.com"]
+  title   = "Liberty Champion"
+  domains = ["libertychampion.com"]
+  # It leads to liberty.edu.
+  enabled    = false
   start_urls = ["https://libertychampion.com/"]
 
   rule {

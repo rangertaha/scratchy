@@ -1,5 +1,7 @@
 job "ariafiction.com" {
-  domains    = ["ariafiction.com"]
+  domains = ["ariafiction.com"]
+  # It leads to bloomsbury.com.
+  enabled    = false
   start_urls = ["https://ariafiction.com/"]
 
   rule {

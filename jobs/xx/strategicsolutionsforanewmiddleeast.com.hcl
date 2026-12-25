@@ -1,5 +1,7 @@
 job "strategicsolutionsforanewmiddleeast.com" {
-  domains    = ["strategicsolutionsforanewmiddleeast.com"]
+  domains = ["strategicsolutionsforanewmiddleeast.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://strategicsolutionsforanewmiddleeast.com/"]
 
   rule {

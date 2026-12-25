@@ -1,6 +1,8 @@
 job "lcnewschronicle.com" {
-  title      = "Lake County News-Chronicle"
-  domains    = ["lcnewschronicle.com"]
+  title   = "Lake County News-Chronicle"
+  domains = ["lcnewschronicle.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lcnewschronicle.com/"]
 
   rule {

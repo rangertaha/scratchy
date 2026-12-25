@@ -1,6 +1,8 @@
 job "wucftv.org" {
-  title      = "WUCF"
-  domains    = ["wucftv.org"]
+  title   = "WUCF"
+  domains = ["wucftv.org"]
+  # It leads to wucf.org.
+  enabled    = false
   start_urls = ["https://wucftv.org/"]
 
   rule {

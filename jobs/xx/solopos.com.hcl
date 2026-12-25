@@ -1,5 +1,7 @@
 job "solopos.com" {
-  domains    = ["solopos.com"]
+  domains = ["solopos.com"]
+  # It leads to espos.id.
+  enabled    = false
   start_urls = ["https://solopos.com/"]
 
   rule {

@@ -1,7 +1,9 @@
 job "googleblog.com" {
-  title      = "Google Developers Blog"
-  lang       = "en"
-  domains    = ["googleblog.com"]
+  title   = "Google Developers Blog"
+  lang    = "en"
+  domains = ["googleblog.com"]
+  # It leads to blog.google.
+  enabled    = false
   start_urls = ["https://googleblog.com/"]
 
   rule {

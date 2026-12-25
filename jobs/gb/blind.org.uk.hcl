@@ -1,5 +1,7 @@
 job "blind.org.uk" {
-  domains    = ["blind.org.uk"]
+  domains = ["blind.org.uk"]
+  # It leads to visably.org.uk.
+  enabled    = false
   start_urls = ["https://blind.org.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "hplandmark.com" {
-  title      = "Highland Park Landmark"
-  domains    = ["hplandmark.com"]
+  title   = "Highland Park Landmark"
+  domains = ["hplandmark.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hplandmark.com/"]
 
   rule {

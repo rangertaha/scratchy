@@ -1,5 +1,7 @@
 job "tempo.com.ph" {
-  domains    = ["tempo.com.ph"]
+  domains = ["tempo.com.ph"]
+  # It leads to tempo.mb.com.ph.
+  enabled    = false
   start_urls = ["https://tempo.com.ph/"]
 
   rule {

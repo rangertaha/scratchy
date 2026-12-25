@@ -1,5 +1,7 @@
 job "10play.com.au" {
-  domains    = ["10play.com.au"]
+  domains = ["10play.com.au"]
+  # It leads to 10.com.au.
+  enabled    = false
   start_urls = ["https://10play.com.au/"]
 
   rule {

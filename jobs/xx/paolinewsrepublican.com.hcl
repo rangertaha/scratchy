@@ -1,6 +1,8 @@
 job "paolinewsrepublican.com" {
-  title      = "Paoli News-Republican"
-  domains    = ["paolinewsrepublican.com"]
+  title   = "Paoli News-Republican"
+  domains = ["paolinewsrepublican.com"]
+  # It leads to duboiscountyherald.com.
+  enabled    = false
   start_urls = ["https://paolinewsrepublican.com/"]
 
   rule {

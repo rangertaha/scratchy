@@ -1,6 +1,8 @@
 job "myksmotv.com" {
-  title      = "KSMO"
-  domains    = ["myksmotv.com"]
+  title   = "KSMO"
+  domains = ["myksmotv.com"]
+  # It leads to kctv5.com.
+  enabled    = false
   start_urls = ["https://myksmotv.com/"]
 
   rule {

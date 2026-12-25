@@ -1,6 +1,8 @@
 job "chicagolawbulletin.com" {
-  title      = "Chicago Daily Law Bulletin"
-  domains    = ["chicagolawbulletin.com"]
+  title   = "Chicago Daily Law Bulletin"
+  domains = ["chicagolawbulletin.com"]
+  # It leads to lawyerport.com.
+  enabled    = false
   start_urls = ["https://chicagolawbulletin.com/"]
 
   rule {

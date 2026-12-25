@@ -1,6 +1,8 @@
 job "currentinfishers.com" {
-  title      = "Current in Fishers"
-  domains    = ["currentinfishers.com"]
+  title   = "Current in Fishers"
+  domains = ["currentinfishers.com"]
+  # It leads to youarecurrent.com.
+  enabled    = false
   start_urls = ["https://currentinfishers.com/"]
 
   rule {

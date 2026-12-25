@@ -1,6 +1,8 @@
 job "spsu.edu" {
-  title      = "The Sting"
-  domains    = ["spsu.edu"]
+  title   = "The Sting"
+  domains = ["spsu.edu"]
+  # It leads to kennesaw.edu.
+  enabled    = false
   start_urls = ["https://spsu.edu/"]
 
   rule {

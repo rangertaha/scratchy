@@ -1,5 +1,7 @@
 job "diefreiheitsliebe.de" {
-  domains    = ["diefreiheitsliebe.de"]
+  domains = ["diefreiheitsliebe.de"]
+  # It leads to etosmedia.de.
+  enabled    = false
   start_urls = ["https://diefreiheitsliebe.de/"]
 
   rule {

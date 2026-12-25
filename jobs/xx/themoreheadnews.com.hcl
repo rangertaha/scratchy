@@ -1,6 +1,8 @@
 job "themoreheadnews.com" {
-  title      = "Morehead News"
-  domains    = ["themoreheadnews.com"]
+  title   = "Morehead News"
+  domains = ["themoreheadnews.com"]
+  # It leads to dailyindependent.com.
+  enabled    = false
   start_urls = ["https://themoreheadnews.com/"]
 
   rule {

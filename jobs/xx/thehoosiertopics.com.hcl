@@ -1,6 +1,8 @@
 job "thehoosiertopics.com" {
-  title      = "Hoosier Topics"
-  domains    = ["thehoosiertopics.com"]
+  title   = "Hoosier Topics"
+  domains = ["thehoosiertopics.com"]
+  # It leads to hoosiertopics-in.newsmemory.com.
+  enabled    = false
   start_urls = ["https://thehoosiertopics.com/"]
 
   rule {

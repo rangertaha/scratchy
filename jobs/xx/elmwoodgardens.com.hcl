@@ -1,5 +1,7 @@
 job "elmwoodgardens.com" {
-  domains    = ["elmwoodgardens.com"]
+  domains = ["elmwoodgardens.com"]
+  # It leads to hummingbirdhollow.net.
+  enabled    = false
   start_urls = ["https://elmwoodgardens.com/"]
 
   rule {

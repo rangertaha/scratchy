@@ -1,6 +1,8 @@
 job "northlibertyleader.com" {
-  title      = "North Liberty Leader"
-  domains    = ["northlibertyleader.com"]
+  title   = "North Liberty Leader"
+  domains = ["northlibertyleader.com"]
+  # It leads to europacsecurities.com.
+  enabled    = false
   start_urls = ["https://northlibertyleader.com/"]
 
   rule {

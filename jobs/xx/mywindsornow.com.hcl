@@ -1,6 +1,8 @@
 job "mywindsornow.com" {
-  title      = "Windsor Now"
-  domains    = ["mywindsornow.com"]
+  title   = "Windsor Now"
+  domains = ["mywindsornow.com"]
+  # It leads to greeleytribune.com.
+  enabled    = false
   start_urls = ["https://mywindsornow.com/"]
 
   rule {

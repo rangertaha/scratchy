@@ -1,5 +1,7 @@
 job "studentsloannews.com" {
-  domains    = ["studentsloannews.com"]
+  domains = ["studentsloannews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://studentsloannews.com/"]
 
   rule {

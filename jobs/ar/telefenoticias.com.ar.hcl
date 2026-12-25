@@ -1,6 +1,8 @@
 job "telefenoticias.com.ar" {
-  title      = "Telefe Noticias"
-  domains    = ["telefenoticias.com.ar"]
+  title   = "Telefe Noticias"
+  domains = ["telefenoticias.com.ar"]
+  # It leads to noticias.mitelefe.com.
+  enabled    = false
   start_urls = ["https://telefenoticias.com.ar/"]
 
   rule {

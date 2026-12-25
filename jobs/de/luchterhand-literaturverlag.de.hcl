@@ -1,5 +1,7 @@
 job "luchterhand-literaturverlag.de" {
-  domains    = ["luchterhand-literaturverlag.de"]
+  domains = ["luchterhand-literaturverlag.de"]
+  # It leads to penguin.de.
+  enabled    = false
   start_urls = ["https://luchterhand-literaturverlag.de/"]
 
   rule {

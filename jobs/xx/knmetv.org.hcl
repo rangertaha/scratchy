@@ -1,6 +1,8 @@
 job "knmetv.org" {
-  title      = "KNME"
-  domains    = ["knmetv.org"]
+  title   = "KNME"
+  domains = ["knmetv.org"]
+  # It leads to newmexicopbs.org.
+  enabled    = false
   start_urls = ["https://knmetv.org/"]
 
   rule {

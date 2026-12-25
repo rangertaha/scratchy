@@ -1,6 +1,8 @@
 job "cwlouisville.com" {
-  title      = "WBKI"
-  domains    = ["cwlouisville.com"]
+  title   = "WBKI"
+  domains = ["cwlouisville.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cwlouisville.com/"]
 
   rule {

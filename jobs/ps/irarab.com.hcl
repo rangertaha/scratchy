@@ -1,7 +1,9 @@
 job "irarab.com" {
-  title      = "IRA Arab News Agency"
-  lang       = "en"
-  domains    = ["irarab.com"]
+  title   = "IRA Arab News Agency"
+  lang    = "en"
+  domains = ["irarab.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://irarab.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "redriverminer.com" {
-  title      = "Red River Miner"
-  domains    = ["redriverminer.com"]
+  title   = "Red River Miner"
+  domains = ["redriverminer.com"]
+  # It leads to dropcatch.com.
+  enabled    = false
   start_urls = ["https://redriverminer.com/"]
 
   rule {

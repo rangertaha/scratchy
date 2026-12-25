@@ -1,5 +1,7 @@
 job "makedonskakamenica.mk" {
-  domains    = ["makedonskakamenica.mk"]
+  domains = ["makedonskakamenica.mk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://makedonskakamenica.mk/"]
 
   rule {

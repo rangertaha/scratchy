@@ -1,5 +1,7 @@
 job "ijesusafrica.com" {
-  domains    = ["ijesusafrica.com"]
+  domains = ["ijesusafrica.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ijesusafrica.com/"]
 
   rule {

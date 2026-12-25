@@ -1,6 +1,8 @@
 job "cliftonrecord.com" {
-  title      = "Clifton Record"
-  domains    = ["cliftonrecord.com"]
+  title   = "Clifton Record"
+  domains = ["cliftonrecord.com"]
+  # It leads to cliftonrecordtribune.com.
+  enabled    = false
   start_urls = ["https://cliftonrecord.com/"]
 
   rule {

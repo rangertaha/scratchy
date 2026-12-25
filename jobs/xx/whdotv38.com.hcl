@@ -1,6 +1,8 @@
 job "whdotv38.com" {
-  title      = "WHDO-CA"
-  domains    = ["whdotv38.com"]
+  title   = "WHDO-CA"
+  domains = ["whdotv38.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://whdotv38.com/"]
 
   rule {

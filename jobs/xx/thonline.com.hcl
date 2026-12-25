@@ -1,6 +1,8 @@
 job "thonline.com" {
-  title      = "Telegraph Herald"
-  domains    = ["thonline.com"]
+  title   = "Telegraph Herald"
+  domains = ["thonline.com"]
+  # It leads to telegraphherald.com.
+  enabled    = false
   start_urls = ["https://thonline.com/"]
 
   rule {

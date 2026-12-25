@@ -1,6 +1,8 @@
 job "waldronnews.com" {
-  title      = "Waldron News"
-  domains    = ["waldronnews.com"]
+  title   = "Waldron News"
+  domains = ["waldronnews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://waldronnews.com/"]
 
   rule {

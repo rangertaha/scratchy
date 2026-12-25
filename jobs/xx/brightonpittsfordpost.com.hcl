@@ -1,6 +1,8 @@
 job "brightonpittsfordpost.com" {
-  title      = "Brighton-Pittsford Post"
-  domains    = ["brightonpittsfordpost.com"]
+  title   = "Brighton-Pittsford Post"
+  domains = ["brightonpittsfordpost.com"]
+  # It leads to democratandchronicle.com.
+  enabled    = false
   start_urls = ["https://brightonpittsfordpost.com/"]
 
   rule {

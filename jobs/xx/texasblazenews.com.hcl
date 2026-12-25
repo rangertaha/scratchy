@@ -1,6 +1,8 @@
 job "texasblazenews.com" {
-  title      = "Texas Blaze News"
-  domains    = ["texasblazenews.com"]
+  title   = "Texas Blaze News"
+  domains = ["texasblazenews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://texasblazenews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wjeb.org" {
-  title      = "WTCE"
-  domains    = ["wjeb.org"]
+  title   = "WTCE"
+  domains = ["wjeb.org"]
+  # It leads to tbn.org.
+  enabled    = false
   start_urls = ["https://wjeb.org/"]
 
   rule {

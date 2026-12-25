@@ -2,7 +2,9 @@ job "columbusmessenger.com" {
   title       = "Columbus Messenger"
   description = "Columbus Messenger, from Wikidata Q5150076"
   domains     = ["columbusmessenger.com"]
-  start_urls  = ["http://columbusmessenger.com/"]
+  # It leads to arch-ware.org.
+  enabled    = false
+  start_urls = ["http://columbusmessenger.com/"]
 
   rule {
     id = "articles"

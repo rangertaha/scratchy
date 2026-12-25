@@ -1,6 +1,8 @@
 job "dariennewsonline.com" {
-  title      = "Darien News-Review"
-  domains    = ["dariennewsonline.com"]
+  title   = "Darien News-Review"
+  domains = ["dariennewsonline.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://dariennewsonline.com/"]
 
   rule {

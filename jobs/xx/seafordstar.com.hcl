@@ -1,6 +1,8 @@
 job "seafordstar.com" {
-  title      = "Seaford Star"
-  domains    = ["seafordstar.com"]
+  title   = "Seaford Star"
+  domains = ["seafordstar.com"]
+  # It leads to starpublications.online.
+  enabled    = false
   start_urls = ["https://seafordstar.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "tpt.org" {
-  title      = "KTCA"
-  domains    = ["tpt.org"]
+  title   = "KTCA"
+  domains = ["tpt.org"]
+  # It leads to minnesotapbs.org.
+  enabled    = false
   start_urls = ["https://tpt.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kirotv.com" {
-  title      = "KIRO"
-  domains    = ["kirotv.com"]
+  title   = "KIRO"
+  domains = ["kirotv.com"]
+  # It leads to kiro7.com.
+  enabled    = false
   start_urls = ["https://kirotv.com/"]
 
   rule {

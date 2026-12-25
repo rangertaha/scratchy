@@ -1,6 +1,8 @@
 job "waltonsun.com" {
-  title      = "Walton Sun"
-  domains    = ["waltonsun.com"]
+  title   = "Walton Sun"
+  domains = ["waltonsun.com"]
+  # It leads to nwfdailynews.com.
+  enabled    = false
   start_urls = ["https://waltonsun.com/"]
 
   rule {

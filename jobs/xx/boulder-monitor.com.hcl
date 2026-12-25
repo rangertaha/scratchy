@@ -1,6 +1,8 @@
 job "boulder-monitor.com" {
-  title      = "Boulder Monitor"
-  domains    = ["boulder-monitor.com"]
+  title   = "Boulder Monitor"
+  domains = ["boulder-monitor.com"]
+  # It leads to jcmonitor.com.
+  enabled    = false
   start_urls = ["https://boulder-monitor.com/"]
 
   rule {

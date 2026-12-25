@@ -1,6 +1,8 @@
 job "thecurrent-online.com" {
-  title      = "The Current"
-  domains    = ["thecurrent-online.com"]
+  title   = "The Current"
+  domains = ["thecurrent-online.com"]
+  # It leads to hilaryfarrerphysiotherapy.co.uk.
+  enabled    = false
   start_urls = ["https://thecurrent-online.com/"]
 
   rule {

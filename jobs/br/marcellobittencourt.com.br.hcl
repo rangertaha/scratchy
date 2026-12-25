@@ -1,5 +1,7 @@
 job "marcellobittencourt.com.br" {
-  domains    = ["marcellobittencourt.com.br"]
+  domains = ["marcellobittencourt.com.br"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://marcellobittencourt.com.br/"]
 
   rule {

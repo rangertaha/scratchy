@@ -1,5 +1,7 @@
 job "adorno.media" {
-  domains    = ["adorno.media"]
+  domains = ["adorno.media"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://adorno.media/"]
 
   rule {

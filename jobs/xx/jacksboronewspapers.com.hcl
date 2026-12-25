@@ -1,6 +1,8 @@
 job "jacksboronewspapers.com" {
-  title      = "Jack County Herald"
-  domains    = ["jacksboronewspapers.com"]
+  title   = "Jack County Herald"
+  domains = ["jacksboronewspapers.com"]
+  # It leads to grahamleader.com.
+  enabled    = false
   start_urls = ["https://jacksboronewspapers.com/"]
 
   rule {

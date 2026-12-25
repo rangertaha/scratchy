@@ -1,5 +1,7 @@
 job "openletr.co" {
-  domains    = ["openletr.co"]
+  domains = ["openletr.co"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://openletr.co/"]
 
   rule {

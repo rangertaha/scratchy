@@ -1,6 +1,8 @@
 job "wsiltv.com" {
-  title      = "WSIL News 3"
-  domains    = ["wsiltv.com"]
+  title   = "WSIL News 3"
+  domains = ["wsiltv.com"]
+  # It leads to kfvs12.com.
+  enabled    = false
   start_urls = ["https://wsiltv.com/"]
 
   rule {

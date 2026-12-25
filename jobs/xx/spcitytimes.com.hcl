@@ -1,6 +1,8 @@
 job "spcitytimes.com" {
-  title      = "Stevens Point City-Times"
-  domains    = ["spcitytimes.com"]
+  title   = "Stevens Point City-Times"
+  domains = ["spcitytimes.com"]
+  # It leads to gospnews.com.
+  enabled    = false
   start_urls = ["https://spcitytimes.com/"]
 
   rule {

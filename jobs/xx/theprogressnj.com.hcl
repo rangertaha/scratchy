@@ -1,5 +1,7 @@
 job "theprogressnj.com" {
-  domains    = ["theprogressnj.com"]
+  domains = ["theprogressnj.com"]
+  # It leads to newjerseyhills.com.
+  enabled    = false
   start_urls = ["https://theprogressnj.com/"]
 
   rule {

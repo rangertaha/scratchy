@@ -1,5 +1,7 @@
 job "panjabtimes.uk" {
-  domains    = ["panjabtimes.uk"]
+  domains = ["panjabtimes.uk"]
+  # It leads to punjabtimes.uk.
+  enabled    = false
   start_urls = ["https://panjabtimes.uk/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "entertainmentdaily.co.uk" {
-  domains    = ["entertainmentdaily.co.uk"]
-  start_urls = ["https://entertainmentdaily.co.uk/"]
+  domains    = ["entertainmentdaily.com"]
+  start_urls = ["https://www.entertainmentdaily.com/"]
 
   rule {
     id = "articles"

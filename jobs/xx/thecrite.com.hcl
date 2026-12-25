@@ -1,6 +1,8 @@
 job "thecrite.com" {
-  title      = "The Criterion Newspaper"
-  domains    = ["thecrite.com"]
+  title   = "The Criterion Newspaper"
+  domains = ["thecrite.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thecrite.com/"]
 
   rule {

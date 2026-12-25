@@ -3,7 +3,9 @@ job "cihan.com.tr" {
   description = "Cihan News Agency, from Wikidata Q1091884"
   lang        = "en"
   domains     = ["cihan.com.tr"]
-  start_urls  = ["http://www.cihan.com.tr/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.cihan.com.tr/"]
 
   rule {
     id = "articles"

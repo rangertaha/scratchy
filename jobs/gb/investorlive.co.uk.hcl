@@ -1,5 +1,7 @@
 job "investorlive.co.uk" {
-  domains    = ["investorlive.co.uk"]
+  domains = ["investorlive.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://investorlive.co.uk/"]
 
   rule {

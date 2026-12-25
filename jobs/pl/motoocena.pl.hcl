@@ -1,5 +1,7 @@
 job "motoocena.pl" {
-  domains    = ["motoocena.pl"]
+  domains = ["motoocena.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://motoocena.pl/"]
 
   rule {

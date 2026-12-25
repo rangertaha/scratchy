@@ -1,5 +1,7 @@
 job "monquotidien.fr" {
-  domains    = ["monquotidien.fr"]
+  domains = ["monquotidien.fr"]
+  # It leads to monquotidien.playbacpresse.fr.
+  enabled    = false
   start_urls = ["https://monquotidien.fr/"]
 
   rule {

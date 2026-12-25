@@ -1,6 +1,8 @@
 job "wsyx6.com" {
-  title      = "WSYX"
-  domains    = ["wsyx6.com"]
+  title   = "WSYX"
+  domains = ["wsyx6.com"]
+  # It leads to abc6onyourside.com.
+  enabled    = false
   start_urls = ["https://wsyx6.com/"]
 
   rule {

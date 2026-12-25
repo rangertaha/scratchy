@@ -1,7 +1,7 @@
 job "journalherald.com" {
   title      = "Calhoun County Journal-Herald"
   domains    = ["journalherald.com"]
-  start_urls = ["https://journalherald.com/"]
+  start_urls = ["http://journalherald.com/"]
 
   rule {
     id = "articles"

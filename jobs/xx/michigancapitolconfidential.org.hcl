@@ -1,6 +1,6 @@
 job "michigancapitolconfidential.org" {
-  domains    = ["michigancapitolconfidential.org"]
-  start_urls = ["https://michigancapitolconfidential.org/"]
+  domains    = ["michigancapitolconfidential.com"]
+  start_urls = ["https://www.michigancapitolconfidential.com/"]
 
   rule {
     id = "articles"

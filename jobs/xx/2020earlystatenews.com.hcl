@@ -1,5 +1,7 @@
 job "2020earlystatenews.com" {
-  domains    = ["2020earlystatenews.com"]
+  domains = ["2020earlystatenews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://2020earlystatenews.com/"]
 
   rule {

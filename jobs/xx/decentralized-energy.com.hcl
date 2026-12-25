@@ -1,5 +1,7 @@
 job "decentralized-energy.com" {
-  domains    = ["decentralized-energy.com"]
+  domains = ["decentralized-energy.com"]
+  # It leads to enlit.world.
+  enabled    = false
   start_urls = ["https://decentralized-energy.com/"]
 
   rule {

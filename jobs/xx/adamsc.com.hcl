@@ -1,6 +1,8 @@
 job "adamsc.com" {
-  title      = "Adams County Journal"
-  domains    = ["adamsc.com"]
+  title   = "Adams County Journal"
+  domains = ["adamsc.com"]
+  # It leads to expireddomains.com.
+  enabled    = false
   start_urls = ["https://adamsc.com/"]
 
   rule {

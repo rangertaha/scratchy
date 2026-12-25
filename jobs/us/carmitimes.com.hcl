@@ -2,7 +2,9 @@ job "carmitimes.com" {
   title       = "Carmi Times"
   description = "Carmi Times, from Wikidata Q7721387"
   domains     = ["carmitimes.com"]
-  start_urls  = ["http://www.carmitimes.com/"]
+  # It leads to hometownregister.com.
+  enabled    = false
+  start_urls = ["http://www.carmitimes.com/"]
 
   rule {
     id = "articles"

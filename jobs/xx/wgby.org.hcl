@@ -1,6 +1,8 @@
 job "wgby.org" {
-  title      = "WGBY"
-  domains    = ["wgby.org"]
+  title   = "WGBY"
+  domains = ["wgby.org"]
+  # It leads to nepm.org.
+  enabled    = false
   start_urls = ["https://wgby.org/"]
 
   rule {

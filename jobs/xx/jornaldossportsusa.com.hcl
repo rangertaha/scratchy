@@ -1,5 +1,7 @@
 job "jornaldossportsusa.com" {
-  domains    = ["jornaldossportsusa.com"]
+  domains = ["jornaldossportsusa.com"]
+  # It leads to jsnewsusa.com.
+  enabled    = false
   start_urls = ["https://jornaldossportsusa.com/"]
 
   rule {

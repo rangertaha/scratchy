@@ -1,6 +1,8 @@
 job "laurelstar.com" {
-  title      = "Laurel Star"
-  domains    = ["laurelstar.com"]
+  title   = "Laurel Star"
+  domains = ["laurelstar.com"]
+  # It leads to starpublications.online.
+  enabled    = false
   start_urls = ["https://laurelstar.com/"]
 
   rule {

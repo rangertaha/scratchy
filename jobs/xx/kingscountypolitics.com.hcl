@@ -1,5 +1,7 @@
 job "kingscountypolitics.com" {
-  domains    = ["kingscountypolitics.com"]
+  domains = ["kingscountypolitics.com"]
+  # It leads to politicsny.com.
+  enabled    = false
   start_urls = ["https://kingscountypolitics.com/"]
 
   rule {

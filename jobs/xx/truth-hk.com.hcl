@@ -1,5 +1,7 @@
 job "truth-hk.com" {
-  domains    = ["truth-hk.com"]
+  domains = ["truth-hk.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://truth-hk.com/"]
 
   rule {

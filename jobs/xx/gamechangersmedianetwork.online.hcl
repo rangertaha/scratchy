@@ -1,5 +1,7 @@
 job "gamechangersmedianetwork.online" {
-  domains    = ["gamechangersmedianetwork.online"]
+  domains = ["gamechangersmedianetwork.online"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://gamechangersmedianetwork.online/"]
 
   rule {

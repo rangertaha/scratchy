@@ -3,7 +3,9 @@ job "capitalcityweekly.com" {
   description = "Capital City Weekly, from Wikidata Q5035526"
   lang        = "en"
   domains     = ["capitalcityweekly.com"]
-  start_urls  = ["http://www.capitalcityweekly.com/"]
+  # It leads to juneauempire.com.
+  enabled    = false
+  start_urls = ["http://www.capitalcityweekly.com/"]
 
   rule {
     id = "articles"

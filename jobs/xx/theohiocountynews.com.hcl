@@ -1,6 +1,8 @@
 job "theohiocountynews.com" {
-  title      = "Ohio County News"
-  domains    = ["theohiocountynews.com"]
+  title   = "Ohio County News"
+  domains = ["theohiocountynews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theohiocountynews.com/"]
 
   rule {

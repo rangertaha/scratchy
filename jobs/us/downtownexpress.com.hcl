@@ -2,7 +2,9 @@ job "downtownexpress.com" {
   title       = "Downtown Express"
   description = "Downtown Express, from Wikidata Q55668354"
   domains     = ["downtownexpress.com"]
-  start_urls  = ["http://www.downtownexpress.com/"]
+  # It leads to amny.com.
+  enabled    = false
+  start_urls = ["http://www.downtownexpress.com/"]
 
   rule {
     id = "articles"

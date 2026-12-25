@@ -1,5 +1,7 @@
 job "themedicalcannabiscommunity.org" {
-  domains    = ["themedicalcannabiscommunity.org"]
+  domains = ["themedicalcannabiscommunity.org"]
+  # It leads to thecannabiscommunity.org.
+  enabled    = false
   start_urls = ["https://themedicalcannabiscommunity.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "thebostonchannel.com" {
-  title      = "WCVB"
-  domains    = ["thebostonchannel.com"]
+  title   = "WCVB"
+  domains = ["thebostonchannel.com"]
+  # It leads to wcvb.com.
+  enabled    = false
   start_urls = ["https://thebostonchannel.com/"]
 
   rule {

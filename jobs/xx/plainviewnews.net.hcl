@@ -1,6 +1,8 @@
 job "plainviewnews.net" {
-  title      = "Plainview News"
-  domains    = ["plainviewnews.net"]
+  title   = "Plainview News"
+  domains = ["plainviewnews.net"]
+  # It leads to gmdmedia.net.
+  enabled    = false
   start_urls = ["https://plainviewnews.net/"]
 
   rule {

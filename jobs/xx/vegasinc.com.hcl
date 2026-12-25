@@ -1,7 +1,7 @@
 job "vegasinc.com" {
   title      = "Vegas Inc"
-  domains    = ["vegasinc.com"]
-  start_urls = ["https://vegasinc.com/"]
+  domains    = ["vegasinc.lasvegassun.com"]
+  start_urls = ["https://vegasinc.lasvegassun.com/"]
 
   rule {
     id = "articles"

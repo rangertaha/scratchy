@@ -1,6 +1,8 @@
 job "byronreviewonline.com" {
-  title      = "Byron Review"
-  domains    = ["byronreviewonline.com"]
+  title   = "Byron Review"
+  domains = ["byronreviewonline.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://byronreviewonline.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "theadamscountyrecord.com" {
-  title      = "Adams County Record"
-  domains    = ["theadamscountyrecord.com"]
+  title   = "Adams County Record"
+  domains = ["theadamscountyrecord.com"]
+  # It leads to therecordreporter.com.
+  enabled    = false
   start_urls = ["https://theadamscountyrecord.com/"]
 
   rule {

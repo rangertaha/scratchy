@@ -1,6 +1,8 @@
 job "oriongazette.com" {
-  title      = "Orion Gazette"
-  domains    = ["oriongazette.com"]
+  title   = "Orion Gazette"
+  domains = ["oriongazette.com"]
+  # It leads to geneseorepublic.com.
+  enabled    = false
   start_urls = ["https://oriongazette.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "u4see.org" {
-  domains    = ["u4see.org"]
+  domains = ["u4see.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://u4see.org/"]
 
   rule {

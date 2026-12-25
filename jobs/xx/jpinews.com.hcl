@@ -1,6 +1,8 @@
 job "jpinews.com" {
-  title      = "Barren County Progress"
-  domains    = ["jpinews.com"]
+  title   = "Barren County Progress"
+  domains = ["jpinews.com"]
+  # It leads to jobenews.com.
+  enabled    = false
   start_urls = ["https://jpinews.com/"]
 
   rule {

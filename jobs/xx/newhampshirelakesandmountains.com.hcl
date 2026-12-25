@@ -1,6 +1,8 @@
 job "newhampshirelakesandmountains.com" {
-  title      = "Alton Baysider"
-  domains    = ["newhampshirelakesandmountains.com"]
+  title   = "Alton Baysider"
+  domains = ["newhampshirelakesandmountains.com"]
+  # It leads to salmonpress.com.
+  enabled    = false
   start_urls = ["https://newhampshirelakesandmountains.com/"]
 
   rule {

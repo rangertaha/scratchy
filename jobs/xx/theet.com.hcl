@@ -1,6 +1,8 @@
 job "theet.com" {
-  title      = "Exponent Telegram"
-  domains    = ["theet.com"]
+  title   = "Exponent Telegram"
+  domains = ["theet.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://theet.com/"]
 
   rule {

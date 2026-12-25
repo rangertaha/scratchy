@@ -1,5 +1,7 @@
 job "ilovecatalonia.eu" {
-  domains    = ["ilovecatalonia.eu"]
+  domains = ["ilovecatalonia.eu"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ilovecatalonia.eu/"]
 
   rule {

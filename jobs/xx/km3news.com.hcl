@@ -1,6 +1,8 @@
 job "km3news.com" {
-  title      = "KMTV"
-  domains    = ["km3news.com"]
+  title   = "KMTV"
+  domains = ["km3news.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://km3news.com/"]
 
   rule {

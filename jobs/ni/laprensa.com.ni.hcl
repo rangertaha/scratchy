@@ -1,5 +1,7 @@
 job "laprensa.com.ni" {
-  domains    = ["laprensa.com.ni"]
+  domains = ["laprensa.com.ni"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://laprensa.com.ni/"]
 
   rule {

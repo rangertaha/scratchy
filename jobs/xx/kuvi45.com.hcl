@@ -1,6 +1,8 @@
 job "kuvi45.com" {
-  title      = "KUVI"
-  domains    = ["kuvi45.com"]
+  title   = "KUVI"
+  domains = ["kuvi45.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kuvi45.com/"]
 
   rule {

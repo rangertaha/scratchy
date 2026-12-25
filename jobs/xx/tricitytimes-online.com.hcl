@@ -1,6 +1,8 @@
 job "tricitytimes-online.com" {
-  title      = "Tri-City Times"
-  domains    = ["tricitytimes-online.com"]
+  title   = "Tri-City Times"
+  domains = ["tricitytimes-online.com"]
+  # It leads to tri-citytimes.com.
+  enabled    = false
   start_urls = ["https://tricitytimes-online.com/"]
 
   rule {

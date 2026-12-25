@@ -3,7 +3,9 @@ job "clintonnewsrecord.ca" {
   description = "Clinton News-Record, from Wikidata Q5134194"
   lang        = "en"
   domains     = ["clintonnewsrecord.ca"]
-  start_urls  = ["http://www.clintonnewsrecord.ca/"]
+  # It leads to lfpress.com.
+  enabled    = false
+  start_urls = ["http://www.clintonnewsrecord.ca/"]
 
   rule {
     id = "articles"

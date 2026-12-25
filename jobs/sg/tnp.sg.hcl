@@ -1,7 +1,9 @@
 job "tnp.sg" {
-  title      = "The New paper"
-  lang       = "en"
-  domains    = ["tnp.sg"]
+  title   = "The New paper"
+  lang    = "en"
+  domains = ["tnp.sg"]
+  # It leads to stomp.sg.
+  enabled    = false
   start_urls = ["https://tnp.sg/"]
 
   rule {

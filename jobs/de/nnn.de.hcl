@@ -1,5 +1,7 @@
 job "nnn.de" {
-  domains    = ["nnn.de"]
+  domains = ["nnn.de"]
+  # It leads to nordkurier.de.
+  enabled    = false
   start_urls = ["https://nnn.de/"]
 
   rule {

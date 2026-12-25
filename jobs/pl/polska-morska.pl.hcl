@@ -1,5 +1,7 @@
 job "polska-morska.pl" {
-  domains    = ["polska-morska.pl"]
+  domains = ["polska-morska.pl"]
+  # It leads to polskamorska.pl.
+  enabled    = false
   start_urls = ["https://polska-morska.pl/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "bg-voice.com" {
-  domains    = ["bg-voice.com"]
-  start_urls = ["https://bg-voice.com/"]
+  domains    = ["bgvoice.com"]
+  start_urls = ["https://bgvoice.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "rawgit.com" {
-  domains    = ["rawgit.com"]
+  domains = ["rawgit.com"]
+  # It leads to github.com.
+  enabled    = false
   start_urls = ["https://rawgit.com/"]
 
   rule {

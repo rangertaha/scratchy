@@ -1,7 +1,9 @@
 job "kpcc.org" {
-  title      = "KPCC"
-  lang       = "en"
-  domains    = ["kpcc.org"]
+  title   = "KPCC"
+  lang    = "en"
+  domains = ["kpcc.org"]
+  # It leads to laist.com.
+  enabled    = false
   start_urls = ["https://www.kpcc.org/"]
 
   rule {

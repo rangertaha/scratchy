@@ -1,5 +1,7 @@
 job "lnk.to" {
-  domains    = ["lnk.to"]
+  domains = ["lnk.to"]
+  # It leads to linkfire.com.
+  enabled    = false
   start_urls = ["https://lnk.to/"]
 
   rule {

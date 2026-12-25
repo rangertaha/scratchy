@@ -1,5 +1,7 @@
 job "nebraskalivingtimes.com" {
-  domains    = ["nebraskalivingtimes.com"]
+  domains = ["nebraskalivingtimes.com"]
+  # It leads to thelivingtimes.com.
+  enabled    = false
   start_urls = ["https://nebraskalivingtimes.com/"]
 
   rule {

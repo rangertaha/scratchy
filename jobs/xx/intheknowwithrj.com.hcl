@@ -1,5 +1,7 @@
 job "intheknowwithrj.com" {
-  domains    = ["intheknowwithrj.com"]
+  domains = ["intheknowwithrj.com"]
+  # It leads to rjsellga.wixsite.com.
+  enabled    = false
   start_urls = ["https://intheknowwithrj.com/"]
 
   rule {

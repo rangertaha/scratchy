@@ -1,5 +1,7 @@
 job "doradcaprawnynieruchomosci.pl" {
-  domains    = ["doradcaprawnynieruchomosci.pl"]
+  domains = ["doradcaprawnynieruchomosci.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://doradcaprawnynieruchomosci.pl/"]
 
   rule {

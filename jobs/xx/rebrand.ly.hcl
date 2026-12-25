@@ -1,5 +1,7 @@
 job "rebrand.ly" {
-  domains    = ["rebrand.ly"]
+  domains = ["rebrand.ly"]
+  # It leads to rebrandly.com.
+  enabled    = false
   start_urls = ["https://rebrand.ly/"]
 
   rule {

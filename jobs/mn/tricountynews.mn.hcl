@@ -1,6 +1,8 @@
 job "tricountynews.mn" {
-  title      = "Tri County News"
-  domains    = ["tricountynews.mn"]
+  title   = "Tri County News"
+  domains = ["tricountynews.mn"]
+  # It leads to bizbet.mn.
+  enabled    = false
   start_urls = ["https://tricountynews.mn/"]
 
   rule {

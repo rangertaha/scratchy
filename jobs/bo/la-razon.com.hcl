@@ -1,7 +1,9 @@
 job "la-razon.com" {
-  title      = "La Razón"
-  lang       = "es"
-  domains    = ["la-razon.com"]
+  title   = "La Razón"
+  lang    = "es"
+  domains = ["la-razon.com"]
+  # It leads to larazon.bo.
+  enabled    = false
   start_urls = ["https://la-razon.com/"]
 
   rule {

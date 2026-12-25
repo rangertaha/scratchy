@@ -1,6 +1,8 @@
 job "prestonhollowpeople.com" {
-  title      = "Preston Hollow People"
-  domains    = ["prestonhollowpeople.com"]
+  title   = "Preston Hollow People"
+  domains = ["prestonhollowpeople.com"]
+  # It leads to peoplenewspapers.com.
+  enabled    = false
   start_urls = ["https://prestonhollowpeople.com/"]
 
   rule {

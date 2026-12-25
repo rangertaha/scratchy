@@ -1,5 +1,7 @@
 job "nwadg.com" {
-  domains    = ["nwadg.com"]
+  domains = ["nwadg.com"]
+  # It leads to nwaonline.com.
+  enabled    = false
   start_urls = ["https://nwadg.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "vozer.fr" {
-  domains    = ["vozer.fr"]
+  domains = ["vozer.fr"]
+  # It leads to lavoixdunord.fr.
+  enabled    = false
   start_urls = ["https://vozer.fr/"]
 
   rule {

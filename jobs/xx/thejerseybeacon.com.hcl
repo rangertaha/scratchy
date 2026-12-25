@@ -1,5 +1,7 @@
 job "thejerseybeacon.com" {
-  domains    = ["thejerseybeacon.com"]
+  domains = ["thejerseybeacon.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thejerseybeacon.com/"]
 
   rule {

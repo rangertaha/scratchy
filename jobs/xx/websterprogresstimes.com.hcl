@@ -1,6 +1,8 @@
 job "websterprogresstimes.com" {
-  title      = "Webster Progress Times"
-  domains    = ["websterprogresstimes.com"]
+  title   = "Webster Progress Times"
+  domains = ["websterprogresstimes.com"]
+  # It leads to redhillsmsnews.com.
+  enabled    = false
   start_urls = ["https://websterprogresstimes.com/"]
 
   rule {

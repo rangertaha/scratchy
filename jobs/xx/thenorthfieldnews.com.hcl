@@ -1,6 +1,8 @@
 job "thenorthfieldnews.com" {
-  title      = "Northfield News"
-  domains    = ["thenorthfieldnews.com"]
+  title   = "Northfield News"
+  domains = ["thenorthfieldnews.com"]
+  # It leads to terang4dutama.com.
+  enabled    = false
   start_urls = ["https://thenorthfieldnews.com/"]
 
   rule {

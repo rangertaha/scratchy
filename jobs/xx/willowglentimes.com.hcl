@@ -1,6 +1,8 @@
 job "willowglentimes.com" {
-  title      = "Willow Glen Times"
-  domains    = ["willowglentimes.com"]
+  title   = "Willow Glen Times"
+  domains = ["willowglentimes.com"]
+  # It leads to timesmedia.pageflip.site.
+  enabled    = false
   start_urls = ["https://willowglentimes.com/"]
 
   rule {

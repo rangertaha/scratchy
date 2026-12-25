@@ -1,6 +1,8 @@
 job "nevadaiowajournal.com" {
-  title      = "Nevada Journal"
-  domains    = ["nevadaiowajournal.com"]
+  title   = "Nevada Journal"
+  domains = ["nevadaiowajournal.com"]
+  # It leads to amestrib.com.
+  enabled    = false
   start_urls = ["https://nevadaiowajournal.com/"]
 
   rule {

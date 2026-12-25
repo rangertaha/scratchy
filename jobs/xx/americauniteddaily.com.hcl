@@ -1,5 +1,7 @@
 job "americauniteddaily.com" {
-  domains    = ["americauniteddaily.com"]
+  domains = ["americauniteddaily.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://americauniteddaily.com/"]
 
   rule {

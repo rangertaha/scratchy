@@ -3,7 +3,9 @@ job "batesstudent.com" {
   description = "The Bates Student, from Wikidata Q7715796"
   lang        = "en"
   domains     = ["batesstudent.com"]
-  start_urls  = ["https://www.batesstudent.com/"]
+  # It leads to thebatesstudent.com.
+  enabled    = false
+  start_urls = ["https://www.batesstudent.com/"]
 
   rule {
     id = "articles"

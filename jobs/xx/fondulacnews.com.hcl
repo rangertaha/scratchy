@@ -1,5 +1,7 @@
 job "fondulacnews.com" {
-  domains    = ["fondulacnews.com"]
+  domains = ["fondulacnews.com"]
+  # It leads to fonddulactimes.com.
+  enabled    = false
   start_urls = ["https://fondulacnews.com/"]
 
   rule {

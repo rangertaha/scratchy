@@ -1,6 +1,8 @@
 job "cfpmidweek.com" {
-  title      = "Community Free Press"
-  domains    = ["cfpmidweek.com"]
+  title   = "Community Free Press"
+  domains = ["cfpmidweek.com"]
+  # It leads to abysm.radio.am.
+  enabled    = false
   start_urls = ["https://cfpmidweek.com/"]
 
   rule {

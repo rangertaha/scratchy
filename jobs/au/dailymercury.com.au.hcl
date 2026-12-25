@@ -3,7 +3,9 @@ job "dailymercury.com.au" {
   description = "Daily Mercury, from Wikidata Q5209307"
   lang        = "en"
   domains     = ["dailymercury.com.au"]
-  start_urls  = ["http://www.dailymercury.com.au/"]
+  # It leads to couriermail.com.au.
+  enabled    = false
+  start_urls = ["http://www.dailymercury.com.au/"]
 
   rule {
     id = "articles"

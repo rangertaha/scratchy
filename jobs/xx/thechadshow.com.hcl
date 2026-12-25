@@ -1,5 +1,7 @@
 job "thechadshow.com" {
-  domains    = ["thechadshow.com"]
+  domains = ["thechadshow.com"]
+  # It leads to chadbensonshow.myhipshop.com.
+  enabled    = false
   start_urls = ["https://thechadshow.com/"]
 
   rule {

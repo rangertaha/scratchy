@@ -1,6 +1,8 @@
 job "cw23tv.com" {
-  title      = "WBUI"
-  domains    = ["cw23tv.com"]
+  title   = "WBUI"
+  domains = ["cw23tv.com"]
+  # It leads to foxillinois.com.
+  enabled    = false
   start_urls = ["https://cw23tv.com/"]
 
   rule {

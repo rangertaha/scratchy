@@ -1,6 +1,8 @@
 job "bethelcitizen.com" {
-  title      = "Bethel Citizen"
-  domains    = ["bethelcitizen.com"]
+  title   = "Bethel Citizen"
+  domains = ["bethelcitizen.com"]
+  # It leads to sunjournal.com.
+  enabled    = false
   start_urls = ["https://bethelcitizen.com/"]
 
   rule {

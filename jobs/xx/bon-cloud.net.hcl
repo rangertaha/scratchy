@@ -1,5 +1,7 @@
 job "bon-cloud.net" {
-  domains    = ["bon-cloud.net"]
+  domains = ["bon-cloud.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bon-cloud.net/"]
 
   rule {

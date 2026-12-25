@@ -3,7 +3,9 @@ job "centralfloridafuture.com" {
   description = "Central Florida Future, from Wikidata Q5061089"
   lang        = "en"
   domains     = ["centralfloridafuture.com"]
-  start_urls  = ["http://www.centralfloridafuture.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.centralfloridafuture.com/"]
 
   rule {
     id = "articles"

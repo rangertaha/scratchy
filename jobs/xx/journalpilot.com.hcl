@@ -1,6 +1,8 @@
 job "journalpilot.com" {
-  title      = "Hancock County Journal-Pilot"
-  domains    = ["journalpilot.com"]
+  title   = "Hancock County Journal-Pilot"
+  domains = ["journalpilot.com"]
+  # It leads to mississippivalleypublishing.com.
+  enabled    = false
   start_urls = ["https://journalpilot.com/"]
 
   rule {

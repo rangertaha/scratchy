@@ -1,6 +1,6 @@
 job "presstv.ir" {
-  domains    = ["presstv.ir"]
-  start_urls = ["https://presstv.ir/"]
+  domains    = ["presstv.co.uk"]
+  start_urls = ["https://www.presstv.co.uk/"]
 
   rule {
     id = "articles"

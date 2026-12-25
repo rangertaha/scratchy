@@ -1,5 +1,7 @@
 job "forneymessenger.com" {
-  domains    = ["forneymessenger.com"]
+  domains = ["forneymessenger.com"]
+  # It leads to yourforneymessenger.com.
+  enabled    = false
   start_urls = ["https://forneymessenger.com/"]
 
   rule {

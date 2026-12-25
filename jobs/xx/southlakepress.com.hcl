@@ -1,6 +1,8 @@
 job "southlakepress.com" {
-  title      = "South Lake Press"
-  domains    = ["southlakepress.com"]
+  title   = "South Lake Press"
+  domains = ["southlakepress.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://southlakepress.com/"]
 
   rule {

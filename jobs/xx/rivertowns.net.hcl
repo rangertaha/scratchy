@@ -1,6 +1,8 @@
 job "rivertowns.net" {
-  title      = "Richmond News"
-  domains    = ["rivertowns.net"]
+  title   = "Richmond News"
+  domains = ["rivertowns.net"]
+  # It leads to republicaneagle.com.
+  enabled    = false
   start_urls = ["https://rivertowns.net/"]
 
   rule {

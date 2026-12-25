@@ -1,7 +1,9 @@
 job "sportgeza.hu" {
-  title      = "Sport Geza"
-  lang       = "hu"
-  domains    = ["sportgeza.hu"]
+  title   = "Sport Geza"
+  lang    = "hu"
+  domains = ["sportgeza.hu"]
+  # It leads to index.hu.
+  enabled    = false
   start_urls = ["https://sportgeza.hu/"]
 
   rule {

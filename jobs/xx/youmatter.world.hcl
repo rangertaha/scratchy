@@ -1,5 +1,7 @@
 job "youmatter.world" {
-  domains    = ["youmatter.world"]
+  domains = ["youmatter.world"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://youmatter.world/"]
 
   rule {

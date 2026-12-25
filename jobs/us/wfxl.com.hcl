@@ -1,7 +1,9 @@
 job "wfxl.com" {
-  title      = "Fox 31 WFXL-TV"
-  lang       = "en"
-  domains    = ["wfxl.com"]
+  title   = "Fox 31 WFXL-TV"
+  lang    = "en"
+  domains = ["wfxl.com"]
+  # It leads to wgxa.tv.
+  enabled    = false
   start_urls = ["https://www.wfxl.com/"]
 
   rule {

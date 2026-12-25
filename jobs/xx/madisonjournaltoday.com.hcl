@@ -1,6 +1,8 @@
 job "madisonjournaltoday.com" {
-  title      = "Madison Journal Today"
-  domains    = ["madisonjournaltoday.com"]
+  title   = "Madison Journal Today"
+  domains = ["madisonjournaltoday.com"]
+  # It leads to mainstreetnews.com.
+  enabled    = false
   start_urls = ["https://madisonjournaltoday.com/"]
 
   rule {

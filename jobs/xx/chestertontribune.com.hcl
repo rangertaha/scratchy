@@ -1,6 +1,8 @@
 job "chestertontribune.com" {
-  title      = "Chesterton Tribune"
-  domains    = ["chestertontribune.com"]
+  title   = "Chesterton Tribune"
+  domains = ["chestertontribune.com"]
+  # It leads to psa-avtec.com.
+  enabled    = false
   start_urls = ["https://chestertontribune.com/"]
 
   rule {

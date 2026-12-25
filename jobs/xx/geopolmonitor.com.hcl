@@ -1,5 +1,7 @@
 job "geopolmonitor.com" {
-  domains    = ["geopolmonitor.com"]
+  domains = ["geopolmonitor.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://geopolmonitor.com/"]
 
   rule {

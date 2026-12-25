@@ -1,6 +1,8 @@
 job "douglasdispatch.com" {
-  title      = "Douglas Dispatch"
-  domains    = ["douglasdispatch.com"]
+  title   = "Douglas Dispatch"
+  domains = ["douglasdispatch.com"]
+  # It leads to myheraldreview.com.
+  enabled    = false
   start_urls = ["https://douglasdispatch.com/"]
 
   rule {

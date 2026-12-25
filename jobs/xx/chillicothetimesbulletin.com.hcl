@@ -1,6 +1,8 @@
 job "chillicothetimesbulletin.com" {
-  title      = "Chillicothe Times-Bulletin"
-  domains    = ["chillicothetimesbulletin.com"]
+  title   = "Chillicothe Times-Bulletin"
+  domains = ["chillicothetimesbulletin.com"]
+  # It leads to pjstar.com.
+  enabled    = false
   start_urls = ["https://chillicothetimesbulletin.com/"]
 
   rule {

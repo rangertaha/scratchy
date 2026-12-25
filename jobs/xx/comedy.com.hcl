@@ -1,5 +1,7 @@
 job "comedy.com" {
-  domains    = ["comedy.com"]
+  domains = ["comedy.com"]
+  # It leads to premiumdomains.cscdbs.com.
+  enabled    = false
   start_urls = ["https://comedy.com/"]
 
   rule {

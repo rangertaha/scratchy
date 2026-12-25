@@ -1,6 +1,8 @@
 job "newberry-news.com" {
-  title      = "Newberry News"
-  domains    = ["newberry-news.com"]
+  title   = "Newberry News"
+  domains = ["newberry-news.com"]
+  # It leads to agentotoplay.world.
+  enabled    = false
   start_urls = ["https://newberry-news.com/"]
 
   rule {

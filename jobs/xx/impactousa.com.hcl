@@ -1,6 +1,8 @@
 job "impactousa.com" {
-  title      = "Impacto USA"
-  domains    = ["impactousa.com"]
+  title   = "Impacto USA"
+  domains = ["impactousa.com"]
+  # It leads to excelsiorcalifornia.com.
+  enabled    = false
   start_urls = ["https://impactousa.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "projectinspired.com" {
-  domains    = ["projectinspired.com"]
+  domains = ["projectinspired.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://projectinspired.com/"]
 
   rule {

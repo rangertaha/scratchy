@@ -1,7 +1,7 @@
 job "wcmu.org" {
   title      = "WCMZ"
   domains    = ["wcmu.org"]
-  start_urls = ["https://wcmu.org/"]
+  start_urls = ["https://www.wcmu.org/"]
 
   rule {
     id = "articles"

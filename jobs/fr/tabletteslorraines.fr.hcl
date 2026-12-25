@@ -1,5 +1,7 @@
 job "tabletteslorraines.fr" {
-  domains    = ["tabletteslorraines.fr"]
+  domains = ["tabletteslorraines.fr"]
+  # It leads to lagazettefrance.fr.
+  enabled    = false
   start_urls = ["https://tabletteslorraines.fr/"]
 
   rule {

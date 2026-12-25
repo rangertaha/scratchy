@@ -1,7 +1,7 @@
 job "mycaldwellcounty.com" {
   title      = "Caldwell County News"
   domains    = ["mycaldwellcounty.com"]
-  start_urls = ["https://mycaldwellcounty.com/"]
+  start_urls = ["http://mycaldwellcounty.com/"]
 
   rule {
     id = "articles"

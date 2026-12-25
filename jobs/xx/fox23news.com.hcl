@@ -1,6 +1,8 @@
 job "fox23news.com" {
-  title      = "WXXA"
-  domains    = ["fox23news.com"]
+  title   = "WXXA"
+  domains = ["fox23news.com"]
+  # It leads to lostredirect.dnsmadeeasy.com.
+  enabled    = false
   start_urls = ["https://fox23news.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "northfulton.com" {
-  title      = "Appen Newspapers"
-  domains    = ["northfulton.com"]
+  title   = "Appen Newspapers"
+  domains = ["northfulton.com"]
+  # It leads to appenmedia.com.
+  enabled    = false
   start_urls = ["https://northfulton.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "exploremedia.io" {
-  domains    = ["exploremedia.io"]
+  domains = ["exploremedia.io"]
+  # It leads to bisly.co.
+  enabled    = false
   start_urls = ["https://exploremedia.io/"]
 
   rule {

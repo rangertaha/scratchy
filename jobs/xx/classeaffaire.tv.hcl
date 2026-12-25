@@ -1,5 +1,7 @@
 job "classeaffaire.tv" {
-  domains    = ["classeaffaire.tv"]
+  domains = ["classeaffaire.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://classeaffaire.tv/"]
 
   rule {

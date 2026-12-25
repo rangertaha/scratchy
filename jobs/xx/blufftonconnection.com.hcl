@@ -1,6 +1,8 @@
 job "blufftonconnection.com" {
-  title      = "Bluffton Connection"
-  domains    = ["blufftonconnection.com"]
+  title   = "Bluffton Connection"
+  domains = ["blufftonconnection.com"]
+  # It leads to bolavitaslot.wtf.
+  enabled    = false
   start_urls = ["https://blufftonconnection.com/"]
 
   rule {

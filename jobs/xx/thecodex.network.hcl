@@ -1,5 +1,7 @@
 job "thecodex.network" {
-  domains    = ["thecodex.network"]
+  domains = ["thecodex.network"]
+  # It leads to 22clinic.ru.
+  enabled    = false
   start_urls = ["https://thecodex.network/"]
 
   rule {

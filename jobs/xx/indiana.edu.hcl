@@ -1,6 +1,8 @@
 job "indiana.edu" {
-  title      = "WTIU"
-  domains    = ["indiana.edu"]
+  title   = "WTIU"
+  domains = ["indiana.edu"]
+  # It leads to bloomington.iu.edu.
+  enabled    = false
   start_urls = ["https://indiana.edu/"]
 
   rule {

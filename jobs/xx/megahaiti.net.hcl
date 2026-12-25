@@ -1,5 +1,7 @@
 job "megahaiti.net" {
-  domains    = ["megahaiti.net"]
+  domains = ["megahaiti.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://megahaiti.net/"]
 
   rule {

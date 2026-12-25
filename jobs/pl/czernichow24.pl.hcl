@@ -1,5 +1,7 @@
 job "czernichow24.pl" {
-  domains    = ["czernichow24.pl"]
+  domains = ["czernichow24.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://czernichow24.pl/"]
 
   rule {

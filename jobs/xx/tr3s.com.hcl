@@ -1,6 +1,8 @@
 job "tr3s.com" {
-  title      = "KZMM-CD"
-  domains    = ["tr3s.com"]
+  title   = "KZMM-CD"
+  domains = ["tr3s.com"]
+  # It leads to paramountplus.com.
+  enabled    = false
   start_urls = ["https://tr3s.com/"]
 
   rule {

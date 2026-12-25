@@ -1,6 +1,8 @@
 job "journaltrib.com" {
-  title      = "Journal"
-  domains    = ["journaltrib.com"]
+  title   = "Journal"
+  domains = ["journaltrib.com"]
+  # It leads to journalnd.com.
+  enabled    = false
   start_urls = ["https://journaltrib.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "14wfie.com" {
-  title      = "WFIE"
-  domains    = ["14wfie.com"]
+  title   = "WFIE"
+  domains = ["14wfie.com"]
+  # It leads to 14news.com.
+  enabled    = false
   start_urls = ["https://14wfie.com/"]
 
   rule {

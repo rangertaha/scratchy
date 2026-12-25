@@ -1,7 +1,9 @@
 job "hshd.net" {
-  title      = "hshd.net"
-  lang       = "ar"
-  domains    = ["hshd.net"]
+  title   = "hshd.net"
+  lang    = "ar"
+  domains = ["hshd.net"]
+  # It leads to hshd-ye.net.
+  enabled    = false
   start_urls = ["https://hshd.net/"]
 
   rule {

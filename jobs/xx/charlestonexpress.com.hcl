@@ -1,6 +1,8 @@
 job "charlestonexpress.com" {
-  title      = "Charleston Express"
-  domains    = ["charlestonexpress.com"]
+  title   = "Charleston Express"
+  domains = ["charlestonexpress.com"]
+  # It leads to swtimes.com.
+  enabled    = false
   start_urls = ["https://charlestonexpress.com/"]
 
   rule {

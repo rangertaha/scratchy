@@ -1,5 +1,7 @@
 job "gocvietnam247.com" {
-  domains    = ["gocvietnam247.com"]
+  domains = ["gocvietnam247.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://gocvietnam247.com/"]
 
   rule {

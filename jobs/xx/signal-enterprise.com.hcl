@@ -1,6 +1,8 @@
 job "signal-enterprise.com" {
-  title      = "Wabaunsee County Signal Enterprise"
-  domains    = ["signal-enterprise.com"]
+  title   = "Wabaunsee County Signal Enterprise"
+  domains = ["signal-enterprise.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://signal-enterprise.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "missionvalleynews.com" {
-  title      = "Mission Valley News"
-  domains    = ["missionvalleynews.com"]
+  title   = "Mission Valley News"
+  domains = ["missionvalleynews.com"]
+  # It leads to timesofsandiego.com.
+  enabled    = false
   start_urls = ["https://missionvalleynews.com/"]
 
   rule {

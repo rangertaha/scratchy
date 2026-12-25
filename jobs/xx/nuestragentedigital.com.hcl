@@ -1,5 +1,7 @@
 job "nuestragentedigital.com" {
-  domains    = ["nuestragentedigital.com"]
+  domains = ["nuestragentedigital.com"]
+  # It leads to nuestragente2010.com.
+  enabled    = false
   start_urls = ["https://nuestragentedigital.com/"]
 
   rule {

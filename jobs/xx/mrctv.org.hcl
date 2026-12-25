@@ -1,6 +1,8 @@
 job "mrctv.org" {
-  title      = "MRCTV"
-  domains    = ["mrctv.org"]
+  title   = "MRCTV"
+  domains = ["mrctv.org"]
+  # It leads to mrcvideo.org.
+  enabled    = false
   start_urls = ["https://mrctv.org/"]
 
   rule {

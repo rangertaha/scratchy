@@ -1,5 +1,7 @@
 job "wiscontext.org" {
-  domains    = ["wiscontext.org"]
+  domains = ["wiscontext.org"]
+  # It leads to pbswisconsin.org.
+  enabled    = false
   start_urls = ["https://wiscontext.org/"]
 
   rule {

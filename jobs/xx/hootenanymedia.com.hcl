@@ -1,5 +1,7 @@
 job "hootenanymedia.com" {
-  domains    = ["hootenanymedia.com"]
+  domains = ["hootenanymedia.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hootenanymedia.com/"]
 
   rule {

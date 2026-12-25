@@ -1,5 +1,7 @@
 job "redwhiteandblackfilm.com" {
-  domains    = ["redwhiteandblackfilm.com"]
+  domains = ["redwhiteandblackfilm.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://redwhiteandblackfilm.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "popbuzz.co.uk" {
-  domains    = ["popbuzz.co.uk"]
+  domains = ["popbuzz.co.uk"]
+  # It leads to capitalfm.com.
+  enabled    = false
   start_urls = ["https://popbuzz.co.uk/"]
 
   rule {

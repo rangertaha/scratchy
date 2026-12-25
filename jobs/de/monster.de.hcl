@@ -1,5 +1,7 @@
 job "monster.de" {
-  domains    = ["monster.de"]
+  domains = ["monster.de"]
+  # It leads to monster.com.
+  enabled    = false
   start_urls = ["https://monster.de/"]
 
   rule {

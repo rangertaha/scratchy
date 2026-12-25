@@ -1,5 +1,7 @@
 job "womenworking.com" {
-  domains    = ["womenworking.com"]
+  domains = ["womenworking.com"]
+  # It leads to sites.google.com.
+  enabled    = false
   start_urls = ["https://womenworking.com/"]
 
   rule {

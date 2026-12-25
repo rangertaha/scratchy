@@ -1,5 +1,7 @@
 job "expresionlatina.tv" {
-  domains    = ["expresionlatina.tv"]
+  domains = ["expresionlatina.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://expresionlatina.tv/"]
 
   rule {

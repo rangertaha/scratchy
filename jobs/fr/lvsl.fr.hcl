@@ -1,5 +1,7 @@
 job "lvsl.fr" {
-  domains    = ["lvsl.fr"]
+  domains = ["lvsl.fr"]
+  # It leads to integrale.fr.
+  enabled    = false
   start_urls = ["https://lvsl.fr/"]
 
   rule {

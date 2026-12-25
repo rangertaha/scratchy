@@ -1,5 +1,7 @@
 job "natgeotv.com" {
-  domains    = ["natgeotv.com"]
+  domains = ["natgeotv.com"]
+  # It leads to nationalgeographic.com.
+  enabled    = false
   start_urls = ["https://natgeotv.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "whycantweserve.com" {
-  domains    = ["whycantweserve.com"]
+  domains = ["whycantweserve.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://whycantweserve.com/"]
 
   rule {

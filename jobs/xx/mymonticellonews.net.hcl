@@ -1,6 +1,8 @@
 job "mymonticellonews.net" {
-  title      = "Advance Monticellonian"
-  domains    = ["mymonticellonews.net"]
+  title   = "Advance Monticellonian"
+  domains = ["mymonticellonews.net"]
+  # It leads to advancemonticellonian.com.
+  enabled    = false
   start_urls = ["https://mymonticellonews.net/"]
 
   rule {

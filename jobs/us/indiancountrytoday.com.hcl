@@ -1,7 +1,9 @@
 job "indiancountrytoday.com" {
-  title      = "Indian Country Today"
-  lang       = "en"
-  domains    = ["indiancountrytoday.com"]
+  title   = "Indian Country Today"
+  lang    = "en"
+  domains = ["indiancountrytoday.com"]
+  # It leads to ictnews.org.
+  enabled    = false
   start_urls = ["https://indiancountrytoday.com/"]
 
   rule {

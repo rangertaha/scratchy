@@ -1,6 +1,6 @@
 job "monacohebdo.mc" {
-  domains    = ["monacohebdo.mc"]
-  start_urls = ["https://monacohebdo.mc/"]
+  domains    = ["monaco-hebdo.com"]
+  start_urls = ["https://monaco-hebdo.com/"]
 
   rule {
     id = "articles"

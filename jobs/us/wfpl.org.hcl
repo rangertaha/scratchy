@@ -1,7 +1,9 @@
 job "wfpl.org" {
-  title      = "WFPL"
-  lang       = "en"
-  domains    = ["wfpl.org"]
+  title   = "WFPL"
+  lang    = "en"
+  domains = ["wfpl.org"]
+  # It leads to lpm.org.
+  enabled    = false
   start_urls = ["https://wfpl.org/"]
 
   rule {

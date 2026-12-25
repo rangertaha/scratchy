@@ -1,6 +1,6 @@
 job "cogtv.org" {
   domains    = ["cogtv.org"]
-  start_urls = ["https://cogtv.org/"]
+  start_urls = ["http://cogtv.org/"]
 
   rule {
     id = "articles"

@@ -3,7 +3,9 @@ job "crosscut.com" {
   description = "Crosscut, from Wikidata Q5188530"
   lang        = "en"
   domains     = ["crosscut.com"]
-  start_urls  = ["http://crosscut.com/"]
+  # It leads to cascadepbs.org.
+  enabled    = false
+  start_urls = ["http://crosscut.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "indianastatesman.com" {
-  title      = "Indiana Statesman"
-  domains    = ["indianastatesman.com"]
+  title   = "Indiana Statesman"
+  domains = ["indianastatesman.com"]
+  # It leads to isustudentmedia.com.
+  enabled    = false
   start_urls = ["https://indianastatesman.com/"]
 
   rule {

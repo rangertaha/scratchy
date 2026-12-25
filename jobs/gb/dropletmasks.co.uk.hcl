@@ -1,5 +1,7 @@
 job "dropletmasks.co.uk" {
-  domains    = ["dropletmasks.co.uk"]
+  domains = ["dropletmasks.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://dropletmasks.co.uk/"]
 
   rule {

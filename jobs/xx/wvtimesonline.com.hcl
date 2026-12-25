@@ -1,5 +1,7 @@
 job "wvtimesonline.com" {
-  domains    = ["wvtimesonline.com"]
+  domains = ["wvtimesonline.com"]
+  # It leads to timeshudsonvalley.com.
+  enabled    = false
   start_urls = ["https://www.wvtimesonline.com/"]
 
   rule {

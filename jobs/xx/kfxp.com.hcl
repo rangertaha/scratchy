@@ -1,6 +1,8 @@
 job "kfxp.com" {
-  title      = "KFXP"
-  domains    = ["kfxp.com"]
+  title   = "KFXP"
+  domains = ["kfxp.com"]
+  # It leads to 4l.com.
+  enabled    = false
   start_urls = ["https://kfxp.com/"]
 
   rule {

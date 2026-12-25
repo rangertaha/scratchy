@@ -1,5 +1,7 @@
 job "holadoctor.com" {
-  domains    = ["holadoctor.com"]
+  domains = ["holadoctor.com"]
+  # It leads to palig.com.
+  enabled    = false
   start_urls = ["https://holadoctor.com/"]
 
   rule {

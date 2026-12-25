@@ -1,6 +1,8 @@
 job "blythewoodonline.com" {
-  title      = "Independent Voice"
-  domains    = ["blythewoodonline.com"]
+  title   = "Independent Voice"
+  domains = ["blythewoodonline.com"]
+  # It leads to thevoicenewspaper.com.
+  enabled    = false
   start_urls = ["https://blythewoodonline.com/"]
 
   rule {

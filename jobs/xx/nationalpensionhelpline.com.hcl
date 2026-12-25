@@ -1,5 +1,7 @@
 job "nationalpensionhelpline.com" {
-  domains    = ["nationalpensionhelpline.com"]
+  domains = ["nationalpensionhelpline.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nationalpensionhelpline.com/"]
 
   rule {

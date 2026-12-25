@@ -1,8 +1,10 @@
 job "msnbc.com" {
-  title      = "MSNBC"
-  lang       = "en"
-  priority   = 10
-  domains    = ["msnbc.com"]
+  title    = "MSNBC"
+  lang     = "en"
+  priority = 10
+  domains  = ["msnbc.com"]
+  # It leads to ms.now.
+  enabled    = false
   start_urls = ["https://www.msnbc.com/"]
 
   rule {

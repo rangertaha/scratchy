@@ -1,6 +1,8 @@
 job "gcdailyworld.com" {
-  title      = "Daily World"
-  domains    = ["gcdailyworld.com"]
+  title   = "Daily World"
+  domains = ["gcdailyworld.com"]
+  # It leads to suncommercial.com.
+  enabled    = false
   start_urls = ["https://gcdailyworld.com/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "bookbeat.de" {
-  domains    = ["bookbeat.de"]
-  start_urls = ["https://bookbeat.de/"]
+  domains    = ["bookbeat.com"]
+  start_urls = ["https://www.bookbeat.com/"]
 
   rule {
     id = "articles"

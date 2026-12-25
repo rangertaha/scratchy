@@ -2,7 +2,9 @@ job "amad-ps.com" {
   title       = "Amad Media"
   description = "Amad Media, from Wikidata Q123569436"
   domains     = ["amad-ps.com"]
-  start_urls  = ["https://amad-ps.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["https://amad-ps.com/"]
 
   rule {
     id = "articles"

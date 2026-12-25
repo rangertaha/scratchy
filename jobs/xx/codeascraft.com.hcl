@@ -1,7 +1,9 @@
 job "codeascraft.com" {
-  title      = "Code as Craft"
-  lang       = "en"
-  domains    = ["codeascraft.com"]
+  title   = "Code as Craft"
+  lang    = "en"
+  domains = ["codeascraft.com"]
+  # It leads to etsy.com.
+  enabled    = false
   start_urls = ["https://codeascraft.com/"]
 
   rule {

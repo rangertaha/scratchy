@@ -1,6 +1,6 @@
 job "greenfuturebooks.com" {
-  domains    = ["greenfuturebooks.com"]
-  start_urls = ["https://www.greenfuturebooks.com/"]
+  domains    = ["greenfuturebooks.wordpress.com"]
+  start_urls = ["https://greenfuturebooks.wordpress.com/"]
 
   rule {
     id = "articles"

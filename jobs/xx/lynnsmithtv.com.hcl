@@ -1,5 +1,7 @@
 job "lynnsmithtv.com" {
-  domains    = ["lynnsmithtv.com"]
+  domains = ["lynnsmithtv.com"]
+  # It leads to lynnsmith.com.
+  enabled    = false
   start_urls = ["https://lynnsmithtv.com/"]
 
   rule {

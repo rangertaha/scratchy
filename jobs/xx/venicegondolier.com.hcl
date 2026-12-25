@@ -1,6 +1,8 @@
 job "venicegondolier.com" {
-  title      = "Venice Gondolier"
-  domains    = ["venicegondolier.com"]
+  title   = "Venice Gondolier"
+  domains = ["venicegondolier.com"]
+  # It leads to yoursun.com.
+  enabled    = false
   start_urls = ["https://venicegondolier.com/"]
 
   rule {

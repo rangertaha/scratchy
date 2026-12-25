@@ -1,5 +1,7 @@
 job "fwddfw.com" {
-  domains    = ["fwddfw.com"]
+  domains = ["fwddfw.com"]
+  # It leads to dallasnews.com.
+  enabled    = false
   start_urls = ["https://fwddfw.com/"]
 
   rule {

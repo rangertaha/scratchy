@@ -1,5 +1,7 @@
 job "truvizionmediagroup.com" {
-  domains    = ["truvizionmediagroup.com"]
+  domains = ["truvizionmediagroup.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://truvizionmediagroup.com/"]
 
   rule {

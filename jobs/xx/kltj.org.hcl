@@ -1,6 +1,8 @@
 job "kltj.org" {
-  title      = "KLTJ"
-  domains    = ["kltj.org"]
+  title   = "KLTJ"
+  domains = ["kltj.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kltj.org/"]
 
   rule {

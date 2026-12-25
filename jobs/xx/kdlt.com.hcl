@@ -1,6 +1,8 @@
 job "kdlt.com" {
-  title      = "KDLT"
-  domains    = ["kdlt.com"]
+  title   = "KDLT"
+  domains = ["kdlt.com"]
+  # It leads to dakotanewsnow.com.
+  enabled    = false
   start_urls = ["https://kdlt.com/"]
 
   rule {

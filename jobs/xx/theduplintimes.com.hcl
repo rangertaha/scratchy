@@ -1,6 +1,8 @@
 job "theduplintimes.com" {
-  title      = "Duplin Times"
-  domains    = ["theduplintimes.com"]
+  title   = "Duplin Times"
+  domains = ["theduplintimes.com"]
+  # It leads to reflector.com.
+  enabled    = false
   start_urls = ["https://theduplintimes.com/"]
 
   rule {

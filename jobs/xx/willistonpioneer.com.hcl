@@ -1,6 +1,8 @@
 job "willistonpioneer.com" {
-  title      = "Williston Pioneer Sun News"
-  domains    = ["willistonpioneer.com"]
+  title   = "Williston Pioneer Sun News"
+  domains = ["willistonpioneer.com"]
+  # It leads to chronicleonline.com.
+  enabled    = false
   start_urls = ["https://willistonpioneer.com/"]
 
   rule {

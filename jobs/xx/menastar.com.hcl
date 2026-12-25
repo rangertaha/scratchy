@@ -1,6 +1,8 @@
 job "menastar.com" {
-  title      = "Mena Star"
-  domains    = ["menastar.com"]
+  title   = "Mena Star"
+  domains = ["menastar.com"]
+  # It leads to mypulsenews.com.
+  enabled    = false
   start_urls = ["https://menastar.com/"]
 
   rule {

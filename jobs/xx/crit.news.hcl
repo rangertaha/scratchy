@@ -1,5 +1,7 @@
 job "crit.news" {
-  domains    = ["crit.news"]
+  domains = ["crit.news"]
+  # It leads to expireddomains.com.
+  enabled    = false
   start_urls = ["https://crit.news/"]
 
   rule {

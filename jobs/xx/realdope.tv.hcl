@@ -1,5 +1,7 @@
 job "realdope.tv" {
-  domains    = ["realdope.tv"]
+  domains = ["realdope.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://realdope.tv/"]
 
   rule {

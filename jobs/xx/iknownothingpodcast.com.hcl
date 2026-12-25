@@ -1,5 +1,7 @@
 job "iknownothingpodcast.com" {
-  domains    = ["iknownothingpodcast.com"]
+  domains = ["iknownothingpodcast.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://iknownothingpodcast.com/"]
 
   rule {

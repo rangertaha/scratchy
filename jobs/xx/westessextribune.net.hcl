@@ -1,6 +1,8 @@
 job "westessextribune.net" {
-  title      = "West Essex Tribune"
-  domains    = ["westessextribune.net"]
+  title   = "West Essex Tribune"
+  domains = ["westessextribune.net"]
+  # It leads to newjerseyhills.com.
+  enabled    = false
   start_urls = ["https://westessextribune.net/"]
 
   rule {

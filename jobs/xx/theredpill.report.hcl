@@ -1,5 +1,7 @@
 job "theredpill.report" {
-  domains    = ["theredpill.report"]
+  domains = ["theredpill.report"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theredpill.report/"]
 
   rule {

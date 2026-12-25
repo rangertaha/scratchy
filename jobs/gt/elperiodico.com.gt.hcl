@@ -1,6 +1,8 @@
 job "elperiodico.com.gt" {
-  title      = "ElPeriódico Guatemala"
-  domains    = ["elperiodico.com.gt"]
+  title   = "ElPeriódico Guatemala"
+  domains = ["elperiodico.com.gt"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://elperiodico.com.gt/"]
 
   rule {

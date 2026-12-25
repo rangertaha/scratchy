@@ -1,6 +1,8 @@
 job "thedailysentinel.com" {
-  title      = "Daily Sentinel"
-  domains    = ["thedailysentinel.com"]
+  title   = "Daily Sentinel"
+  domains = ["thedailysentinel.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thedailysentinel.com/"]
 
   rule {

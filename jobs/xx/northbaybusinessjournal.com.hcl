@@ -1,6 +1,8 @@
 job "northbaybusinessjournal.com" {
-  title      = "North Bay Business Jrnl"
-  domains    = ["northbaybusinessjournal.com"]
+  title   = "North Bay Business Jrnl"
+  domains = ["northbaybusinessjournal.com"]
+  # It leads to pressdemocrat.com.
+  enabled    = false
   start_urls = ["https://northbaybusinessjournal.com/"]
 
   rule {

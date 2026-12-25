@@ -1,5 +1,7 @@
 job "outinmichigancity.com" {
-  domains    = ["outinmichigancity.com"]
+  domains = ["outinmichigancity.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://outinmichigancity.com/"]
 
   rule {

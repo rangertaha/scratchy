@@ -1,5 +1,7 @@
 job "humanrightstelevision.tv" {
-  domains    = ["humanrightstelevision.tv"]
+  domains = ["humanrightstelevision.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://humanrightstelevision.tv/"]
 
   rule {

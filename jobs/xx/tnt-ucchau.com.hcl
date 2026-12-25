@@ -1,5 +1,7 @@
 job "tnt-ucchau.com" {
-  domains    = ["tnt-ucchau.com"]
+  domains = ["tnt-ucchau.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tnt-ucchau.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "thevoiceofpelham.ca" {
-  domains    = ["thevoiceofpelham.ca"]
+  domains = ["thevoiceofpelham.ca"]
+  # It leads to pelhamtoday.ca.
+  enabled    = false
   start_urls = ["https://thevoiceofpelham.ca/"]
 
   rule {

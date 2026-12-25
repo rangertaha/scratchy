@@ -1,7 +1,9 @@
 job "scsun-news.com" {
-  title      = "Silver City Sun News"
-  lang       = "en"
-  domains    = ["scsun-news.com"]
+  title   = "Silver City Sun News"
+  lang    = "en"
+  domains = ["scsun-news.com"]
+  # It leads to scdailypress.com.
+  enabled    = false
   start_urls = ["https://www.scsun-news.com/"]
 
   rule {

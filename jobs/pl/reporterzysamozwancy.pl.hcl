@@ -1,5 +1,7 @@
 job "reporterzysamozwancy.pl" {
-  domains    = ["reporterzysamozwancy.pl"]
+  domains = ["reporterzysamozwancy.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://reporterzysamozwancy.pl/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wsre.org" {
-  title      = "WSRE"
-  domains    = ["wsre.org"]
+  title   = "WSRE"
+  domains = ["wsre.org"]
+  # It leads to pensacolastate.edu.
+  enabled    = false
   start_urls = ["https://wsre.org/"]
 
   rule {

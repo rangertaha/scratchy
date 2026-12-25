@@ -1,5 +1,7 @@
 job "voiceofsouthla.com" {
-  domains    = ["voiceofsouthla.com"]
+  domains = ["voiceofsouthla.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://voiceofsouthla.com/"]
 
   rule {

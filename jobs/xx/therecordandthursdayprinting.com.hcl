@@ -1,6 +1,8 @@
 job "therecordandthursdayprinting.com" {
-  title      = "Record & Thursday Printing"
-  domains    = ["therecordandthursdayprinting.com"]
+  title   = "Record & Thursday Printing"
+  domains = ["therecordandthursdayprinting.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://therecordandthursdayprinting.com/"]
 
   rule {

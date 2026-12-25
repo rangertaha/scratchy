@@ -1,6 +1,8 @@
 job "deseretnews.com" {
-  title      = "Deseret News"
-  domains    = ["deseretnews.com"]
+  title   = "Deseret News"
+  domains = ["deseretnews.com"]
+  # It leads to deseret.com.
+  enabled    = false
   start_urls = ["https://deseretnews.com/"]
 
   rule {

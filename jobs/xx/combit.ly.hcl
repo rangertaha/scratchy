@@ -1,5 +1,7 @@
 job "combit.ly" {
-  domains    = ["combit.ly"]
+  domains = ["combit.ly"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://combit.ly/"]
 
   rule {

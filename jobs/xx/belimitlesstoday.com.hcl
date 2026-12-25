@@ -1,5 +1,7 @@
 job "belimitlesstoday.com" {
-  domains    = ["belimitlesstoday.com"]
+  domains = ["belimitlesstoday.com"]
+  # It leads to jarviscobb.com.
+  enabled    = false
   start_urls = ["https://belimitlesstoday.com/"]
 
   rule {

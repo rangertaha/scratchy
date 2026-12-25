@@ -1,6 +1,8 @@
 job "nbc15.com" {
-  title      = "NBC15 Madison"
-  domains    = ["nbc15.com"]
+  title   = "NBC15 Madison"
+  domains = ["nbc15.com"]
+  # It leads to wmtv15news.com.
+  enabled    = false
   start_urls = ["https://nbc15.com/"]
 
   rule {

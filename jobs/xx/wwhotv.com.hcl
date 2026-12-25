@@ -1,6 +1,8 @@
 job "wwhotv.com" {
-  title      = "WWHO"
-  domains    = ["wwhotv.com"]
+  title   = "WWHO"
+  domains = ["wwhotv.com"]
+  # It leads to gcd.com.
+  enabled    = false
   start_urls = ["https://wwhotv.com/"]
 
   rule {

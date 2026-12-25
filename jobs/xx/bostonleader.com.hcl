@@ -1,5 +1,7 @@
 job "bostonleader.com" {
-  domains    = ["bostonleader.com"]
+  domains = ["bostonleader.com"]
+  # It leads to hafizhoney.com.
+  enabled    = false
   start_urls = ["https://bostonleader.com/"]
 
   rule {

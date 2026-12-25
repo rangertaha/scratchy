@@ -1,5 +1,7 @@
 job "society-magazine.fr" {
-  domains    = ["society-magazine.fr"]
+  domains = ["society-magazine.fr"]
+  # It leads to society.fr.
+  enabled    = false
   start_urls = ["https://society-magazine.fr/"]
 
   rule {

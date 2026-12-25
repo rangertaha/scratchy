@@ -1,5 +1,7 @@
 job "vocerohispano.com" {
-  domains    = ["vocerohispano.com"]
+  domains = ["vocerohispano.com"]
+  # It leads to pds845.wixsite.com.
+  enabled    = false
   start_urls = ["https://vocerohispano.com/"]
 
   rule {

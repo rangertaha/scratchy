@@ -1,6 +1,8 @@
 job "thebray.com" {
-  title      = "The Bray"
-  domains    = ["thebray.com"]
+  title   = "The Bray"
+  domains = ["thebray.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thebray.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "lingleguide.com" {
-  title      = "Lingle Guide"
-  domains    = ["lingleguide.com"]
+  title   = "Lingle Guide"
+  domains = ["lingleguide.com"]
+  # It leads to torringtontelegram.com.
+  enabled    = false
   start_urls = ["https://lingleguide.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "penderthurston.com" {
   title      = "Pender Times"
-  domains    = ["penderthurston.com"]
-  start_urls = ["https://penderthurston.com/"]
+  domains    = ["penderthurston.org"]
+  start_urls = ["https://www.penderthurston.org/"]
 
   rule {
     id = "articles"

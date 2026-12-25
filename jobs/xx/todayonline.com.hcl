@@ -1,6 +1,8 @@
 job "todayonline.com" {
-  title      = "TODAY"
-  domains    = ["todayonline.com"]
+  title   = "TODAY"
+  domains = ["todayonline.com"]
+  # It leads to channelnewsasia.com.
+  enabled    = false
   start_urls = ["https://todayonline.com/"]
 
   rule {

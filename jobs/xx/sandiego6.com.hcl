@@ -1,6 +1,8 @@
 job "sandiego6.com" {
-  title      = "XETV"
-  domains    = ["sandiego6.com"]
+  title   = "XETV"
+  domains = ["sandiego6.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sandiego6.com/"]
 
   rule {

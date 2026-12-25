@@ -1,6 +1,8 @@
 job "dailyranger.com" {
-  title      = "Riverton Daily Ranger"
-  domains    = ["dailyranger.com"]
+  title   = "Riverton Daily Ranger"
+  domains = ["dailyranger.com"]
+  # It leads to rivertonranger.com.
+  enabled    = false
   start_urls = ["https://dailyranger.com/"]
 
   rule {

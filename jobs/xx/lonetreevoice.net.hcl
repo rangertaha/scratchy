@@ -1,6 +1,8 @@
 job "lonetreevoice.net" {
-  title      = "Lone Tree Voice"
-  domains    = ["lonetreevoice.net"]
+  title   = "Lone Tree Voice"
+  domains = ["lonetreevoice.net"]
+  # It leads to coloradocommunitymedia.com.
+  enabled    = false
   start_urls = ["https://lonetreevoice.net/"]
 
   rule {

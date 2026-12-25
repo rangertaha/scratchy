@@ -1,5 +1,7 @@
 job "uspirg.org" {
-  domains    = ["uspirg.org"]
+  domains = ["uspirg.org"]
+  # It leads to pirg.org.
+  enabled    = false
   start_urls = ["https://uspirg.org/"]
 
   rule {

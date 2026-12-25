@@ -1,6 +1,8 @@
 job "kunptv.com" {
-  title      = "KUNP"
-  domains    = ["kunptv.com"]
+  title   = "KUNP"
+  domains = ["kunptv.com"]
+  # It leads to katu.com.
+  enabled    = false
   start_urls = ["https://kunptv.com/"]
 
   rule {

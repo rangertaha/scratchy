@@ -1,5 +1,7 @@
 job "goodwerk.org" {
-  domains    = ["goodwerk.org"]
+  domains = ["goodwerk.org"]
+  # It leads to portfolio.adobe.com.
+  enabled    = false
   start_urls = ["https://goodwerk.org/"]
 
   rule {

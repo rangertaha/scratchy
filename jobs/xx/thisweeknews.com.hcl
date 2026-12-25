@@ -1,6 +1,8 @@
 job "thisweeknews.com" {
-  title      = "This Week"
-  domains    = ["thisweeknews.com"]
+  title   = "This Week"
+  domains = ["thisweeknews.com"]
+  # It leads to dispatch.com.
+  enabled    = false
   start_urls = ["https://thisweeknews.com/"]
 
   rule {

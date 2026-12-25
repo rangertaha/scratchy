@@ -3,7 +3,9 @@ job "com.com" {
   description = "The Advertiser Democrat, from Wikidata Q7712710"
   lang        = "en"
   domains     = ["com.com"]
-  start_urls  = ["http://advertiserdemocrat.com.com/"]
+  # It leads to dac.gen.xyz.
+  enabled    = false
+  start_urls = ["http://advertiserdemocrat.com.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "osrecord.com" {
-  title      = "Ocean Springs Record"
-  domains    = ["osrecord.com"]
+  title   = "Ocean Springs Record"
+  domains = ["osrecord.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://osrecord.com/"]
 
   rule {

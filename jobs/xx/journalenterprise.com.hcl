@@ -1,6 +1,8 @@
 job "journalenterprise.com" {
-  title      = "Journal Enterprise"
-  domains    = ["journalenterprise.com"]
+  title   = "Journal Enterprise"
+  domains = ["journalenterprise.com"]
+  # It leads to the-messenger.com.
+  enabled    = false
   start_urls = ["https://journalenterprise.com/"]
 
   rule {

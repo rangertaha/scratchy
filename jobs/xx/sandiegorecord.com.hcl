@@ -1,5 +1,7 @@
 job "sandiegorecord.com" {
-  domains    = ["sandiegorecord.com"]
+  domains = ["sandiegorecord.com"]
+  # It leads to sandiegocitywire.com.
+  enabled    = false
   start_urls = ["https://sandiegorecord.com/"]
 
   rule {

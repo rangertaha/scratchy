@@ -1,6 +1,8 @@
 job "frontdoorsnews.com" {
-  title      = "Frontdoors News"
-  domains    = ["frontdoorsnews.com"]
+  title   = "Frontdoors News"
+  domains = ["frontdoorsnews.com"]
+  # It leads to frontdoorsmedia.com.
+  enabled    = false
   start_urls = ["https://frontdoorsnews.com/"]
 
   rule {

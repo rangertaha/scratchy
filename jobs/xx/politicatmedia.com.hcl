@@ -1,5 +1,7 @@
 job "politicatmedia.com" {
-  domains    = ["politicatmedia.com"]
+  domains = ["politicatmedia.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://politicatmedia.com/"]
 
   rule {

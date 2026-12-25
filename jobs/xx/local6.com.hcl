@@ -1,6 +1,8 @@
 job "local6.com" {
-  title      = "WKMG"
-  domains    = ["local6.com"]
+  title   = "WKMG"
+  domains = ["local6.com"]
+  # It leads to clickorlando.com.
+  enabled    = false
   start_urls = ["https://local6.com/"]
 
   rule {

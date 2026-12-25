@@ -1,7 +1,9 @@
 job "feedburner.com" {
-  title      = "Daily Express :: News Feed"
-  lang       = "en"
-  domains    = ["feedburner.com"]
+  title   = "Daily Express :: News Feed"
+  lang    = "en"
+  domains = ["feedburner.com"]
+  # It leads to feedburner.google.com.
+  enabled    = false
   start_urls = ["https://feedburner.com/"]
 
   rule {

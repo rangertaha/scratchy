@@ -1,7 +1,9 @@
 job "stlpublicradio.org" {
-  title      = "St. Louis Public Radio"
-  lang       = "en"
-  domains    = ["stlpublicradio.org"]
+  title   = "St. Louis Public Radio"
+  lang    = "en"
+  domains = ["stlpublicradio.org"]
+  # It leads to stlpr.org.
+  enabled    = false
   start_urls = ["https://www.stlpublicradio.org/"]
 
   rule {

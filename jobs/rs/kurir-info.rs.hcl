@@ -1,7 +1,9 @@
 job "kurir-info.rs" {
-  title      = "Kurir"
-  lang       = "bs"
-  domains    = ["kurir-info.rs"]
+  title   = "Kurir"
+  lang    = "bs"
+  domains = ["kurir-info.rs"]
+  # It leads to kurir.rs.
+  enabled    = false
   start_urls = ["https://kurir-info.rs/"]
 
   rule {

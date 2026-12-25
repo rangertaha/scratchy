@@ -1,5 +1,7 @@
 job "atomicaradio.com" {
-  domains    = ["atomicaradio.com"]
+  domains = ["atomicaradio.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://atomicaradio.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "mp-today.de" {
-  domains    = ["mp-today.de"]
+  domains = ["mp-today.de"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mp-today.de/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "murfreesboropost.com" {
-  title      = "Murfreesboro Post"
-  domains    = ["murfreesboropost.com"]
+  title   = "Murfreesboro Post"
+  domains = ["murfreesboropost.com"]
+  # It leads to mainstreetmediatn.com.
+  enabled    = false
   start_urls = ["https://murfreesboropost.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "nwnews.com" {
-  title      = "Woodinville Weekly"
-  domains    = ["nwnews.com"]
+  title   = "Woodinville Weekly"
+  domains = ["nwnews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nwnews.com/"]
 
   rule {

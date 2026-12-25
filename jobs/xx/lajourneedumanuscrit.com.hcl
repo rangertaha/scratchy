@@ -1,5 +1,7 @@
 job "lajourneedumanuscrit.com" {
-  domains    = ["lajourneedumanuscrit.com"]
+  domains = ["lajourneedumanuscrit.com"]
+  # It leads to leseditionsdunet.com.
+  enabled    = false
   start_urls = ["https://lajourneedumanuscrit.com/"]
 
   rule {

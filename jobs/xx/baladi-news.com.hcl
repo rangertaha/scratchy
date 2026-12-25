@@ -1,5 +1,7 @@
 job "baladi-news.com" {
-  domains    = ["baladi-news.com"]
+  domains = ["baladi-news.com"]
+  # It leads to arza2.com.
+  enabled    = false
   start_urls = ["https://baladi-news.com/"]
 
   rule {

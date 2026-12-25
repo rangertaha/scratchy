@@ -3,7 +3,9 @@ job "cambridgechron.com" {
   description = "Cambridge Chronicle, from Wikidata Q5025386"
   lang        = "en"
   domains     = ["cambridgechron.com"]
-  start_urls  = ["https://www.cambridgechron.com/"]
+  # It leads to geneseorepublic.com.
+  enabled    = false
+  start_urls = ["https://www.cambridgechron.com/"]
 
   rule {
     id = "articles"

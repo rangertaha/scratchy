@@ -1,6 +1,8 @@
 job "hometownargus.com" {
-  title      = "Caledonia Argus"
-  domains    = ["hometownargus.com"]
+  title   = "Caledonia Argus"
+  domains = ["hometownargus.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://hometownargus.com/"]
 
   rule {

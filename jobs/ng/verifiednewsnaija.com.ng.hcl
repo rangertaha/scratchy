@@ -1,5 +1,7 @@
 job "verifiednewsnaija.com.ng" {
-  domains    = ["verifiednewsnaija.com.ng"]
+  domains = ["verifiednewsnaija.com.ng"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://verifiednewsnaija.com.ng/"]
 
   rule {

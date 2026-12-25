@@ -1,6 +1,8 @@
 job "kadn.com" {
-  title      = "KADN"
-  domains    = ["kadn.com"]
+  title   = "KADN"
+  domains = ["kadn.com"]
+  # It leads to acadiananewsfirst.com.
+  enabled    = false
   start_urls = ["https://kadn.com/"]
 
   rule {

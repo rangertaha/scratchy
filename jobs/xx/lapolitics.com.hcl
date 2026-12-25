@@ -1,5 +1,7 @@
 job "lapolitics.com" {
-  domains    = ["lapolitics.com"]
+  domains = ["lapolitics.com"]
+  # It leads to lapoliticsweekly.com.
+  enabled    = false
   start_urls = ["https://lapolitics.com/"]
 
   rule {

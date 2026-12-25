@@ -1,6 +1,8 @@
 job "timessentinel.com" {
-  title      = "Times Sentinel"
-  domains    = ["timessentinel.com"]
+  title   = "Times Sentinel"
+  domains = ["timessentinel.com"]
+  # It leads to reporter.net.
+  enabled    = false
   start_urls = ["https://timessentinel.com/"]
 
   rule {

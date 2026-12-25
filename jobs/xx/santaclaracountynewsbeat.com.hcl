@@ -1,5 +1,7 @@
 job "santaclaracountynewsbeat.com" {
-  domains    = ["santaclaracountynewsbeat.com"]
+  domains = ["santaclaracountynewsbeat.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://santaclaracountynewsbeat.com/"]
 
   rule {

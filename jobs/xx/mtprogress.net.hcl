@@ -1,7 +1,7 @@
 job "mtprogress.net" {
   title      = "Mountaineer Progress"
-  domains    = ["mtprogress.net"]
-  start_urls = ["https://mtprogress.net/"]
+  domains    = ["mtprogress.com"]
+  start_urls = ["https://mtprogress.com/"]
 
   rule {
     id = "articles"

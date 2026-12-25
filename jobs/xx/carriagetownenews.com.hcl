@@ -1,6 +1,8 @@
 job "carriagetownenews.com" {
-  title      = "Carriage Town News"
-  domains    = ["carriagetownenews.com"]
+  title   = "Carriage Town News"
+  domains = ["carriagetownenews.com"]
+  # It leads to eagletribune.com.
+  enabled    = false
   start_urls = ["https://carriagetownenews.com/"]
 
   rule {

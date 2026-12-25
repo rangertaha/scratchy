@@ -1,5 +1,7 @@
 job "bluemagnoliafilms.com" {
-  domains    = ["bluemagnoliafilms.com"]
+  domains = ["bluemagnoliafilms.com"]
+  # It leads to bluemagnoliafilms.squarespace.com.
+  enabled    = false
   start_urls = ["https://bluemagnoliafilms.com/"]
 
   rule {

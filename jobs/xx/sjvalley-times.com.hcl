@@ -1,6 +1,8 @@
 job "sjvalley-times.com" {
-  title      = "St. John Valley Times"
-  domains    = ["sjvalley-times.com"]
+  title   = "St. John Valley Times"
+  domains = ["sjvalley-times.com"]
+  # It leads to fiddleheadfocus.com.
+  enabled    = false
   start_urls = ["https://sjvalley-times.com/"]
 
   rule {

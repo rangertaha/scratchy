@@ -1,6 +1,8 @@
 job "websterkirkwoodtimes.com" {
-  title      = "Times Newspapers"
-  domains    = ["websterkirkwoodtimes.com"]
+  title   = "Times Newspapers"
+  domains = ["websterkirkwoodtimes.com"]
+  # It leads to timesnewspapers.com.
+  enabled    = false
   start_urls = ["https://websterkirkwoodtimes.com/"]
 
   rule {

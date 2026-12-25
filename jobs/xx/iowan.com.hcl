@@ -1,6 +1,8 @@
 job "iowan.com" {
-  title      = "The Iowan"
-  domains    = ["iowan.com"]
+  title   = "The Iowan"
+  domains = ["iowan.com"]
+  # It leads to heuss.presencehost.net.
+  enabled    = false
   start_urls = ["https://iowan.com/"]
 
   rule {

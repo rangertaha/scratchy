@@ -1,5 +1,7 @@
 job "thefactual.com" {
-  domains    = ["thefactual.com"]
+  domains = ["thefactual.com"]
+  # It leads to yahoo.com.
+  enabled    = false
   start_urls = ["https://thefactual.com/"]
 
   rule {

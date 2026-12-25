@@ -1,6 +1,8 @@
 job "cannonfalls.com" {
-  title      = "Cannon Falls Beacon"
-  domains    = ["cannonfalls.com"]
+  title   = "Cannon Falls Beacon"
+  domains = ["cannonfalls.com"]
+  # It leads to cannonfallsbeacon.com.
+  enabled    = false
   start_urls = ["https://cannonfalls.com/"]
 
   rule {

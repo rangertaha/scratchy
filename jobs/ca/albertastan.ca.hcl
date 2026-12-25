@@ -1,5 +1,7 @@
 job "albertastan.ca" {
-  domains    = ["albertastan.ca"]
+  domains = ["albertastan.ca"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://albertastan.ca/"]
 
   rule {

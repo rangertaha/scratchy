@@ -1,6 +1,8 @@
 job "siouxcountynews.com" {
-  title      = "Sioux County Capital-Democrat"
-  domains    = ["siouxcountynews.com"]
+  title   = "Sioux County Capital-Democrat"
+  domains = ["siouxcountynews.com"]
+  # It leads to pluimpublishing.com.
+  enabled    = false
   start_urls = ["https://siouxcountynews.com/"]
 
   rule {

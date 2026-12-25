@@ -1,6 +1,6 @@
 job "historic-newspapers.co.uk" {
-  domains    = ["historic-newspapers.co.uk"]
-  start_urls = ["https://historic-newspapers.co.uk/"]
+  domains    = ["historic-newspapers.com"]
+  start_urls = ["https://www.historic-newspapers.com/"]
 
   rule {
     id = "articles"

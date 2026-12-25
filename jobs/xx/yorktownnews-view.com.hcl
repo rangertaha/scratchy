@@ -1,5 +1,7 @@
 job "yorktownnews-view.com" {
-  domains    = ["yorktownnews-view.com"]
+  domains = ["yorktownnews-view.com"]
+  # It leads to dewittcountytoday.com.
+  enabled    = false
   start_urls = ["https://yorktownnews-view.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "lansesentinel.com" {
   title      = "L'Anse Sentinel"
-  domains    = ["lansesentinel.com"]
-  start_urls = ["https://lansesentinel.com/"]
+  domains    = ["lansesentinel.net"]
+  start_urls = ["https://lansesentinel.net/"]
 
   rule {
     id = "articles"

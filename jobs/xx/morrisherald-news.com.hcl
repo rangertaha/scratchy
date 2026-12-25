@@ -1,6 +1,8 @@
 job "morrisherald-news.com" {
-  title      = "Morris Daily Herald"
-  domains    = ["morrisherald-news.com"]
+  title   = "Morris Daily Herald"
+  domains = ["morrisherald-news.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://morrisherald-news.com/"]
 
   rule {

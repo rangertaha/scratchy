@@ -1,6 +1,8 @@
 job "ktca.org" {
-  title      = "KTCI"
-  domains    = ["ktca.org"]
+  title   = "KTCI"
+  domains = ["ktca.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ktca.org/"]
 
   rule {

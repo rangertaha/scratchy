@@ -1,8 +1,8 @@
 job "interaksyon.com" {
   title      = "InterAksyon"
   lang       = "en"
-  domains    = ["interaksyon.com"]
-  start_urls = ["https://interaksyon.com/"]
+  domains    = ["interaksyon.philstar.com"]
+  start_urls = ["https://interaksyon.philstar.com/"]
 
   rule {
     id = "articles"

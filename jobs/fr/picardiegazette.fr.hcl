@@ -1,5 +1,7 @@
 job "picardiegazette.fr" {
-  domains    = ["picardiegazette.fr"]
+  domains = ["picardiegazette.fr"]
+  # It leads to lagazettefrance.fr.
+  enabled    = false
   start_urls = ["https://picardiegazette.fr/"]
 
   rule {

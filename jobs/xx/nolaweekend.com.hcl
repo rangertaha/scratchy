@@ -1,5 +1,7 @@
 job "nolaweekend.com" {
-  domains    = ["nolaweekend.com"]
+  domains = ["nolaweekend.com"]
+  # It leads to nolanow.com.
+  enabled    = false
   start_urls = ["https://nolaweekend.com/"]
 
   rule {

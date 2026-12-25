@@ -1,5 +1,7 @@
 job "cometolife.com" {
-  domains    = ["cometolife.com"]
+  domains = ["cometolife.com"]
+  # It leads to yerbamadre.com.
+  enabled    = false
   start_urls = ["https://cometolife.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "keyetv.com" {
-  title      = "KEYE"
-  domains    = ["keyetv.com"]
+  title   = "KEYE"
+  domains = ["keyetv.com"]
+  # It leads to cbsaustin.com.
+  enabled    = false
   start_urls = ["https://keyetv.com/"]
 
   rule {

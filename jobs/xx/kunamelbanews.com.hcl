@@ -1,6 +1,8 @@
 job "kunamelbanews.com" {
-  title      = "Kuna Melba News"
-  domains    = ["kunamelbanews.com"]
+  title   = "Kuna Melba News"
+  domains = ["kunamelbanews.com"]
+  # It leads to idahopress.com.
+  enabled    = false
   start_urls = ["https://kunamelbanews.com/"]
 
   rule {

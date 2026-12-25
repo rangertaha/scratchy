@@ -1,6 +1,8 @@
 job "minutemannewscenter.com" {
-  title      = "Fairfield Minuteman"
-  domains    = ["minutemannewscenter.com"]
+  title   = "Fairfield Minuteman"
+  domains = ["minutemannewscenter.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://minutemannewscenter.com/"]
 
   rule {

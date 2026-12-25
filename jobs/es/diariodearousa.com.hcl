@@ -2,8 +2,8 @@ job "diariodearousa.com" {
   title       = "Q5805362"
   description = "Q5805362, from Wikidata Q5805362"
   lang        = "es"
-  domains     = ["diariodearousa.com"]
-  start_urls  = ["https://www.diariodearousa.com/"]
+  domains     = ["diariodearousa.elidealgallego.com"]
+  start_urls  = ["https://diariodearousa.elidealgallego.com/"]
 
   rule {
     id = "articles"

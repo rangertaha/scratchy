@@ -1,6 +1,8 @@
 job "capitalregionscw.com" {
-  title      = "WCWN"
-  domains    = ["capitalregionscw.com"]
+  title   = "WCWN"
+  domains = ["capitalregionscw.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://capitalregionscw.com/"]
 
   rule {

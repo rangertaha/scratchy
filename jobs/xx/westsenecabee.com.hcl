@@ -1,6 +1,8 @@
 job "westsenecabee.com" {
-  title      = "West Seneca Bee"
-  domains    = ["westsenecabee.com"]
+  title   = "West Seneca Bee"
+  domains = ["westsenecabee.com"]
+  # It leads to beenews.com.
+  enabled    = false
   start_urls = ["https://westsenecabee.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "southhaventribune.net" {
-  title      = "South Haven Tribune"
-  domains    = ["southhaventribune.net"]
+  title   = "South Haven Tribune"
+  domains = ["southhaventribune.net"]
+  # It leads to heraldpalladium.com.
+  enabled    = false
   start_urls = ["https://southhaventribune.net/"]
 
   rule {

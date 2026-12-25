@@ -1,6 +1,8 @@
 job "englewoodherald.net" {
-  title      = "Englewood Herald"
-  domains    = ["englewoodherald.net"]
+  title   = "Englewood Herald"
+  domains = ["englewoodherald.net"]
+  # It leads to littletonindependent.net.
+  enabled    = false
   start_urls = ["https://englewoodherald.net/"]
 
   rule {

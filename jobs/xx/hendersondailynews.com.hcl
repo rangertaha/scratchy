@@ -1,6 +1,8 @@
 job "hendersondailynews.com" {
-  title      = "Henderson Daily News"
-  domains    = ["hendersondailynews.com"]
+  title   = "Henderson Daily News"
+  domains = ["hendersondailynews.com"]
+  # It leads to americantv.com.
+  enabled    = false
   start_urls = ["https://hendersondailynews.com/"]
 
   rule {

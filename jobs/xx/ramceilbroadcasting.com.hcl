@@ -1,5 +1,7 @@
 job "ramceilbroadcasting.com" {
-  domains    = ["ramceilbroadcasting.com"]
+  domains = ["ramceilbroadcasting.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ramceilbroadcasting.com/"]
 
   rule {

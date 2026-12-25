@@ -1,6 +1,8 @@
 job "mendotareporter.com" {
-  title      = "Mendota Reporter"
-  domains    = ["mendotareporter.com"]
+  title   = "Mendota Reporter"
+  domains = ["mendotareporter.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://mendotareporter.com/"]
 
   rule {

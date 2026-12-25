@@ -1,5 +1,7 @@
 job "essentialbaby.com.au" {
-  domains    = ["essentialbaby.com.au"]
+  domains = ["essentialbaby.com.au"]
+  # It leads to nine.com.au.
+  enabled    = false
   start_urls = ["https://www.essentialbaby.com.au/"]
 
   rule {

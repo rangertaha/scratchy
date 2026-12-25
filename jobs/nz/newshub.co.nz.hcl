@@ -1,6 +1,8 @@
 job "newshub.co.nz" {
-  title      = "Newshub"
-  domains    = ["newshub.co.nz"]
+  title   = "Newshub"
+  domains = ["newshub.co.nz"]
+  # It leads to stuff.co.nz.
+  enabled    = false
   start_urls = ["https://newshub.co.nz/"]
 
   rule {

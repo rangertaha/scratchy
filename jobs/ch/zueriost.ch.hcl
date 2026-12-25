@@ -2,7 +2,9 @@ job "zueriost.ch" {
   title       = "Q1805939"
   description = "Q1805939, from Wikidata Q1805939"
   domains     = ["zueriost.ch"]
-  start_urls  = ["http://www.zueriost.ch/"]
+  # It leads to zo-online.ch.
+  enabled    = false
+  start_urls = ["http://www.zueriost.ch/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "swnewsherald.com" {
-  title      = "Chicago Southwest News-Herald"
-  domains    = ["swnewsherald.com"]
+  title   = "Chicago Southwest News-Herald"
+  domains = ["swnewsherald.com"]
+  # It leads to southwestregionalpublishing.com.
+  enabled    = false
   start_urls = ["https://swnewsherald.com/"]
 
   rule {

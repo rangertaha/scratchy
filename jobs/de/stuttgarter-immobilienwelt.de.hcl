@@ -1,6 +1,6 @@
 job "stuttgarter-immobilienwelt.de" {
   domains    = ["stuttgarter-immobilienwelt.de"]
-  start_urls = ["https://stuttgarter-immobilienwelt.de/"]
+  start_urls = ["https://www.stuttgarter-immobilienwelt.de/"]
 
   rule {
     id = "articles"

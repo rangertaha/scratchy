@@ -1,5 +1,7 @@
 job "hefflerclaims.com" {
-  domains    = ["hefflerclaims.com"]
+  domains = ["hefflerclaims.com"]
+  # It leads to kroll.com.
+  enabled    = false
   start_urls = ["https://hefflerclaims.com/"]
 
   rule {

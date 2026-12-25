@@ -1,6 +1,8 @@
 job "kendallcountynow.com" {
-  title      = "Kendall County Record"
-  domains    = ["kendallcountynow.com"]
+  title   = "Kendall County Record"
+  domains = ["kendallcountynow.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://kendallcountynow.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "mtbusinessdaily.com" {
-  domains    = ["mtbusinessdaily.com"]
+  domains = ["mtbusinessdaily.com"]
+  # It leads to businessdailynetwork.com.
+  enabled    = false
   start_urls = ["https://mtbusinessdaily.com/"]
 
   rule {

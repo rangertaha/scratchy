@@ -1,6 +1,8 @@
 job "southplattesentinel.com" {
-  title      = "South Platte Sentinel"
-  domains    = ["southplattesentinel.com"]
+  title   = "South Platte Sentinel"
+  domains = ["southplattesentinel.com"]
+  # It leads to journal-advocate.com.
+  enabled    = false
   start_urls = ["https://southplattesentinel.com/"]
 
   rule {

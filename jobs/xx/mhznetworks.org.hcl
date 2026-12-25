@@ -1,7 +1,7 @@
 job "mhznetworks.org" {
   title      = "WNVT"
-  domains    = ["mhznetworks.org"]
-  start_urls = ["https://mhznetworks.org/"]
+  domains    = ["mhznetworks.com"]
+  start_urls = ["https://mhznetworks.com/"]
 
   rule {
     id = "articles"

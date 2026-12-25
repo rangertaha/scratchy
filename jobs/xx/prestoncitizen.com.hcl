@@ -1,6 +1,8 @@
 job "prestoncitizen.com" {
-  title      = "Preston Citizen"
-  domains    = ["prestoncitizen.com"]
+  title   = "Preston Citizen"
+  domains = ["prestoncitizen.com"]
+  # It leads to hjnews.com.
+  enabled    = false
   start_urls = ["https://prestoncitizen.com/"]
 
   rule {

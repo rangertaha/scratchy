@@ -1,5 +1,7 @@
 job "theperiscopegroup.org" {
-  domains    = ["theperiscopegroup.org"]
+  domains = ["theperiscopegroup.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theperiscopegroup.org/"]
 
   rule {

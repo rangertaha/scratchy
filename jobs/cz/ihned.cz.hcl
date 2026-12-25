@@ -1,7 +1,9 @@
 job "ihned.cz" {
-  title      = "IHNED.cz"
-  lang       = "cs"
-  domains    = ["ihned.cz"]
+  title   = "IHNED.cz"
+  lang    = "cs"
+  domains = ["ihned.cz"]
+  # It leads to hn.cz.
+  enabled    = false
   start_urls = ["https://ihned.cz/"]
 
   rule {

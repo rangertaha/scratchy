@@ -2,7 +2,9 @@ job "cornellprogressive.com" {
   title       = "The Cornell Progressive"
   description = "The Cornell Progressive, from Wikidata Q7727624"
   domains     = ["cornellprogressive.com"]
-  start_urls  = ["http://www.cornellprogressive.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.cornellprogressive.com/"]
 
   rule {
     id = "articles"

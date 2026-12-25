@@ -1,6 +1,8 @@
 job "conntact.com" {
-  title      = "Business New Haven"
-  domains    = ["conntact.com"]
+  title   = "Business New Haven"
+  domains = ["conntact.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://conntact.com/"]
 
   rule {

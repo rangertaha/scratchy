@@ -1,5 +1,7 @@
 job "chartr.co" {
-  domains    = ["chartr.co"]
+  domains = ["chartr.co"]
+  # It leads to sherwood.news.
+  enabled    = false
   start_urls = ["https://chartr.co/"]
 
   rule {

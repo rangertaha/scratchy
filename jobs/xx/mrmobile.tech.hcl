@@ -1,6 +1,6 @@
 job "mrmobile.tech" {
   domains    = ["mrmobile.tech"]
-  start_urls = ["https://mrmobile.tech/"]
+  start_urls = ["https://www.mrmobile.tech/"]
 
   rule {
     id = "articles"

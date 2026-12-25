@@ -1,5 +1,7 @@
 job "googstage.com" {
-  domains    = ["googstage.com"]
+  domains = ["googstage.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://www.googstage.com/"]
 
   rule {

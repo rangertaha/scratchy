@@ -1,6 +1,8 @@
 job "mcrecord.com" {
-  title      = "Morrison County Record"
-  domains    = ["mcrecord.com"]
+  title   = "Morrison County Record"
+  domains = ["mcrecord.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://mcrecord.com/"]
 
   rule {

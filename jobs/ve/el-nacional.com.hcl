@@ -1,8 +1,8 @@
 job "el-nacional.com" {
   title      = "El Nacional"
   lang       = "es"
-  domains    = ["el-nacional.com"]
-  start_urls = ["https://el-nacional.com/"]
+  domains    = ["elnacional.com"]
+  start_urls = ["https://www.elnacional.com/"]
 
   rule {
     id = "articles"

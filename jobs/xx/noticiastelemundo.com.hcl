@@ -1,5 +1,7 @@
 job "noticiastelemundo.com" {
-  domains    = ["noticiastelemundo.com"]
+  domains = ["noticiastelemundo.com"]
+  # It leads to telemundo.com.
+  enabled    = false
   start_urls = ["https://noticiastelemundo.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "westviewmedia.org" {
-  domains    = ["westviewmedia.org"]
+  domains = ["westviewmedia.org"]
+  # It leads to westviewslc.org.
+  enabled    = false
   start_urls = ["https://westviewmedia.org/"]
 
   rule {

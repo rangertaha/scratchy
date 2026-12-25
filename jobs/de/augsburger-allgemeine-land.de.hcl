@@ -1,5 +1,7 @@
 job "augsburger-allgemeine-land.de" {
-  domains    = ["augsburger-allgemeine-land.de"]
+  domains = ["augsburger-allgemeine-land.de"]
+  # It leads to augsburger-allgemeine.de.
+  enabled    = false
   start_urls = ["https://augsburger-allgemeine-land.de/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "newcanaannewsonline.com" {
-  title      = "New Canaan News"
-  domains    = ["newcanaannewsonline.com"]
+  title   = "New Canaan News"
+  domains = ["newcanaannewsonline.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://newcanaannewsonline.com/"]
 
   rule {

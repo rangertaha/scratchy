@@ -1,6 +1,8 @@
 job "cw18tv.com" {
-  title      = "WKCF"
-  domains    = ["cw18tv.com"]
+  title   = "WKCF"
+  domains = ["cw18tv.com"]
+  # It leads to wesh.com.
+  enabled    = false
   start_urls = ["https://cw18tv.com/"]
 
   rule {

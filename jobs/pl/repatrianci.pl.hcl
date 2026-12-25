@@ -1,5 +1,7 @@
 job "repatrianci.pl" {
-  domains    = ["repatrianci.pl"]
+  domains = ["repatrianci.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://repatrianci.pl/"]
 
   rule {

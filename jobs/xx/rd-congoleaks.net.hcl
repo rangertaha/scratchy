@@ -1,5 +1,7 @@
 job "rd-congoleaks.net" {
-  domains    = ["rd-congoleaks.net"]
+  domains = ["rd-congoleaks.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rd-congoleaks.net/"]
 
   rule {

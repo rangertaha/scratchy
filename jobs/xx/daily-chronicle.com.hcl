@@ -1,6 +1,8 @@
 job "daily-chronicle.com" {
-  title      = "Daily Chronicle"
-  domains    = ["daily-chronicle.com"]
+  title   = "Daily Chronicle"
+  domains = ["daily-chronicle.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://daily-chronicle.com/"]
 
   rule {

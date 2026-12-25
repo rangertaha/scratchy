@@ -1,6 +1,8 @@
 job "gocwtv.com" {
-  title      = "WBPG"
-  domains    = ["gocwtv.com"]
+  title   = "WBPG"
+  domains = ["gocwtv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://gocwtv.com/"]
 
   rule {

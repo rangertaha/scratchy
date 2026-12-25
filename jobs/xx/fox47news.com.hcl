@@ -1,6 +1,8 @@
 job "fox47news.com" {
-  title      = "WSYM"
-  domains    = ["fox47news.com"]
+  title   = "WSYM"
+  domains = ["fox47news.com"]
+  # It leads to wilx.com.
+  enabled    = false
   start_urls = ["https://fox47news.com/"]
 
   rule {

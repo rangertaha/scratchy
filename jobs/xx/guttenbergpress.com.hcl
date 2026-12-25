@@ -1,6 +1,8 @@
 job "guttenbergpress.com" {
-  title      = "Guttenberg Press"
-  domains    = ["guttenbergpress.com"]
+  title   = "Guttenberg Press"
+  domains = ["guttenbergpress.com"]
+  # It leads to claytoncountyianews.com.
+  enabled    = false
   start_urls = ["https://guttenbergpress.com/"]
 
   rule {

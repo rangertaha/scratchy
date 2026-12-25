@@ -1,6 +1,6 @@
 job "textonly.website" {
   domains    = ["textonly.website"]
-  start_urls = ["https://www.textonly.website/"]
+  start_urls = ["https://textonly.website/"]
 
   rule {
     id = "articles"

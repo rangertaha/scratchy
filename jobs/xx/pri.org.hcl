@@ -1,5 +1,7 @@
 job "pri.org" {
-  domains    = ["pri.org"]
+  domains = ["pri.org"]
+  # It leads to theworld.org.
+  enabled    = false
   start_urls = ["https://pri.org/"]
 
   rule {

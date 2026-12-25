@@ -1,6 +1,8 @@
 job "univisionseattle.com" {
-  title      = "KUNS"
-  domains    = ["univisionseattle.com"]
+  title   = "KUNS"
+  domains = ["univisionseattle.com"]
+  # It leads to komonews.com.
+  enabled    = false
   start_urls = ["https://univisionseattle.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "dj-lab.de" {
-  domains    = ["dj-lab.de"]
+  domains = ["dj-lab.de"]
+  # It leads to looprituals.de.
+  enabled    = false
   start_urls = ["https://dj-lab.de/"]
 
   rule {

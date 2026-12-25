@@ -1,5 +1,7 @@
 job "amalberlin.de" {
-  domains    = ["amalberlin.de"]
+  domains = ["amalberlin.de"]
+  # It leads to amalnews.de.
+  enabled    = false
   start_urls = ["https://amalberlin.de/"]
 
   rule {

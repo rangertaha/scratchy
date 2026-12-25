@@ -1,5 +1,7 @@
 job "lasource.ga" {
-  domains    = ["lasource.ga"]
+  domains = ["lasource.ga"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lasource.ga/"]
 
   rule {

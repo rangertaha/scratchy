@@ -1,5 +1,7 @@
 job "mostofus.ca" {
-  domains    = ["mostofus.ca"]
+  domains = ["mostofus.ca"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mostofus.ca/"]
 
   rule {

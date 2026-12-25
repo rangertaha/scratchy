@@ -1,5 +1,7 @@
 job "shadowandact.com" {
-  domains    = ["shadowandact.com"]
+  domains = ["shadowandact.com"]
+  # It leads to blavity.com.
+  enabled    = false
   start_urls = ["https://www.shadowandact.com/"]
 
   rule {

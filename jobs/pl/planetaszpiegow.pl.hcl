@@ -1,5 +1,7 @@
 job "planetaszpiegow.pl" {
-  domains    = ["planetaszpiegow.pl"]
+  domains = ["planetaszpiegow.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://planetaszpiegow.pl/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kmph-kfre.com" {
-  title      = "KMPH-CD"
-  domains    = ["kmph-kfre.com"]
+  title   = "KMPH-CD"
+  domains = ["kmph-kfre.com"]
+  # It leads to kmph.com.
+  enabled    = false
   start_urls = ["https://kmph-kfre.com/"]
 
   rule {

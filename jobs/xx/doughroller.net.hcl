@@ -1,5 +1,7 @@
 job "doughroller.net" {
-  domains    = ["doughroller.net"]
+  domains = ["doughroller.net"]
+  # It leads to robberger.com.
+  enabled    = false
   start_urls = ["https://doughroller.net/"]
 
   rule {

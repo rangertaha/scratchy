@@ -3,7 +3,9 @@ job "carrollcountytimes.com" {
   description = "Carroll County Times, from Wikidata Q5046549"
   lang        = "en"
   domains     = ["carrollcountytimes.com"]
-  start_urls  = ["http://carrollcountytimes.com/"]
+  # It leads to baltimoresun.com.
+  enabled    = false
+  start_urls = ["http://carrollcountytimes.com/"]
 
   rule {
     id = "articles"

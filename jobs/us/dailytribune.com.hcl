@@ -2,7 +2,9 @@ job "dailytribune.com" {
   title       = "Daily Tribune"
   description = "Daily Tribune, from Wikidata Q56030691"
   domains     = ["dailytribune.com"]
-  start_urls  = ["https://www.dailytribune.com/"]
+  # It leads to theoaklandpress.com.
+  enabled    = false
+  start_urls = ["https://www.dailytribune.com/"]
 
   rule {
     id = "articles"

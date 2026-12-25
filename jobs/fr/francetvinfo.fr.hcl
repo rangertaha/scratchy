@@ -1,7 +1,9 @@
 job "francetvinfo.fr" {
-  title      = "franceinfo"
-  lang       = "fr"
-  domains    = ["francetvinfo.fr"]
+  title   = "franceinfo"
+  lang    = "fr"
+  domains = ["francetvinfo.fr"]
+  # It leads to franceinfo.fr.
+  enabled    = false
   start_urls = ["https://www.francetvinfo.fr/"]
 
   rule {

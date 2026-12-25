@@ -1,6 +1,8 @@
 job "my43.net" {
-  title      = "WUAB"
-  domains    = ["my43.net"]
+  title   = "WUAB"
+  domains = ["my43.net"]
+  # It leads to clevelands43.com.
+  enabled    = false
   start_urls = ["https://my43.net/"]
 
   rule {

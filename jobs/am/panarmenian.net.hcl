@@ -1,7 +1,9 @@
 job "panarmenian.net" {
-  title      = "PanArmenian.net"
-  lang       = "en"
-  domains    = ["panarmenian.net"]
+  title   = "PanArmenian.net"
+  lang    = "en"
+  domains = ["panarmenian.net"]
+  # It leads to pan.am.
+  enabled    = false
   start_urls = ["https://panarmenian.net/"]
 
   rule {

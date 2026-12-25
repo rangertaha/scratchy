@@ -1,5 +1,7 @@
 job "croydonguardian.co.uk" {
-  domains    = ["croydonguardian.co.uk"]
+  domains = ["croydonguardian.co.uk"]
+  # It leads to yourlocalguardian.co.uk.
+  enabled    = false
   start_urls = ["https://www.croydonguardian.co.uk/"]
 
   rule {

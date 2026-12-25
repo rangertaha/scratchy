@@ -1,6 +1,8 @@
 job "vanburencountydem.com" {
-  title      = "Van Buren County Democrat"
-  domains    = ["vanburencountydem.com"]
+  title   = "Van Buren County Democrat"
+  domains = ["vanburencountydem.com"]
+  # It leads to thecabin.net.
+  enabled    = false
   start_urls = ["https://vanburencountydem.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "insider.com" {
-  title      = "Insider"
-  domains    = ["insider.com"]
+  title   = "Insider"
+  domains = ["insider.com"]
+  # It leads to businessinsider.com.
+  enabled    = false
   start_urls = ["https://insider.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "thelibertyloft.com" {
-  domains    = ["thelibertyloft.com"]
+  domains = ["thelibertyloft.com"]
+  # It leads to dextainc.com.
+  enabled    = false
   start_urls = ["https://thelibertyloft.com/"]
 
   rule {

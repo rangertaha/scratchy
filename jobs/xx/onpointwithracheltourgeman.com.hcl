@@ -1,5 +1,7 @@
 job "onpointwithracheltourgeman.com" {
-  domains    = ["onpointwithracheltourgeman.com"]
+  domains = ["onpointwithracheltourgeman.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://onpointwithracheltourgeman.com/"]
 
   rule {

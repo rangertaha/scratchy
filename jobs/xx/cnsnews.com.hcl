@@ -1,5 +1,7 @@
 job "cnsnews.com" {
-  domains    = ["cnsnews.com"]
+  domains = ["cnsnews.com"]
+  # It leads to newsbusters.org.
+  enabled    = false
   start_urls = ["https://cnsnews.com/"]
 
   rule {

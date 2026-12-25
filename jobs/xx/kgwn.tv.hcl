@@ -1,6 +1,8 @@
 job "kgwn.tv" {
-  title      = "KGWN"
-  domains    = ["kgwn.tv"]
+  title   = "KGWN"
+  domains = ["kgwn.tv"]
+  # It leads to wyomingnewsnow.tv.
+  enabled    = false
   start_urls = ["https://kgwn.tv/"]
 
   rule {

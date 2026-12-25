@@ -1,5 +1,7 @@
 job "protectsanjose.com" {
-  domains    = ["protectsanjose.com"]
+  domains = ["protectsanjose.com"]
+  # It leads to sjpoa.com.
+  enabled    = false
   start_urls = ["https://protectsanjose.com/"]
 
   rule {

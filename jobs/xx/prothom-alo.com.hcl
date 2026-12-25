@@ -1,6 +1,8 @@
 job "prothom-alo.com" {
-  title      = "Prothom Alo"
-  domains    = ["prothom-alo.com"]
+  title   = "Prothom Alo"
+  domains = ["prothom-alo.com"]
+  # It leads to prothomalo.com.
+  enabled    = false
   start_urls = ["https://prothom-alo.com/"]
 
   rule {

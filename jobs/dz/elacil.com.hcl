@@ -3,7 +3,9 @@ job "elacil.com" {
   description = "El Acil, from Wikidata Q3049680"
   lang        = "fr"
   domains     = ["elacil.com"]
-  start_urls  = ["http://www.elacil.com/"]
+  # It leads to hugedomains.com.
+  enabled    = false
+  start_urls = ["http://www.elacil.com/"]
 
   rule {
     id = "articles"

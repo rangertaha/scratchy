@@ -1,5 +1,7 @@
 job "spreadwords.org" {
-  domains    = ["spreadwords.org"]
+  domains = ["spreadwords.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://spreadwords.org/"]
 
   rule {

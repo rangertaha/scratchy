@@ -1,6 +1,8 @@
 job "lafollettepress.com" {
-  title      = "LaFollette Press"
-  domains    = ["lafollettepress.com"]
+  title   = "LaFollette Press"
+  domains = ["lafollettepress.com"]
+  # It leads to themountainpress.com.
+  enabled    = false
   start_urls = ["https://lafollettepress.com/"]
 
   rule {

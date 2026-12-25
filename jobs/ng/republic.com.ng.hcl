@@ -1,5 +1,7 @@
 job "republic.com.ng" {
-  domains    = ["republic.com.ng"]
+  domains = ["republic.com.ng"]
+  # It leads to rpublc.com.
+  enabled    = false
   start_urls = ["https://republic.com.ng/"]
 
   rule {

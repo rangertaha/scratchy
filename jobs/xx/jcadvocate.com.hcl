@@ -1,6 +1,8 @@
 job "jcadvocate.com" {
-  title      = "Jackson County Advocate"
-  domains    = ["jcadvocate.com"]
+  title   = "Jackson County Advocate"
+  domains = ["jcadvocate.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://jcadvocate.com/"]
 
   rule {

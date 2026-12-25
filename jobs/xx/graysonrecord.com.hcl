@@ -1,6 +1,8 @@
 job "graysonrecord.com" {
-  title      = "Grayson Record"
-  domains    = ["graysonrecord.com"]
+  title   = "Grayson Record"
+  domains = ["graysonrecord.com"]
+  # It leads to messenger-inquirer.com.
+  enabled    = false
   start_urls = ["https://graysonrecord.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kcvufox20.com" {
-  title      = "KCVU"
-  domains    = ["kcvufox20.com"]
+  title   = "KCVU"
+  domains = ["kcvufox20.com"]
+  # It leads to gcd.com.
+  enabled    = false
   start_urls = ["https://kcvufox20.com/"]
 
   rule {

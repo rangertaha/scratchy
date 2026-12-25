@@ -1,5 +1,7 @@
 job "zwtvusa.com" {
-  domains    = ["zwtvusa.com"]
+  domains = ["zwtvusa.com"]
+  # It leads to wantblogger.com.
+  enabled    = false
   start_urls = ["https://zwtvusa.com/"]
 
   rule {

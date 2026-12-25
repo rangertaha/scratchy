@@ -1,6 +1,8 @@
 job "plattechronicle.com" {
-  title      = "Weston Chronicle"
-  domains    = ["plattechronicle.com"]
+  title   = "Weston Chronicle"
+  domains = ["plattechronicle.com"]
+  # It leads to thewestonchronicle.com.
+  enabled    = false
   start_urls = ["https://plattechronicle.com/"]
 
   rule {

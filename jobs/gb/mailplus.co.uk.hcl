@@ -1,5 +1,7 @@
 job "mailplus.co.uk" {
-  domains    = ["mailplus.co.uk"]
+  domains = ["mailplus.co.uk"]
+  # It leads to newspaper.dailymail.com.
+  enabled    = false
   start_urls = ["https://mailplus.co.uk/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "google.fr" {
-  domains    = ["google.fr"]
+  domains = ["google.fr"]
+  # It leads to google.com.
+  enabled    = false
   start_urls = ["https://google.fr/"]
 
   rule {

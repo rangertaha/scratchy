@@ -1,6 +1,8 @@
 job "wswg.tv" {
-  title      = "WSWG"
-  domains    = ["wswg.tv"]
+  title   = "WSWG"
+  domains = ["wswg.tv"]
+  # It leads to southgatv.com.
+  enabled    = false
   start_urls = ["https://wswg.tv/"]
 
   rule {

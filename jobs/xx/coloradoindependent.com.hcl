@@ -1,5 +1,7 @@
 job "coloradoindependent.com" {
-  domains    = ["coloradoindependent.com"]
+  domains = ["coloradoindependent.com"]
+  # It leads to wayback.archive-it.org.
+  enabled    = false
   start_urls = ["https://coloradoindependent.com/"]
 
   rule {

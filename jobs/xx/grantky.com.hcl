@@ -1,6 +1,8 @@
 job "grantky.com" {
-  title      = "Grant County News"
-  domains    = ["grantky.com"]
+  title   = "Grant County News"
+  domains = ["grantky.com"]
+  # It leads to pmg-ky3.com.
+  enabled    = false
   start_urls = ["https://grantky.com/"]
 
   rule {

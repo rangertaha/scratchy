@@ -1,6 +1,8 @@
 job "sanmarinotribune.com" {
-  title      = "San Marino Tribune"
-  domains    = ["sanmarinotribune.com"]
+  title   = "San Marino Tribune"
+  domains = ["sanmarinotribune.com"]
+  # It leads to outlooknewspapers.com.
+  enabled    = false
   start_urls = ["https://sanmarinotribune.com/"]
 
   rule {

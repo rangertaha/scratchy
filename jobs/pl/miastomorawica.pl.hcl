@@ -1,5 +1,7 @@
 job "miastomorawica.pl" {
-  domains    = ["miastomorawica.pl"]
+  domains = ["miastomorawica.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://miastomorawica.pl/"]
 
   rule {

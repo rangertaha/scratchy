@@ -1,6 +1,8 @@
 job "newsandcitizen.com" {
-  title      = "News & Citizen"
-  domains    = ["newsandcitizen.com"]
+  title   = "News & Citizen"
+  domains = ["newsandcitizen.com"]
+  # It leads to vtcng.com.
+  enabled    = false
   start_urls = ["https://newsandcitizen.com/"]
 
   rule {

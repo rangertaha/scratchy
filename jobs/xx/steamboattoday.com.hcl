@@ -1,6 +1,8 @@
 job "steamboattoday.com" {
-  title      = "Steamboat Pilot"
-  domains    = ["steamboattoday.com"]
+  title   = "Steamboat Pilot"
+  domains = ["steamboattoday.com"]
+  # It leads to steamboatpilot.com.
+  enabled    = false
   start_urls = ["https://steamboattoday.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "hudsonpg.net" {
-  title      = "Hudson Post-Gazette"
-  domains    = ["hudsonpg.net"]
+  title   = "Hudson Post-Gazette"
+  domains = ["hudsonpg.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hudsonpg.net/"]
 
   rule {

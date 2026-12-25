@@ -1,5 +1,7 @@
 job "keepamericausa.com" {
-  domains    = ["keepamericausa.com"]
+  domains = ["keepamericausa.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://keepamericausa.com/"]
 
   rule {

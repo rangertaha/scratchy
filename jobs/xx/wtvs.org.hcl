@@ -1,6 +1,8 @@
 job "wtvs.org" {
-  title      = "WTVS"
-  domains    = ["wtvs.org"]
+  title   = "WTVS"
+  domains = ["wtvs.org"]
+  # It leads to detroitpbs.org.
+  enabled    = false
   start_urls = ["https://wtvs.org/"]
 
   rule {

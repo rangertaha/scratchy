@@ -1,5 +1,7 @@
 job "guidedcity.co" {
-  domains    = ["guidedcity.co"]
+  domains = ["guidedcity.co"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://guidedcity.co/"]
 
   rule {

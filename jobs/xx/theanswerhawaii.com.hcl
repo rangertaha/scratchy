@@ -1,5 +1,7 @@
 job "theanswerhawaii.com" {
-  domains    = ["theanswerhawaii.com"]
+  domains = ["theanswerhawaii.com"]
+  # It leads to theanswerhonolulu.com.
+  enabled    = false
   start_urls = ["https://theanswerhawaii.com/"]
 
   rule {

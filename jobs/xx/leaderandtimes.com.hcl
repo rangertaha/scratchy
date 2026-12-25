@@ -1,6 +1,8 @@
 job "leaderandtimes.com" {
-  title      = "High Plains Daily Leader"
-  domains    = ["leaderandtimes.com"]
+  title   = "High Plains Daily Leader"
+  domains = ["leaderandtimes.com"]
+  # It leads to academized.com.
+  enabled    = false
   start_urls = ["https://leaderandtimes.com/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "paypal.me" {
-  domains    = ["paypal.me"]
-  start_urls = ["https://paypal.me/"]
+  domains    = ["paypal.com"]
+  start_urls = ["https://www.paypal.com/"]
 
   rule {
     id = "articles"

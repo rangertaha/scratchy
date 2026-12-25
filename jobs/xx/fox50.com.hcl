@@ -1,6 +1,8 @@
 job "fox50.com" {
-  title      = "WRAZ"
-  domains    = ["fox50.com"]
+  title   = "WRAZ"
+  domains = ["fox50.com"]
+  # It leads to wral.com.
+  enabled    = false
   start_urls = ["https://fox50.com/"]
 
   rule {

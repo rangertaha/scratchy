@@ -2,7 +2,9 @@ job "allenamerican.com" {
   title       = "Allen American"
   description = "Allen American, from Wikidata Q55315797"
   domains     = ["allenamerican.com"]
-  start_urls  = ["https://allenamerican.com/"]
+  # It leads to starlocalmedia.com.
+  enabled    = false
+  start_urls = ["https://allenamerican.com/"]
 
   rule {
     id = "articles"

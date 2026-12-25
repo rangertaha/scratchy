@@ -1,6 +1,8 @@
 job "cbcmagazine.com" {
-  title      = "Cleveland Business Connects"
-  domains    = ["cbcmagazine.com"]
+  title   = "Cleveland Business Connects"
+  domains = ["cbcmagazine.com"]
+  # It leads to cbcmag.arkiethelabel.com.
+  enabled    = false
   start_urls = ["https://cbcmagazine.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "alraw.media" {
-  domains    = ["alraw.media"]
+  domains = ["alraw.media"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://alraw.media/"]
 
   rule {

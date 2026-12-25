@@ -1,6 +1,6 @@
 job "congressreporter.com" {
-  domains    = ["congressreporter.com"]
-  start_urls = ["https://congressreporter.com/"]
+  domains    = ["congressreporter.org"]
+  start_urls = ["https://www.congressreporter.org/"]
 
   rule {
     id = "articles"

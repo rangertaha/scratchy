@@ -1,6 +1,8 @@
 job "raytowneagle.com" {
-  title      = "Raytown-Brooking Eagle"
-  domains    = ["raytowneagle.com"]
+  title   = "Raytown-Brooking Eagle"
+  domains = ["raytowneagle.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://raytowneagle.com/"]
 
   rule {

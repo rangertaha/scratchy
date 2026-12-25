@@ -1,6 +1,6 @@
 job "spotlightoverthecity.com" {
   domains    = ["spotlightoverthecity.com"]
-  start_urls = ["https://spotlightoverthecity.com/"]
+  start_urls = ["https://www.spotlightoverthecity.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "salzburg.com" {
-  title      = "Salzburger Nachrichten"
-  domains    = ["salzburg.com"]
+  title   = "Salzburger Nachrichten"
+  domains = ["salzburg.com"]
+  # It leads to sn.at.
+  enabled    = false
   start_urls = ["https://salzburg.com/"]
 
   rule {

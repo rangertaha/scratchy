@@ -1,6 +1,6 @@
 job "wallstreetwindow.com" {
-  domains    = ["wallstreetwindow.com"]
-  start_urls = ["https://wallstreetwindow.com/"]
+  domains    = ["wallstreetwindow.net"]
+  start_urls = ["https://www.wallstreetwindow.net/"]
 
   rule {
     id = "articles"

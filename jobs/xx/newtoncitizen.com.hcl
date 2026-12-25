@@ -1,6 +1,8 @@
 job "newtoncitizen.com" {
-  title      = "Newton Citizen"
-  domains    = ["newtoncitizen.com"]
+  title   = "Newton Citizen"
+  domains = ["newtoncitizen.com"]
+  # It leads to rockdalecitizen.com.
+  enabled    = false
   start_urls = ["https://newtoncitizen.com/"]
 
   rule {

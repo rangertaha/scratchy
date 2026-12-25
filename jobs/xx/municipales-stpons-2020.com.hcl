@@ -1,5 +1,7 @@
 job "municipales-stpons-2020.com" {
-  domains    = ["municipales-stpons-2020.com"]
+  domains = ["municipales-stpons-2020.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://municipales-stpons-2020.com/"]
 
   rule {

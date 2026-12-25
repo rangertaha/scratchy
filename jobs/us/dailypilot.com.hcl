@@ -2,7 +2,9 @@ job "dailypilot.com" {
   title       = "Daily Pilot"
   description = "Daily Pilot, from Wikidata Q5209332"
   domains     = ["dailypilot.com"]
-  start_urls  = ["http://www.dailypilot.com/"]
+  # It leads to latimes.com.
+  enabled    = false
+  start_urls = ["http://www.dailypilot.com/"]
 
   rule {
     id = "articles"

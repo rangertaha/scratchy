@@ -1,6 +1,8 @@
 job "stgeorgemagazine.com" {
-  title      = "St. George Magazine"
-  domains    = ["stgeorgemagazine.com"]
+  title   = "St. George Magazine"
+  domains = ["stgeorgemagazine.com"]
+  # It leads to thespectrum.com.
+  enabled    = false
   start_urls = ["https://stgeorgemagazine.com/"]
 
   rule {

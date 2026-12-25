@@ -1,7 +1,9 @@
 job "sciam.com" {
-  title      = "60-Second Science"
-  lang       = "en"
-  domains    = ["sciam.com"]
+  title   = "60-Second Science"
+  lang    = "en"
+  domains = ["sciam.com"]
+  # It leads to scientificamerican.com.
+  enabled    = false
   start_urls = ["https://sciam.com/"]
 
   rule {

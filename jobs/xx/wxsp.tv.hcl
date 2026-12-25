@@ -1,6 +1,8 @@
 job "wxsp.tv" {
-  title      = "WXSP-CD"
-  domains    = ["wxsp.tv"]
+  title   = "WXSP-CD"
+  domains = ["wxsp.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wxsp.tv/"]
 
   rule {

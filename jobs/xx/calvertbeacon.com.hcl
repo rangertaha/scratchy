@@ -1,5 +1,7 @@
 job "calvertbeacon.com" {
-  domains    = ["calvertbeacon.com"]
+  domains = ["calvertbeacon.com"]
+  # It leads to yourcalvert.com.
+  enabled    = false
   start_urls = ["https://calvertbeacon.com/"]
 
   rule {

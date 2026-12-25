@@ -1,6 +1,6 @@
 job "suffolktimes.com" {
-  domains    = ["suffolktimes.com"]
-  start_urls = ["https://suffolktimes.com/"]
+  domains    = ["suffolktimes.timesreview.com"]
+  start_urls = ["https://suffolktimes.timesreview.com/"]
 
   rule {
     id = "articles"

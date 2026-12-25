@@ -1,6 +1,8 @@
 job "owentonnewsherald.com" {
-  title      = "Owenton News Herald"
-  domains    = ["owentonnewsherald.com"]
+  title   = "Owenton News Herald"
+  domains = ["owentonnewsherald.com"]
+  # It leads to pmg-ky3.com.
+  enabled    = false
   start_urls = ["https://owentonnewsherald.com/"]
 
   rule {

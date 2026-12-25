@@ -1,6 +1,8 @@
 job "columbusparent.com" {
-  title      = "Columbus Parent"
-  domains    = ["columbusparent.com"]
+  title   = "Columbus Parent"
+  domains = ["columbusparent.com"]
+  # It leads to columbusmonthly.com.
+  enabled    = false
   start_urls = ["https://columbusparent.com/"]
 
   rule {

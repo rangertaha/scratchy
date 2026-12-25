@@ -1,6 +1,8 @@
 job "zephyrhillsnewsonline.com" {
-  title      = "Zephyrhills News"
-  domains    = ["zephyrhillsnewsonline.com"]
+  title   = "Zephyrhills News"
+  domains = ["zephyrhillsnewsonline.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://zephyrhillsnewsonline.com/"]
 
   rule {

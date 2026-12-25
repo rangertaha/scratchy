@@ -1,5 +1,7 @@
 job "hadhwanaag.com" {
-  domains    = ["hadhwanaag.com"]
+  domains = ["hadhwanaag.com"]
+  # It leads to hadhwanaagnews.ca.
+  enabled    = false
   start_urls = ["https://hadhwanaag.com/"]
 
   rule {

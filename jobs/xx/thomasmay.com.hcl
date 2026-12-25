@@ -1,5 +1,7 @@
 job "thomasmay.com" {
-  domains    = ["thomasmay.com"]
+  domains = ["thomasmay.com"]
+  # It leads to mcgeheeplacehoa.org.
+  enabled    = false
   start_urls = ["https://thomasmay.com/"]
 
   rule {

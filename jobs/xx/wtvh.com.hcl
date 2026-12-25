@@ -1,7 +1,7 @@
 job "wtvh.com" {
   title      = "WTVH"
   domains    = ["wtvh.com"]
-  start_urls = ["https://wtvh.com/"]
+  start_urls = ["http://wtvh.com/"]
 
   rule {
     id = "articles"

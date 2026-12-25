@@ -1,6 +1,8 @@
 job "thebristolbaytimes.com" {
-  title      = "Bristol Bay Times"
-  domains    = ["thebristolbaytimes.com"]
+  title   = "Bristol Bay Times"
+  domains = ["thebristolbaytimes.com"]
+  # It leads to adn.com.
+  enabled    = false
   start_urls = ["https://thebristolbaytimes.com/"]
 
   rule {

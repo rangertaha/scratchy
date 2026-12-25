@@ -1,5 +1,7 @@
 job "fleetspeak.eu" {
-  domains    = ["fleetspeak.eu"]
+  domains = ["fleetspeak.eu"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fleetspeak.eu/"]
 
   rule {

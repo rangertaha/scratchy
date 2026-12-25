@@ -1,6 +1,8 @@
 job "alabamanews.net" {
-  title      = "WNCF"
-  domains    = ["alabamanews.net"]
+  title   = "WNCF"
+  domains = ["alabamanews.net"]
+  # It leads to waka.com.
+  enabled    = false
   start_urls = ["https://alabamanews.net/"]
 
   rule {

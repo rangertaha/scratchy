@@ -1,6 +1,8 @@
 job "louisianapressjournal.com" {
-  title      = "Louisiana Press Journal"
-  domains    = ["louisianapressjournal.com"]
+  title   = "Louisiana Press Journal"
+  domains = ["louisianapressjournal.com"]
+  # It leads to pikecountynews.com.
+  enabled    = false
   start_urls = ["https://louisianapressjournal.com/"]
 
   rule {

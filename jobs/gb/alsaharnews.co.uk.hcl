@@ -1,5 +1,7 @@
 job "alsaharnews.co.uk" {
-  domains    = ["alsaharnews.co.uk"]
+  domains = ["alsaharnews.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://alsaharnews.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wmar.com" {
-  title      = "WMAR"
-  domains    = ["wmar.com"]
+  title   = "WMAR"
+  domains = ["wmar.com"]
+  # It leads to wmar2news.com.
+  enabled    = false
   start_urls = ["https://wmar.com/"]
 
   rule {

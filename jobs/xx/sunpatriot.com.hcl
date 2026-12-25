@@ -1,6 +1,8 @@
 job "sunpatriot.com" {
-  title      = "NYA Times"
-  domains    = ["sunpatriot.com"]
+  title   = "NYA Times"
+  domains = ["sunpatriot.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://sunpatriot.com/"]
 
   rule {

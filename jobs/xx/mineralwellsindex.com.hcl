@@ -1,6 +1,8 @@
 job "mineralwellsindex.com" {
-  title      = "Index"
-  domains    = ["mineralwellsindex.com"]
+  title   = "Index"
+  domains = ["mineralwellsindex.com"]
+  # It leads to weatherforddemocrat.com.
+  enabled    = false
   start_urls = ["https://mineralwellsindex.com/"]
 
   rule {

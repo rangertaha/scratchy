@@ -1,5 +1,7 @@
 job "signiorpotato.co.uk" {
-  domains    = ["signiorpotato.co.uk"]
+  domains = ["signiorpotato.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://signiorpotato.co.uk/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "onlygood.tv" {
-  domains    = ["onlygood.tv"]
+  domains = ["onlygood.tv"]
+  # It leads to rebelmouse.com.
+  enabled    = false
   start_urls = ["https://onlygood.tv/"]
 
   rule {

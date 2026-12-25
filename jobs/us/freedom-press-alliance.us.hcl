@@ -1,5 +1,7 @@
 job "freedom-press-alliance.us" {
-  domains    = ["freedom-press-alliance.us"]
+  domains = ["freedom-press-alliance.us"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://freedom-press-alliance.us/"]
 
   rule {

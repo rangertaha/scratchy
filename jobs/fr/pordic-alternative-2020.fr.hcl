@@ -1,5 +1,7 @@
 job "pordic-alternative-2020.fr" {
-  domains    = ["pordic-alternative-2020.fr"]
+  domains = ["pordic-alternative-2020.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://pordic-alternative-2020.fr/"]
 
   rule {

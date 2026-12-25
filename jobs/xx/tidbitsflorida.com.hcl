@@ -1,6 +1,8 @@
 job "tidbitsflorida.com" {
-  title      = "Tidbits"
-  domains    = ["tidbitsflorida.com"]
+  title   = "Tidbits"
+  domains = ["tidbitsflorida.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tidbitsflorida.com/"]
 
   rule {

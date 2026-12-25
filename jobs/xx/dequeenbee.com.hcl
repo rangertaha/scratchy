@@ -1,6 +1,8 @@
 job "dequeenbee.com" {
-  title      = "De Queen Bee"
-  domains    = ["dequeenbee.com"]
+  title   = "De Queen Bee"
+  domains = ["dequeenbee.com"]
+  # It leads to kdqn.net.
+  enabled    = false
   start_urls = ["https://dequeenbee.com/"]
 
   rule {

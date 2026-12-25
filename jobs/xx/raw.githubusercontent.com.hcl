@@ -1,5 +1,7 @@
 job "raw.githubusercontent.com" {
-  domains    = ["raw.githubusercontent.com"]
+  domains = ["raw.githubusercontent.com"]
+  # It leads to github.com.
+  enabled    = false
   start_urls = ["https://raw.githubusercontent.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "theblacksheeponline.com" {
-  domains    = ["theblacksheeponline.com"]
+  domains = ["theblacksheeponline.com"]
+  # It leads to theblacksheep.marketing.
+  enabled    = false
   start_urls = ["https://theblacksheeponline.com/"]
 
   rule {

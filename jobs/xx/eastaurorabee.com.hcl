@@ -1,6 +1,8 @@
 job "eastaurorabee.com" {
-  title      = "East Aurora Bee"
-  domains    = ["eastaurorabee.com"]
+  title   = "East Aurora Bee"
+  domains = ["eastaurorabee.com"]
+  # It leads to beenews.com.
+  enabled    = false
   start_urls = ["https://eastaurorabee.com/"]
 
   rule {

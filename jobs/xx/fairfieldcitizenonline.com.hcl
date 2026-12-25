@@ -1,6 +1,8 @@
 job "fairfieldcitizenonline.com" {
-  title      = "Fairfield Citizen-News"
-  domains    = ["fairfieldcitizenonline.com"]
+  title   = "Fairfield Citizen-News"
+  domains = ["fairfieldcitizenonline.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://fairfieldcitizenonline.com/"]
 
   rule {

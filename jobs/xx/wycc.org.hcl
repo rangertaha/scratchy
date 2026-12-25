@@ -1,6 +1,8 @@
 job "wycc.org" {
-  title      = "WYCC"
-  domains    = ["wycc.org"]
+  title   = "WYCC"
+  domains = ["wycc.org"]
+  # It leads to wttw.com.
+  enabled    = false
   start_urls = ["https://wycc.org/"]
 
   rule {

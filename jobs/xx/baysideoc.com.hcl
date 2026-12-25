@@ -1,7 +1,7 @@
 job "baysideoc.com" {
   title      = "Bayside Gazette"
-  domains    = ["baysideoc.com"]
-  start_urls = ["https://baysideoc.com/"]
+  domains    = ["baysideoc.net"]
+  start_urls = ["https://baysideoc.net/"]
 
   rule {
     id = "articles"

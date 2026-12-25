@@ -1,6 +1,8 @@
 job "newpraguetimes.com" {
-  title      = "Montgomery Messenger"
-  domains    = ["newpraguetimes.com"]
+  title   = "Montgomery Messenger"
+  domains = ["newpraguetimes.com"]
+  # It leads to mnsouthnews.com.
+  enabled    = false
   start_urls = ["https://newpraguetimes.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wkbt.com" {
-  title      = "WKBT"
-  domains    = ["wkbt.com"]
+  title   = "WKBT"
+  domains = ["wkbt.com"]
+  # It leads to news8000.com.
+  enabled    = false
   start_urls = ["https://wkbt.com/"]
 
   rule {

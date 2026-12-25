@@ -1,6 +1,8 @@
 job "valleyplanet.com" {
-  title      = "Valley Planet"
-  domains    = ["valleyplanet.com"]
+  title   = "Valley Planet"
+  domains = ["valleyplanet.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://valleyplanet.com/"]
 
   rule {

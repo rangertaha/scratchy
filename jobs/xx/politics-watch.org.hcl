@@ -1,5 +1,7 @@
 job "politics-watch.org" {
-  domains    = ["politics-watch.org"]
+  domains = ["politics-watch.org"]
+  # It leads to helpwithdiy.com.
+  enabled    = false
   start_urls = ["https://politics-watch.org/"]
 
   rule {

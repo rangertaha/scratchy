@@ -1,6 +1,8 @@
 job "charlotte-sun.com" {
-  title      = "Charlotte Sun Herald"
-  domains    = ["charlotte-sun.com"]
+  title   = "Charlotte Sun Herald"
+  domains = ["charlotte-sun.com"]
+  # It leads to grandgoldman.com.
+  enabled    = false
   start_urls = ["https://charlotte-sun.com/"]
 
   rule {

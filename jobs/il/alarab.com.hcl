@@ -3,7 +3,9 @@ job "alarab.com" {
   description = "al-Arab, from Wikidata Q6909079"
   lang        = "ar"
   domains     = ["alarab.com"]
-  start_urls  = ["https://www.alarab.com/"]
+  # It leads to kul-alarab.com.
+  enabled    = false
+  start_urls = ["https://www.alarab.com/"]
 
   rule {
     id = "articles"

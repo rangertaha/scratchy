@@ -1,6 +1,6 @@
 job "zimbabweandiaspora.com" {
   domains    = ["zimbabweandiaspora.com"]
-  start_urls = ["https://zimbabweandiaspora.com/"]
+  start_urls = ["https://www.zimbabweandiaspora.com/"]
 
   rule {
     id = "articles"

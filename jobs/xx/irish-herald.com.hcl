@@ -1,7 +1,7 @@
 job "irish-herald.com" {
   title      = "Irish Herald"
   domains    = ["irish-herald.com"]
-  start_urls = ["https://irish-herald.com/"]
+  start_urls = ["http://irish-herald.com/"]
 
   rule {
     id = "articles"

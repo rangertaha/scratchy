@@ -1,5 +1,7 @@
 job "theleaderonline.com" {
-  domains    = ["theleaderonline.com"]
+  domains = ["theleaderonline.com"]
+  # It leads to thenorthshoreleader.com.
+  enabled    = false
   start_urls = ["https://theleaderonline.com/"]
 
   rule {

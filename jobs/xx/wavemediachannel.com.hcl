@@ -1,5 +1,7 @@
 job "wavemediachannel.com" {
-  domains    = ["wavemediachannel.com"]
+  domains = ["wavemediachannel.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wavemediachannel.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "tubialoleka.pl" {
-  domains    = ["tubialoleka.pl"]
+  domains = ["tubialoleka.pl"]
+  # It leads to tustolica.pl.
+  enabled    = false
   start_urls = ["https://tubialoleka.pl/"]
 
   rule {

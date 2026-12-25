@@ -1,5 +1,7 @@
 job "redwhiteandtruenews.com" {
-  domains    = ["redwhiteandtruenews.com"]
+  domains = ["redwhiteandtruenews.com"]
+  # It leads to rwtnews.com.
+  enabled    = false
   start_urls = ["https://redwhiteandtruenews.com/"]
 
   rule {

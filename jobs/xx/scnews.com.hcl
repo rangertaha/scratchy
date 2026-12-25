@@ -1,6 +1,8 @@
 job "scnews.com" {
-  title      = "Stanwood Camano News"
-  domains    = ["scnews.com"]
+  title   = "Stanwood Camano News"
+  domains = ["scnews.com"]
+  # It leads to goskagit.com.
+  enabled    = false
   start_urls = ["https://scnews.com/"]
 
   rule {

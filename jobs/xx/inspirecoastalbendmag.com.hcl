@@ -1,5 +1,7 @@
 job "inspirecoastalbendmag.com" {
-  domains    = ["inspirecoastalbendmag.com"]
+  domains = ["inspirecoastalbendmag.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://inspirecoastalbendmag.com/"]
 
   rule {

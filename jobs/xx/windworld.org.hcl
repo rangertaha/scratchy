@@ -1,5 +1,7 @@
 job "windworld.org" {
-  domains    = ["windworld.org"]
+  domains = ["windworld.org"]
+  # It leads to tlcworld.it.
+  enabled    = false
   start_urls = ["https://windworld.org/"]
 
   rule {

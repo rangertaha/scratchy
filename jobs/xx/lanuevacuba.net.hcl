@@ -1,5 +1,7 @@
 job "lanuevacuba.net" {
-  domains    = ["lanuevacuba.net"]
+  domains = ["lanuevacuba.net"]
+  # It leads to eddiestrickshop.com.
+  enabled    = false
   start_urls = ["https://lanuevacuba.net/"]
 
   rule {

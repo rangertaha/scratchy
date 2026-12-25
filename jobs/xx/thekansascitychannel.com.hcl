@@ -1,6 +1,8 @@
 job "thekansascitychannel.com" {
-  title      = "KCWE"
-  domains    = ["thekansascitychannel.com"]
+  title   = "KCWE"
+  domains = ["thekansascitychannel.com"]
+  # It leads to kmbc.com.
+  enabled    = false
   start_urls = ["https://thekansascitychannel.com/"]
 
   rule {

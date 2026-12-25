@@ -1,6 +1,8 @@
 job "my64.tv" {
-  title      = "WSTR"
-  domains    = ["my64.tv"]
+  title   = "WSTR"
+  domains = ["my64.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://my64.tv/"]
 
   rule {

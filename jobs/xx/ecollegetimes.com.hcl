@@ -1,5 +1,7 @@
 job "ecollegetimes.com" {
-  domains    = ["ecollegetimes.com"]
+  domains = ["ecollegetimes.com"]
+  # It leads to phoenix.org.
+  enabled    = false
   start_urls = ["https://ecollegetimes.com/"]
 
   rule {

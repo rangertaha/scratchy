@@ -1,5 +1,7 @@
 job "allin1africa.com" {
-  domains    = ["allin1africa.com"]
+  domains = ["allin1africa.com"]
+  # It leads to wira99.com.
+  enabled    = false
   start_urls = ["https://allin1africa.com/"]
 
   rule {

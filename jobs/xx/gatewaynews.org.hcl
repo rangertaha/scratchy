@@ -1,6 +1,8 @@
 job "gatewaynews.org" {
-  title      = "Gateway News"
-  domains    = ["gatewaynews.org"]
+  title   = "Gateway News"
+  domains = ["gatewaynews.org"]
+  # It leads to sbclive4dsiap.com.
+  enabled    = false
   start_urls = ["https://gatewaynews.org/"]
 
   rule {

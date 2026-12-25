@@ -1,5 +1,7 @@
 job "womenwarandpeace.org" {
-  domains    = ["womenwarandpeace.org"]
+  domains = ["womenwarandpeace.org"]
+  # It leads to pbs.org.
+  enabled    = false
   start_urls = ["https://womenwarandpeace.org/"]
 
   rule {

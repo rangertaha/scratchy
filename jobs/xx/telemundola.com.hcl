@@ -1,6 +1,8 @@
 job "telemundola.com" {
-  title      = "KVEA"
-  domains    = ["telemundola.com"]
+  title   = "KVEA"
+  domains = ["telemundola.com"]
+  # It leads to telemundo52.com.
+  enabled    = false
   start_urls = ["https://telemundola.com/"]
 
   rule {

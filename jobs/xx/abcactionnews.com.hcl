@@ -1,5 +1,7 @@
 job "abcactionnews.com" {
-  domains    = ["abcactionnews.com"]
+  domains = ["abcactionnews.com"]
+  # It leads to tampabay28.com.
+  enabled    = false
   start_urls = ["https://abcactionnews.com/"]
 
   rule {

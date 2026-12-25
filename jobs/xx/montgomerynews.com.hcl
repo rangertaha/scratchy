@@ -1,6 +1,8 @@
 job "montgomerynews.com" {
-  title      = "Montgomery News"
-  domains    = ["montgomerynews.com"]
+  title   = "Montgomery News"
+  domains = ["montgomerynews.com"]
+  # It leads to medianewsgroup.com.
+  enabled    = false
   start_urls = ["https://montgomerynews.com/"]
 
   rule {

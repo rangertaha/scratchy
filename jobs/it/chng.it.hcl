@@ -1,5 +1,7 @@
 job "chng.it" {
-  domains    = ["chng.it"]
+  domains = ["chng.it"]
+  # It leads to change.org.
+  enabled    = false
   start_urls = ["https://chng.it/"]
 
   rule {

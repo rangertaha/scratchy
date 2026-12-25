@@ -1,5 +1,7 @@
 job "viacomcbs.com" {
-  domains    = ["viacomcbs.com"]
+  domains = ["viacomcbs.com"]
+  # It leads to paramount.com.
+  enabled    = false
   start_urls = ["https://viacomcbs.com/"]
 
   rule {

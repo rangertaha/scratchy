@@ -1,6 +1,8 @@
 job "essada.net" {
-  title      = "موقع الصدى الصفحة الرسمية"
-  domains    = ["essada.net"]
+  title   = "موقع الصدى الصفحة الرسمية"
+  domains = ["essada.net"]
+  # It leads to healthypetfoodsinc.com.
+  enabled    = false
   start_urls = ["https://essada.net/"]
 
   rule {

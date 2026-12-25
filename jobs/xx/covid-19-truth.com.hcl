@@ -1,5 +1,7 @@
 job "covid-19-truth.com" {
-  domains    = ["covid-19-truth.com"]
+  domains = ["covid-19-truth.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://covid-19-truth.com/"]
 
   rule {

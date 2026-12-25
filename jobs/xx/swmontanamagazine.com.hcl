@@ -1,6 +1,8 @@
 job "swmontanamagazine.com" {
-  title      = "Southwest Montana Magazine"
-  domains    = ["swmontanamagazine.com"]
+  title   = "Southwest Montana Magazine"
+  domains = ["swmontanamagazine.com"]
+  # It leads to his-travel.com.
+  enabled    = false
   start_urls = ["https://swmontanamagazine.com/"]
 
   rule {

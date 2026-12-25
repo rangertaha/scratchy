@@ -1,7 +1,7 @@
 job "wxel.org" {
   title      = "WXEL"
   domains    = ["wxel.org"]
-  start_urls = ["https://wxel.org/"]
+  start_urls = ["https://www.wxel.org/"]
 
   rule {
     id = "articles"

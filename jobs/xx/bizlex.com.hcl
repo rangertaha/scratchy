@@ -1,6 +1,8 @@
 job "bizlex.com" {
-  title      = "Business Lexington"
-  domains    = ["bizlex.com"]
+  title   = "Business Lexington"
+  domains = ["bizlex.com"]
+  # It leads to smileypete.com.
+  enabled    = false
   start_urls = ["https://bizlex.com/"]
 
   rule {

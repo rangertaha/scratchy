@@ -1,5 +1,7 @@
 job "thejewishweek.com" {
-  domains    = ["thejewishweek.com"]
+  domains = ["thejewishweek.com"]
+  # It leads to jta.org.
+  enabled    = false
   start_urls = ["https://thejewishweek.com/"]
 
   rule {

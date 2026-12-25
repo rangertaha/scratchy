@@ -1,5 +1,7 @@
 job "biznes.stargard.pl" {
-  domains    = ["biznes.stargard.pl"]
+  domains = ["biznes.stargard.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://biznes.stargard.pl/"]
 
   rule {

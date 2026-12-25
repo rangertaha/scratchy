@@ -1,8 +1,8 @@
 job "clemmonscourier.net" {
   title       = "The Clemmons Courier"
   description = "The Clemmons Courier, from Wikidata Q118279340"
-  domains     = ["clemmonscourier.net"]
-  start_urls  = ["https://www.clemmonscourier.net/"]
+  domains     = ["clemmonscourier.com"]
+  start_urls  = ["https://clemmonscourier.com/"]
 
   rule {
     id = "articles"

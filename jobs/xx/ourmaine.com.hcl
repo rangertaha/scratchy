@@ -1,6 +1,8 @@
 job "ourmaine.com" {
-  title      = "WPXT"
-  domains    = ["ourmaine.com"]
+  title   = "WPXT"
+  domains = ["ourmaine.com"]
+  # It leads to wmtw.com.
+  enabled    = false
   start_urls = ["https://ourmaine.com/"]
 
   rule {

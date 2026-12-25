@@ -1,6 +1,8 @@
 job "cbslima.com" {
-  title      = "WLMO-LP"
-  domains    = ["cbslima.com"]
+  title   = "WLMO-LP"
+  domains = ["cbslima.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cbslima.com/"]
 
   rule {

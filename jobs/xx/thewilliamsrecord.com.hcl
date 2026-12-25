@@ -1,6 +1,8 @@
 job "thewilliamsrecord.com" {
-  title      = "Williams Record Wired"
-  domains    = ["thewilliamsrecord.com"]
+  title   = "Williams Record Wired"
+  domains = ["thewilliamsrecord.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thewilliamsrecord.com/"]
 
   rule {

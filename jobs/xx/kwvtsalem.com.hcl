@@ -1,7 +1,7 @@
 job "kwvtsalem.com" {
   title      = "KWVT-LP"
   domains    = ["kwvtsalem.com"]
-  start_urls = ["https://kwvtsalem.com/"]
+  start_urls = ["http://kwvtsalem.com/"]
 
   rule {
     id = "articles"

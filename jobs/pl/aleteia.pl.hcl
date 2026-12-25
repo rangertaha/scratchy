@@ -1,6 +1,6 @@
 job "aleteia.pl" {
-  domains    = ["aleteia.pl"]
-  start_urls = ["https://aleteia.pl/"]
+  domains    = ["pl.aleteia.org"]
+  start_urls = ["https://pl.aleteia.org/"]
 
   rule {
     id = "articles"

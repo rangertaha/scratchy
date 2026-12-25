@@ -1,6 +1,6 @@
 job "montanaseniornews.com" {
   domains    = ["montanaseniornews.com"]
-  start_urls = ["https://montanaseniornews.com/"]
+  start_urls = ["https://www.montanaseniornews.com/"]
 
   rule {
     id = "articles"

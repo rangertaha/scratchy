@@ -1,5 +1,7 @@
 job "mayorcurley.com" {
-  domains    = ["mayorcurley.com"]
+  domains = ["mayorcurley.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mayorcurley.com/"]
 
   rule {

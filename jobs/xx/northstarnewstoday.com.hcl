@@ -1,5 +1,7 @@
 job "northstarnewstoday.com" {
-  domains    = ["northstarnewstoday.com"]
+  domains = ["northstarnewstoday.com"]
+  # It leads to blackmansstreets.today.
+  enabled    = false
   start_urls = ["https://northstarnewstoday.com/"]
 
   rule {

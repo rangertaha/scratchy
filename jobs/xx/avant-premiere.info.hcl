@@ -1,5 +1,7 @@
 job "avant-premiere.info" {
-  domains    = ["avant-premiere.info"]
+  domains = ["avant-premiere.info"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://avant-premiere.info/"]
 
   rule {

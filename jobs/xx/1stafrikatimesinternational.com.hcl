@@ -1,5 +1,7 @@
 job "1stafrikatimesinternational.com" {
-  domains    = ["1stafrikatimesinternational.com"]
+  domains = ["1stafrikatimesinternational.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://1stafrikatimesinternational.com/"]
 
   rule {

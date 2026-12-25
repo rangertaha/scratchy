@@ -1,6 +1,8 @@
 job "thebulletinweekly.com" {
-  title      = "Compton Bulletin"
-  domains    = ["thebulletinweekly.com"]
+  title   = "Compton Bulletin"
+  domains = ["thebulletinweekly.com"]
+  # It leads to news4usonline.com.
+  enabled    = false
   start_urls = ["https://thebulletinweekly.com/"]
 
   rule {

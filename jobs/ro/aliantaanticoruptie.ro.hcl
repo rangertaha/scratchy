@@ -1,5 +1,7 @@
 job "aliantaanticoruptie.ro" {
-  domains    = ["aliantaanticoruptie.ro"]
+  domains = ["aliantaanticoruptie.ro"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://aliantaanticoruptie.ro/"]
 
   rule {

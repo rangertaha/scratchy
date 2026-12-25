@@ -3,7 +3,9 @@ job "berlindailysun.com" {
   description = "The Berlin Daily Sun, from Wikidata Q7716562"
   lang        = "en"
   domains     = ["berlindailysun.com"]
-  start_urls  = ["http://www.berlindailysun.com/"]
+  # It leads to conwaydailysun.com.
+  enabled    = false
+  start_urls = ["http://www.berlindailysun.com/"]
 
   rule {
     id = "articles"

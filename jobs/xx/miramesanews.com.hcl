@@ -1,6 +1,8 @@
 job "miramesanews.com" {
-  title      = "Mira Mesa News"
-  domains    = ["miramesanews.com"]
+  title   = "Mira Mesa News"
+  domains = ["miramesanews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://miramesanews.com/"]
 
   rule {

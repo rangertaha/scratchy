@@ -1,6 +1,8 @@
 job "brightsidenews.com" {
-  title      = "Bright Side"
-  domains    = ["brightsidenews.com"]
+  title   = "Bright Side"
+  domains = ["brightsidenews.com"]
+  # It leads to brightsidenewspapernews.com.
+  enabled    = false
   start_urls = ["https://brightsidenews.com/"]
 
   rule {

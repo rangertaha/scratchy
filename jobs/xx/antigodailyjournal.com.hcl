@@ -1,6 +1,8 @@
 job "antigodailyjournal.com" {
-  title      = "Antigo Daily Journal"
-  domains    = ["antigodailyjournal.com"]
+  title   = "Antigo Daily Journal"
+  domains = ["antigodailyjournal.com"]
+  # It leads to antigojournal.com.
+  enabled    = false
   start_urls = ["https://antigodailyjournal.com/"]
 
   rule {

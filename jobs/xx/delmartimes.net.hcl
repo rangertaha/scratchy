@@ -1,6 +1,8 @@
 job "delmartimes.net" {
-  title      = "Carmel Valley News"
-  domains    = ["delmartimes.net"]
+  title   = "Carmel Valley News"
+  domains = ["delmartimes.net"]
+  # It leads to sandiegouniontribune.com.
+  enabled    = false
   start_urls = ["https://delmartimes.net/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "gateschilipost.com" {
-  title      = "Gates-Chili Post"
-  domains    = ["gateschilipost.com"]
+  title   = "Gates-Chili Post"
+  domains = ["gateschilipost.com"]
+  # It leads to democratandchronicle.com.
+  enabled    = false
   start_urls = ["https://gateschilipost.com/"]
 
   rule {

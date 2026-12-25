@@ -1,5 +1,7 @@
 job "tapintotv.net" {
-  domains    = ["tapintotv.net"]
+  domains = ["tapintotv.net"]
+  # It leads to tapinto.net.
+  enabled    = false
   start_urls = ["https://tapintotv.net/"]
 
   rule {

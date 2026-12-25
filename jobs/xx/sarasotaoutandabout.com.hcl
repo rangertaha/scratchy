@@ -1,5 +1,7 @@
 job "sarasotaoutandabout.com" {
-  domains    = ["sarasotaoutandabout.com"]
+  domains = ["sarasotaoutandabout.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sarasotaoutandabout.com/"]
 
   rule {

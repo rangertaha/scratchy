@@ -1,6 +1,8 @@
 job "unidossc.com" {
-  title      = "La Prensa Excelsior"
-  domains    = ["unidossc.com"]
+  title   = "La Prensa Excelsior"
+  domains = ["unidossc.com"]
+  # It leads to excelsiorcalifornia.com.
+  enabled    = false
   start_urls = ["https://unidossc.com/"]
 
   rule {

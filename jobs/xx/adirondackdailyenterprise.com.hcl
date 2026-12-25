@@ -1,6 +1,8 @@
 job "adirondackdailyenterprise.com" {
-  title      = "Adirondack Daily Enterprise"
-  domains    = ["adirondackdailyenterprise.com"]
+  title   = "Adirondack Daily Enterprise"
+  domains = ["adirondackdailyenterprise.com"]
+  # It leads to dailygazette.com.
+  enabled    = false
   start_urls = ["https://adirondackdailyenterprise.com/"]
 
   rule {

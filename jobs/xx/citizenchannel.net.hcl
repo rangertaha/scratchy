@@ -1,5 +1,7 @@
 job "citizenchannel.net" {
-  domains    = ["citizenchannel.net"]
+  domains = ["citizenchannel.net"]
+  # It leads to ajrcontact.wixsite.com.
+  enabled    = false
   start_urls = ["https://citizenchannel.net/"]
 
   rule {

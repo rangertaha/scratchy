@@ -1,6 +1,8 @@
 job "mybrtv.com" {
-  title      = "WBXH-CA"
-  domains    = ["mybrtv.com"]
+  title   = "WBXH-CA"
+  domains = ["mybrtv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://mybrtv.com/"]
 
   rule {

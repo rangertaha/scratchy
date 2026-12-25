@@ -1,6 +1,8 @@
 job "theosakisreview.com" {
-  title      = "Osakis Review"
-  domains    = ["theosakisreview.com"]
+  title   = "Osakis Review"
+  domains = ["theosakisreview.com"]
+  # It leads to echopress.com.
+  enabled    = false
   start_urls = ["https://theosakisreview.com/"]
 
   rule {

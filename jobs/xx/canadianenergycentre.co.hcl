@@ -1,5 +1,7 @@
 job "canadianenergycentre.co" {
-  domains    = ["canadianenergycentre.co"]
+  domains = ["canadianenergycentre.co"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://canadianenergycentre.co/"]
 
   rule {

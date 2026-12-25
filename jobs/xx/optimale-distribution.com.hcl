@@ -1,6 +1,6 @@
 job "optimale-distribution.com" {
-  domains    = ["optimale-distribution.com"]
-  start_urls = ["https://optimale-distribution.com/"]
+  domains    = ["optimale-distribution.fr"]
+  start_urls = ["https://www.optimale-distribution.fr/"]
 
   rule {
     id = "articles"

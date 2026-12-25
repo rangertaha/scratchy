@@ -1,6 +1,8 @@
 job "lakeandpine.com" {
-  title      = "Cass Lake Times"
-  domains    = ["lakeandpine.com"]
+  title   = "Cass Lake Times"
+  domains = ["lakeandpine.com"]
+  # It leads to reviewmessenger.com.
+  enabled    = false
   start_urls = ["https://lakeandpine.com/"]
 
   rule {

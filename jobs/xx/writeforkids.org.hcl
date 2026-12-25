@@ -1,6 +1,6 @@
 job "writeforkids.org" {
-  domains    = ["writeforkids.org"]
-  start_urls = ["https://writeforkids.org/"]
+  domains    = ["writeforkids.online"]
+  start_urls = ["https://writeforkids.online/"]
 
   rule {
     id = "articles"

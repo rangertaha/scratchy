@@ -1,6 +1,8 @@
 job "montereycountyweekly.com" {
-  title      = "Monterey County Weekly"
-  domains    = ["montereycountyweekly.com"]
+  title   = "Monterey County Weekly"
+  domains = ["montereycountyweekly.com"]
+  # It leads to montereycountynow.com.
+  enabled    = false
   start_urls = ["https://montereycountyweekly.com/"]
 
   rule {

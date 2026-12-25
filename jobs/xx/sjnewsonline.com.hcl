@@ -1,6 +1,8 @@
 job "sjnewsonline.com" {
-  title      = "St. John News"
-  domains    = ["sjnewsonline.com"]
+  title   = "St. John News"
+  domains = ["sjnewsonline.com"]
+  # It leads to tricountytribune.news.
+  enabled    = false
   start_urls = ["https://sjnewsonline.com/"]
 
   rule {

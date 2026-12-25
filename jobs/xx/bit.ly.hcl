@@ -1,5 +1,7 @@
 job "bit.ly" {
-  domains    = ["bit.ly"]
+  domains = ["bit.ly"]
+  # It leads to bitly.com.
+  enabled    = false
   start_urls = ["https://bit.ly/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "paenvironmentdigest.com" {
   domains    = ["paenvironmentdigest.com"]
-  start_urls = ["https://paenvironmentdigest.com/"]
+  start_urls = ["http://paenvironmentdigest.com/"]
 
   rule {
     id = "articles"

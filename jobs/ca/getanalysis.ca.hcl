@@ -1,5 +1,7 @@
 job "getanalysis.ca" {
-  domains    = ["getanalysis.ca"]
+  domains = ["getanalysis.ca"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://getanalysis.ca/"]
 
   rule {

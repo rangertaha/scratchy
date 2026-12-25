@@ -1,5 +1,7 @@
 job "hopehub.global" {
-  domains    = ["hopehub.global"]
+  domains = ["hopehub.global"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://hopehub.global/"]
 
   rule {

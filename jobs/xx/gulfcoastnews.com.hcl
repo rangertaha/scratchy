@@ -1,6 +1,8 @@
 job "gulfcoastnews.com" {
-  title      = "Gulf Coast News"
-  domains    = ["gulfcoastnews.com"]
+  title   = "Gulf Coast News"
+  domains = ["gulfcoastnews.com"]
+  # It leads to abc3340.com.
+  enabled    = false
   start_urls = ["https://gulfcoastnews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "smcitizen.com" {
-  title      = "South Marion Citizen"
-  domains    = ["smcitizen.com"]
+  title   = "South Marion Citizen"
+  domains = ["smcitizen.com"]
+  # It leads to chronicleonline.com.
+  enabled    = false
   start_urls = ["https://smcitizen.com/"]
 
   rule {

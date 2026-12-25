@@ -1,6 +1,8 @@
 job "vvoh.com" {
-  title      = "Village Voice"
-  domains    = ["vvoh.com"]
+  title   = "Village Voice"
+  domains = ["vvoh.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://vvoh.com/"]
 
   rule {

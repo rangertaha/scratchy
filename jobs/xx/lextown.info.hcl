@@ -1,6 +1,6 @@
 job "lextown.info" {
   domains    = ["lextown.info"]
-  start_urls = ["https://lextown.info/"]
+  start_urls = ["http://lextown.info/"]
 
   rule {
     id = "articles"

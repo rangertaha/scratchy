@@ -1,5 +1,7 @@
 job "wilmaswishes.com" {
-  domains    = ["wilmaswishes.com"]
+  domains = ["wilmaswishes.com"]
+  # It leads to lemonjulius.com.
+  enabled    = false
   start_urls = ["https://wilmaswishes.com/"]
 
   rule {

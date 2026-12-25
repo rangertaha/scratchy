@@ -1,5 +1,7 @@
 job "magnifymedia.com" {
-  domains    = ["magnifymedia.com"]
+  domains = ["magnifymedia.com"]
+  # It leads to magnify.nyc.
+  enabled    = false
   start_urls = ["https://www.magnifymedia.com/"]
 
   rule {

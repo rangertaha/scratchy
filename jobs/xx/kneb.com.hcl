@@ -1,6 +1,8 @@
 job "kneb.com" {
-  title      = "KNEB News"
-  domains    = ["kneb.com"]
+  title   = "KNEB News"
+  domains = ["kneb.com"]
+  # It leads to ruralradio.com.
+  enabled    = false
   start_urls = ["https://kneb.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "clearwatergazette.com" {
-  title      = "Clearwater Beacon"
-  domains    = ["clearwatergazette.com"]
+  title   = "Clearwater Beacon"
+  domains = ["clearwatergazette.com"]
+  # It leads to tampabaybeacons.com.
+  enabled    = false
   start_urls = ["https://clearwatergazette.com/"]
 
   rule {

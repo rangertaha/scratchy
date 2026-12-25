@@ -1,6 +1,8 @@
 job "wmcactionnews5.com" {
-  title      = "WMC Action News 5"
-  domains    = ["wmcactionnews5.com"]
+  title   = "WMC Action News 5"
+  domains = ["wmcactionnews5.com"]
+  # It leads to actionnews5.com.
+  enabled    = false
   start_urls = ["https://wmcactionnews5.com/"]
 
   rule {

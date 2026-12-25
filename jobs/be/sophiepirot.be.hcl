@@ -1,6 +1,6 @@
 job "sophiepirot.be" {
-  domains    = ["sophiepirot.be"]
-  start_urls = ["https://sophiepirot.be/"]
+  domains    = ["sophiepirot.art"]
+  start_urls = ["https://www.sophiepirot.art/"]
 
   rule {
     id = "articles"

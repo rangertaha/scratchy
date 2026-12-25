@@ -1,6 +1,8 @@
 job "colbsent.com" {
-  title      = "News and Sentinel"
-  domains    = ["colbsent.com"]
+  title   = "News and Sentinel"
+  domains = ["colbsent.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://colbsent.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "pulaskicountydaily.com" {
-  domains    = ["pulaskicountydaily.com"]
+  domains = ["pulaskicountydaily.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://pulaskicountydaily.com/"]
 
   rule {

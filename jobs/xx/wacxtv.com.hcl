@@ -1,6 +1,8 @@
 job "wacxtv.com" {
-  title      = "WACX"
-  domains    = ["wacxtv.com"]
+  title   = "WACX"
+  domains = ["wacxtv.com"]
+  # It leads to superchannel.com.
+  enabled    = false
   start_urls = ["https://wacxtv.com/"]
 
   rule {

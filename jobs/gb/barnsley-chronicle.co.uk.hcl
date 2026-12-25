@@ -3,7 +3,9 @@ job "barnsley-chronicle.co.uk" {
   description = "Barnsley Chronicle, from Wikidata Q21061481"
   lang        = "en"
   domains     = ["barnsley-chronicle.co.uk"]
-  start_urls  = ["http://www.barnsley-chronicle.co.uk/"]
+  # It leads to barnsleychronicle.com.
+  enabled    = false
+  start_urls = ["http://www.barnsley-chronicle.co.uk/"]
 
   rule {
     id = "articles"

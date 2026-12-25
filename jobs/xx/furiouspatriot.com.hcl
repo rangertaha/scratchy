@@ -1,5 +1,7 @@
 job "furiouspatriot.com" {
-  domains    = ["furiouspatriot.com"]
+  domains = ["furiouspatriot.com"]
+  # It leads to endthewokeness.com.
+  enabled    = false
   start_urls = ["https://furiouspatriot.com/"]
 
   rule {

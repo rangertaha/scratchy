@@ -1,6 +1,8 @@
 job "lincolnnewsmessenger.com" {
-  title      = "Lincoln News Messenger"
-  domains    = ["lincolnnewsmessenger.com"]
+  title   = "Lincoln News Messenger"
+  domains = ["lincolnnewsmessenger.com"]
+  # It leads to goldmountaincanews.com.
+  enabled    = false
   start_urls = ["https://lincolnnewsmessenger.com/"]
 
   rule {

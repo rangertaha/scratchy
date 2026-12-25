@@ -1,6 +1,8 @@
 job "hcindependent.com" {
-  title      = "Harvey County Independent"
-  domains    = ["hcindependent.com"]
+  title   = "Harvey County Independent"
+  domains = ["hcindependent.com"]
+  # It leads to harveycountynow.com.
+  enabled    = false
   start_urls = ["https://hcindependent.com/"]
 
   rule {

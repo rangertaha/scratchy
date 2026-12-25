@@ -1,6 +1,8 @@
 job "currentzionsville.com" {
-  title      = "Current in Zionsville"
-  domains    = ["currentzionsville.com"]
+  title   = "Current in Zionsville"
+  domains = ["currentzionsville.com"]
+  # It leads to youarecurrent.com.
+  enabled    = false
   start_urls = ["https://currentzionsville.com/"]
 
   rule {

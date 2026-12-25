@@ -1,5 +1,7 @@
 job "covid19worldreport.com" {
-  domains    = ["covid19worldreport.com"]
+  domains = ["covid19worldreport.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://covid19worldreport.com/"]
 
   rule {

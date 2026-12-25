@@ -1,6 +1,6 @@
 job "conter.co.uk" {
-  domains    = ["conter.co.uk"]
-  start_urls = ["https://conter.co.uk/"]
+  domains    = ["conter.scot"]
+  start_urls = ["https://www.conter.scot/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "wfmy.com" {
-  title      = "WFMY"
-  domains    = ["wfmy.com"]
+  title   = "WFMY"
+  domains = ["wfmy.com"]
+  # It leads to wfmynews2.com.
+  enabled    = false
   start_urls = ["https://wfmy.com/"]
 
   rule {

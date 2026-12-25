@@ -1,5 +1,7 @@
 job "thepressmag.com" {
-  domains    = ["thepressmag.com"]
+  domains = ["thepressmag.com"]
+  # It leads to learnthroughlyrics.com.
+  enabled    = false
   start_urls = ["https://thepressmag.com/"]
 
   rule {

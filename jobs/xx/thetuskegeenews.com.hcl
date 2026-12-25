@@ -1,6 +1,8 @@
 job "thetuskegeenews.com" {
-  title      = "Tuskegee News"
-  domains    = ["thetuskegeenews.com"]
+  title   = "Tuskegee News"
+  domains = ["thetuskegeenews.com"]
+  # It leads to dropcatch.com.
+  enabled    = false
   start_urls = ["https://thetuskegeenews.com/"]
 
   rule {

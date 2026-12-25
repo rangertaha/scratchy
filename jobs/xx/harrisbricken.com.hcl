@@ -1,5 +1,7 @@
 job "harrisbricken.com" {
-  domains    = ["harrisbricken.com"]
+  domains = ["harrisbricken.com"]
+  # It leads to harris-sliwoski.com.
+  enabled    = false
   start_urls = ["https://harrisbricken.com/"]
 
   rule {

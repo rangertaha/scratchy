@@ -1,7 +1,7 @@
 job "valor.com.br" {
   title      = "Valor Econômico"
-  domains    = ["valor.com.br"]
-  start_urls = ["https://valor.com.br/"]
+  domains    = ["valor.globo.com"]
+  start_urls = ["https://valor.globo.com/"]
 
   rule {
     id = "articles"

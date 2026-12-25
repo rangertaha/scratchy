@@ -3,7 +3,9 @@ job "daily-iowan.com" {
   description = "The Daily Iowan, from Wikidata Q7728663"
   lang        = "en"
   domains     = ["daily-iowan.com"]
-  start_urls  = ["http://daily-iowan.com/"]
+  # It leads to dailyiowan.com.
+  enabled    = false
+  start_urls = ["http://daily-iowan.com/"]
 
   rule {
     id = "articles"

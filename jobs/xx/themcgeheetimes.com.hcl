@@ -1,6 +1,8 @@
 job "themcgeheetimes.com" {
-  title      = "Times-News"
-  domains    = ["themcgeheetimes.com"]
+  title   = "Times-News"
+  domains = ["themcgeheetimes.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://themcgeheetimes.com/"]
 
   rule {

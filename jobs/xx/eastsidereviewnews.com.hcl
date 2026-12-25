@@ -1,6 +1,8 @@
 job "eastsidereviewnews.com" {
-  title      = "East Side Review"
-  domains    = ["eastsidereviewnews.com"]
+  title   = "East Side Review"
+  domains = ["eastsidereviewnews.com"]
+  # It leads to justify.app.
+  enabled    = false
   start_urls = ["https://eastsidereviewnews.com/"]
 
   rule {

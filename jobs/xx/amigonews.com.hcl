@@ -1,7 +1,7 @@
 job "amigonews.com" {
   title      = "Amigo Newspaper"
   domains    = ["amigonews.com"]
-  start_urls = ["https://amigonews.com/"]
+  start_urls = ["http://amigonews.com/"]
 
   rule {
     id = "articles"

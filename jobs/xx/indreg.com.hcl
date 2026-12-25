@@ -1,6 +1,8 @@
 job "indreg.com" {
-  title      = "Independent Register"
-  domains    = ["indreg.com"]
+  title   = "Independent Register"
+  domains = ["indreg.com"]
+  # It leads to rvpublishing.com.
+  enabled    = false
   start_urls = ["https://indreg.com/"]
 
   rule {

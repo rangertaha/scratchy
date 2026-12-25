@@ -1,5 +1,7 @@
 job "2.post" {
-  domains    = ["2.post"]
+  domains = ["2.post"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://2.post/"]
 
   rule {

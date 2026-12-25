@@ -1,6 +1,8 @@
 job "diamondbackonline.com" {
-  title      = "Diamondback"
-  domains    = ["diamondbackonline.com"]
+  title   = "Diamondback"
+  domains = ["diamondbackonline.com"]
+  # It leads to dbknews.com.
+  enabled    = false
   start_urls = ["https://diamondbackonline.com/"]
 
   rule {

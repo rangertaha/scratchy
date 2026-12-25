@@ -1,6 +1,8 @@
 job "delvalrampages.com" {
-  title      = "RamPages"
-  domains    = ["delvalrampages.com"]
+  title   = "RamPages"
+  domains = ["delvalrampages.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://delvalrampages.com/"]
 
   rule {

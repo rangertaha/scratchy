@@ -1,5 +1,7 @@
 job "theburnin.com" {
-  domains    = ["theburnin.com"]
+  domains = ["theburnin.com"]
+  # It leads to sourceability.com.
+  enabled    = false
   start_urls = ["https://theburnin.com/"]
 
   rule {

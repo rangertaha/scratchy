@@ -1,6 +1,6 @@
 job "bravecanada.ca" {
   domains    = ["bravecanada.ca"]
-  start_urls = ["https://bravecanada.ca/"]
+  start_urls = ["http://bravecanada.ca/"]
 
   rule {
     id = "articles"

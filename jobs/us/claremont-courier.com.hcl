@@ -2,8 +2,8 @@ job "claremont-courier.com" {
   title       = "Claremont Courier"
   description = "Claremont Courier, from Wikidata Q55665490"
   lang        = "en"
-  domains     = ["claremont-courier.com"]
-  start_urls  = ["https://www.claremont-courier.com/"]
+  domains     = ["claremontcourier.com"]
+  start_urls  = ["https://claremontcourier.com/"]
 
   rule {
     id = "articles"

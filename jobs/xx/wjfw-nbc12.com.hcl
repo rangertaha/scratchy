@@ -1,6 +1,8 @@
 job "wjfw-nbc12.com" {
-  title      = "WJFW"
-  domains    = ["wjfw-nbc12.com"]
+  title   = "WJFW"
+  domains = ["wjfw-nbc12.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wjfw-nbc12.com/"]
 
   rule {

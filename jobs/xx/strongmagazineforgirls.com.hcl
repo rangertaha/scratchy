@@ -1,5 +1,7 @@
 job "strongmagazineforgirls.com" {
-  domains    = ["strongmagazineforgirls.com"]
+  domains = ["strongmagazineforgirls.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://strongmagazineforgirls.com/"]
 
   rule {

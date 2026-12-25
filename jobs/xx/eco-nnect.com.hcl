@@ -1,5 +1,7 @@
 job "eco-nnect.com" {
-  domains    = ["eco-nnect.com"]
+  domains = ["eco-nnect.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://eco-nnect.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "demo-online.de" {
-  domains    = ["demo-online.de"]
+  domains = ["demo-online.de"]
+  # It leads to vorwaerts.de.
+  enabled    = false
   start_urls = ["https://demo-online.de/"]
 
   rule {

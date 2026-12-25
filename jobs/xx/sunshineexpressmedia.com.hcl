@@ -1,6 +1,8 @@
 job "sunshineexpressmedia.com" {
-  title      = "Sunshine Express"
-  domains    = ["sunshineexpressmedia.com"]
+  title   = "Sunshine Express"
+  domains = ["sunshineexpressmedia.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sunshineexpressmedia.com/"]
 
   rule {

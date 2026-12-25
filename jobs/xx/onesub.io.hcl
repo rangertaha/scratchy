@@ -1,5 +1,7 @@
 job "onesub.io" {
-  domains    = ["onesub.io"]
+  domains = ["onesub.io"]
+  # It leads to nourished.news.
+  enabled    = false
   start_urls = ["https://onesub.io/"]
 
   rule {

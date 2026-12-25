@@ -1,6 +1,8 @@
 job "lagacetasalta.com.ar" {
-  title      = "La Gaceta Salta"
-  domains    = ["lagacetasalta.com.ar"]
+  title   = "La Gaceta Salta"
+  domains = ["lagacetasalta.com.ar"]
+  # It leads to lagaceta.com.ar.
+  enabled    = false
   start_urls = ["https://lagacetasalta.com.ar/"]
 
   rule {

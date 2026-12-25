@@ -2,7 +2,9 @@ job "duluthbudgeteer.com" {
   title       = "Duluth Budgeteer News"
   description = "Duluth Budgeteer News, from Wikidata Q5313497"
   domains     = ["duluthbudgeteer.com"]
-  start_urls  = ["http://www.duluthbudgeteer.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.duluthbudgeteer.com/"]
 
   rule {
     id = "articles"

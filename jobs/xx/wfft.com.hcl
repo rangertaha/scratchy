@@ -1,6 +1,8 @@
 job "wfft.com" {
-  title      = "WFFT"
-  domains    = ["wfft.com"]
+  title   = "WFFT"
+  domains = ["wfft.com"]
+  # It leads to 21alivenews.com.
+  enabled    = false
   start_urls = ["https://wfft.com/"]
 
   rule {

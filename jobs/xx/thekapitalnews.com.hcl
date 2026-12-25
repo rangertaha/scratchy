@@ -1,5 +1,7 @@
 job "thekapitalnews.com" {
-  domains    = ["thekapitalnews.com"]
+  domains = ["thekapitalnews.com"]
+  # It leads to expireddomains.com.
+  enabled    = false
   start_urls = ["https://thekapitalnews.com/"]
 
   rule {

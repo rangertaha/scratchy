@@ -1,5 +1,7 @@
 job "schulleiter.de" {
-  domains    = ["schulleiter.de"]
+  domains = ["schulleiter.de"]
+  # It leads to schulwissenplus.de.
+  enabled    = false
   start_urls = ["https://schulleiter.de/"]
 
   rule {

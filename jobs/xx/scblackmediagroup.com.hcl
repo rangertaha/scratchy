@@ -1,5 +1,7 @@
 job "scblackmediagroup.com" {
-  domains    = ["scblackmediagroup.com"]
+  domains = ["scblackmediagroup.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://scblackmediagroup.com/"]
 
   rule {

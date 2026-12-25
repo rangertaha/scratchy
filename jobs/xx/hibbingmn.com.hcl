@@ -1,6 +1,8 @@
 job "hibbingmn.com" {
-  title      = "Daily Tribune"
-  domains    = ["hibbingmn.com"]
+  title   = "Daily Tribune"
+  domains = ["hibbingmn.com"]
+  # It leads to mesabitribune.com.
+  enabled    = false
   start_urls = ["https://hibbingmn.com/"]
 
   rule {

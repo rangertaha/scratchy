@@ -1,5 +1,7 @@
 job "tapintopaterson.net" {
-  domains    = ["tapintopaterson.net"]
+  domains = ["tapintopaterson.net"]
+  # It leads to tapinto.net.
+  enabled    = false
   start_urls = ["https://tapintopaterson.net/"]
 
   rule {

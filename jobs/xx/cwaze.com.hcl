@@ -1,6 +1,8 @@
 job "cwaze.com" {
-  title      = "WAZE"
-  domains    = ["cwaze.com"]
+  title   = "WAZE"
+  domains = ["cwaze.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://cwaze.com/"]
 
   rule {

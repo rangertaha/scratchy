@@ -1,5 +1,7 @@
 job "bnr.de" {
-  domains    = ["bnr.de"]
+  domains = ["bnr.de"]
+  # It leads to endstation-rechts.de.
+  enabled    = false
   start_urls = ["https://bnr.de/"]
 
   rule {

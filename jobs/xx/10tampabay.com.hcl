@@ -1,5 +1,7 @@
 job "10tampabay.com" {
-  domains    = ["10tampabay.com"]
+  domains = ["10tampabay.com"]
+  # It leads to wtsp.com.
+  enabled    = false
   start_urls = ["https://10tampabay.com/"]
 
   rule {

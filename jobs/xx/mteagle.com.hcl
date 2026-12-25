@@ -1,6 +1,8 @@
 job "mteagle.com" {
-  title      = "Mountaintop Eagle"
-  domains    = ["mteagle.com"]
+  title   = "Mountaintop Eagle"
+  domains = ["mteagle.com"]
+  # It leads to mountaintopeagle.pa.newsmemory.com.
+  enabled    = false
   start_urls = ["https://mteagle.com/"]
 
   rule {

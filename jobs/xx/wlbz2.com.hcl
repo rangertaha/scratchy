@@ -1,6 +1,8 @@
 job "wlbz2.com" {
-  title      = "WLBZ"
-  domains    = ["wlbz2.com"]
+  title   = "WLBZ"
+  domains = ["wlbz2.com"]
+  # It leads to newscentermaine.com.
+  enabled    = false
   start_urls = ["https://wlbz2.com/"]
 
   rule {

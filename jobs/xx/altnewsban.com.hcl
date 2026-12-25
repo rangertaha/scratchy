@@ -1,6 +1,8 @@
 job "altnewsban.com" {
-  title      = "Altamont News"
-  domains    = ["altnewsban.com"]
+  title   = "Altamont News"
+  domains = ["altnewsban.com"]
+  # It leads to leaderunion.com.
+  enabled    = false
   start_urls = ["https://altnewsban.com/"]
 
   rule {

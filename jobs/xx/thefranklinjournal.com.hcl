@@ -1,6 +1,8 @@
 job "thefranklinjournal.com" {
-  title      = "Franklin Journal"
-  domains    = ["thefranklinjournal.com"]
+  title   = "Franklin Journal"
+  domains = ["thefranklinjournal.com"]
+  # It leads to sunjournal.com.
+  enabled    = false
   start_urls = ["https://thefranklinjournal.com/"]
 
   rule {

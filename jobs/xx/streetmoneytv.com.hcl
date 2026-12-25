@@ -1,5 +1,7 @@
 job "streetmoneytv.com" {
-  domains    = ["streetmoneytv.com"]
+  domains = ["streetmoneytv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://streetmoneytv.com/"]
 
   rule {

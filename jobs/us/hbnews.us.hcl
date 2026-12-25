@@ -1,7 +1,7 @@
 job "hbnews.us" {
   title      = "Huntington Beach News"
   domains    = ["hbnews.us"]
-  start_urls = ["https://hbnews.us/"]
+  start_urls = ["http://hbnews.us/"]
 
   rule {
     id = "articles"

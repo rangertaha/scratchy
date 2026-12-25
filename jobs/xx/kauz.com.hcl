@@ -1,6 +1,8 @@
 job "kauz.com" {
-  title      = "KAUZ"
-  domains    = ["kauz.com"]
+  title   = "KAUZ"
+  domains = ["kauz.com"]
+  # It leads to newschannel6now.com.
+  enabled    = false
   start_urls = ["https://kauz.com/"]
 
   rule {

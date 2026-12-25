@@ -1,5 +1,7 @@
 job "biuroreklamykrakow.pl" {
-  domains    = ["biuroreklamykrakow.pl"]
+  domains = ["biuroreklamykrakow.pl"]
+  # It leads to polskapress.pl.
+  enabled    = false
   start_urls = ["https://biuroreklamykrakow.pl/"]
 
   rule {

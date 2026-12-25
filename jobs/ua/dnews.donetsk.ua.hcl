@@ -3,7 +3,9 @@ job "dnews.donetsk.ua" {
   description = "Donetskiye Novosti, from Wikidata Q4166207"
   lang        = "ru"
   domains     = ["dnews.donetsk.ua"]
-  start_urls  = ["http://dnews.donetsk.ua/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://dnews.donetsk.ua/"]
 
   rule {
     id = "articles"

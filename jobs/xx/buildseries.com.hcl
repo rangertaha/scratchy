@@ -1,5 +1,7 @@
 job "buildseries.com" {
-  domains    = ["buildseries.com"]
+  domains = ["buildseries.com"]
+  # It leads to yahoo.com.
+  enabled    = false
   start_urls = ["https://buildseries.com/"]
 
   rule {

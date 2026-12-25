@@ -1,7 +1,7 @@
 job "wnpt.net" {
   title      = "WNPT"
-  domains    = ["wnpt.net"]
-  start_urls = ["https://wnpt.net/"]
+  domains    = ["wnpt.org"]
+  start_urls = ["https://www.wnpt.org/"]
 
   rule {
     id = "articles"

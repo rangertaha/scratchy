@@ -1,5 +1,7 @@
 job "thebristolgigguide.com" {
-  domains    = ["thebristolgigguide.com"]
+  domains = ["thebristolgigguide.com"]
+  # It leads to slotsatu.co.
+  enabled    = false
   start_urls = ["https://thebristolgigguide.com/"]
 
   rule {

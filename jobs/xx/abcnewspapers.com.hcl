@@ -1,6 +1,8 @@
 job "abcnewspapers.com" {
-  title      = "Anoka County Union"
-  domains    = ["abcnewspapers.com"]
+  title   = "Anoka County Union"
+  domains = ["abcnewspapers.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://abcnewspapers.com/"]
 
   rule {

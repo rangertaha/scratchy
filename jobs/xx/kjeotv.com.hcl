@@ -1,7 +1,7 @@
 job "kjeotv.com" {
   title      = "KJEO-LD"
   domains    = ["kjeotv.com"]
-  start_urls = ["https://kjeotv.com/"]
+  start_urls = ["http://kjeotv.com/"]
 
   rule {
     id = "articles"

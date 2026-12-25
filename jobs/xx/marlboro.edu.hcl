@@ -1,7 +1,7 @@
 job "marlboro.edu" {
   title      = "Marlboro College News"
-  domains    = ["marlboro.edu"]
-  start_urls = ["https://marlboro.edu/"]
+  domains    = ["marlboro.emerson.edu"]
+  start_urls = ["https://marlboro.emerson.edu/"]
 
   rule {
     id = "articles"

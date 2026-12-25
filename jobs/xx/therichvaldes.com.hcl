@@ -1,5 +1,7 @@
 job "therichvaldes.com" {
-  domains    = ["therichvaldes.com"]
+  domains = ["therichvaldes.com"]
+  # It leads to islandviewmotel.com.
+  enabled    = false
   start_urls = ["https://therichvaldes.com/"]
 
   rule {

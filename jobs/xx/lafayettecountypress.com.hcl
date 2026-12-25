@@ -1,7 +1,7 @@
 job "lafayettecountypress.com" {
   title      = "Lafayette County Press"
   domains    = ["lafayettecountypress.com"]
-  start_urls = ["https://lafayettecountypress.com/"]
+  start_urls = ["http://lafayettecountypress.com/"]
 
   rule {
     id = "articles"

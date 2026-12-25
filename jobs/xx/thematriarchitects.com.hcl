@@ -1,5 +1,7 @@
 job "thematriarchitects.com" {
-  domains    = ["thematriarchitects.com"]
+  domains = ["thematriarchitects.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://thematriarchitects.com/"]
 
   rule {

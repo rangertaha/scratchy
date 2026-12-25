@@ -1,6 +1,8 @@
 job "jrbj.biz" {
-  title      = "Regional Business Journal"
-  domains    = ["jrbj.biz"]
+  title   = "Regional Business Journal"
+  domains = ["jrbj.biz"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://jrbj.biz/"]
 
   rule {

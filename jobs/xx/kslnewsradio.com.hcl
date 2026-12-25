@@ -1,6 +1,8 @@
 job "kslnewsradio.com" {
-  title      = "KSL Newsradio"
-  domains    = ["kslnewsradio.com"]
+  title   = "KSL Newsradio"
+  domains = ["kslnewsradio.com"]
+  # It leads to ksl.com.
+  enabled    = false
   start_urls = ["https://kslnewsradio.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "jeffersonstarnews.com" {
-  title      = "Jefferson Star"
-  domains    = ["jeffersonstarnews.com"]
+  title   = "Jefferson Star"
+  domains = ["jeffersonstarnews.com"]
+  # It leads to postregister.com.
+  enabled    = false
   start_urls = ["https://jeffersonstarnews.com/"]
 
   rule {

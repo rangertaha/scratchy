@@ -1,6 +1,8 @@
 job "kcso33.com" {
-  title      = "KCSO-LD"
-  domains    = ["kcso33.com"]
+  title   = "KCSO-LD"
+  domains = ["kcso33.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kcso33.com/"]
 
   rule {

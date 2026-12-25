@@ -1,6 +1,8 @@
 job "pacesettingtimesonline.com" {
-  title      = "Pacesetting Times"
-  domains    = ["pacesettingtimesonline.com"]
+  title   = "Pacesetting Times"
+  domains = ["pacesettingtimesonline.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://pacesettingtimesonline.com/"]
 
   rule {

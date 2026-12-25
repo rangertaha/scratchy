@@ -1,6 +1,8 @@
 job "mtjulietnews.com" {
-  title      = "Mt Juliet News"
-  domains    = ["mtjulietnews.com"]
+  title   = "Mt Juliet News"
+  domains = ["mtjulietnews.com"]
+  # It leads to lebanondemocrat.com.
+  enabled    = false
   start_urls = ["https://mtjulietnews.com/"]
 
   rule {

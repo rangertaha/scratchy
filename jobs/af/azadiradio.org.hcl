@@ -1,8 +1,8 @@
 job "azadiradio.org" {
   title      = "Azadi Radio Pashto"
   lang       = "ps"
-  domains    = ["azadiradio.org"]
-  start_urls = ["https://azadiradio.org/"]
+  domains    = ["azadiradio.com"]
+  start_urls = ["https://www.azadiradio.com/"]
 
   rule {
     id = "articles"

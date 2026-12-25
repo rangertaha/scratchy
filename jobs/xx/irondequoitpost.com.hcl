@@ -1,6 +1,8 @@
 job "irondequoitpost.com" {
-  title      = "Irondequoit Post"
-  domains    = ["irondequoitpost.com"]
+  title   = "Irondequoit Post"
+  domains = ["irondequoitpost.com"]
+  # It leads to democratandchronicle.com.
+  enabled    = false
   start_urls = ["https://irondequoitpost.com/"]
 
   rule {

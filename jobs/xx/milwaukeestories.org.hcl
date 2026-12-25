@@ -1,5 +1,7 @@
 job "milwaukeestories.org" {
-  domains    = ["milwaukeestories.org"]
+  domains = ["milwaukeestories.org"]
+  # It leads to jalantoto4d.nl.
+  enabled    = false
   start_urls = ["https://milwaukeestories.org/"]
 
   rule {

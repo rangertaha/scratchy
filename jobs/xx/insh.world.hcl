@@ -1,5 +1,7 @@
 job "insh.world" {
-  domains    = ["insh.world"]
+  domains = ["insh.world"]
+  # It leads to whatifshow.com.
+  enabled    = false
   start_urls = ["https://insh.world/"]
 
   rule {

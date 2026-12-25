@@ -1,5 +1,7 @@
 job "presidentialprayerteam.org" {
-  domains    = ["presidentialprayerteam.org"]
+  domains = ["presidentialprayerteam.org"]
+  # It leads to tppt.io.
+  enabled    = false
   start_urls = ["https://presidentialprayerteam.org/"]
 
   rule {

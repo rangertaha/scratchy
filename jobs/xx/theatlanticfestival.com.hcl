@@ -1,5 +1,7 @@
 job "theatlanticfestival.com" {
-  domains    = ["theatlanticfestival.com"]
+  domains = ["theatlanticfestival.com"]
+  # It leads to theatlantic.com.
+  enabled    = false
   start_urls = ["https://theatlanticfestival.com/"]
 
   rule {

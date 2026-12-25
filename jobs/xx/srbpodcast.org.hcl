@@ -1,5 +1,7 @@
 job "srbpodcast.org" {
-  domains    = ["srbpodcast.org"]
+  domains = ["srbpodcast.org"]
+  # It leads to shows.acast.com.
+  enabled    = false
   start_urls = ["https://srbpodcast.org/"]
 
   rule {

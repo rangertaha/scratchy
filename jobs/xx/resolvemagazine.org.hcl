@@ -1,5 +1,7 @@
 job "resolvemagazine.org" {
-  domains    = ["resolvemagazine.org"]
+  domains = ["resolvemagazine.org"]
+  # It leads to company.findhelp.com.
+  enabled    = false
   start_urls = ["https://resolvemagazine.org/"]
 
   rule {

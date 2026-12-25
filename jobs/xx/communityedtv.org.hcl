@@ -1,6 +1,8 @@
 job "communityedtv.org" {
-  title      = "KETH"
-  domains    = ["communityedtv.org"]
+  title   = "KETH"
+  domains = ["communityedtv.org"]
+  # It leads to sempatigame.live.
+  enabled    = false
   start_urls = ["https://communityedtv.org/"]
 
   rule {

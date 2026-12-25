@@ -1,6 +1,8 @@
 job "theclause.org" {
-  title      = "The Clause"
-  domains    = ["theclause.org"]
+  title   = "The Clause"
+  domains = ["theclause.org"]
+  # It leads to datapengeluarantogelsingapura.com.
+  enabled    = false
   start_urls = ["https://theclause.org/"]
 
   rule {

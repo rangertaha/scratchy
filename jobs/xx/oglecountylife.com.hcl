@@ -1,6 +1,8 @@
 job "oglecountylife.com" {
-  title      = "Ogle County Life"
-  domains    = ["oglecountylife.com"]
+  title   = "Ogle County Life"
+  domains = ["oglecountylife.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://oglecountylife.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "nugateway.com" {
-  domains    = ["nugateway.com"]
+  domains = ["nugateway.com"]
+  # It leads to brandsly.com.
+  enabled    = false
   start_urls = ["https://nugateway.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "cynthianademocrat.com" {
-  title      = "Cynthiana Democrat"
-  domains    = ["cynthianademocrat.com"]
+  title   = "Cynthiana Democrat"
+  domains = ["cynthianademocrat.com"]
+  # It leads to pmg-ky3.com.
+  enabled    = false
   start_urls = ["https://cynthianademocrat.com/"]
 
   rule {

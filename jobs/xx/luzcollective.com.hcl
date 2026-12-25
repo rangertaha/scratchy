@@ -1,5 +1,7 @@
 job "luzcollective.com" {
-  domains    = ["luzcollective.com"]
+  domains = ["luzcollective.com"]
+  # It leads to luzmedia.co.
+  enabled    = false
   start_urls = ["https://luzcollective.com/"]
 
   rule {

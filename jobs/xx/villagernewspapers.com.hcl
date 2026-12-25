@@ -1,6 +1,8 @@
 job "villagernewspapers.com" {
-  title      = "Killingly Villager"
-  domains    = ["villagernewspapers.com"]
+  title   = "Killingly Villager"
+  domains = ["villagernewspapers.com"]
+  # It leads to stonebridgepress.com.
+  enabled    = false
   start_urls = ["https://villagernewspapers.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wolo.com" {
-  title      = "WOLO"
-  domains    = ["wolo.com"]
+  title   = "WOLO"
+  domains = ["wolo.com"]
+  # It leads to abccolumbia.com.
+  enabled    = false
   start_urls = ["https://wolo.com/"]
 
   rule {

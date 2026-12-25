@@ -1,5 +1,7 @@
 job "awakeningheartnetwork.com" {
-  domains    = ["awakeningheartnetwork.com"]
+  domains = ["awakeningheartnetwork.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://awakeningheartnetwork.com/"]
 
   rule {

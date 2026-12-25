@@ -1,5 +1,7 @@
 job "forum-network.org" {
-  domains    = ["forum-network.org"]
+  domains = ["forum-network.org"]
+  # It leads to wgbh.org.
+  enabled    = false
   start_urls = ["https://forum-network.org/"]
 
   rule {

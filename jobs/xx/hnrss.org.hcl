@@ -1,7 +1,7 @@
 job "hnrss.org" {
   title      = "Hacker News: Front Page"
-  domains    = ["hnrss.org"]
-  start_urls = ["https://hnrss.org/"]
+  domains    = ["hnrss.github.io"]
+  start_urls = ["https://hnrss.github.io/"]
 
   rule {
     id = "articles"

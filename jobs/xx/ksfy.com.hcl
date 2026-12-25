@@ -1,6 +1,8 @@
 job "ksfy.com" {
-  title      = "KSFY"
-  domains    = ["ksfy.com"]
+  title   = "KSFY"
+  domains = ["ksfy.com"]
+  # It leads to dakotanewsnow.com.
+  enabled    = false
   start_urls = ["https://ksfy.com/"]
 
   rule {

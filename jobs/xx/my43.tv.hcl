@@ -1,6 +1,8 @@
 job "my43.tv" {
-  title      = "WNYS"
-  domains    = ["my43.tv"]
+  title   = "WNYS"
+  domains = ["my43.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://my43.tv/"]
 
   rule {

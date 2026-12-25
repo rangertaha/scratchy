@@ -1,6 +1,8 @@
 job "valdezstar.net" {
-  title      = "Valdez Star"
-  domains    = ["valdezstar.net"]
+  title   = "Valdez Star"
+  domains = ["valdezstar.net"]
+  # It leads to heladeriabruce.com.
+  enabled    = false
   start_urls = ["https://valdezstar.net/"]
 
   rule {

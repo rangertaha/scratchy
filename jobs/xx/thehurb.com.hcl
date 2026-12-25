@@ -1,5 +1,7 @@
 job "thehurb.com" {
-  domains    = ["thehurb.com"]
+  domains = ["thehurb.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://thehurb.com/"]
 
   rule {

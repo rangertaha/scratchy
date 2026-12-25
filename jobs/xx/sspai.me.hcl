@@ -1,5 +1,7 @@
 job "sspai.me" {
-  domains    = ["sspai.me"]
+  domains = ["sspai.me"]
+  # It leads to sspai.com.
+  enabled    = false
   start_urls = ["https://sspai.me/"]
 
   rule {

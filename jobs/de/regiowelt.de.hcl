@@ -1,5 +1,7 @@
 job "regiowelt.de" {
-  domains    = ["regiowelt.de"]
+  domains = ["regiowelt.de"]
+  # It leads to regiowelt.eu.
+  enabled    = false
   start_urls = ["https://regiowelt.de/"]
 
   rule {

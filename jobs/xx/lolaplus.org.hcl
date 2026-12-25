@@ -1,5 +1,7 @@
 job "lolaplus.org" {
-  domains    = ["lolaplus.org"]
+  domains = ["lolaplus.org"]
+  # It leads to topafrica.org.
+  enabled    = false
   start_urls = ["https://lolaplus.org/"]
 
   rule {

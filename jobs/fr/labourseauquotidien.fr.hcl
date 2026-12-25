@@ -1,5 +1,7 @@
 job "labourseauquotidien.fr" {
-  domains    = ["labourseauquotidien.fr"]
+  domains = ["labourseauquotidien.fr"]
+  # It leads to agorabourse.fr.
+  enabled    = false
   start_urls = ["https://labourseauquotidien.fr/"]
 
   rule {

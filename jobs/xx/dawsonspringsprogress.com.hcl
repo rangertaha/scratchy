@@ -1,6 +1,8 @@
 job "dawsonspringsprogress.com" {
-  title      = "Dawson Springs Progress"
-  domains    = ["dawsonspringsprogress.com"]
+  title   = "Dawson Springs Progress"
+  domains = ["dawsonspringsprogress.com"]
+  # It leads to the-messenger.com.
+  enabled    = false
   start_urls = ["https://dawsonspringsprogress.com/"]
 
   rule {

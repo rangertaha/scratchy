@@ -1,5 +1,7 @@
 job "biopro.pl" {
-  domains    = ["biopro.pl"]
+  domains = ["biopro.pl"]
+  # It leads to t2969.am-track.pl.
+  enabled    = false
   start_urls = ["https://biopro.pl/"]
 
   rule {

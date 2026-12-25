@@ -1,6 +1,8 @@
 job "winstoncountyjournal.com" {
-  title      = "Winston County Journal"
-  domains    = ["winstoncountyjournal.com"]
+  title   = "Winston County Journal"
+  domains = ["winstoncountyjournal.com"]
+  # It leads to redhillsmsnews.com.
+  enabled    = false
   start_urls = ["https://winstoncountyjournal.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "trendingpolitics.com" {
-  domains    = ["trendingpolitics.com"]
+  domains = ["trendingpolitics.com"]
+  # It leads to trendingpoliticsnews.com.
+  enabled    = false
   start_urls = ["https://trendingpolitics.com/"]
 
   rule {

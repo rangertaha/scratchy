@@ -1,6 +1,8 @@
 job "cw47columbia.com" {
-  title      = "WZRB"
-  domains    = ["cw47columbia.com"]
+  title   = "WZRB"
+  domains = ["cw47columbia.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cw47columbia.com/"]
 
   rule {

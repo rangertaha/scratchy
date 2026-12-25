@@ -1,6 +1,8 @@
 job "mdcoastdispatch.com" {
-  title      = "Maryland Coast Dispatch"
-  domains    = ["mdcoastdispatch.com"]
+  title   = "Maryland Coast Dispatch"
+  domains = ["mdcoastdispatch.com"]
+  # It leads to d3corp.com.
+  enabled    = false
   start_urls = ["https://mdcoastdispatch.com/"]
 
   rule {

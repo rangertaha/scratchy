@@ -1,6 +1,8 @@
 job "abc24.com" {
-  title      = "WPTY"
-  domains    = ["abc24.com"]
+  title   = "WPTY"
+  domains = ["abc24.com"]
+  # It leads to localmemphis.com.
+  enabled    = false
   start_urls = ["https://abc24.com/"]
 
   rule {

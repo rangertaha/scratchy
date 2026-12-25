@@ -1,6 +1,8 @@
 job "rocketminer.com" {
-  title      = "Rocket Miner Newspaper"
-  domains    = ["rocketminer.com"]
+  title   = "Rocket Miner Newspaper"
+  domains = ["rocketminer.com"]
+  # It leads to wyomingnews.com.
+  enabled    = false
   start_urls = ["https://rocketminer.com/"]
 
   rule {

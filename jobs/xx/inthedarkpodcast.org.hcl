@@ -1,5 +1,7 @@
 job "inthedarkpodcast.org" {
-  domains    = ["inthedarkpodcast.org"]
+  domains = ["inthedarkpodcast.org"]
+  # It leads to features.apmreports.org.
+  enabled    = false
   start_urls = ["https://inthedarkpodcast.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "auroraadvocate.com" {
-  title      = "Aurora Advocate"
-  domains    = ["auroraadvocate.com"]
+  title   = "Aurora Advocate"
+  domains = ["auroraadvocate.com"]
+  # It leads to record-courier.com.
+  enabled    = false
   start_urls = ["https://auroraadvocate.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "wupw.news" {
-  domains    = ["wupw.news"]
+  domains = ["wupw.news"]
+  # It leads to whatsupwoodbridge.com.
+  enabled    = false
   start_urls = ["https://wupw.news/"]
 
   rule {

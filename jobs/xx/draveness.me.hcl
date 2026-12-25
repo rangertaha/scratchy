@@ -1,5 +1,7 @@
 job "draveness.me" {
-  domains    = ["draveness.me"]
+  domains = ["draveness.me"]
+  # It leads to draven.co.
+  enabled    = false
   start_urls = ["https://draveness.me/"]
 
   rule {

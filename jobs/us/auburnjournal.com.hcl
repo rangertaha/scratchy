@@ -3,7 +3,9 @@ job "auburnjournal.com" {
   description = "Auburn Journal, from Wikidata Q4819274"
   lang        = "en"
   domains     = ["auburnjournal.com"]
-  start_urls  = ["http://www.auburnjournal.com/"]
+  # It leads to goldmountaincanews.com.
+  enabled    = false
+  start_urls = ["http://www.auburnjournal.com/"]
 
   rule {
     id = "articles"

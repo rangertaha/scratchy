@@ -1,6 +1,8 @@
 job "kcts.org" {
-  title      = "KCTS"
-  domains    = ["kcts.org"]
+  title   = "KCTS"
+  domains = ["kcts.org"]
+  # It leads to cascadepbs.org.
+  enabled    = false
   start_urls = ["https://kcts.org/"]
 
   rule {

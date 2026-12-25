@@ -1,6 +1,8 @@
 job "knlj.tv" {
-  title      = "KNLJ"
-  domains    = ["knlj.tv"]
+  title   = "KNLJ"
+  domains = ["knlj.tv"]
+  # It leads to ctnonline.com.
+  enabled    = false
   start_urls = ["https://knlj.tv/"]
 
   rule {

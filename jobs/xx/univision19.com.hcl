@@ -1,5 +1,7 @@
 job "univision19.com" {
-  domains    = ["univision19.com"]
+  domains = ["univision19.com"]
+  # It leads to univision.com.
+  enabled    = false
   start_urls = ["https://univision19.com/"]
 
   rule {

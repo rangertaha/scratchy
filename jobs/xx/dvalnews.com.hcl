@@ -1,6 +1,8 @@
 job "dvalnews.com" {
-  title      = "Deerfield Valley News"
-  domains    = ["dvalnews.com"]
+  title   = "Deerfield Valley News"
+  domains = ["dvalnews.com"]
+  # It leads to deerfieldvalleynews.org.
+  enabled    = false
   start_urls = ["https://dvalnews.com/"]
 
   rule {

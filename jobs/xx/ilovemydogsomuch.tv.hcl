@@ -1,6 +1,6 @@
 job "ilovemydogsomuch.tv" {
-  domains    = ["ilovemydogsomuch.tv"]
-  start_urls = ["https://ilovemydogsomuch.tv/"]
+  domains    = ["ilovemydogsomuch.com"]
+  start_urls = ["https://ilovemydogsomuch.com/"]
 
   rule {
     id = "articles"

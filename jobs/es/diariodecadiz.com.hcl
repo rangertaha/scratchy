@@ -2,8 +2,8 @@ job "diariodecadiz.com" {
   title       = "Diario de Cádiz"
   description = "Diario de Cádiz, from Wikidata Q3254948"
   lang        = "es"
-  domains     = ["diariodecadiz.com"]
-  start_urls  = ["http://www.diariodecadiz.com/"]
+  domains     = ["diariodecadiz.es"]
+  start_urls  = ["https://www.diariodecadiz.es/"]
 
   rule {
     id = "articles"

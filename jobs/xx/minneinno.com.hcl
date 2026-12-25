@@ -1,5 +1,7 @@
 job "minneinno.com" {
-  domains    = ["minneinno.com"]
+  domains = ["minneinno.com"]
+  # It leads to bizjournals.com.
+  enabled    = false
   start_urls = ["https://minneinno.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "topafro.com" {
-  domains    = ["topafro.com"]
+  domains = ["topafro.com"]
+  # It leads to wajikslot.guru.
+  enabled    = false
   start_urls = ["https://topafro.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "skfphotographics.com" {
-  domains    = ["skfphotographics.com"]
+  domains = ["skfphotographics.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://skfphotographics.com/"]
 
   rule {

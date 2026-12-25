@@ -2,7 +2,9 @@ job "cvbugle.com" {
   title       = "Camp Verde Bugle"
   description = "Camp Verde Bugle, from Wikidata Q55665395"
   domains     = ["cvbugle.com"]
-  start_urls  = ["https://cvbugle.com/"]
+  # It leads to verdenews.com.
+  enabled    = false
+  start_urls = ["https://cvbugle.com/"]
 
   rule {
     id = "articles"

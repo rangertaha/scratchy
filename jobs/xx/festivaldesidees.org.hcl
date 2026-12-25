@@ -1,5 +1,7 @@
 job "festivaldesidees.org" {
-  domains    = ["festivaldesidees.org"]
+  domains = ["festivaldesidees.org"]
+  # It leads to m.bet4188.com.
+  enabled    = false
   start_urls = ["https://festivaldesidees.org/"]
 
   rule {

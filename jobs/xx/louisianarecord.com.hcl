@@ -1,5 +1,7 @@
 job "louisianarecord.com" {
-  domains    = ["louisianarecord.com"]
+  domains = ["louisianarecord.com"]
+  # It leads to legalnewsline.com.
+  enabled    = false
   start_urls = ["https://louisianarecord.com/"]
 
   rule {

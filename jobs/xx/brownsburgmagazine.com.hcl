@@ -1,5 +1,7 @@
 job "brownsburgmagazine.com" {
-  domains    = ["brownsburgmagazine.com"]
+  domains = ["brownsburgmagazine.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://brownsburgmagazine.com/"]
 
   rule {

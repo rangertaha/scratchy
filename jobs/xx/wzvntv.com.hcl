@@ -1,6 +1,8 @@
 job "wzvntv.com" {
-  title      = "WZVN"
-  domains    = ["wzvntv.com"]
+  title   = "WZVN"
+  domains = ["wzvntv.com"]
+  # It leads to gulfcoastnewsnow.com.
+  enabled    = false
   start_urls = ["https://wzvntv.com/"]
 
   rule {

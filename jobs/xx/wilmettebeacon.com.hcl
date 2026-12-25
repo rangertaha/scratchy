@@ -1,6 +1,8 @@
 job "wilmettebeacon.com" {
-  title      = "Wilmette Beacon"
-  domains    = ["wilmettebeacon.com"]
+  title   = "Wilmette Beacon"
+  domains = ["wilmettebeacon.com"]
+  # It leads to justify.app.
+  enabled    = false
   start_urls = ["https://wilmettebeacon.com/"]
 
   rule {

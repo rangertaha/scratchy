@@ -1,5 +1,7 @@
 job "stmoritz-art-news.ch" {
-  domains    = ["stmoritz-art-news.ch"]
+  domains = ["stmoritz-art-news.ch"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://stmoritz-art-news.ch/"]
 
   rule {

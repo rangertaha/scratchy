@@ -1,5 +1,7 @@
 job "invisionapp.com" {
-  domains    = ["invisionapp.com"]
+  domains = ["invisionapp.com"]
+  # It leads to miro.com.
+  enabled    = false
   start_urls = ["https://invisionapp.com/"]
 
   rule {

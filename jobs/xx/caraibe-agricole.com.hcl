@@ -1,5 +1,7 @@
 job "caraibe-agricole.com" {
-  domains    = ["caraibe-agricole.com"]
+  domains = ["caraibe-agricole.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://caraibe-agricole.com/"]
 
   rule {

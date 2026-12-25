@@ -1,6 +1,8 @@
 job "theantlersamerican.com" {
-  title      = "Antlers American"
-  domains    = ["theantlersamerican.com"]
+  title   = "Antlers American"
+  domains = ["theantlersamerican.com"]
+  # It leads to poteaudailynews.com.
+  enabled    = false
   start_urls = ["https://theantlersamerican.com/"]
 
   rule {

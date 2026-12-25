@@ -1,6 +1,8 @@
 job "pioneergroup.com" {
-  title      = "Lake County Star"
-  domains    = ["pioneergroup.com"]
+  title   = "Lake County Star"
+  domains = ["pioneergroup.com"]
+  # It leads to bigrapidsnews.com.
+  enabled    = false
   start_urls = ["https://pioneergroup.com/"]
 
   rule {

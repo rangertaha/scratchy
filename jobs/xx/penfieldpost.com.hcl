@@ -1,6 +1,8 @@
 job "penfieldpost.com" {
-  title      = "Penfield Post"
-  domains    = ["penfieldpost.com"]
+  title   = "Penfield Post"
+  domains = ["penfieldpost.com"]
+  # It leads to democratandchronicle.com.
+  enabled    = false
   start_urls = ["https://penfieldpost.com/"]
 
   rule {

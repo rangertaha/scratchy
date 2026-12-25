@@ -1,6 +1,8 @@
 job "gazettes.com" {
-  title      = "Grunion Gazette"
-  domains    = ["gazettes.com"]
+  title   = "Grunion Gazette"
+  domains = ["gazettes.com"]
+  # It leads to presstelegram.com.
+  enabled    = false
   start_urls = ["https://gazettes.com/"]
 
   rule {

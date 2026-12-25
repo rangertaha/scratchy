@@ -1,5 +1,7 @@
 job "fakenewsinthenews.com" {
-  domains    = ["fakenewsinthenews.com"]
+  domains = ["fakenewsinthenews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fakenewsinthenews.com/"]
 
   rule {

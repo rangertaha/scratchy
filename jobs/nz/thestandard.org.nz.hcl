@@ -1,6 +1,6 @@
 job "thestandard.org.nz" {
-  domains    = ["thestandard.org.nz"]
-  start_urls = ["https://thestandard.org.nz/"]
+  domains    = ["thestandard.nz"]
+  start_urls = ["https://thestandard.nz/"]
 
   rule {
     id = "articles"

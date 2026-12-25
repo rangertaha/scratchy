@@ -1,6 +1,8 @@
 job "kernrivercourier.com" {
-  title      = "Kern River Courier"
-  domains    = ["kernrivercourier.com"]
+  title   = "Kern River Courier"
+  domains = ["kernrivercourier.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kernrivercourier.com/"]
 
   rule {

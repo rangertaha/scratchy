@@ -1,5 +1,7 @@
 job "asjust.ru" {
-  domains    = ["asjust.ru"]
+  domains = ["asjust.ru"]
+  # It leads to real-directolog.ru.
+  enabled    = false
   start_urls = ["https://asjust.ru/"]
 
   rule {

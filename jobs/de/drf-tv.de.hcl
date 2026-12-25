@@ -1,5 +1,7 @@
 job "drf-tv.de" {
-  domains    = ["drf-tv.de"]
+  domains = ["drf-tv.de"]
+  # It leads to tv-mittelrhein.de.
+  enabled    = false
   start_urls = ["https://drf-tv.de/"]
 
   rule {

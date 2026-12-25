@@ -1,5 +1,7 @@
 job "flashreport.org" {
-  domains    = ["flashreport.org"]
+  domains = ["flashreport.org"]
+  # It leads to sodoesitmatter.com.
+  enabled    = false
   start_urls = ["https://flashreport.org/"]
 
   rule {

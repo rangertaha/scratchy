@@ -1,5 +1,7 @@
 job "portalcm7.com" {
-  domains    = ["portalcm7.com"]
+  domains = ["portalcm7.com"]
+  # It leads to cm7brasil.com.
+  enabled    = false
   start_urls = ["https://portalcm7.com/"]
 
   rule {

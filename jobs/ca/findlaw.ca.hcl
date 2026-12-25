@@ -1,6 +1,6 @@
 job "findlaw.ca" {
-  domains    = ["findlaw.ca"]
-  start_urls = ["https://findlaw.ca/"]
+  domains    = ["findlaw.com"]
+  start_urls = ["https://www.findlaw.com/"]
 
   rule {
     id = "articles"

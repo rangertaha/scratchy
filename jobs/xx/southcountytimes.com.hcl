@@ -1,6 +1,8 @@
 job "southcountytimes.com" {
-  title      = "South County Times"
-  domains    = ["southcountytimes.com"]
+  title   = "South County Times"
+  domains = ["southcountytimes.com"]
+  # It leads to timesnewspapers.com.
+  enabled    = false
   start_urls = ["https://southcountytimes.com/"]
 
   rule {

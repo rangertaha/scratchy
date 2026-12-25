@@ -1,6 +1,8 @@
 job "aransaspassprogress.com" {
-  title      = "Progress"
-  domains    = ["aransaspassprogress.com"]
+  title   = "Progress"
+  domains = ["aransaspassprogress.com"]
+  # It leads to aransaspass.com.
+  enabled    = false
   start_urls = ["https://aransaspassprogress.com/"]
 
   rule {

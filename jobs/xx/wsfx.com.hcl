@@ -1,6 +1,8 @@
 job "wsfx.com" {
-  title      = "WSFX"
-  domains    = ["wsfx.com"]
+  title   = "WSFX"
+  domains = ["wsfx.com"]
+  # It leads to wect.com.
+  enabled    = false
   start_urls = ["https://wsfx.com/"]
 
   rule {

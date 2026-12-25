@@ -1,6 +1,8 @@
 job "levyjournalonline.com" {
-  title      = "Levy County Journal"
-  domains    = ["levyjournalonline.com"]
+  title   = "Levy County Journal"
+  domains = ["levyjournalonline.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://levyjournalonline.com/"]
 
   rule {

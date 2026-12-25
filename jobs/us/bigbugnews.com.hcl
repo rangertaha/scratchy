@@ -3,7 +3,9 @@ job "bigbugnews.com" {
   description = "Big Bug News, from Wikidata Q55665428"
   lang        = "en"
   domains     = ["bigbugnews.com"]
-  start_urls  = ["http://www.bigbugnews.com/"]
+  # It leads to hugedomains.com.
+  enabled    = false
+  start_urls = ["http://www.bigbugnews.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "theprogressreview.co" {
-  title      = "Progress-Review"
-  domains    = ["theprogressreview.co"]
+  title   = "Progress-Review"
+  domains = ["theprogressreview.co"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theprogressreview.co/"]
 
   rule {

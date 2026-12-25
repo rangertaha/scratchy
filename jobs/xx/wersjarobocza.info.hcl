@@ -1,5 +1,7 @@
 job "wersjarobocza.info" {
-  domains    = ["wersjarobocza.info"]
+  domains = ["wersjarobocza.info"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wersjarobocza.info/"]
 
   rule {

@@ -1,7 +1,9 @@
 job "censor.net.ua" {
-  title      = "Censor.net"
-  lang       = "ru"
-  domains    = ["censor.net.ua"]
+  title   = "Censor.net"
+  lang    = "ru"
+  domains = ["censor.net.ua"]
+  # It leads to censor.net.
+  enabled    = false
   start_urls = ["https://censor.net.ua/"]
 
   rule {

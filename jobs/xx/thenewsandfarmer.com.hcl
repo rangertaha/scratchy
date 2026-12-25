@@ -1,6 +1,8 @@
 job "thenewsandfarmer.com" {
-  title      = "News and Farmer"
-  domains    = ["thenewsandfarmer.com"]
+  title   = "News and Farmer"
+  domains = ["thenewsandfarmer.com"]
+  # It leads to augustachronicle.com.
+  enabled    = false
   start_urls = ["https://thenewsandfarmer.com/"]
 
   rule {

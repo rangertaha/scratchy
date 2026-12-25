@@ -1,6 +1,8 @@
 job "mountainecho.com" {
-  title      = "Mountain Echo"
-  domains    = ["mountainecho.com"]
+  title   = "Mountain Echo"
+  domains = ["mountainecho.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://mountainecho.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "theprairiestar.com" {
-  title      = "Ag Weekly"
-  domains    = ["theprairiestar.com"]
+  title   = "Ag Weekly"
+  domains = ["theprairiestar.com"]
+  # It leads to agupdate.com.
+  enabled    = false
   start_urls = ["https://theprairiestar.com/"]
 
   rule {

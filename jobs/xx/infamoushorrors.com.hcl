@@ -1,5 +1,7 @@
 job "infamoushorrors.com" {
-  domains    = ["infamoushorrors.com"]
+  domains = ["infamoushorrors.com"]
+  # It leads to feeling-creative.com.
+  enabled    = false
   start_urls = ["https://infamoushorrors.com/"]
 
   rule {

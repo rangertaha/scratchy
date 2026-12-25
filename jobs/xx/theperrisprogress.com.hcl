@@ -1,6 +1,8 @@
 job "theperrisprogress.com" {
-  title      = "Perris Progress & Perris City News"
-  domains    = ["theperrisprogress.com"]
+  title   = "Perris Progress & Perris City News"
+  domains = ["theperrisprogress.com"]
+  # It leads to zapinin.com.
+  enabled    = false
   start_urls = ["https://theperrisprogress.com/"]
 
   rule {

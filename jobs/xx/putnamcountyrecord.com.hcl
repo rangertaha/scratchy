@@ -1,6 +1,8 @@
 job "putnamcountyrecord.com" {
-  title      = "Putnam County Record"
-  domains    = ["putnamcountyrecord.com"]
+  title   = "Putnam County Record"
+  domains = ["putnamcountyrecord.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://putnamcountyrecord.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "scoop.me" {
-  domains    = ["scoop.me"]
+  domains = ["scoop.me"]
+  # It leads to thebetter.news.
+  enabled    = false
   start_urls = ["https://scoop.me/"]
 
   rule {

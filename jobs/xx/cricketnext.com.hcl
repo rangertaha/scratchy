@@ -1,5 +1,7 @@
 job "cricketnext.com" {
-  domains    = ["cricketnext.com"]
+  domains = ["cricketnext.com"]
+  # It leads to news18.com.
+  enabled    = false
   start_urls = ["https://cricketnext.com/"]
 
   rule {

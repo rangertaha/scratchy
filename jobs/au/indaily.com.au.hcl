@@ -1,5 +1,7 @@
 job "indaily.com.au" {
-  domains    = ["indaily.com.au"]
+  domains = ["indaily.com.au"]
+  # It leads to indailysa.com.au.
+  enabled    = false
   start_urls = ["https://indaily.com.au/"]
 
   rule {

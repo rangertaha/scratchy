@@ -1,5 +1,7 @@
 job "funimation.com" {
-  domains    = ["funimation.com"]
+  domains = ["funimation.com"]
+  # It leads to crunchyroll.com.
+  enabled    = false
   start_urls = ["https://funimation.com/"]
 
   rule {

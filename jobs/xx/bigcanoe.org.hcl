@@ -1,6 +1,6 @@
 job "bigcanoe.org" {
-  domains    = ["bigcanoe.org"]
-  start_urls = ["https://bigcanoe.org/"]
+  domains    = ["bigcanoe.news"]
+  start_urls = ["https://bigcanoe.news/"]
 
   rule {
     id = "articles"

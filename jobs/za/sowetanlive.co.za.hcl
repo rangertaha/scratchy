@@ -1,7 +1,9 @@
 job "sowetanlive.co.za" {
-  title      = "Sowetan"
-  lang       = "en"
-  domains    = ["sowetanlive.co.za"]
+  title   = "Sowetan"
+  lang    = "en"
+  domains = ["sowetanlive.co.za"]
+  # It leads to sowetan.co.za.
+  enabled    = false
   start_urls = ["https://www.sowetanlive.co.za/"]
 
   rule {

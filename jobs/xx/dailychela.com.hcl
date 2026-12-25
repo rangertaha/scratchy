@@ -1,5 +1,7 @@
 job "dailychela.com" {
-  domains    = ["dailychela.com"]
+  domains = ["dailychela.com"]
+  # It leads to thedailychela.com.
+  enabled    = false
   start_urls = ["https://dailychela.com/"]
 
   rule {

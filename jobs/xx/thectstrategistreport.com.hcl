@@ -1,5 +1,7 @@
 job "thectstrategistreport.com" {
-  domains    = ["thectstrategistreport.com"]
+  domains = ["thectstrategistreport.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thectstrategistreport.com/"]
 
   rule {

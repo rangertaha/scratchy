@@ -1,6 +1,8 @@
 job "micromediapubs.com" {
-  title      = "Berkeley Times"
-  domains    = ["micromediapubs.com"]
+  title   = "Berkeley Times"
+  domains = ["micromediapubs.com"]
+  # It leads to jerseyshoreonline.com.
+  enabled    = false
   start_urls = ["https://micromediapubs.com/"]
 
   rule {

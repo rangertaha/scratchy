@@ -1,6 +1,8 @@
 job "corridormessenger.com" {
-  title      = "Corridor Messenger"
-  domains    = ["corridormessenger.com"]
+  title   = "Corridor Messenger"
+  domains = ["corridormessenger.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://corridormessenger.com/"]
 
   rule {

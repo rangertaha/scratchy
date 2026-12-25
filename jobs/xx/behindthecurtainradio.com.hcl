@@ -1,5 +1,7 @@
 job "behindthecurtainradio.com" {
-  domains    = ["behindthecurtainradio.com"]
+  domains = ["behindthecurtainradio.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://behindthecurtainradio.com/"]
 
   rule {

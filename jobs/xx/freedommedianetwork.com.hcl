@@ -1,5 +1,7 @@
 job "freedommedianetwork.com" {
-  domains    = ["freedommedianetwork.com"]
+  domains = ["freedommedianetwork.com"]
+  # It leads to medium.com.
+  enabled    = false
   start_urls = ["https://freedommedianetwork.com/"]
 
   rule {

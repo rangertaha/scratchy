@@ -1,6 +1,8 @@
 job "fox14tv.com" {
-  title      = "KFJX"
-  domains    = ["fox14tv.com"]
+  title   = "KFJX"
+  domains = ["fox14tv.com"]
+  # It leads to koamnewsnow.com.
+  enabled    = false
   start_urls = ["https://fox14tv.com/"]
 
   rule {

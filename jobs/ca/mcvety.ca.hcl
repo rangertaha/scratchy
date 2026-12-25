@@ -1,5 +1,7 @@
 job "mcvety.ca" {
-  domains    = ["mcvety.ca"]
+  domains = ["mcvety.ca"]
+  # It leads to canadachristiancollege.com.
+  enabled    = false
   start_urls = ["https://mcvety.ca/"]
 
   rule {

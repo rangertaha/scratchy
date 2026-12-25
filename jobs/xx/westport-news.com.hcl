@@ -1,6 +1,8 @@
 job "westport-news.com" {
-  title      = "Westport News"
-  domains    = ["westport-news.com"]
+  title   = "Westport News"
+  domains = ["westport-news.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://westport-news.com/"]
 
   rule {

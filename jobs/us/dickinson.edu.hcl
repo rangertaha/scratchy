@@ -3,7 +3,9 @@ job "dickinson.edu" {
   description = "The Dickinsonian, from Wikidata Q7730131"
   lang        = "en"
   domains     = ["dickinson.edu"]
-  start_urls  = ["http://www.dickinson.edu/dickinsonian"]
+  # It leads to thedickinsonian.com.
+  enabled    = false
+  start_urls = ["http://www.dickinson.edu/dickinsonian"]
 
   rule {
     id = "articles"

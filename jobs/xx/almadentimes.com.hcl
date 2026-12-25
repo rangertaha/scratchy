@@ -1,6 +1,8 @@
 job "almadentimes.com" {
-  title      = "Almaden Times Weekly"
-  domains    = ["almadentimes.com"]
+  title   = "Almaden Times Weekly"
+  domains = ["almadentimes.com"]
+  # It leads to timesmedia.pageflip.site.
+  enabled    = false
   start_urls = ["https://almadentimes.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "pineisland-eagle.com" {
   title      = "Pine Island Eagle"
   domains    = ["pineisland-eagle.com"]
-  start_urls = ["https://pineisland-eagle.com/"]
+  start_urls = ["https://www.pineisland-eagle.com/"]
 
   rule {
     id = "articles"

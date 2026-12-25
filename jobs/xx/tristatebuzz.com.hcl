@@ -1,5 +1,7 @@
 job "tristatebuzz.com" {
-  domains    = ["tristatebuzz.com"]
+  domains = ["tristatebuzz.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tristatebuzz.com/"]
 
   rule {

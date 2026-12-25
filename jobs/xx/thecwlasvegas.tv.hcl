@@ -1,6 +1,8 @@
 job "thecwlasvegas.tv" {
-  title      = "KVCW"
-  domains    = ["thecwlasvegas.tv"]
+  title   = "KVCW"
+  domains = ["thecwlasvegas.tv"]
+  # It leads to cwlasvegas.com.
+  enabled    = false
   start_urls = ["https://thecwlasvegas.tv/"]
 
   rule {

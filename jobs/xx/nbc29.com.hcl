@@ -1,6 +1,8 @@
 job "nbc29.com" {
-  title      = "WVIR"
-  domains    = ["nbc29.com"]
+  title   = "WVIR"
+  domains = ["nbc29.com"]
+  # It leads to 29news.com.
+  enabled    = false
   start_urls = ["https://nbc29.com/"]
 
   rule {

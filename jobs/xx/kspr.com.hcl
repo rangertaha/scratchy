@@ -1,6 +1,8 @@
 job "kspr.com" {
-  title      = "KSPR"
-  domains    = ["kspr.com"]
+  title   = "KSPR"
+  domains = ["kspr.com"]
+  # It leads to ky3.com.
+  enabled    = false
   start_urls = ["https://kspr.com/"]
 
   rule {

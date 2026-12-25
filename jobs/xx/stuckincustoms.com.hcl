@@ -1,5 +1,7 @@
 job "stuckincustoms.com" {
-  domains    = ["stuckincustoms.com"]
+  domains = ["stuckincustoms.com"]
+  # It leads to xoilacvca.tv.
+  enabled    = false
   start_urls = ["https://stuckincustoms.com/"]
 
   rule {

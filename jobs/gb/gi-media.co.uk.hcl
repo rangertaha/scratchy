@@ -1,5 +1,7 @@
 job "gi-media.co.uk" {
-  domains    = ["gi-media.co.uk"]
+  domains = ["gi-media.co.uk"]
+  # It leads to gimediajobs.co.uk.
+  enabled    = false
   start_urls = ["https://gi-media.co.uk/"]
 
   rule {

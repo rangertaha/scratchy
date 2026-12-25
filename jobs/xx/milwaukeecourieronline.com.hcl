@@ -1,5 +1,7 @@
 job "milwaukeecourieronline.com" {
-  domains    = ["milwaukeecourieronline.com"]
+  domains = ["milwaukeecourieronline.com"]
+  # It leads to milwaukeecourier.com.
+  enabled    = false
   start_urls = ["https://milwaukeecourieronline.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "review-news.com" {
-  title      = "Maplewood Review"
-  domains    = ["review-news.com"]
+  title   = "Maplewood Review"
+  domains = ["review-news.com"]
+  # It leads to bien-dans-sa-peau.fr.
+  enabled    = false
   start_urls = ["https://review-news.com/"]
 
   rule {

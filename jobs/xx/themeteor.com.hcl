@@ -1,6 +1,8 @@
 job "themeteor.com" {
-  title      = "Crystal Springs Meteor"
-  domains    = ["themeteor.com"]
+  title   = "Crystal Springs Meteor"
+  domains = ["themeteor.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://themeteor.com/"]
 
   rule {

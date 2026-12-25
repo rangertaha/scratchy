@@ -1,6 +1,8 @@
 job "connectoregonwi.com" {
-  title      = "Oregon Observer"
-  domains    = ["connectoregonwi.com"]
+  title   = "Oregon Observer"
+  domains = ["connectoregonwi.com"]
+  # It leads to oregonobserver.com.
+  enabled    = false
   start_urls = ["https://connectoregonwi.com/"]
 
   rule {

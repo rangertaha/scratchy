@@ -1,6 +1,8 @@
 job "phoenixvillenews.com" {
-  title      = "Phoenix"
-  domains    = ["phoenixvillenews.com"]
+  title   = "Phoenix"
+  domains = ["phoenixvillenews.com"]
+  # It leads to pottsmerc.com.
+  enabled    = false
   start_urls = ["https://phoenixvillenews.com/"]
 
   rule {

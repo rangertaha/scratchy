@@ -2,7 +2,7 @@ job "scripting.com" {
   title      = "Scripting News"
   lang       = "en"
   domains    = ["scripting.com"]
-  start_urls = ["https://scripting.com/"]
+  start_urls = ["http://scripting.com/"]
 
   rule {
     id = "articles"

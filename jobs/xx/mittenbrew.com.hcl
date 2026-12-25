@@ -1,5 +1,7 @@
 job "mittenbrew.com" {
-  domains    = ["mittenbrew.com"]
+  domains = ["mittenbrew.com"]
+  # It leads to agentogelsgp.com.
+  enabled    = false
   start_urls = ["https://mittenbrew.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "eurekaspringsindependent.com" {
-  title      = "Eureka Springs Independent"
-  domains    = ["eurekaspringsindependent.com"]
+  title   = "Eureka Springs Independent"
+  domains = ["eurekaspringsindependent.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://eurekaspringsindependent.com/"]
 
   rule {

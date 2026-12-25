@@ -1,6 +1,8 @@
 job "parkerpioneer.net" {
-  title      = "Parker Pioneer"
-  domains    = ["parkerpioneer.net"]
+  title   = "Parker Pioneer"
+  domains = ["parkerpioneer.net"]
+  # It leads to havasunews.com.
+  enabled    = false
   start_urls = ["https://parkerpioneer.net/"]
 
   rule {

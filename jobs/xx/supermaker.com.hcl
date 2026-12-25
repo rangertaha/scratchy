@@ -1,5 +1,7 @@
 job "supermaker.com" {
-  domains    = ["supermaker.com"]
+  domains = ["supermaker.com"]
+  # It leads to amazon.com.
+  enabled    = false
   start_urls = ["https://supermaker.com/"]
 
   rule {

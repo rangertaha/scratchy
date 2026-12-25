@@ -1,6 +1,8 @@
 job "edmondsun.com" {
-  title      = "Edmond Evening Sun"
-  domains    = ["edmondsun.com"]
+  title   = "Edmond Evening Sun"
+  domains = ["edmondsun.com"]
+  # It leads to normantranscript.com.
+  enabled    = false
   start_urls = ["https://edmondsun.com/"]
 
   rule {

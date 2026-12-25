@@ -1,5 +1,7 @@
 job "politico.cd" {
-  domains    = ["politico.cd"]
+  domains = ["politico.cd"]
+  # It leads to beto.cd.
+  enabled    = false
   start_urls = ["https://politico.cd/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "klmv68.com" {
-  title      = "KLMV-LP"
-  domains    = ["klmv68.com"]
+  title   = "KLMV-LP"
+  domains = ["klmv68.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://klmv68.com/"]
 
   rule {

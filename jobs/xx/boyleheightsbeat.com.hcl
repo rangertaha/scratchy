@@ -1,6 +1,8 @@
 job "boyleheightsbeat.com" {
-  title      = "Boyle Heights Beat"
-  domains    = ["boyleheightsbeat.com"]
+  title   = "Boyle Heights Beat"
+  domains = ["boyleheightsbeat.com"]
+  # It leads to thelalocal.org.
+  enabled    = false
   start_urls = ["https://boyleheightsbeat.com/"]
 
   rule {

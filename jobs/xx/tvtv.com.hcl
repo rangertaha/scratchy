@@ -1,6 +1,8 @@
 job "tvtv.com" {
-  title      = "KFXF"
-  domains    = ["tvtv.com"]
+  title   = "KFXF"
+  domains = ["tvtv.com"]
+  # It leads to webcenterfairbanks.com.
+  enabled    = false
   start_urls = ["https://tvtv.com/"]
 
   rule {

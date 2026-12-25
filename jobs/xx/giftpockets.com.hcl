@@ -1,5 +1,7 @@
 job "giftpockets.com" {
-  domains    = ["giftpockets.com"]
+  domains = ["giftpockets.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.giftpockets.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "sparkprogressinitiative.org" {
-  domains    = ["sparkprogressinitiative.org"]
+  domains = ["sparkprogressinitiative.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sparkprogressinitiative.org/"]
 
   rule {

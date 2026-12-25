@@ -1,5 +1,7 @@
 job "leboncoincrypto.fr" {
-  domains    = ["leboncoincrypto.fr"]
+  domains = ["leboncoincrypto.fr"]
+  # It leads to nicsell.com.
+  enabled    = false
   start_urls = ["https://leboncoincrypto.fr/"]
 
   rule {

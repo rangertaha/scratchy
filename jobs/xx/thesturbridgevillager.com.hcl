@@ -1,6 +1,8 @@
 job "thesturbridgevillager.com" {
-  title      = "Sturbridge Villager"
-  domains    = ["thesturbridgevillager.com"]
+  title   = "Sturbridge Villager"
+  domains = ["thesturbridgevillager.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thesturbridgevillager.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "china-spotlightnews.co.uk" {
-  domains    = ["china-spotlightnews.co.uk"]
+  domains = ["china-spotlightnews.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://china-spotlightnews.co.uk/"]
 
   rule {

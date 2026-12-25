@@ -1,5 +1,7 @@
 job "brandeauxandco.com" {
-  domains    = ["brandeauxandco.com"]
+  domains = ["brandeauxandco.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://brandeauxandco.com/"]
 
   rule {

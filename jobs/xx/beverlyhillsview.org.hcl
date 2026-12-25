@@ -1,6 +1,8 @@
 job "beverlyhillsview.org" {
-  title      = "BeverlyHillsView"
-  domains    = ["beverlyhillsview.org"]
+  title   = "BeverlyHillsView"
+  domains = ["beverlyhillsview.org"]
+  # It leads to centurycity.news.
+  enabled    = false
   start_urls = ["https://beverlyhillsview.org/"]
 
   rule {

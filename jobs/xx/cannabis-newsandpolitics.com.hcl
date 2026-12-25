@@ -1,5 +1,7 @@
 job "cannabis-newsandpolitics.com" {
-  domains    = ["cannabis-newsandpolitics.com"]
+  domains = ["cannabis-newsandpolitics.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cannabis-newsandpolitics.com/"]
 
   rule {

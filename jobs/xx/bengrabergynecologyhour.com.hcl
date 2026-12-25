@@ -1,5 +1,7 @@
 job "bengrabergynecologyhour.com" {
-  domains    = ["bengrabergynecologyhour.com"]
+  domains = ["bengrabergynecologyhour.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bengrabergynecologyhour.com/"]
 
   rule {

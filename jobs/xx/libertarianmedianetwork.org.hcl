@@ -1,5 +1,7 @@
 job "libertarianmedianetwork.org" {
-  domains    = ["libertarianmedianetwork.org"]
+  domains = ["libertarianmedianetwork.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://libertarianmedianetwork.org/"]
 
   rule {

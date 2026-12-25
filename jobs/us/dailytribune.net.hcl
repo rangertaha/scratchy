@@ -2,7 +2,9 @@ job "dailytribune.net" {
   title       = "Mount Pleasant Daily Tribune"
   description = "Mount Pleasant Daily Tribune, from Wikidata Q6922906"
   domains     = ["dailytribune.net"]
-  start_urls  = ["http://www.dailytribune.net/"]
+  # It leads to tribnow.com.
+  enabled    = false
+  start_urls = ["http://www.dailytribune.net/"]
 
   rule {
     id = "articles"

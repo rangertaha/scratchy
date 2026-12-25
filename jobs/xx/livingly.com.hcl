@@ -1,5 +1,7 @@
 job "livingly.com" {
-  domains    = ["livingly.com"]
+  domains = ["livingly.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.livingly.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "poconobusinessjournal.com" {
-  title      = "Pocono Business Journal"
-  domains    = ["poconobusinessjournal.com"]
+  title   = "Pocono Business Journal"
+  domains = ["poconobusinessjournal.com"]
+  # It leads to poconosoutdoors.com.
+  enabled    = false
   start_urls = ["https://poconobusinessjournal.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kndo.com" {
-  title      = "KNDO"
-  domains    = ["kndo.com"]
+  title   = "KNDO"
+  domains = ["kndo.com"]
+  # It leads to nbcrightnow.com.
+  enabled    = false
   start_urls = ["https://kndo.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "stanpolityki.pl" {
-  domains    = ["stanpolityki.pl"]
+  domains = ["stanpolityki.pl"]
+  # It leads to stan360.pl.
+  enabled    = false
   start_urls = ["https://stanpolityki.pl/"]
 
   rule {

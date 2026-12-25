@@ -1,5 +1,7 @@
 job "mccops.com" {
-  domains    = ["mccops.com"]
+  domains = ["mccops.com"]
+  # It leads to montgomerycountypolicereporter.com.
+  enabled    = false
   start_urls = ["https://mccops.com/"]
 
   rule {

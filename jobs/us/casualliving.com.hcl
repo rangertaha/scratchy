@@ -3,7 +3,9 @@ job "casualliving.com" {
   description = "Casual Living, from Wikidata Q5050850"
   lang        = "en"
   domains     = ["casualliving.com"]
-  start_urls  = ["http://www.casualliving.com/"]
+  # It leads to furnituretoday.com.
+  enabled    = false
+  start_urls = ["http://www.casualliving.com/"]
 
   rule {
     id = "articles"

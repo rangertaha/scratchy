@@ -1,6 +1,8 @@
 job "starnewsga.com" {
-  title      = "Star News"
-  domains    = ["starnewsga.com"]
+  title   = "Star News"
+  domains = ["starnewsga.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://starnewsga.com/"]
 
   rule {

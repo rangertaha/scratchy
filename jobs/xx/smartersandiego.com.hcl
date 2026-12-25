@@ -1,5 +1,7 @@
 job "smartersandiego.com" {
-  domains    = ["smartersandiego.com"]
+  domains = ["smartersandiego.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://smartersandiego.com/"]
 
   rule {

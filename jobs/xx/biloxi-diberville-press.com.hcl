@@ -1,6 +1,8 @@
 job "biloxi-diberville-press.com" {
-  title      = "Biloxi D'Iberville Press"
-  domains    = ["biloxi-diberville-press.com"]
+  title   = "Biloxi D'Iberville Press"
+  domains = ["biloxi-diberville-press.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://biloxi-diberville-press.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "clarecountyreview.com" {
-  title      = "Clare County Review"
-  domains    = ["clarecountyreview.com"]
+  title   = "Clare County Review"
+  domains = ["clarecountyreview.com"]
+  # It leads to wilcoxnewspapers.com.
+  enabled    = false
   start_urls = ["https://clarecountyreview.com/"]
 
   rule {

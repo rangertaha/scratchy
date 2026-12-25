@@ -1,6 +1,8 @@
 job "nmmagazine.com" {
-  title      = "New Mexico Magazine"
-  domains    = ["nmmagazine.com"]
+  title   = "New Mexico Magazine"
+  domains = ["nmmagazine.com"]
+  # It leads to newmexicomagazine.org.
+  enabled    = false
   start_urls = ["https://nmmagazine.com/"]
 
   rule {

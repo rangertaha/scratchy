@@ -1,5 +1,7 @@
 job "gimletmedia.com" {
-  domains    = ["gimletmedia.com"]
+  domains = ["gimletmedia.com"]
+  # It leads to open.spotify.com.
+  enabled    = false
   start_urls = ["https://gimletmedia.com/"]
 
   rule {

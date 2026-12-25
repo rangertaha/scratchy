@@ -1,5 +1,7 @@
 job "voteforyourlife.com" {
-  domains    = ["voteforyourlife.com"]
+  domains = ["voteforyourlife.com"]
+  # It leads to voteearlyday.org.
+  enabled    = false
   start_urls = ["https://voteforyourlife.com/"]
 
   rule {

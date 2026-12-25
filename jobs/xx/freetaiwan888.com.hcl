@@ -1,5 +1,7 @@
 job "freetaiwan888.com" {
-  domains    = ["freetaiwan888.com"]
+  domains = ["freetaiwan888.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://freetaiwan888.com/"]
 
   rule {

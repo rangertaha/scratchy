@@ -1,5 +1,7 @@
 job "connectmontgomery.com" {
-  domains    = ["connectmontgomery.com"]
+  domains = ["connectmontgomery.com"]
+  # It leads to montgomerycountymd.gov.
+  enabled    = false
   start_urls = ["https://connectmontgomery.com/"]
 
   rule {

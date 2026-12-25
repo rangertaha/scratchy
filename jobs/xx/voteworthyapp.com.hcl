@@ -1,5 +1,7 @@
 job "voteworthyapp.com" {
-  domains    = ["voteworthyapp.com"]
+  domains = ["voteworthyapp.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://voteworthyapp.com/"]
 
   rule {

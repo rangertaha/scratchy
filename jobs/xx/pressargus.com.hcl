@@ -1,6 +1,8 @@
 job "pressargus.com" {
-  title      = "Press Argus-Courier"
-  domains    = ["pressargus.com"]
+  title   = "Press Argus-Courier"
+  domains = ["pressargus.com"]
+  # It leads to swtimes.com.
+  enabled    = false
   start_urls = ["https://pressargus.com/"]
 
   rule {

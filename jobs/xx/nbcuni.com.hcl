@@ -1,5 +1,7 @@
 job "nbcuni.com" {
-  domains    = ["nbcuni.com"]
+  domains = ["nbcuni.com"]
+  # It leads to nbcuniversal.com.
+  enabled    = false
   start_urls = ["https://nbcuni.com/"]
 
   rule {

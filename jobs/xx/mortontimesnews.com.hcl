@@ -1,6 +1,8 @@
 job "mortontimesnews.com" {
-  title      = "Morton Times-News"
-  domains    = ["mortontimesnews.com"]
+  title   = "Morton Times-News"
+  domains = ["mortontimesnews.com"]
+  # It leads to pjstar.com.
+  enabled    = false
   start_urls = ["https://mortontimesnews.com/"]
 
   rule {

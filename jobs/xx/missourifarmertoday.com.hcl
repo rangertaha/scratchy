@@ -1,6 +1,8 @@
 job "missourifarmertoday.com" {
-  title      = "Missouri Farmer Today"
-  domains    = ["missourifarmertoday.com"]
+  title   = "Missouri Farmer Today"
+  domains = ["missourifarmertoday.com"]
+  # It leads to agupdate.com.
+  enabled    = false
   start_urls = ["https://missourifarmertoday.com/"]
 
   rule {

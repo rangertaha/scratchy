@@ -1,5 +1,7 @@
 job "gruenderszene.de" {
-  domains    = ["gruenderszene.de"]
+  domains = ["gruenderszene.de"]
+  # It leads to businessinsider.de.
+  enabled    = false
   start_urls = ["https://gruenderszene.de/"]
 
   rule {

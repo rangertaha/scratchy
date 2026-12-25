@@ -1,6 +1,8 @@
 job "wviz.org" {
-  title      = "WVIZ"
-  domains    = ["wviz.org"]
+  title   = "WVIZ"
+  domains = ["wviz.org"]
+  # It leads to ideastream.org.
+  enabled    = false
   start_urls = ["https://wviz.org/"]
 
   rule {

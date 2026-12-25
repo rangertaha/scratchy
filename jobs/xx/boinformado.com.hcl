@@ -1,5 +1,7 @@
 job "boinformado.com" {
-  domains    = ["boinformado.com"]
+  domains = ["boinformado.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://boinformado.com/"]
 
   rule {

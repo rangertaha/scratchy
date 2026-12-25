@@ -1,5 +1,7 @@
 job "ttbook.org" {
-  domains    = ["ttbook.org"]
+  domains = ["ttbook.org"]
+  # It leads to wpr.org.
+  enabled    = false
   start_urls = ["https://ttbook.org/"]
 
   rule {

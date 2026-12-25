@@ -1,6 +1,8 @@
 job "choctawplaindealer.com" {
-  title      = "Choctaw Plaindealer"
-  domains    = ["choctawplaindealer.com"]
+  title   = "Choctaw Plaindealer"
+  domains = ["choctawplaindealer.com"]
+  # It leads to redhillsmsnews.com.
+  enabled    = false
   start_urls = ["https://choctawplaindealer.com/"]
 
   rule {

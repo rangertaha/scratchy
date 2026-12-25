@@ -1,5 +1,7 @@
 job "ksbusinessdaily.com" {
-  domains    = ["ksbusinessdaily.com"]
+  domains = ["ksbusinessdaily.com"]
+  # It leads to businessdailynetwork.com.
+  enabled    = false
   start_urls = ["https://ksbusinessdaily.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "lokalnapolityka.pl" {
-  domains    = ["lokalnapolityka.pl"]
+  domains = ["lokalnapolityka.pl"]
+  # It leads to stan360.pl.
+  enabled    = false
   start_urls = ["https://lokalnapolityka.pl/"]
 
   rule {

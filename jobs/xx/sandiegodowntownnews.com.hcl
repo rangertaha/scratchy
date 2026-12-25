@@ -1,6 +1,8 @@
 job "sandiegodowntownnews.com" {
-  title      = "Downtown News"
-  domains    = ["sandiegodowntownnews.com"]
+  title   = "Downtown News"
+  domains = ["sandiegodowntownnews.com"]
+  # It leads to timesofsandiego.com.
+  enabled    = false
   start_urls = ["https://sandiegodowntownnews.com/"]
 
   rule {

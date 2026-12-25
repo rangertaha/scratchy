@@ -1,6 +1,8 @@
 job "klvx.org" {
-  title      = "KLVX"
-  domains    = ["klvx.org"]
+  title   = "KLVX"
+  domains = ["klvx.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://klvx.org/"]
 
   rule {

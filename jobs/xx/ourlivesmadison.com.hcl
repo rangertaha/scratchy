@@ -1,5 +1,7 @@
 job "ourlivesmadison.com" {
-  domains    = ["ourlivesmadison.com"]
+  domains = ["ourlivesmadison.com"]
+  # It leads to ourliveswisconsin.com.
+  enabled    = false
   start_urls = ["https://ourlivesmadison.com/"]
 
   rule {

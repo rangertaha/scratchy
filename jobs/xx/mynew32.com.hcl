@@ -1,6 +1,8 @@
 job "mynew32.com" {
-  title      = "WACY"
-  domains    = ["mynew32.com"]
+  title   = "WACY"
+  domains = ["mynew32.com"]
+  # It leads to nbc26.com.
+  enabled    = false
   start_urls = ["https://mynew32.com/"]
 
   rule {

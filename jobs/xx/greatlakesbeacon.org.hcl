@@ -1,5 +1,7 @@
 job "greatlakesbeacon.org" {
-  domains    = ["greatlakesbeacon.org"]
+  domains = ["greatlakesbeacon.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://greatlakesbeacon.org/"]
 
   rule {

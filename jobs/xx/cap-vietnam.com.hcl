@@ -1,5 +1,7 @@
 job "cap-vietnam.com" {
-  domains    = ["cap-vietnam.com"]
+  domains = ["cap-vietnam.com"]
+  # It leads to action-visas.com.
+  enabled    = false
   start_urls = ["https://cap-vietnam.com/"]
 
   rule {

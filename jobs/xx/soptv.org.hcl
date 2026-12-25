@@ -1,6 +1,8 @@
 job "soptv.org" {
-  title      = "KSYS"
-  domains    = ["soptv.org"]
+  title   = "KSYS"
+  domains = ["soptv.org"]
+  # It leads to sopbs.org.
+  enabled    = false
   start_urls = ["https://soptv.org/"]
 
   rule {

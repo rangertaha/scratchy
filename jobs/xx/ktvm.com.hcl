@@ -1,6 +1,8 @@
 job "ktvm.com" {
-  title      = "KTVM"
-  domains    = ["ktvm.com"]
+  title   = "KTVM"
+  domains = ["ktvm.com"]
+  # It leads to nbcmontana.com.
+  enabled    = false
   start_urls = ["https://ktvm.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "nativebusinessmag.com" {
-  domains    = ["nativebusinessmag.com"]
+  domains = ["nativebusinessmag.com"]
+  # It leads to indigitoday.com.
+  enabled    = false
   start_urls = ["https://nativebusinessmag.com/"]
 
   rule {

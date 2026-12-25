@@ -1,6 +1,8 @@
 job "rvpnews.com" {
-  title      = "Northern Ogle County Tempo"
-  domains    = ["rvpnews.com"]
+  title   = "Northern Ogle County Tempo"
+  domains = ["rvpnews.com"]
+  # It leads to rvpublishing.com.
+  enabled    = false
   start_urls = ["https://rvpnews.com/"]
 
   rule {

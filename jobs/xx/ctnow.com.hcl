@@ -1,6 +1,8 @@
 job "ctnow.com" {
-  title      = "WTIC"
-  domains    = ["ctnow.com"]
+  title   = "WTIC"
+  domains = ["ctnow.com"]
+  # It leads to courant.com.
+  enabled    = false
   start_urls = ["https://ctnow.com/"]
 
   rule {

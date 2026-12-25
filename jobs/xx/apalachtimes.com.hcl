@@ -1,6 +1,8 @@
 job "apalachtimes.com" {
-  title      = "Apalachicola Times"
-  domains    = ["apalachtimes.com"]
+  title   = "Apalachicola Times"
+  domains = ["apalachtimes.com"]
+  # It leads to franklincounty.news.
+  enabled    = false
   start_urls = ["https://apalachtimes.com/"]
 
   rule {

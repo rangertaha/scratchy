@@ -1,7 +1,7 @@
 job "pgpost.com" {
   title      = "Prince George's Post"
   domains    = ["pgpost.com"]
-  start_urls = ["https://pgpost.com/"]
+  start_urls = ["http://pgpost.com/"]
 
   rule {
     id = "articles"

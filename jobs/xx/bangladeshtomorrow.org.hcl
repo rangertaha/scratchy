@@ -1,5 +1,7 @@
 job "bangladeshtomorrow.org" {
-  domains    = ["bangladeshtomorrow.org"]
+  domains = ["bangladeshtomorrow.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bangladeshtomorrow.org/"]
 
   rule {

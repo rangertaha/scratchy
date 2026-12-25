@@ -1,5 +1,7 @@
 job "brandelmina.com" {
-  domains    = ["brandelmina.com"]
+  domains = ["brandelmina.com"]
+  # It leads to qq39betflash.com.
+  enabled    = false
   start_urls = ["https://brandelmina.com/"]
 
   rule {

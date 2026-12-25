@@ -1,5 +1,7 @@
 job "mobilebeatlasvegas.com" {
-  domains    = ["mobilebeatlasvegas.com"]
+  domains = ["mobilebeatlasvegas.com"]
+  # It leads to mobilebeat.com.
+  enabled    = false
   start_urls = ["https://mobilebeatlasvegas.com/"]
 
   rule {

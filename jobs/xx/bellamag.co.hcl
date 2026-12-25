@@ -1,5 +1,7 @@
 job "bellamag.co" {
-  domains    = ["bellamag.co"]
+  domains = ["bellamag.co"]
+  # It leads to bellamedia.co.
+  enabled    = false
   start_urls = ["https://bellamag.co/"]
 
   rule {

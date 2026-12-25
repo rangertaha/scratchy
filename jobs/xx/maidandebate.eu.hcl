@@ -1,5 +1,7 @@
 job "maidandebate.eu" {
-  domains    = ["maidandebate.eu"]
+  domains = ["maidandebate.eu"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://maidandebate.eu/"]
 
   rule {

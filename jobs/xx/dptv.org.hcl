@@ -1,5 +1,7 @@
 job "dptv.org" {
-  domains    = ["dptv.org"]
+  domains = ["dptv.org"]
+  # It leads to detroitpbs.org.
+  enabled    = false
   start_urls = ["https://dptv.org/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "ntd.tv" {
-  domains    = ["ntd.tv"]
+  domains = ["ntd.tv"]
+  # It leads to ntd.com.
+  enabled    = false
   start_urls = ["https://ntd.tv/"]
 
   rule {

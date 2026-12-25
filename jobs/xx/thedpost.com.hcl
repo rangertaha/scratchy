@@ -1,6 +1,8 @@
 job "thedpost.com" {
-  title      = "Dominion Post"
-  domains    = ["thedpost.com"]
+  title   = "Dominion Post"
+  domains = ["thedpost.com"]
+  # It leads to hondauntung.com.
+  enabled    = false
   start_urls = ["https://thedpost.com/"]
 
   rule {

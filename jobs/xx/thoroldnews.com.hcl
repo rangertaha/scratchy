@@ -1,5 +1,7 @@
 job "thoroldnews.com" {
-  domains    = ["thoroldnews.com"]
+  domains = ["thoroldnews.com"]
+  # It leads to thoroldtoday.ca.
+  enabled    = false
   start_urls = ["https://thoroldnews.com/"]
 
   rule {

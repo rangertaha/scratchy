@@ -1,6 +1,8 @@
 job "steelcountrybee.com" {
-  title      = "Steel-Country Bee"
-  domains    = ["steelcountrybee.com"]
+  title   = "Steel-Country Bee"
+  domains = ["steelcountrybee.com"]
+  # It leads to tribnow.com.
+  enabled    = false
   start_urls = ["https://steelcountrybee.com/"]
 
   rule {

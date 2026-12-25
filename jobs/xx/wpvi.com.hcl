@@ -1,6 +1,8 @@
 job "wpvi.com" {
-  title      = "WPVI"
-  domains    = ["wpvi.com"]
+  title   = "WPVI"
+  domains = ["wpvi.com"]
+  # It leads to 6abc.com.
+  enabled    = false
   start_urls = ["https://wpvi.com/"]
 
   rule {

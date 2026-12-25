@@ -1,6 +1,8 @@
 job "mcitizen.com" {
-  title      = "Mahomet Citizen"
-  domains    = ["mcitizen.com"]
+  title   = "Mahomet Citizen"
+  domains = ["mcitizen.com"]
+  # It leads to news-gazette.com.
+  enabled    = false
   start_urls = ["https://mcitizen.com/"]
 
   rule {

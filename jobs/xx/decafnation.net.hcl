@@ -1,5 +1,7 @@
 job "decafnation.net" {
-  domains    = ["decafnation.net"]
+  domains = ["decafnation.net"]
+  # It leads to abay.sh.
+  enabled    = false
   start_urls = ["https://decafnation.net/"]
 
   rule {

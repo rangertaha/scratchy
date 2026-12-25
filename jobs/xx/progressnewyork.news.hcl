@@ -1,5 +1,7 @@
 job "progressnewyork.news" {
-  domains    = ["progressnewyork.news"]
+  domains = ["progressnewyork.news"]
+  # It leads to meredithplays.com.
+  enabled    = false
   start_urls = ["https://progressnewyork.news/"]
 
   rule {

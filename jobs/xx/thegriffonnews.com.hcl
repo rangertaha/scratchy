@@ -1,6 +1,8 @@
 job "thegriffonnews.com" {
-  title      = "Griffon News"
-  domains    = ["thegriffonnews.com"]
+  title   = "Griffon News"
+  domains = ["thegriffonnews.com"]
+  # It leads to griffonnews.com.
+  enabled    = false
   start_urls = ["https://thegriffonnews.com/"]
 
   rule {

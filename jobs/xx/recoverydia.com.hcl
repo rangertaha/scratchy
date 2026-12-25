@@ -1,5 +1,7 @@
 job "recoverydia.com" {
-  domains    = ["recoverydia.com"]
+  domains = ["recoverydia.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://recoverydia.com/"]
 
   rule {

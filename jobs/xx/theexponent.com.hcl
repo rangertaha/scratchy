@@ -1,6 +1,8 @@
 job "theexponent.com" {
-  title      = "Exponent"
-  domains    = ["theexponent.com"]
+  title   = "Exponent"
+  domains = ["theexponent.com"]
+  # It leads to mylenaweenews.com.
+  enabled    = false
   start_urls = ["https://theexponent.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "goobar.io" {
-  domains    = ["goobar.io"]
+  domains = ["goobar.io"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://goobar.io/"]
 
   rule {

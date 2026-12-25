@@ -1,5 +1,7 @@
 job "russiaunmasked.xyz" {
-  domains    = ["russiaunmasked.xyz"]
+  domains = ["russiaunmasked.xyz"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://russiaunmasked.xyz/"]
 
   rule {

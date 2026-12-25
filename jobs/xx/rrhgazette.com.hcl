@@ -1,6 +1,8 @@
 job "rrhgazette.com" {
-  title      = "Gazette"
-  domains    = ["rrhgazette.com"]
+  title   = "Gazette"
+  domains = ["rrhgazette.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rrhgazette.com/"]
 
   rule {

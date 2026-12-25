@@ -1,6 +1,8 @@
 job "kansascw.com" {
-  title      = "KSCW"
-  domains    = ["kansascw.com"]
+  title   = "KSCW"
+  domains = ["kansascw.com"]
+  # It leads to kwch.com.
+  enabled    = false
   start_urls = ["https://kansascw.com/"]
 
   rule {

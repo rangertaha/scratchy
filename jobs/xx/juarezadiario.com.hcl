@@ -1,5 +1,7 @@
 job "juarezadiario.com" {
-  domains    = ["juarezadiario.com"]
+  domains = ["juarezadiario.com"]
+  # It leads to adiario.mx.
+  enabled    = false
   start_urls = ["https://juarezadiario.com/"]
 
   rule {

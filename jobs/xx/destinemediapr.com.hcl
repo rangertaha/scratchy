@@ -1,6 +1,6 @@
 job "destinemediapr.com" {
   domains    = ["destinemediapr.com"]
-  start_urls = ["https://destinemediapr.com/"]
+  start_urls = ["http://destinemediapr.com/"]
 
   rule {
     id = "articles"

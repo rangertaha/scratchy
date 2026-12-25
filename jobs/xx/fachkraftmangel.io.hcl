@@ -1,5 +1,7 @@
 job "fachkraftmangel.io" {
-  domains    = ["fachkraftmangel.io"]
+  domains = ["fachkraftmangel.io"]
+  # It leads to aubergeabjat.com.
+  enabled    = false
   start_urls = ["https://fachkraftmangel.io/"]
 
   rule {

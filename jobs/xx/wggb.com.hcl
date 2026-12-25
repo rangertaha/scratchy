@@ -1,6 +1,8 @@
 job "wggb.com" {
-  title      = "WGGB"
-  domains    = ["wggb.com"]
+  title   = "WGGB"
+  domains = ["wggb.com"]
+  # It leads to westernmassnews.com.
+  enabled    = false
   start_urls = ["https://wggb.com/"]
 
   rule {

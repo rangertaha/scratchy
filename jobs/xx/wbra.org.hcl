@@ -1,6 +1,8 @@
 job "wbra.org" {
-  title      = "WBRA"
-  domains    = ["wbra.org"]
+  title   = "WBRA"
+  domains = ["wbra.org"]
+  # It leads to blueridgepbs.org.
+  enabled    = false
   start_urls = ["https://wbra.org/"]
 
   rule {

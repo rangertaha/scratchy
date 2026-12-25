@@ -1,6 +1,8 @@
 job "theindychannel.com" {
-  title      = "WRTV"
-  domains    = ["theindychannel.com"]
+  title   = "WRTV"
+  domains = ["theindychannel.com"]
+  # It leads to wrtv.com.
+  enabled    = false
   start_urls = ["https://theindychannel.com/"]
 
   rule {

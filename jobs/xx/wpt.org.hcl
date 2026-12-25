@@ -1,6 +1,8 @@
 job "wpt.org" {
-  title      = "WPNE"
-  domains    = ["wpt.org"]
+  title   = "WPNE"
+  domains = ["wpt.org"]
+  # It leads to pbswisconsin.org.
+  enabled    = false
   start_urls = ["https://wpt.org/"]
 
   rule {

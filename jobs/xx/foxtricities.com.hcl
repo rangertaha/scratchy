@@ -1,6 +1,8 @@
 job "foxtricities.com" {
-  title      = "WEMT"
-  domains    = ["foxtricities.com"]
+  title   = "WEMT"
+  domains = ["foxtricities.com"]
+  # It leads to wcyb.com.
+  enabled    = false
   start_urls = ["https://foxtricities.com/"]
 
   rule {

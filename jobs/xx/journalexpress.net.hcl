@@ -1,6 +1,8 @@
 job "journalexpress.net" {
-  title      = "Knoxville Journal Express"
-  domains    = ["journalexpress.net"]
+  title   = "Knoxville Journal Express"
+  domains = ["journalexpress.net"]
+  # It leads to oskaloosa.com.
+  enabled    = false
   start_urls = ["https://journalexpress.net/"]
 
   rule {

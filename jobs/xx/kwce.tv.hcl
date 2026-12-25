@@ -1,6 +1,8 @@
 job "kwce.tv" {
-  title      = "KWCE-LP"
-  domains    = ["kwce.tv"]
+  title   = "KWCE-LP"
+  domains = ["kwce.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kwce.tv/"]
 
   rule {

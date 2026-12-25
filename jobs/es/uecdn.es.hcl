@@ -1,5 +1,7 @@
 job "uecdn.es" {
-  domains    = ["uecdn.es"]
+  domains = ["uecdn.es"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://uecdn.es/"]
 
   rule {

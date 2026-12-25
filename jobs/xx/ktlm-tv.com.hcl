@@ -1,6 +1,8 @@
 job "ktlm-tv.com" {
-  title      = "KTLM"
-  domains    = ["ktlm-tv.com"]
+  title   = "KTLM"
+  domains = ["ktlm-tv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ktlm-tv.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "oantagonista.com" {
   title      = "O Antagonista"
-  domains    = ["oantagonista.com"]
-  start_urls = ["https://oantagonista.com/"]
+  domains    = ["oantagonista.com.br"]
+  start_urls = ["https://oantagonista.com.br/"]
 
   rule {
     id = "articles"

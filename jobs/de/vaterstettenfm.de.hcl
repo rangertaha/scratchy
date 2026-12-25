@@ -1,5 +1,7 @@
 job "vaterstettenfm.de" {
-  domains    = ["vaterstettenfm.de"]
+  domains = ["vaterstettenfm.de"]
+  # It leads to b304.de.
+  enabled    = false
   start_urls = ["https://vaterstettenfm.de/"]
 
   rule {

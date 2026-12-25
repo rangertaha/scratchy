@@ -1,5 +1,7 @@
 job "wideshut.co.uk" {
-  domains    = ["wideshut.co.uk"]
+  domains = ["wideshut.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wideshut.co.uk/"]
 
   rule {

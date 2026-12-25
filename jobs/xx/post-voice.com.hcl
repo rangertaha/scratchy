@@ -1,6 +1,8 @@
 job "post-voice.com" {
-  title      = "Pender Post"
-  domains    = ["post-voice.com"]
+  title   = "Pender Post"
+  domains = ["post-voice.com"]
+  # It leads to postvoiceonline.com.
+  enabled    = false
   start_urls = ["https://post-voice.com/"]
 
   rule {

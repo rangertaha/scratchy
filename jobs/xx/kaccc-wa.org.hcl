@@ -1,5 +1,7 @@
 job "kaccc-wa.org" {
-  domains    = ["kaccc-wa.org"]
+  domains = ["kaccc-wa.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kaccc-wa.org/"]
 
   rule {

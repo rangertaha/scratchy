@@ -1,5 +1,7 @@
 job "labortoday.us" {
-  domains    = ["labortoday.us"]
+  domains = ["labortoday.us"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://labortoday.us/"]
 
   rule {

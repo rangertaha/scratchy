@@ -1,6 +1,8 @@
 job "wvpt.net" {
-  title      = "WVPY"
-  domains    = ["wvpt.net"]
+  title   = "WVPY"
+  domains = ["wvpt.net"]
+  # It leads to vpm.org.
+  enabled    = false
   start_urls = ["https://wvpt.net/"]
 
   rule {

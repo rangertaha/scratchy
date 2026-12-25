@@ -1,6 +1,8 @@
 job "katc.com" {
-  title      = "KATC"
-  domains    = ["katc.com"]
+  title   = "KATC"
+  domains = ["katc.com"]
+  # It leads to acadiananewsfirst.com.
+  enabled    = false
   start_urls = ["https://katc.com/"]
 
   rule {

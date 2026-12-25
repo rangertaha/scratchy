@@ -2,7 +2,9 @@ job "daily-times.com" {
   title       = "Farmington Daily Times"
   description = "Farmington Daily Times, from Wikidata Q5435891"
   domains     = ["daily-times.com"]
-  start_urls  = ["https://www.daily-times.com/"]
+  # It leads to tricityrecordnm.com.
+  enabled    = false
+  start_urls = ["https://www.daily-times.com/"]
 
   rule {
     id = "articles"

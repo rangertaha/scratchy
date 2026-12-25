@@ -1,6 +1,8 @@
 job "loganwoodbine.com" {
-  title      = "Herald-Observer"
-  domains    = ["loganwoodbine.com"]
+  title   = "Herald-Observer"
+  domains = ["loganwoodbine.com"]
+  # It leads to dbrnews.com.
+  enabled    = false
   start_urls = ["https://loganwoodbine.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "phapluan.org" {
-  domains    = ["phapluan.org"]
+  domains = ["phapluan.org"]
+  # It leads to vn.falundafa.org.
+  enabled    = false
   start_urls = ["https://phapluan.org/"]
 
   rule {

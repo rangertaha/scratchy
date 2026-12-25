@@ -1,5 +1,7 @@
 job "constitution.com" {
-  domains    = ["constitution.com"]
+  domains = ["constitution.com"]
+  # It leads to brandbucket.com.
+  enabled    = false
   start_urls = ["https://constitution.com/"]
 
   rule {

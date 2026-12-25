@@ -3,7 +3,9 @@ job "convertingmagazine.com" {
   description = "Converting, from Wikidata Q5166504"
   lang        = "en"
   domains     = ["convertingmagazine.com"]
-  start_urls  = ["http://www.convertingmagazine.com/"]
+  # It leads to rickshempoil.com.
+  enabled    = false
+  start_urls = ["http://www.convertingmagazine.com/"]
 
   rule {
     id = "articles"

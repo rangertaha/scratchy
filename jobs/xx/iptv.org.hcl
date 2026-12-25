@@ -1,6 +1,8 @@
 job "iptv.org" {
-  title      = "KDIN"
-  domains    = ["iptv.org"]
+  title   = "KDIN"
+  domains = ["iptv.org"]
+  # It leads to iowapbs.org.
+  enabled    = false
   start_urls = ["https://iptv.org/"]
 
   rule {

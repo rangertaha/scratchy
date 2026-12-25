@@ -1,6 +1,6 @@
 job "openlynews.com" {
   domains    = ["openlynews.com"]
-  start_urls = ["https://openlynews.com/"]
+  start_urls = ["https://www.openlynews.com/"]
 
   rule {
     id = "articles"

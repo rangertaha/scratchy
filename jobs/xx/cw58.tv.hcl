@@ -1,6 +1,8 @@
 job "cw58.tv" {
-  title      = "WNAB"
-  domains    = ["cw58.tv"]
+  title   = "WNAB"
+  domains = ["cw58.tv"]
+  # It leads to cwnashville.tv.
+  enabled    = false
   start_urls = ["https://cw58.tv/"]
 
   rule {

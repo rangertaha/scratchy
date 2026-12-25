@@ -1,6 +1,8 @@
 job "kunstv.com" {
-  title      = "KUNS"
-  domains    = ["kunstv.com"]
+  title   = "KUNS"
+  domains = ["kunstv.com"]
+  # It leads to komonews.com.
+  enabled    = false
   start_urls = ["https://kunstv.com/"]
 
   rule {

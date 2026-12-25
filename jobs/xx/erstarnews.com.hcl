@@ -1,6 +1,8 @@
 job "erstarnews.com" {
-  title      = "Elk River Star News"
-  domains    = ["erstarnews.com"]
+  title   = "Elk River Star News"
+  domains = ["erstarnews.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://erstarnews.com/"]
 
   rule {

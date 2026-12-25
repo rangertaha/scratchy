@@ -1,5 +1,7 @@
 job "info-presse.fr" {
-  domains    = ["info-presse.fr"]
+  domains = ["info-presse.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://info-presse.fr/"]
 
   rule {

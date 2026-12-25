@@ -2,7 +2,9 @@ job "dlxww.com" {
   title       = "Dalian Evening News"
   description = "Dalian Evening News, from Wikidata Q16078640"
   domains     = ["dlxww.com"]
-  start_urls  = ["http://szb.dlxww.com/dlwb"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://szb.dlxww.com/dlwb"]
 
   rule {
     id = "articles"

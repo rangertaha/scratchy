@@ -1,6 +1,8 @@
 job "wcfn.tv" {
-  title      = "WCFN"
-  domains    = ["wcfn.tv"]
+  title   = "WCFN"
+  domains = ["wcfn.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wcfn.tv/"]
 
   rule {

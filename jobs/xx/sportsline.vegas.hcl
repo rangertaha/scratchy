@@ -1,5 +1,7 @@
 job "sportsline.vegas" {
-  domains    = ["sportsline.vegas"]
+  domains = ["sportsline.vegas"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sportsline.vegas/"]
 
   rule {

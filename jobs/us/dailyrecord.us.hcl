@@ -1,6 +1,8 @@
 job "dailyrecord.us" {
-  title      = "Daily Record"
-  domains    = ["dailyrecord.us"]
+  title   = "Daily Record"
+  domains = ["dailyrecord.us"]
+  # It leads to dailyrecordlr.com.
+  enabled    = false
   start_urls = ["https://dailyrecord.us/"]
 
   rule {

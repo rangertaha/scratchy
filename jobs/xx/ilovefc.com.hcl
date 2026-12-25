@@ -1,5 +1,7 @@
 job "ilovefc.com" {
-  domains    = ["ilovefc.com"]
+  domains = ["ilovefc.com"]
+  # It leads to mofflylifestylemedia.com.
+  enabled    = false
   start_urls = ["https://ilovefc.com/"]
 
   rule {

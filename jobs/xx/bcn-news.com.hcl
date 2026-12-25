@@ -1,6 +1,8 @@
 job "bcn-news.com" {
-  title      = "Braxton Citizens' News"
-  domains    = ["bcn-news.com"]
+  title   = "Braxton Citizens' News"
+  domains = ["bcn-news.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://bcn-news.com/"]
 
   rule {

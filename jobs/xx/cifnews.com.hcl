@@ -1,6 +1,6 @@
 job "cifnews.com" {
   domains    = ["cifnews.com"]
-  start_urls = ["https://cifnews.com/"]
+  start_urls = ["https://www.cifnews.com/"]
 
   rule {
     id = "articles"

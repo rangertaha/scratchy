@@ -1,5 +1,7 @@
 job "scmagazine.com" {
-  domains    = ["scmagazine.com"]
+  domains = ["scmagazine.com"]
+  # It leads to scworld.com.
+  enabled    = false
   start_urls = ["https://www.scmagazine.com/"]
 
   rule {

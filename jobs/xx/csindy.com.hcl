@@ -1,6 +1,8 @@
 job "csindy.com" {
-  title      = "Independent"
-  domains    = ["csindy.com"]
+  title   = "Independent"
+  domains = ["csindy.com"]
+  # It leads to socoinsider.com.
+  enabled    = false
   start_urls = ["https://csindy.com/"]
 
   rule {

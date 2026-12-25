@@ -1,6 +1,8 @@
 job "colorado.net" {
-  title      = "Colorado Net"
-  domains    = ["colorado.net"]
+  title   = "Colorado Net"
+  domains = ["colorado.net"]
+  # It leads to vcn.com.
+  enabled    = false
   start_urls = ["https://colorado.net/"]
 
   rule {

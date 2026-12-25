@@ -1,6 +1,8 @@
 job "kcpt.org" {
-  title      = "KCPT"
-  domains    = ["kcpt.org"]
+  title   = "KCPT"
+  domains = ["kcpt.org"]
+  # It leads to kansascitypbs.org.
+  enabled    = false
   start_urls = ["https://kcpt.org/"]
 
   rule {

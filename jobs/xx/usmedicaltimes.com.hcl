@@ -1,5 +1,7 @@
 job "usmedicaltimes.com" {
-  domains    = ["usmedicaltimes.com"]
+  domains = ["usmedicaltimes.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://usmedicaltimes.com/"]
 
   rule {

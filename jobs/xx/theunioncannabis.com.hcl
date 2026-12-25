@@ -1,5 +1,7 @@
 job "theunioncannabis.com" {
-  domains    = ["theunioncannabis.com"]
+  domains = ["theunioncannabis.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://theunioncannabis.com/"]
 
   rule {

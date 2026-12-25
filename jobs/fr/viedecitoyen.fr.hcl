@@ -1,5 +1,7 @@
 job "viedecitoyen.fr" {
-  domains    = ["viedecitoyen.fr"]
+  domains = ["viedecitoyen.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://viedecitoyen.fr/"]
 
   rule {

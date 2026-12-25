@@ -1,5 +1,7 @@
 job "changeyouwant2c.com" {
-  domains    = ["changeyouwant2c.com"]
+  domains = ["changeyouwant2c.com"]
+  # It leads to asia400.one.
+  enabled    = false
   start_urls = ["https://changeyouwant2c.com/"]
 
   rule {

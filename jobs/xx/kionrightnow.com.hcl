@@ -1,6 +1,8 @@
 job "kionrightnow.com" {
-  title      = "KION"
-  domains    = ["kionrightnow.com"]
+  title   = "KION"
+  domains = ["kionrightnow.com"]
+  # It leads to kioncentralcoast.com.
+  enabled    = false
   start_urls = ["https://kionrightnow.com/"]
 
   rule {

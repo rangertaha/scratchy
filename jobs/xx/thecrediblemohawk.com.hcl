@@ -1,5 +1,7 @@
 job "thecrediblemohawk.com" {
-  domains    = ["thecrediblemohawk.com"]
+  domains = ["thecrediblemohawk.com"]
+  # It leads to onedishproject.com.
+  enabled    = false
   start_urls = ["https://thecrediblemohawk.com/"]
 
   rule {

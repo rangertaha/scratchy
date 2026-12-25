@@ -1,6 +1,8 @@
 job "ketc.org" {
-  title      = "KETC"
-  domains    = ["ketc.org"]
+  title   = "KETC"
+  domains = ["ketc.org"]
+  # It leads to ninepbs.org.
+  enabled    = false
   start_urls = ["https://ketc.org/"]
 
   rule {

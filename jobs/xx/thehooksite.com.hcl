@@ -1,5 +1,7 @@
 job "thehooksite.com" {
-  domains    = ["thehooksite.com"]
+  domains = ["thehooksite.com"]
+  # It leads to unstoppabledomains.com.
+  enabled    = false
   start_urls = ["https://thehooksite.com/"]
 
   rule {

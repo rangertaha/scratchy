@@ -1,6 +1,8 @@
 job "taylorsvillejournal.com" {
-  title      = "Taylorsville Journal"
-  domains    = ["taylorsvillejournal.com"]
+  title   = "Taylorsville Journal"
+  domains = ["taylorsvillejournal.com"]
+  # It leads to taylorsvillecityjournal.com.
+  enabled    = false
   start_urls = ["https://taylorsvillejournal.com/"]
 
   rule {

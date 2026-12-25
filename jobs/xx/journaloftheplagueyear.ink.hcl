@@ -1,5 +1,7 @@
 job "journaloftheplagueyear.ink" {
-  domains    = ["journaloftheplagueyear.ink"]
+  domains = ["journaloftheplagueyear.ink"]
+  # It leads to journaloftheplagueyears.ink.
+  enabled    = false
   start_urls = ["https://journaloftheplagueyear.ink/"]
 
   rule {

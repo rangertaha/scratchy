@@ -1,6 +1,8 @@
 job "southwesttimes.com" {
-  title      = "Southwest Times"
-  domains    = ["southwesttimes.com"]
+  title   = "Southwest Times"
+  domains = ["southwesttimes.com"]
+  # It leads to pcpatriot.com.
+  enabled    = false
   start_urls = ["https://southwesttimes.com/"]
 
   rule {

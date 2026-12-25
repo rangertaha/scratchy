@@ -1,6 +1,8 @@
 job "cychron.com" {
-  title      = "The Cypress Chronicle"
-  domains    = ["cychron.com"]
+  title   = "The Cypress Chronicle"
+  domains = ["cychron.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://cychron.com/"]
 
   rule {

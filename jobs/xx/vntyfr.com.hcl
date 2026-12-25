@@ -1,6 +1,8 @@
 job "vntyfr.com" {
-  title      = "Vanity Fair"
-  domains    = ["vntyfr.com"]
+  title   = "Vanity Fair"
+  domains = ["vntyfr.com"]
+  # It leads to trib.al.
+  enabled    = false
   start_urls = ["https://vntyfr.com/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "mustdotravels.com" {
-  domains    = ["mustdotravels.com"]
-  start_urls = ["https://www.mustdotravels.com/"]
+  domains    = ["mustdotravels.vacationrewards.com"]
+  start_urls = ["https://mustdotravels.vacationrewards.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "delraynewspaper.com" {
-  title      = "Del Ray Newspaper"
-  domains    = ["delraynewspaper.com"]
+  title   = "Del Ray Newspaper"
+  domains = ["delraynewspaper.com"]
+  # It leads to pizzamamamarina.com.
+  enabled    = false
   start_urls = ["https://delraynewspaper.com/"]
 
   rule {

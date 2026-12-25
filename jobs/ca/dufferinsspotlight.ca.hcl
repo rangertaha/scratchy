@@ -1,5 +1,7 @@
 job "dufferinsspotlight.ca" {
-  domains    = ["dufferinsspotlight.ca"]
+  domains = ["dufferinsspotlight.ca"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://dufferinsspotlight.ca/"]
 
   rule {

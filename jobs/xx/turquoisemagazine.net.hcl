@@ -1,6 +1,8 @@
 job "turquoisemagazine.net" {
-  title      = "Turquoise Magazine"
-  domains    = ["turquoisemagazine.net"]
+  title   = "Turquoise Magazine"
+  domains = ["turquoisemagazine.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://turquoisemagazine.net/"]
 
   rule {

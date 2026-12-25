@@ -1,7 +1,9 @@
 job "jaxtrib.org" {
-  title      = "Tributary"
-  lang       = "en"
-  domains    = ["jaxtrib.org"]
+  title   = "Tributary"
+  lang    = "en"
+  domains = ["jaxtrib.org"]
+  # It leads to floridatrib.org.
+  enabled    = false
   start_urls = ["https://jaxtrib.org/"]
 
   rule {

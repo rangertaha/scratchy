@@ -1,5 +1,7 @@
 job "beachcomber.com" {
-  domains    = ["beachcomber.com"]
+  domains = ["beachcomber.com"]
+  # It leads to beachcomber-hotels.com.
+  enabled    = false
   start_urls = ["https://beachcomber.com/"]
 
   rule {

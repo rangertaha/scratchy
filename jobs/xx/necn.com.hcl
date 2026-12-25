@@ -1,6 +1,8 @@
 job "necn.com" {
-  title      = "NECN"
-  domains    = ["necn.com"]
+  title   = "NECN"
+  domains = ["necn.com"]
+  # It leads to spectrumnewsnecn.com.
+  enabled    = false
   start_urls = ["https://necn.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "unionvillerepublicanonline.com" {
-  title      = "Unionville Republican"
-  domains    = ["unionvillerepublicanonline.com"]
+  title   = "Unionville Republican"
+  domains = ["unionvillerepublicanonline.com"]
+  # It leads to dishubnunukan.com.
+  enabled    = false
   start_urls = ["https://unionvillerepublicanonline.com/"]
 
   rule {

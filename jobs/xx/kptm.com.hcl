@@ -1,6 +1,8 @@
 job "kptm.com" {
-  title      = "KPTM"
-  domains    = ["kptm.com"]
+  title   = "KPTM"
+  domains = ["kptm.com"]
+  # It leads to fox42kptm.com.
+  enabled    = false
   start_urls = ["https://kptm.com/"]
 
   rule {

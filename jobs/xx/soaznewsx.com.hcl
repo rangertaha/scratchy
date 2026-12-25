@@ -1,6 +1,8 @@
 job "soaznewsx.com" {
-  title      = "So. Arizona News-Examiner"
-  domains    = ["soaznewsx.com"]
+  title   = "So. Arizona News-Examiner"
+  domains = ["soaznewsx.com"]
+  # It leads to modernlogisticsusa.com.
+  enabled    = false
   start_urls = ["https://soaznewsx.com/"]
 
   rule {

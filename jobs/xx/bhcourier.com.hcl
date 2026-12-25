@@ -1,6 +1,8 @@
 job "bhcourier.com" {
-  title      = "Beverly Hills Courier"
-  domains    = ["bhcourier.com"]
+  title   = "Beverly Hills Courier"
+  domains = ["bhcourier.com"]
+  # It leads to beverlyhillscourier.com.
+  enabled    = false
   start_urls = ["https://bhcourier.com/"]
 
   rule {

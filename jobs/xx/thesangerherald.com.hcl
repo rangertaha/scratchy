@@ -1,6 +1,8 @@
 job "thesangerherald.com" {
-  title      = "Sanger Herald"
-  domains    = ["thesangerherald.com"]
+  title   = "Sanger Herald"
+  domains = ["thesangerherald.com"]
+  # It leads to kapputo.com.
+  enabled    = false
   start_urls = ["https://thesangerherald.com/"]
 
   rule {

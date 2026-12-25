@@ -1,6 +1,8 @@
 job "obsentinel.com" {
-  title      = "Outer Banks Sentinel"
-  domains    = ["obsentinel.com"]
+  title   = "Outer Banks Sentinel"
+  domains = ["obsentinel.com"]
+  # It leads to mesinslotgas.com.
+  enabled    = false
   start_urls = ["https://obsentinel.com/"]
 
   rule {

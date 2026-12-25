@@ -2,7 +2,9 @@ job "coloradocommunitymedia.com" {
   title       = "Canyon Courier"
   description = "Canyon Courier, from Wikidata Q5034182"
   domains     = ["coloradocommunitymedia.com"]
-  start_urls  = ["https://coloradocommunitymedia.com/canyon-courier"]
+  # It leads to canyoncourier.com.
+  enabled    = false
+  start_urls = ["https://coloradocommunitymedia.com/canyon-courier"]
 
   rule {
     id = "articles"

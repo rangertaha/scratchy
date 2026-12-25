@@ -1,7 +1,9 @@
 job "thedenverchannel.com" {
-  title      = "Denver7"
-  lang       = "en"
-  domains    = ["thedenverchannel.com"]
+  title   = "Denver7"
+  lang    = "en"
+  domains = ["thedenverchannel.com"]
+  # It leads to denver7.com.
+  enabled    = false
   start_urls = ["https://www.thedenverchannel.com/"]
 
   rule {

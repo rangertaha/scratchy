@@ -1,6 +1,8 @@
 job "indiana9.com" {
-  title      = "WNDA-CA"
-  domains    = ["indiana9.com"]
+  title   = "WNDA-CA"
+  domains = ["indiana9.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://indiana9.com/"]
 
   rule {

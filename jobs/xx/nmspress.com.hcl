@@ -1,6 +1,8 @@
 job "nmspress.com" {
-  title      = "Metro Chinese Weekly"
-  domains    = ["nmspress.com"]
+  title   = "Metro Chinese Weekly"
+  domains = ["nmspress.com"]
+  # It leads to newmainstreammedia.com.
+  enabled    = false
   start_urls = ["https://nmspress.com/"]
 
   rule {

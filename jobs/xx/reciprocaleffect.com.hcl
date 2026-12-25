@@ -1,5 +1,7 @@
 job "reciprocaleffect.com" {
-  domains    = ["reciprocaleffect.com"]
+  domains = ["reciprocaleffect.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://reciprocaleffect.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "trumbulltimes.com" {
-  title      = "Trumbull Times"
-  domains    = ["trumbulltimes.com"]
+  title   = "Trumbull Times"
+  domains = ["trumbulltimes.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://trumbulltimes.com/"]
 
   rule {

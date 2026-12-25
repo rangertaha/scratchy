@@ -1,6 +1,8 @@
 job "publimetro.pe" {
-  title      = "Publimetro"
-  domains    = ["publimetro.pe"]
+  title   = "Publimetro"
+  domains = ["publimetro.pe"]
+  # It leads to metroworldnews.com.
+  enabled    = false
   start_urls = ["https://publimetro.pe/"]
 
   rule {

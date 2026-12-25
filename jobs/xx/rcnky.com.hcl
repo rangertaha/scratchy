@@ -1,6 +1,8 @@
 job "rcnky.com" {
-  title      = "River City News"
-  domains    = ["rcnky.com"]
+  title   = "River City News"
+  domains = ["rcnky.com"]
+  # It leads to kenperfume.com.
+  enabled    = false
   start_urls = ["https://rcnky.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "samastipurtoday.in" {
-  domains    = ["samastipurtoday.in"]
+  domains = ["samastipurtoday.in"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://samastipurtoday.in/"]
 
   rule {

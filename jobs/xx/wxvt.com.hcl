@@ -1,6 +1,8 @@
 job "wxvt.com" {
-  title      = "WXVT"
-  domains    = ["wxvt.com"]
+  title   = "WXVT"
+  domains = ["wxvt.com"]
+  # It leads to deltanews.tv.
+  enabled    = false
   start_urls = ["https://wxvt.com/"]
 
   rule {

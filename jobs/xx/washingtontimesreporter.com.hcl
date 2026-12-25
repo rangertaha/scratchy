@@ -1,6 +1,8 @@
 job "washingtontimesreporter.com" {
-  title      = "Washington Times-Reporter"
-  domains    = ["washingtontimesreporter.com"]
+  title   = "Washington Times-Reporter"
+  domains = ["washingtontimesreporter.com"]
+  # It leads to pjstar.com.
+  enabled    = false
   start_urls = ["https://washingtontimesreporter.com/"]
 
   rule {

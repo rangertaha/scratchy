@@ -1,6 +1,8 @@
 job "thedcregister.com" {
-  title      = "Dearborn County Register"
-  domains    = ["thedcregister.com"]
+  title   = "Dearborn County Register"
+  domains = ["thedcregister.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thedcregister.com/"]
 
   rule {

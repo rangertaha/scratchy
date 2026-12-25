@@ -1,5 +1,7 @@
 job "turkishdreamworld.com" {
-  domains    = ["turkishdreamworld.com"]
+  domains = ["turkishdreamworld.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://turkishdreamworld.com/"]
 
   rule {

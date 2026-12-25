@@ -1,6 +1,8 @@
 job "rez-biz.com" {
-  title      = "REZ BIZ"
-  domains    = ["rez-biz.com"]
+  title   = "REZ BIZ"
+  domains = ["rez-biz.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rez-biz.com/"]
 
   rule {

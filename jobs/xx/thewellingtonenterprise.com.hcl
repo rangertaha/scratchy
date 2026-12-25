@@ -1,6 +1,8 @@
 job "thewellingtonenterprise.com" {
-  title      = "Wellington Enterprise"
-  domains    = ["thewellingtonenterprise.com"]
+  title   = "Wellington Enterprise"
+  domains = ["thewellingtonenterprise.com"]
+  # It leads to lcnewspapers.com.
+  enabled    = false
   start_urls = ["https://thewellingtonenterprise.com/"]
 
   rule {

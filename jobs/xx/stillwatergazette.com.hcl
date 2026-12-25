@@ -1,6 +1,8 @@
 job "stillwatergazette.com" {
-  title      = "Stillwater Gazette"
-  domains    = ["stillwatergazette.com"]
+  title   = "Stillwater Gazette"
+  domains = ["stillwatergazette.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://stillwatergazette.com/"]
 
   rule {

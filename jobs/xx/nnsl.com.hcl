@@ -1,5 +1,7 @@
 job "nnsl.com" {
-  domains    = ["nnsl.com"]
+  domains = ["nnsl.com"]
+  # It leads to yellowknifer.com.
+  enabled    = false
   start_urls = ["https://nnsl.com/"]
 
   rule {

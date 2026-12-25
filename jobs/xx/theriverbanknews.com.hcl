@@ -1,6 +1,8 @@
 job "theriverbanknews.com" {
-  title      = "Riverbank News"
-  domains    = ["theriverbanknews.com"]
+  title   = "Riverbank News"
+  domains = ["theriverbanknews.com"]
+  # It leads to oakdaleleader.com.
+  enabled    = false
   start_urls = ["https://theriverbanknews.com/"]
 
   rule {

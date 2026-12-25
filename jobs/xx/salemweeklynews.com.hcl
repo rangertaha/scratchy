@@ -1,6 +1,8 @@
 job "salemweeklynews.com" {
-  title      = "Salem Weekly"
-  domains    = ["salemweeklynews.com"]
+  title   = "Salem Weekly"
+  domains = ["salemweeklynews.com"]
+  # It leads to citizenside.com.
+  enabled    = false
   start_urls = ["https://salemweeklynews.com/"]
 
   rule {

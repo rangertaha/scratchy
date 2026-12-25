@@ -1,6 +1,8 @@
 job "portwashington-news.com" {
-  title      = "Port Washington News"
-  domains    = ["portwashington-news.com"]
+  title   = "Port Washington News"
+  domains = ["portwashington-news.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://portwashington-news.com/"]
 
   rule {

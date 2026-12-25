@@ -1,6 +1,8 @@
 job "kiowanews.com" {
-  title      = "Kiowa News"
-  domains    = ["kiowanews.com"]
+  title   = "Kiowa News"
+  domains = ["kiowanews.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://kiowanews.com/"]
 
   rule {

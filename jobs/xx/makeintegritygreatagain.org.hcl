@@ -1,5 +1,7 @@
 job "makeintegritygreatagain.org" {
-  domains    = ["makeintegritygreatagain.org"]
+  domains = ["makeintegritygreatagain.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://makeintegritygreatagain.org/"]
 
   rule {

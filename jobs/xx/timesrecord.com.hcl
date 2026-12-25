@@ -1,6 +1,8 @@
 job "timesrecord.com" {
-  title      = "Times Record"
-  domains    = ["timesrecord.com"]
+  title   = "Times Record"
+  domains = ["timesrecord.com"]
+  # It leads to pressherald.com.
+  enabled    = false
   start_urls = ["https://timesrecord.com/"]
 
   rule {

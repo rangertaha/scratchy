@@ -1,6 +1,8 @@
 job "statejournal.com" {
-  title      = "State Journal"
-  domains    = ["statejournal.com"]
+  title   = "State Journal"
+  domains = ["statejournal.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://statejournal.com/"]
 
   rule {

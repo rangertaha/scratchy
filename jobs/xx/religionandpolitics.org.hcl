@@ -1,5 +1,7 @@
 job "religionandpolitics.org" {
-  domains    = ["religionandpolitics.org"]
+  domains = ["religionandpolitics.org"]
+  # It leads to arcmag.org.
+  enabled    = false
   start_urls = ["https://religionandpolitics.org/"]
 
   rule {

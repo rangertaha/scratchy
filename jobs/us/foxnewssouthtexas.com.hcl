@@ -1,7 +1,9 @@
 job "foxnewssouthtexas.com" {
-  title      = "Fox South Texas"
-  lang       = "en"
-  domains    = ["foxnewssouthtexas.com"]
+  title   = "Fox South Texas"
+  lang    = "en"
+  domains = ["foxnewssouthtexas.com"]
+  # It leads to foxrgv.tv.
+  enabled    = false
   start_urls = ["https://foxnewssouthtexas.com/"]
 
   rule {

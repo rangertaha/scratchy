@@ -1,5 +1,7 @@
 job "xn--kurierzbkowski-hwb.pl" {
-  domains    = ["xn--kurierzbkowski-hwb.pl"]
+  domains = ["xn--kurierzbkowski-hwb.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://xn--kurierzbkowski-hwb.pl/"]
 
   rule {

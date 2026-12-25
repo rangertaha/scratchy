@@ -1,6 +1,8 @@
 job "pinecitymn.com" {
-  title      = "Pine City Pioneer"
-  domains    = ["pinecitymn.com"]
+  title   = "Pine City Pioneer"
+  domains = ["pinecitymn.com"]
+  # It leads to pinecountynews.com.
+  enabled    = false
   start_urls = ["https://pinecitymn.com/"]
 
   rule {

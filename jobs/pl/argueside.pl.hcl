@@ -1,5 +1,7 @@
 job "argueside.pl" {
-  domains    = ["argueside.pl"]
+  domains = ["argueside.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://argueside.pl/"]
 
   rule {

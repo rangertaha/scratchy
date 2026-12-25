@@ -1,7 +1,7 @@
 job "othellooutlook.com" {
   title      = "Othello Outlook"
   domains    = ["othellooutlook.com"]
-  start_urls = ["https://othellooutlook.com/"]
+  start_urls = ["http://othellooutlook.com/"]
 
   rule {
     id = "articles"

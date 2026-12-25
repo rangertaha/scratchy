@@ -1,5 +1,7 @@
 job "cityhs.net" {
-  domains    = ["cityhs.net"]
+  domains = ["cityhs.net"]
+  # It leads to hotspringsar.gov.
+  enabled    = false
   start_urls = ["https://cityhs.net/"]
 
   rule {

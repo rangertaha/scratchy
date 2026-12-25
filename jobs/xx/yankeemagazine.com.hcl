@@ -1,6 +1,8 @@
 job "yankeemagazine.com" {
-  title      = "Yankee"
-  domains    = ["yankeemagazine.com"]
+  title   = "Yankee"
+  domains = ["yankeemagazine.com"]
+  # It leads to newengland.com.
+  enabled    = false
   start_urls = ["https://yankeemagazine.com/"]
 
   rule {

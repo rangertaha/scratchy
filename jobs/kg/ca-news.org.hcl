@@ -1,7 +1,9 @@
 job "ca-news.org" {
-  title      = "CA-News.org"
-  lang       = "ru"
-  domains    = ["ca-news.org"]
+  title   = "CA-News.org"
+  lang    = "ru"
+  domains = ["ca-news.org"]
+  # It leads to centralasia.media.
+  enabled    = false
   start_urls = ["https://ca-news.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "ksawtv.com" {
-  title      = "KSAW-LP"
-  domains    = ["ksawtv.com"]
+  title   = "KSAW-LP"
+  domains = ["ksawtv.com"]
+  # It leads to kivitv.com.
+  enabled    = false
   start_urls = ["https://ksawtv.com/"]
 
   rule {

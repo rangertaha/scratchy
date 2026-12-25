@@ -1,5 +1,7 @@
 job "ledistrict3.com" {
-  domains    = ["ledistrict3.com"]
+  domains = ["ledistrict3.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ledistrict3.com/"]
 
   rule {

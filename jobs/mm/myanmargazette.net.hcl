@@ -1,7 +1,7 @@
 job "myanmargazette.net" {
   title      = "Myanmar Gazette News Media Forum Network"
-  domains    = ["myanmargazette.net"]
-  start_urls = ["https://myanmargazette.net/"]
+  domains    = ["myanmargazette.com"]
+  start_urls = ["https://myanmargazette.com/"]
 
   rule {
     id = "articles"

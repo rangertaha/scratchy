@@ -1,5 +1,7 @@
 job "theopenmat.com" {
-  domains    = ["theopenmat.com"]
+  domains = ["theopenmat.com"]
+  # It leads to hermat.com.
+  enabled    = false
   start_urls = ["https://theopenmat.com/"]
 
   rule {

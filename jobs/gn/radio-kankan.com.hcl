@@ -1,6 +1,8 @@
 job "radio-kankan.com" {
-  title      = "Radio Kankan"
-  domains    = ["radio-kankan.com"]
+  title   = "Radio Kankan"
+  domains = ["radio-kankan.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.radio-kankan.com/"]
 
   rule {

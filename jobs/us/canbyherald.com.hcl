@@ -2,7 +2,9 @@ job "canbyherald.com" {
   title       = "Canby Herald"
   description = "Canby Herald, from Wikidata Q5031303"
   domains     = ["canbyherald.com"]
-  start_urls  = ["http://www.canbyherald.com/"]
+  # It leads to heraldpioneer.com.
+  enabled    = false
+  start_urls = ["http://www.canbyherald.com/"]
 
   rule {
     id = "articles"

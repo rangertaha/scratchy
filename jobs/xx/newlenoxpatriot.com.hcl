@@ -1,6 +1,8 @@
 job "newlenoxpatriot.com" {
-  title      = "New Lenox Patriot"
-  domains    = ["newlenoxpatriot.com"]
+  title   = "New Lenox Patriot"
+  domains = ["newlenoxpatriot.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://newlenoxpatriot.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "conservative-daily.com" {
-  domains    = ["conservative-daily.com"]
+  domains = ["conservative-daily.com"]
+  # It leads to theuntamedtruth.com.
+  enabled    = false
   start_urls = ["https://conservative-daily.com/"]
 
   rule {

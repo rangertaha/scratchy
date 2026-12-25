@@ -1,6 +1,8 @@
 job "malibusurfsidenews.com" {
-  title      = "Malibu Surfside News"
-  domains    = ["malibusurfsidenews.com"]
+  title   = "Malibu Surfside News"
+  domains = ["malibusurfsidenews.com"]
+  # It leads to fcshukura.ge.
+  enabled    = false
   start_urls = ["https://malibusurfsidenews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wtte28.com" {
-  title      = "WTTE"
-  domains    = ["wtte28.com"]
+  title   = "WTTE"
+  domains = ["wtte28.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wtte28.com/"]
 
   rule {

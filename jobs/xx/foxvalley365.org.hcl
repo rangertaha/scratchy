@@ -1,5 +1,7 @@
 job "foxvalley365.org" {
-  domains    = ["foxvalley365.org"]
+  domains = ["foxvalley365.org"]
+  # It leads to madison365.com.
+  enabled    = false
   start_urls = ["https://foxvalley365.org/"]
 
   rule {

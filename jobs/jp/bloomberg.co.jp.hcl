@@ -1,7 +1,9 @@
 job "bloomberg.co.jp" {
-  title      = "Bloomberg Japan"
-  lang       = "ja"
-  domains    = ["bloomberg.co.jp"]
+  title   = "Bloomberg Japan"
+  lang    = "ja"
+  domains = ["bloomberg.co.jp"]
+  # It leads to bloomberg.com.
+  enabled    = false
   start_urls = ["https://www.bloomberg.co.jp/"]
 
   rule {

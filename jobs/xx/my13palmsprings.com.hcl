@@ -1,6 +1,8 @@
 job "my13palmsprings.com" {
-  title      = "KPSE-LP"
-  domains    = ["my13palmsprings.com"]
+  title   = "KPSE-LP"
+  domains = ["my13palmsprings.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://my13palmsprings.com/"]
 
   rule {

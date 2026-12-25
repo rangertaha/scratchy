@@ -1,5 +1,7 @@
 job "themichigansportstruthpodcast.com" {
-  domains    = ["themichigansportstruthpodcast.com"]
+  domains = ["themichigansportstruthpodcast.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://themichigansportstruthpodcast.com/"]
 
   rule {

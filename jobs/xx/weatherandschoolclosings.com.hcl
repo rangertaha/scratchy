@@ -1,5 +1,7 @@
 job "weatherandschoolclosings.com" {
-  domains    = ["weatherandschoolclosings.com"]
+  domains = ["weatherandschoolclosings.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.weatherandschoolclosings.com/"]
 
   rule {

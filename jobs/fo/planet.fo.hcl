@@ -1,6 +1,8 @@
 job "planet.fo" {
-  title      = "PLANET"
-  domains    = ["planet.fo"]
+  title   = "PLANET"
+  domains = ["planet.fo"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://planet.fo/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "speakinoutweeklynews.com" {
-  title      = "Speakin' Out News"
-  domains    = ["speakinoutweeklynews.com"]
+  title   = "Speakin' Out News"
+  domains = ["speakinoutweeklynews.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://speakinoutweeklynews.com/"]
 
   rule {

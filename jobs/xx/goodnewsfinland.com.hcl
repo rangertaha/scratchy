@@ -1,5 +1,7 @@
 job "goodnewsfinland.com" {
-  domains    = ["goodnewsfinland.com"]
+  domains = ["goodnewsfinland.com"]
+  # It leads to businessfinland.com.
+  enabled    = false
   start_urls = ["https://goodnewsfinland.com/"]
 
   rule {

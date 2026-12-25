@@ -1,6 +1,8 @@
 job "cvt-news.com" {
-  title      = "Citizen Voice & Times"
-  domains    = ["cvt-news.com"]
+  title   = "Citizen Voice & Times"
+  domains = ["cvt-news.com"]
+  # It leads to rtpkatakwin.com.
+  enabled    = false
   start_urls = ["https://cvt-news.com/"]
 
   rule {

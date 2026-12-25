@@ -1,6 +1,8 @@
 job "thecalaisadvertiser.com" {
-  title      = "Calais Advertiser"
-  domains    = ["thecalaisadvertiser.com"]
+  title   = "Calais Advertiser"
+  domains = ["thecalaisadvertiser.com"]
+  # It leads to calais.news.
+  enabled    = false
   start_urls = ["https://thecalaisadvertiser.com/"]
 
   rule {

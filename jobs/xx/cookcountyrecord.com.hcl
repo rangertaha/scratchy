@@ -1,5 +1,7 @@
 job "cookcountyrecord.com" {
-  domains    = ["cookcountyrecord.com"]
+  domains = ["cookcountyrecord.com"]
+  # It leads to legalnewsline.com.
+  enabled    = false
   start_urls = ["https://cookcountyrecord.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "deltanewscitizen.com" {
-  title      = "Delta News-Citizen"
-  domains    = ["deltanewscitizen.com"]
+  title   = "Delta News-Citizen"
+  domains = ["deltanewscitizen.com"]
+  # It leads to dddnews.com.
+  enabled    = false
   start_urls = ["https://deltanewscitizen.com/"]
 
   rule {

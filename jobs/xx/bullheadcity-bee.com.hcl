@@ -1,6 +1,8 @@
 job "bullheadcity-bee.com" {
-  title      = "Bullhead City Bee"
-  domains    = ["bullheadcity-bee.com"]
+  title   = "Bullhead City Bee"
+  domains = ["bullheadcity-bee.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bullheadcity-bee.com/"]
 
   rule {

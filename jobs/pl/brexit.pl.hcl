@@ -1,5 +1,7 @@
 job "brexit.pl" {
-  domains    = ["brexit.pl"]
+  domains = ["brexit.pl"]
+  # It leads to t2968.am-track.pl.
+  enabled    = false
   start_urls = ["https://brexit.pl/"]
 
   rule {

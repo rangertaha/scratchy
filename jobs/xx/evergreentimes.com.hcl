@@ -1,6 +1,8 @@
 job "evergreentimes.com" {
-  title      = "Evergreen Times"
-  domains    = ["evergreentimes.com"]
+  title   = "Evergreen Times"
+  domains = ["evergreentimes.com"]
+  # It leads to timesmedia.pageflip.site.
+  enabled    = false
   start_urls = ["https://evergreentimes.com/"]
 
   rule {

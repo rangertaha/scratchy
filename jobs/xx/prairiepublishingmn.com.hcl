@@ -1,6 +1,8 @@
 job "prairiepublishingmn.com" {
-  title      = "Ledger"
-  domains    = ["prairiepublishingmn.com"]
+  title   = "Ledger"
+  domains = ["prairiepublishingmn.com"]
+  # It leads to dropcatch.com.
+  enabled    = false
   start_urls = ["https://prairiepublishingmn.com/"]
 
   rule {

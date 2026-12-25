@@ -1,5 +1,7 @@
 job "socialdemocracia.com.br" {
-  domains    = ["socialdemocracia.com.br"]
+  domains = ["socialdemocracia.com.br"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://socialdemocracia.com.br/"]
 
   rule {

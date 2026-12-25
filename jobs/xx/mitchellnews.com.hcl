@@ -1,6 +1,8 @@
 job "mitchellnews.com" {
-  title      = "News-Journal"
-  domains    = ["mitchellnews.com"]
+  title   = "News-Journal"
+  domains = ["mitchellnews.com"]
+  # It leads to newstopicnews.com.
+  enabled    = false
   start_urls = ["https://mitchellnews.com/"]
 
   rule {

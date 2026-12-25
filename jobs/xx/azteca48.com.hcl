@@ -1,6 +1,8 @@
 job "azteca48.com" {
-  title      = "WWHB"
-  domains    = ["azteca48.com"]
+  title   = "WWHB"
+  domains = ["azteca48.com"]
+  # It leads to cbs12.com.
+  enabled    = false
   start_urls = ["https://azteca48.com/"]
 
   rule {

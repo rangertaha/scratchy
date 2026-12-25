@@ -1,7 +1,9 @@
 job "americanindependent.com" {
-  title      = "American Independent"
-  lang       = "en"
-  domains    = ["americanindependent.com"]
+  title   = "American Independent"
+  lang    = "en"
+  domains = ["americanindependent.com"]
+  # It leads to tainews.com.
+  enabled    = false
   start_urls = ["https://americanindependent.com/"]
 
   rule {

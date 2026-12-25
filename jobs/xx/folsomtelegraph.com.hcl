@@ -1,6 +1,8 @@
 job "folsomtelegraph.com" {
-  title      = "Telegraph"
-  domains    = ["folsomtelegraph.com"]
+  title   = "Telegraph"
+  domains = ["folsomtelegraph.com"]
+  # It leads to goldmountaincanews.com.
+  enabled    = false
   start_urls = ["https://folsomtelegraph.com/"]
 
   rule {

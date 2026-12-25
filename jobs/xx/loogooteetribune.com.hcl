@@ -1,6 +1,8 @@
 job "loogooteetribune.com" {
-  title      = "Tribune"
-  domains    = ["loogooteetribune.com"]
+  title   = "Tribune"
+  domains = ["loogooteetribune.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://loogooteetribune.com/"]
 
   rule {

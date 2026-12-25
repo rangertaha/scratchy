@@ -3,7 +3,9 @@ job "depeche-dz.com" {
   description = "Q3208474, from Wikidata Q3208474"
   lang        = "fr"
   domains     = ["depeche-dz.com"]
-  start_urls  = ["http://www.depeche-dz.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.depeche-dz.com/"]
 
   rule {
     id = "articles"

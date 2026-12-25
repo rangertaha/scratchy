@@ -1,5 +1,7 @@
 job "orientalreview.org" {
-  domains    = ["orientalreview.org"]
+  domains = ["orientalreview.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://orientalreview.org/"]
 
   rule {

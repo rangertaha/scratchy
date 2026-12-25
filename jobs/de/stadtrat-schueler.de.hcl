@@ -1,5 +1,7 @@
 job "stadtrat-schueler.de" {
-  domains    = ["stadtrat-schueler.de"]
+  domains = ["stadtrat-schueler.de"]
+  # It leads to dr.thosch.de.
+  enabled    = false
   start_urls = ["https://stadtrat-schueler.de/"]
 
   rule {

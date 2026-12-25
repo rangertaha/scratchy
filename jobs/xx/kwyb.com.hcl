@@ -1,6 +1,8 @@
 job "kwyb.com" {
-  title      = "KWYB"
-  domains    = ["kwyb.com"]
+  title   = "KWYB"
+  domains = ["kwyb.com"]
+  # It leads to montanarightnow.com.
+  enabled    = false
   start_urls = ["https://kwyb.com/"]
 
   rule {

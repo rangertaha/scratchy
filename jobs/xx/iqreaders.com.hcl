@@ -1,5 +1,7 @@
 job "iqreaders.com" {
-  domains    = ["iqreaders.com"]
+  domains = ["iqreaders.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.iqreaders.com/"]
 
   rule {

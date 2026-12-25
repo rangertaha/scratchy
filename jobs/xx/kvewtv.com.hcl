@@ -1,6 +1,8 @@
 job "kvewtv.com" {
-  title      = "KVEW"
-  domains    = ["kvewtv.com"]
+  title   = "KVEW"
+  domains = ["kvewtv.com"]
+  # It leads to applevalleynewsnow.com.
+  enabled    = false
   start_urls = ["https://kvewtv.com/"]
 
   rule {

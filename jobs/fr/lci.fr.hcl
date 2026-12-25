@@ -1,6 +1,8 @@
 job "lci.fr" {
-  title      = "LCI"
-  domains    = ["lci.fr"]
+  title   = "LCI"
+  domains = ["lci.fr"]
+  # It leads to tf1info.fr.
+  enabled    = false
   start_urls = ["https://lci.fr/"]
 
   rule {

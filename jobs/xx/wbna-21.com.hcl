@@ -1,6 +1,8 @@
 job "wbna-21.com" {
-  title      = "WBNA"
-  domains    = ["wbna-21.com"]
+  title   = "WBNA"
+  domains = ["wbna-21.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wbna-21.com/"]
 
   rule {

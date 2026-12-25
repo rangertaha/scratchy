@@ -3,7 +3,9 @@ job "dailystarjournal.com" {
   description = "The Daily Star-Journal, from Wikidata Q7728720"
   lang        = "en"
   domains     = ["dailystarjournal.com"]
-  start_urls  = ["http://dailystarjournal.com/"]
+  # It leads to warrensburgstarjournal.com.
+  enabled    = false
+  start_urls = ["http://dailystarjournal.com/"]
 
   rule {
     id = "articles"

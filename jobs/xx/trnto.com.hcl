@@ -1,5 +1,7 @@
 job "trnto.com" {
-  domains    = ["trnto.com"]
+  domains = ["trnto.com"]
+  # It leads to streetsoftoronto.com.
+  enabled    = false
   start_urls = ["https://trnto.com/"]
 
   rule {

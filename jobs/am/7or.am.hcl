@@ -1,6 +1,8 @@
 job "7or.am" {
-  title      = "7or"
-  domains    = ["7or.am"]
+  title   = "7or"
+  domains = ["7or.am"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://7or.am/"]
 
   rule {

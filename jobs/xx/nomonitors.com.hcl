@@ -1,5 +1,7 @@
 job "nomonitors.com" {
-  domains    = ["nomonitors.com"]
+  domains = ["nomonitors.com"]
+  # It leads to iconwingo.com.
+  enabled    = false
   start_urls = ["https://nomonitors.com/"]
 
   rule {

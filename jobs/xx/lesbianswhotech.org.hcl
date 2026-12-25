@@ -1,5 +1,7 @@
 job "lesbianswhotech.org" {
-  domains    = ["lesbianswhotech.org"]
+  domains = ["lesbianswhotech.org"]
+  # It leads to lwtsquad.com.
+  enabled    = false
   start_urls = ["https://lesbianswhotech.org/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "impactovenezuela.com" {
-  domains    = ["impactovenezuela.com"]
+  domains = ["impactovenezuela.com"]
+  # It leads to impactove.com.
+  enabled    = false
   start_urls = ["https://impactovenezuela.com/"]
 
   rule {

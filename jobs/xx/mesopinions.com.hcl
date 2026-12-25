@@ -1,5 +1,7 @@
 job "mesopinions.com" {
-  domains    = ["mesopinions.com"]
+  domains = ["mesopinions.com"]
+  # It leads to mypetition.org.
+  enabled    = false
   start_urls = ["https://mesopinions.com/"]
 
   rule {

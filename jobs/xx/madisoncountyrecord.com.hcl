@@ -1,6 +1,8 @@
 job "madisoncountyrecord.com" {
-  title      = "Madison Record"
-  domains    = ["madisoncountyrecord.com"]
+  title   = "Madison Record"
+  domains = ["madisoncountyrecord.com"]
+  # It leads to themadisonrecord.com.
+  enabled    = false
   start_urls = ["https://madisoncountyrecord.com/"]
 
   rule {

@@ -3,7 +3,9 @@ job "aldiadallas.com" {
   description = "Al Día, from Wikidata Q4703764"
   lang        = "es"
   domains     = ["aldiadallas.com"]
-  start_urls  = ["http://aldiadallas.com/"]
+  # It leads to dallasnews.com.
+  enabled    = false
+  start_urls = ["http://aldiadallas.com/"]
 
   rule {
     id = "articles"

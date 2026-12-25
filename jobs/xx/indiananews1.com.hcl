@@ -1,5 +1,7 @@
 job "indiananews1.com" {
-  domains    = ["indiananews1.com"]
+  domains = ["indiananews1.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://indiananews1.com/"]
 
   rule {

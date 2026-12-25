@@ -1,5 +1,7 @@
 job "dailyinspector.co.ug" {
-  domains    = ["dailyinspector.co.ug"]
+  domains = ["dailyinspector.co.ug"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://dailyinspector.co.ug/"]
 
   rule {

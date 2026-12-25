@@ -1,6 +1,8 @@
 job "kbjr.com" {
-  title      = "KBJR"
-  domains    = ["kbjr.com"]
+  title   = "KBJR"
+  domains = ["kbjr.com"]
+  # It leads to northernnewsnow.com.
+  enabled    = false
   start_urls = ["https://kbjr.com/"]
 
   rule {

@@ -3,7 +3,9 @@ job "der-bote.de" {
   description = "Der Bote für Nürnberg-Land, from Wikidata Q114039718"
   lang        = "de"
   domains     = ["der-bote.de"]
-  start_urls  = ["http://der-bote.de/"]
+  # It leads to nn.de.
+  enabled    = false
+  start_urls = ["http://der-bote.de/"]
 
   rule {
     id = "articles"

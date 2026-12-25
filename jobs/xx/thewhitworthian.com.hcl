@@ -1,6 +1,8 @@
 job "thewhitworthian.com" {
-  title      = "The Whitworthian"
-  domains    = ["thewhitworthian.com"]
+  title   = "The Whitworthian"
+  domains = ["thewhitworthian.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thewhitworthian.com/"]
 
   rule {

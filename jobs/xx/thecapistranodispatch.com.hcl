@@ -1,6 +1,8 @@
 job "thecapistranodispatch.com" {
-  title      = "Dispatch"
-  domains    = ["thecapistranodispatch.com"]
+  title   = "Dispatch"
+  domains = ["thecapistranodispatch.com"]
+  # It leads to picketfencemedia.com.
+  enabled    = false
   start_urls = ["https://thecapistranodispatch.com/"]
 
   rule {

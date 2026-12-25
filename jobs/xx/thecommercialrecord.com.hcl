@@ -1,6 +1,8 @@
 job "thecommercialrecord.com" {
-  title      = "Saugatuck Commercial Record"
-  domains    = ["thecommercialrecord.com"]
+  title   = "Saugatuck Commercial Record"
+  domains = ["thecommercialrecord.com"]
+  # It leads to wilcoxnewspapers.com.
+  enabled    = false
   start_urls = ["https://thecommercialrecord.com/"]
 
   rule {

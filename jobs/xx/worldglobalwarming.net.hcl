@@ -1,5 +1,7 @@
 job "worldglobalwarming.net" {
-  domains    = ["worldglobalwarming.net"]
+  domains = ["worldglobalwarming.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://worldglobalwarming.net/"]
 
   rule {

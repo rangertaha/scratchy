@@ -1,6 +1,8 @@
 job "easttennesseescw.com" {
-  title      = "WBXX"
-  domains    = ["easttennesseescw.com"]
+  title   = "WBXX"
+  domains = ["easttennesseescw.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://easttennesseescw.com/"]
 
   rule {

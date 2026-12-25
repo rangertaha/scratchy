@@ -1,6 +1,8 @@
 job "monroecourier.com" {
-  title      = "Monroe Courier"
-  domains    = ["monroecourier.com"]
+  title   = "Monroe Courier"
+  domains = ["monroecourier.com"]
+  # It leads to hexxen.com.
+  enabled    = false
   start_urls = ["https://monroecourier.com/"]
 
   rule {

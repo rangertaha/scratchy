@@ -1,5 +1,7 @@
 job "republicanmemesdaily.com" {
-  domains    = ["republicanmemesdaily.com"]
+  domains = ["republicanmemesdaily.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://republicanmemesdaily.com/"]
 
   rule {

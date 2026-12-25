@@ -1,5 +1,7 @@
 job "burtonmail.co.uk" {
-  domains    = ["burtonmail.co.uk"]
+  domains = ["burtonmail.co.uk"]
+  # It leads to staffordshire-live.co.uk.
+  enabled    = false
   start_urls = ["https://burtonmail.co.uk/"]
 
   rule {

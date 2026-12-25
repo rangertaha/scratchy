@@ -1,5 +1,7 @@
 job "androidrookies.com" {
-  domains    = ["androidrookies.com"]
+  domains = ["androidrookies.com"]
+  # It leads to makbaktoy.com.
+  enabled    = false
   start_urls = ["https://androidrookies.com/"]
 
   rule {

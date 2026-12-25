@@ -1,6 +1,8 @@
 job "ojornal.com" {
-  title      = "O Jornal News"
-  domains    = ["ojornal.com"]
+  title   = "O Jornal News"
+  domains = ["ojornal.com"]
+  # It leads to heraldnews.com.
+  enabled    = false
   start_urls = ["https://ojornal.com/"]
 
   rule {

@@ -1,7 +1,9 @@
 job "gmanews.tv" {
-  title      = "GMA News Online / News"
-  lang       = "en"
-  domains    = ["gmanews.tv"]
+  title   = "GMA News Online / News"
+  lang    = "en"
+  domains = ["gmanews.tv"]
+  # It leads to gmanetwork.com.
+  enabled    = false
   start_urls = ["https://gmanews.tv/"]
 
   rule {

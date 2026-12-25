@@ -1,6 +1,8 @@
 job "wjal.com" {
-  title      = "WJAL"
-  domains    = ["wjal.com"]
+  title   = "WJAL"
+  domains = ["wjal.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://wjal.com/"]
 
   rule {

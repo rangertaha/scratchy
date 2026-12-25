@@ -1,5 +1,7 @@
 job "kita-info.com" {
-  domains    = ["kita-info.com"]
+  domains = ["kita-info.com"]
+  # It leads to donbosco-medien.de.
+  enabled    = false
   start_urls = ["https://kita-info.com/"]
 
   rule {

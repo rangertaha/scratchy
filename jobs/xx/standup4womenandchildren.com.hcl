@@ -1,5 +1,7 @@
 job "standup4womenandchildren.com" {
-  domains    = ["standup4womenandchildren.com"]
+  domains = ["standup4womenandchildren.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://standup4womenandchildren.com/"]
 
   rule {

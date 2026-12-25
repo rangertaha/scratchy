@@ -1,5 +1,7 @@
 job "lgtogether.org" {
-  domains    = ["lgtogether.org"]
+  domains = ["lgtogether.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lgtogether.org/"]
 
   rule {

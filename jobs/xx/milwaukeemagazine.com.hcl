@@ -1,6 +1,8 @@
 job "milwaukeemagazine.com" {
-  title      = "Milwaukee"
-  domains    = ["milwaukeemagazine.com"]
+  title   = "Milwaukee"
+  domains = ["milwaukeemagazine.com"]
+  # It leads to milwaukeemag.com.
+  enabled    = false
   start_urls = ["https://milwaukeemagazine.com/"]
 
   rule {

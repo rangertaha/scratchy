@@ -1,6 +1,6 @@
 job "culturizando.net" {
-  domains    = ["culturizando.net"]
-  start_urls = ["https://culturizando.net/"]
+  domains    = ["culturizando.com"]
+  start_urls = ["https://culturizando.com/"]
 
   rule {
     id = "articles"

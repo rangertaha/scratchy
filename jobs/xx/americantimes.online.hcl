@@ -1,5 +1,7 @@
 job "americantimes.online" {
-  domains    = ["americantimes.online"]
+  domains = ["americantimes.online"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://americantimes.online/"]
 
   rule {

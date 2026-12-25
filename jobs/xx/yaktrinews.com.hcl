@@ -1,6 +1,8 @@
 job "yaktrinews.com" {
-  title      = "KAPP-KVEW Local News"
-  domains    = ["yaktrinews.com"]
+  title   = "KAPP-KVEW Local News"
+  domains = ["yaktrinews.com"]
+  # It leads to applevalleynewsnow.com.
+  enabled    = false
   start_urls = ["https://yaktrinews.com/"]
 
   rule {

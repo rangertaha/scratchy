@@ -1,5 +1,7 @@
 job "thebeatmi.com" {
-  domains    = ["thebeatmi.com"]
+  domains = ["thebeatmi.com"]
+  # It leads to manhattan.institute.
+  enabled    = false
   start_urls = ["https://thebeatmi.com/"]
 
   rule {

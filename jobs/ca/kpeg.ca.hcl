@@ -1,5 +1,7 @@
 job "kpeg.ca" {
-  domains    = ["kpeg.ca"]
+  domains = ["kpeg.ca"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kpeg.ca/"]
 
   rule {

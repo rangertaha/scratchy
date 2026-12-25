@@ -1,5 +1,7 @@
 job "section4.com" {
-  domains    = ["section4.com"]
+  domains = ["section4.com"]
+  # It leads to sectionai.com.
+  enabled    = false
   start_urls = ["https://section4.com/"]
 
   rule {

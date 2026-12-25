@@ -1,5 +1,7 @@
 job "knock.la" {
-  domains    = ["knock.la"]
+  domains = ["knock.la"]
+  # It leads to knock-la.com.
+  enabled    = false
   start_urls = ["https://knock.la/"]
 
   rule {

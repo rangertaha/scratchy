@@ -1,6 +1,8 @@
 job "onlinechester.com" {
-  title      = "Chester News and Reporter"
-  domains    = ["onlinechester.com"]
+  title   = "Chester News and Reporter"
+  domains = ["onlinechester.com"]
+  # It leads to pmg-sc.com.
+  enabled    = false
   start_urls = ["https://onlinechester.com/"]
 
   rule {

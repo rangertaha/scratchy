@@ -1,5 +1,7 @@
 job "lapaginasocial.com" {
-  domains    = ["lapaginasocial.com"]
+  domains = ["lapaginasocial.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lapaginasocial.com/"]
 
   rule {

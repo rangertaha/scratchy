@@ -1,6 +1,8 @@
 job "pawtuckettimes.com" {
-  title      = "Times"
-  domains    = ["pawtuckettimes.com"]
+  title   = "Times"
+  domains = ["pawtuckettimes.com"]
+  # It leads to woonsocketcall.com.
+  enabled    = false
   start_urls = ["https://pawtuckettimes.com/"]
 
   rule {

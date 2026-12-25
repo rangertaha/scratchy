@@ -3,7 +3,9 @@ job "canadaeast.com" {
   description = "The Daily Gleaner, from Wikidata Q3520494"
   lang        = "en"
   domains     = ["canadaeast.com"]
-  start_urls  = ["http://dailygleaner.canadaeast.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://dailygleaner.canadaeast.com/"]
 
   rule {
     id = "articles"

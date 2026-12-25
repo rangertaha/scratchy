@@ -1,6 +1,8 @@
 job "foothillstrader.com" {
-  title      = "Foothills Trader"
-  domains    = ["foothillstrader.com"]
+  title   = "Foothills Trader"
+  domains = ["foothillstrader.com"]
+  # It leads to nhregister.com.
+  enabled    = false
   start_urls = ["https://foothillstrader.com/"]
 
   rule {

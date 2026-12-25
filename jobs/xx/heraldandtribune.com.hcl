@@ -1,6 +1,8 @@
 job "heraldandtribune.com" {
-  title      = "Herald & Tribune"
-  domains    = ["heraldandtribune.com"]
+  title   = "Herald & Tribune"
+  domains = ["heraldandtribune.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://heraldandtribune.com/"]
 
   rule {

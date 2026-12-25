@@ -1,5 +1,7 @@
 job "governmentciomedia.com" {
-  domains    = ["governmentciomedia.com"]
+  domains = ["governmentciomedia.com"]
+  # It leads to govciomedia.com.
+  enabled    = false
   start_urls = ["https://governmentciomedia.com/"]
 
   rule {

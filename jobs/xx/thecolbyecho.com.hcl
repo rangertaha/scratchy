@@ -1,6 +1,8 @@
 job "thecolbyecho.com" {
-  title      = "Colby Echo"
-  domains    = ["thecolbyecho.com"]
+  title   = "Colby Echo"
+  domains = ["thecolbyecho.com"]
+  # It leads to maine.com.
+  enabled    = false
   start_urls = ["https://thecolbyecho.com/"]
 
   rule {

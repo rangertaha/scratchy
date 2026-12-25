@@ -1,5 +1,7 @@
 job "googleprojectzero.blogspot.com" {
-  domains    = ["googleprojectzero.blogspot.com"]
+  domains = ["googleprojectzero.blogspot.com"]
+  # It leads to projectzero.google.
+  enabled    = false
   start_urls = ["https://googleprojectzero.blogspot.com/"]
 
   rule {

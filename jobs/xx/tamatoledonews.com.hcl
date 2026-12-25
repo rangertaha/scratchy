@@ -1,7 +1,7 @@
 job "tamatoledonews.com" {
   title      = "Tama News-Herald"
   domains    = ["tamatoledonews.com"]
-  start_urls = ["https://tamatoledonews.com/"]
+  start_urls = ["https://www.tamatoledonews.com/"]
 
   rule {
     id = "articles"

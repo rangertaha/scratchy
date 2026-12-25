@@ -1,6 +1,8 @@
 job "commercenewstoday.com" {
-  title      = "Commerce News Today"
-  domains    = ["commercenewstoday.com"]
+  title   = "Commerce News Today"
+  domains = ["commercenewstoday.com"]
+  # It leads to mainstreetnews.com.
+  enabled    = false
   start_urls = ["https://commercenewstoday.com/"]
 
   rule {

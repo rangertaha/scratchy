@@ -1,5 +1,7 @@
 job "studentloanhero.com" {
-  domains    = ["studentloanhero.com"]
+  domains = ["studentloanhero.com"]
+  # It leads to lendingtree.com.
+  enabled    = false
   start_urls = ["https://studentloanhero.com/"]
 
   rule {

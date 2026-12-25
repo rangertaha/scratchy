@@ -1,5 +1,7 @@
 job "vnexpressed.net" {
-  domains    = ["vnexpressed.net"]
+  domains = ["vnexpressed.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://vnexpressed.net/"]
 
   rule {

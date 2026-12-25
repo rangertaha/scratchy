@@ -1,5 +1,7 @@
 job "mountainjournal.org" {
-  domains    = ["mountainjournal.org"]
+  domains = ["mountainjournal.org"]
+  # It leads to montanafreepress.org.
+  enabled    = false
   start_urls = ["https://mountainjournal.org/"]
 
   rule {

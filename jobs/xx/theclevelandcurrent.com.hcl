@@ -1,6 +1,8 @@
 job "theclevelandcurrent.com" {
-  title      = "Cleveland Current"
-  domains    = ["theclevelandcurrent.com"]
+  title   = "Cleveland Current"
+  domains = ["theclevelandcurrent.com"]
+  # It leads to bolivarbullet.com.
+  enabled    = false
   start_urls = ["https://theclevelandcurrent.com/"]
 
   rule {

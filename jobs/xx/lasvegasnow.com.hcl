@@ -1,6 +1,8 @@
 job "lasvegasnow.com" {
-  title      = "KLAS"
-  domains    = ["lasvegasnow.com"]
+  title   = "KLAS"
+  domains = ["lasvegasnow.com"]
+  # It leads to 8newsnow.com.
+  enabled    = false
   start_urls = ["https://lasvegasnow.com/"]
 
   rule {

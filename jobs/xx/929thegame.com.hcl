@@ -1,5 +1,7 @@
 job "929thegame.com" {
-  domains    = ["929thegame.com"]
+  domains = ["929thegame.com"]
+  # It leads to audacy.com.
+  enabled    = false
   start_urls = ["https://929thegame.com/"]
 
   rule {

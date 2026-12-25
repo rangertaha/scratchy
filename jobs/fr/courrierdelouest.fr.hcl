@@ -3,7 +3,9 @@ job "courrierdelouest.fr" {
   description = "Petit Courrier, from Wikidata Q3221872"
   lang        = "fr"
   domains     = ["courrierdelouest.fr"]
-  start_urls  = ["http://www.courrierdelouest.fr/"]
+  # It leads to ouest-france.fr.
+  enabled    = false
+  start_urls = ["http://www.courrierdelouest.fr/"]
 
   rule {
     id = "articles"

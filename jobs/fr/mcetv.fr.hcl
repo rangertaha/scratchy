@@ -1,6 +1,6 @@
 job "mcetv.fr" {
-  domains    = ["mcetv.fr"]
-  start_urls = ["https://mcetv.fr/"]
+  domains    = ["mcetv.ouest-france.fr"]
+  start_urls = ["https://mcetv.ouest-france.fr/"]
 
   rule {
     id = "articles"

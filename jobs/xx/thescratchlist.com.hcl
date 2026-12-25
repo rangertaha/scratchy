@@ -1,5 +1,7 @@
 job "thescratchlist.com" {
-  domains    = ["thescratchlist.com"]
+  domains = ["thescratchlist.com"]
+  # It leads to americasgolfarchives.com.
+  enabled    = false
   start_urls = ["https://thescratchlist.com/"]
 
   rule {

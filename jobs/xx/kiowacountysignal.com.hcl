@@ -1,6 +1,8 @@
 job "kiowacountysignal.com" {
-  title      = "Kiowa County Signal"
-  domains    = ["kiowacountysignal.com"]
+  title   = "Kiowa County Signal"
+  domains = ["kiowacountysignal.com"]
+  # It leads to tricountytribune.news.
+  enabled    = false
   start_urls = ["https://kiowacountysignal.com/"]
 
   rule {

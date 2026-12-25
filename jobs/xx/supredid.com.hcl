@@ -1,5 +1,7 @@
 job "supredid.com" {
-  domains    = ["supredid.com"]
+  domains = ["supredid.com"]
+  # It leads to sedo.com.
+  enabled    = false
   start_urls = ["https://www.supredid.com/"]
 
   rule {

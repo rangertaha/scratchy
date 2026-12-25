@@ -1,6 +1,8 @@
 job "noblescountyreview.net" {
-  title      = "Nobles County Review"
-  domains    = ["noblescountyreview.net"]
+  title   = "Nobles County Review"
+  domains = ["noblescountyreview.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://noblescountyreview.net/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "freepressnewspapers.com" {
-  title      = "Braidwood Journal"
-  domains    = ["freepressnewspapers.com"]
+  title   = "Braidwood Journal"
+  domains = ["freepressnewspapers.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://freepressnewspapers.com/"]
 
   rule {

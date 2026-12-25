@@ -1,5 +1,7 @@
 job "indianaweatheronline.com" {
-  domains    = ["indianaweatheronline.com"]
+  domains = ["indianaweatheronline.com"]
+  # It leads to indianawx.com.
+  enabled    = false
   start_urls = ["https://www.indianaweatheronline.com/"]
 
   rule {

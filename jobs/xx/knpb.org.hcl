@@ -1,6 +1,8 @@
 job "knpb.org" {
-  title      = "KNPB"
-  domains    = ["knpb.org"]
+  title   = "KNPB"
+  domains = ["knpb.org"]
+  # It leads to pbsreno.org.
+  enabled    = false
   start_urls = ["https://knpb.org/"]
 
   rule {

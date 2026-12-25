@@ -1,5 +1,7 @@
 job "skratchtv.com" {
-  domains    = ["skratchtv.com"]
+  domains = ["skratchtv.com"]
+  # It leads to skratch.golf.
+  enabled    = false
   start_urls = ["https://skratchtv.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "expert-annonce-immo.com" {
-  domains    = ["expert-annonce-immo.com"]
+  domains = ["expert-annonce-immo.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://expert-annonce-immo.com/"]
 
   rule {

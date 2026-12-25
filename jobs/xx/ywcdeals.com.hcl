@@ -1,5 +1,7 @@
 job "ywcdeals.com" {
-  domains    = ["ywcdeals.com"]
+  domains = ["ywcdeals.com"]
+  # It leads to glitchndealz.com.
+  enabled    = false
   start_urls = ["https://ywcdeals.com/"]
 
   rule {

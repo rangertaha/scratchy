@@ -1,5 +1,7 @@
 job "calvertjournal.com" {
-  domains    = ["calvertjournal.com"]
+  domains = ["calvertjournal.com"]
+  # It leads to new-east-archive.org.
+  enabled    = false
   start_urls = ["https://calvertjournal.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "edoardoottavianelli.it" {
-  domains    = ["edoardoottavianelli.it"]
+  domains = ["edoardoottavianelli.it"]
+  # It leads to edoardottt.com.
+  enabled    = false
   start_urls = ["https://www.edoardoottavianelli.it/"]
 
   rule {

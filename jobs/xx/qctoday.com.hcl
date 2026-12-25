@@ -1,5 +1,7 @@
 job "qctoday.com" {
-  domains    = ["qctoday.com"]
+  domains = ["qctoday.com"]
+  # It leads to qctimes.com.
+  enabled    = false
   start_urls = ["https://qctoday.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "poseycountynews.com" {
-  title      = "Posey County News"
-  domains    = ["poseycountynews.com"]
+  title   = "Posey County News"
+  domains = ["poseycountynews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://poseycountynews.com/"]
 
   rule {

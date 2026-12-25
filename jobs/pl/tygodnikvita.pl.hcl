@@ -1,5 +1,7 @@
 job "tygodnikvita.pl" {
-  domains    = ["tygodnikvita.pl"]
+  domains = ["tygodnikvita.pl"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tygodnikvita.pl/"]
 
   rule {

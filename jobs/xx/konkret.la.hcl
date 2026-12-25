@@ -1,5 +1,7 @@
 job "konkret.la" {
-  domains    = ["konkret.la"]
+  domains = ["konkret.la"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://konkret.la/"]
 
   rule {

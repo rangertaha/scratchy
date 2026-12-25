@@ -1,6 +1,8 @@
 job "kgmb.com" {
-  title      = "KGMB"
-  domains    = ["kgmb.com"]
+  title   = "KGMB"
+  domains = ["kgmb.com"]
+  # It leads to hawaiinewsnow.com.
+  enabled    = false
   start_urls = ["https://kgmb.com/"]
 
   rule {

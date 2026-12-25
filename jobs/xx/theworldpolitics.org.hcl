@@ -1,5 +1,7 @@
 job "theworldpolitics.org" {
-  domains    = ["theworldpolitics.org"]
+  domains = ["theworldpolitics.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://theworldpolitics.org/"]
 
   rule {

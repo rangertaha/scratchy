@@ -1,5 +1,7 @@
 job "poliequal.com" {
-  domains    = ["poliequal.com"]
+  domains = ["poliequal.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://poliequal.com/"]
 
   rule {

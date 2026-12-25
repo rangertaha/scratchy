@@ -1,7 +1,9 @@
 job "humansofnewyork.com" {
-  title      = "Humans of New York"
-  lang       = "en"
-  domains    = ["humansofnewyork.com"]
+  title   = "Humans of New York"
+  lang    = "en"
+  domains = ["humansofnewyork.com"]
+  # It leads to brandonstanton.com.
+  enabled    = false
   start_urls = ["https://www.humansofnewyork.com/"]
 
   rule {

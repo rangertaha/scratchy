@@ -1,5 +1,7 @@
 job "jwnenergy.com" {
-  domains    = ["jwnenergy.com"]
+  domains = ["jwnenergy.com"]
+  # It leads to dobenergy.com.
+  enabled    = false
   start_urls = ["https://jwnenergy.com/"]
 
   rule {

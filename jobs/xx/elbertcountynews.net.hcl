@@ -1,6 +1,8 @@
 job "elbertcountynews.net" {
-  title      = "Elbert County News"
-  domains    = ["elbertcountynews.net"]
+  title   = "Elbert County News"
+  domains = ["elbertcountynews.net"]
+  # It leads to parkerchronicle.net.
+  enabled    = false
   start_urls = ["https://elbertcountynews.net/"]
 
   rule {

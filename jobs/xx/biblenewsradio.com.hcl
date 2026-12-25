@@ -1,5 +1,7 @@
 job "biblenewsradio.com" {
-  domains    = ["biblenewsradio.com"]
+  domains = ["biblenewsradio.com"]
+  # It leads to hearttug.org.
+  enabled    = false
   start_urls = ["https://biblenewsradio.com/"]
 
   rule {

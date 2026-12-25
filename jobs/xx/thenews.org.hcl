@@ -1,6 +1,8 @@
 job "thenews.org" {
-  title      = "News"
-  domains    = ["thenews.org"]
+  title   = "News"
+  domains = ["thenews.org"]
+  # It leads to murraystatenews.org.
+  enabled    = false
   start_urls = ["https://thenews.org/"]
 
   rule {

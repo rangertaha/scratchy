@@ -1,5 +1,7 @@
 job "thebareminimummag.com" {
-  domains    = ["thebareminimummag.com"]
+  domains = ["thebareminimummag.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thebareminimummag.com/"]
 
   rule {

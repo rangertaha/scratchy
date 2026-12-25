@@ -1,5 +1,7 @@
 job "bietigheimerzeitung.de" {
-  domains    = ["bietigheimerzeitung.de"]
+  domains = ["bietigheimerzeitung.de"]
+  # It leads to swp.de.
+  enabled    = false
   start_urls = ["https://bietigheimerzeitung.de/"]
 
   rule {

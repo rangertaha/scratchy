@@ -1,6 +1,8 @@
 job "copamonitor.com" {
-  title      = "Maricopa Monitor"
-  domains    = ["copamonitor.com"]
+  title   = "Maricopa Monitor"
+  domains = ["copamonitor.com"]
+  # It leads to pinalcentral.com.
+  enabled    = false
   start_urls = ["https://copamonitor.com/"]
 
   rule {

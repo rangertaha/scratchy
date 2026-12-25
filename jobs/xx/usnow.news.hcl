@@ -1,5 +1,7 @@
 job "usnow.news" {
-  domains    = ["usnow.news"]
+  domains = ["usnow.news"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://usnow.news/"]
 
   rule {

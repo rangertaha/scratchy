@@ -1,6 +1,8 @@
 job "telemundo48.com" {
-  title      = "KSTS"
-  domains    = ["telemundo48.com"]
+  title   = "KSTS"
+  domains = ["telemundo48.com"]
+  # It leads to telemundoareadelabahia.com.
+  enabled    = false
   start_urls = ["https://telemundo48.com/"]
 
   rule {

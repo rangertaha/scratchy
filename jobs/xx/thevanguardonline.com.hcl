@@ -1,6 +1,8 @@
 job "thevanguardonline.com" {
-  title      = "The Vanguard"
-  domains    = ["thevanguardonline.com"]
+  title   = "The Vanguard"
+  domains = ["thevanguardonline.com"]
+  # It leads to centraltexasnow.com.
+  enabled    = false
   start_urls = ["https://thevanguardonline.com/"]
 
   rule {

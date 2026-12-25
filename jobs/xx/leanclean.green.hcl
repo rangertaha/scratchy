@@ -1,5 +1,7 @@
 job "leanclean.green" {
-  domains    = ["leanclean.green"]
+  domains = ["leanclean.green"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://leanclean.green/"]
 
   rule {

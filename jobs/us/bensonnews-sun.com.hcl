@@ -2,7 +2,9 @@ job "bensonnews-sun.com" {
   title       = "San Pedro Valley News-Sun"
   description = "San Pedro Valley News-Sun, from Wikidata Q55665391"
   domains     = ["bensonnews-sun.com"]
-  start_urls  = ["https://www.bensonnews-sun.com/"]
+  # It leads to myheraldreview.com.
+  enabled    = false
+  start_urls = ["https://www.bensonnews-sun.com/"]
 
   rule {
     id = "articles"

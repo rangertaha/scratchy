@@ -1,6 +1,8 @@
 job "kvos.com" {
-  title      = "KVOS"
-  domains    = ["kvos.com"]
+  title   = "KVOS"
+  domains = ["kvos.com"]
+  # It leads to handitv.com.
+  enabled    = false
   start_urls = ["https://kvos.com/"]
 
   rule {

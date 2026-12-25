@@ -1,6 +1,8 @@
 job "kdbc.com" {
-  title      = "KDBC"
-  domains    = ["kdbc.com"]
+  title   = "KDBC"
+  domains = ["kdbc.com"]
+  # It leads to cbs4local.com.
+  enabled    = false
   start_urls = ["https://kdbc.com/"]
 
   rule {

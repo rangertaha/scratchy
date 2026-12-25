@@ -1,5 +1,7 @@
 job "veripoll.net" {
-  domains    = ["veripoll.net"]
+  domains = ["veripoll.net"]
+  # It leads to thepollpage.com.
+  enabled    = false
   start_urls = ["https://veripoll.net/"]
 
   rule {

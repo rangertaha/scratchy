@@ -1,6 +1,8 @@
 job "kimatv.com" {
-  title      = "KIMA Action News"
-  domains    = ["kimatv.com"]
+  title   = "KIMA Action News"
+  domains = ["kimatv.com"]
+  # It leads to triyaknews.com.
+  enabled    = false
   start_urls = ["https://kimatv.com/"]
 
   rule {

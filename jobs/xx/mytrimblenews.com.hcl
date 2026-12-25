@@ -1,6 +1,8 @@
 job "mytrimblenews.com" {
-  title      = "Trimble Banner"
-  domains    = ["mytrimblenews.com"]
+  title   = "Trimble Banner"
+  domains = ["mytrimblenews.com"]
+  # It leads to madisoncourier.com.
+  enabled    = false
   start_urls = ["https://mytrimblenews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "francebleu.fr" {
-  title      = "France Bleu"
-  domains    = ["francebleu.fr"]
+  title   = "France Bleu"
+  domains = ["francebleu.fr"]
+  # It leads to ici.fr.
+  enabled    = false
   start_urls = ["https://francebleu.fr/"]
 
   rule {

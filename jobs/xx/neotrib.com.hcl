@@ -1,6 +1,8 @@
 job "neotrib.com" {
-  title      = "Italy Neotribune"
-  domains    = ["neotrib.com"]
+  title   = "Italy Neotribune"
+  domains = ["neotrib.com"]
+  # It leads to italyneotribune.com.
+  enabled    = false
   start_urls = ["https://neotrib.com/"]
 
   rule {

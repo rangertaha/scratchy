@@ -1,5 +1,7 @@
 job "britishopinions.co.uk" {
-  domains    = ["britishopinions.co.uk"]
+  domains = ["britishopinions.co.uk"]
+  # It leads to steelcitychams.co.uk.
+  enabled    = false
   start_urls = ["https://britishopinions.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "kyve.org" {
-  title      = "KYVE"
-  domains    = ["kyve.org"]
+  title   = "KYVE"
+  domains = ["kyve.org"]
+  # It leads to cascadepbs.org.
+  enabled    = false
   start_urls = ["https://kyve.org/"]
 
   rule {

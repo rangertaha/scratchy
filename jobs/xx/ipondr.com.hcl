@@ -1,5 +1,7 @@
 job "ipondr.com" {
-  domains    = ["ipondr.com"]
+  domains = ["ipondr.com"]
+  # It leads to ipondratwork.com.
+  enabled    = false
   start_urls = ["https://ipondr.com/"]
 
   rule {

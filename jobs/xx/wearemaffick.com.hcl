@@ -1,5 +1,7 @@
 job "wearemaffick.com" {
-  domains    = ["wearemaffick.com"]
+  domains = ["wearemaffick.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wearemaffick.com/"]
 
   rule {

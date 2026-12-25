@@ -1,6 +1,8 @@
 job "teutopolispress.com" {
-  title      = "Teutopolis Press"
-  domains    = ["teutopolispress.com"]
+  title   = "Teutopolis Press"
+  domains = ["teutopolispress.com"]
+  # It leads to hometownregister.com.
+  enabled    = false
   start_urls = ["https://teutopolispress.com/"]
 
   rule {

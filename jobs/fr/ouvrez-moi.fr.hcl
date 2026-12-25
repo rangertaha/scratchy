@@ -1,5 +1,7 @@
 job "ouvrez-moi.fr" {
-  domains    = ["ouvrez-moi.fr"]
+  domains = ["ouvrez-moi.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ouvrez-moi.fr/"]
 
   rule {

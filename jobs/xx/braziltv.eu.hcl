@@ -1,5 +1,7 @@
 job "braziltv.eu" {
-  domains    = ["braziltv.eu"]
+  domains = ["braziltv.eu"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://braziltv.eu/"]
 
   rule {

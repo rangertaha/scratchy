@@ -1,7 +1,7 @@
 job "easterngazette.com" {
   title      = "Eastern Gazette"
   domains    = ["easterngazette.com"]
-  start_urls = ["https://easterngazette.com/"]
+  start_urls = ["http://easterngazette.com/"]
 
   rule {
     id = "articles"

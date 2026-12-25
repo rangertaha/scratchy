@@ -1,6 +1,8 @@
 job "local15tv.com" {
-  title      = "WPMI"
-  domains    = ["local15tv.com"]
+  title   = "WPMI"
+  domains = ["local15tv.com"]
+  # It leads to mynbc15.com.
+  enabled    = false
   start_urls = ["https://local15tv.com/"]
 
   rule {

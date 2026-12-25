@@ -1,5 +1,7 @@
 job "wesantribe.cf" {
-  domains    = ["wesantribe.cf"]
+  domains = ["wesantribe.cf"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wesantribe.cf/"]
 
   rule {

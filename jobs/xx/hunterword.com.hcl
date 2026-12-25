@@ -1,6 +1,8 @@
 job "hunterword.com" {
-  title      = "The Word"
-  domains    = ["hunterword.com"]
+  title   = "The Word"
+  domains = ["hunterword.com"]
+  # It leads to thewordreview.com.
+  enabled    = false
   start_urls = ["https://hunterword.com/"]
 
   rule {

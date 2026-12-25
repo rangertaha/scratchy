@@ -1,6 +1,8 @@
 job "2havefun.com" {
-  title      = "2HaveFunIn Minnesota"
-  domains    = ["2havefun.com"]
+  title   = "2HaveFunIn Minnesota"
+  domains = ["2havefun.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://2havefun.com/"]
 
   rule {

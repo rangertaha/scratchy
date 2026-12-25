@@ -1,6 +1,8 @@
 job "pressmentor.com" {
-  title      = "Newton Press-Mentor"
-  domains    = ["pressmentor.com"]
+  title   = "Newton Press-Mentor"
+  domains = ["pressmentor.com"]
+  # It leads to hometownregister.com.
+  enabled    = false
   start_urls = ["https://pressmentor.com/"]
 
   rule {

@@ -3,7 +3,9 @@ job "athensnews.com" {
   description = "Athens News, from Wikidata Q56445979"
   lang        = "en"
   domains     = ["athensnews.com"]
-  start_urls  = ["http://www.athensnews.com/"]
+  # It leads to athensmessenger.com.
+  enabled    = false
+  start_urls = ["http://www.athensnews.com/"]
 
   rule {
     id = "articles"

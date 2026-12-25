@@ -1,5 +1,7 @@
 job "kennedyforalabama.com" {
-  domains    = ["kennedyforalabama.com"]
+  domains = ["kennedyforalabama.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kennedyforalabama.com/"]
 
   rule {

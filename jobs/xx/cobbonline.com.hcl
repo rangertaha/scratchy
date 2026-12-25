@@ -1,6 +1,8 @@
 job "cobbonline.com" {
-  title      = "Cobb Online"
-  domains    = ["cobbonline.com"]
+  title   = "Cobb Online"
+  domains = ["cobbonline.com"]
+  # It leads to suachuadiennuocvn.com.
+  enabled    = false
   start_urls = ["https://cobbonline.com/"]
 
   rule {

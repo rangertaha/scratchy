@@ -1,6 +1,8 @@
 job "santansun.com" {
-  title      = "SanTan Sun News"
-  domains    = ["santansun.com"]
+  title   = "SanTan Sun News"
+  domains = ["santansun.com"]
+  # It leads to chandlernews.com.
+  enabled    = false
   start_urls = ["https://santansun.com/"]
 
   rule {

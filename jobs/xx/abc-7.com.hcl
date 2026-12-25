@@ -1,6 +1,8 @@
 job "abc-7.com" {
-  title      = "ABC7 Southwest Florida"
-  domains    = ["abc-7.com"]
+  title   = "ABC7 Southwest Florida"
+  domains = ["abc-7.com"]
+  # It leads to gulfcoastnewsnow.com.
+  enabled    = false
   start_urls = ["https://abc-7.com/"]
 
   rule {

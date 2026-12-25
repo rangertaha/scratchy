@@ -1,5 +1,7 @@
 job "twelvebooks.com" {
-  domains    = ["twelvebooks.com"]
+  domains = ["twelvebooks.com"]
+  # It leads to hachettebookgroup.com.
+  enabled    = false
   start_urls = ["https://twelvebooks.com/"]
 
   rule {

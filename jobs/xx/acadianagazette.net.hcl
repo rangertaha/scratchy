@@ -1,6 +1,8 @@
 job "acadianagazette.net" {
-  title      = "Acadiana Gazette"
-  domains    = ["acadianagazette.net"]
+  title   = "Acadiana Gazette"
+  domains = ["acadianagazette.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://acadianagazette.net/"]
 
   rule {

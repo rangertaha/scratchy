@@ -1,6 +1,8 @@
 job "volunteertv.com" {
-  title      = "WVLT"
-  domains    = ["volunteertv.com"]
+  title   = "WVLT"
+  domains = ["volunteertv.com"]
+  # It leads to koitoto08.net.
+  enabled    = false
   start_urls = ["https://volunteertv.com/"]
 
   rule {

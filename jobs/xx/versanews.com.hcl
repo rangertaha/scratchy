@@ -1,5 +1,7 @@
 job "versanews.com" {
-  domains    = ["versanews.com"]
+  domains = ["versanews.com"]
+  # It leads to sedo.com.
+  enabled    = false
   start_urls = ["https://versanews.com/"]
 
   rule {

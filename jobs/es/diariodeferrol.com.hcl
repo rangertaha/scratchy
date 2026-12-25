@@ -2,8 +2,8 @@ job "diariodeferrol.com" {
   title       = "El Diario de Ferrol"
   description = "El Diario de Ferrol, from Wikidata Q5351145"
   lang        = "es"
-  domains     = ["diariodeferrol.com"]
-  start_urls  = ["https://www.diariodeferrol.com/"]
+  domains     = ["diariodeferrol.elidealgallego.com"]
+  start_urls  = ["https://diariodeferrol.elidealgallego.com/"]
 
   rule {
     id = "articles"

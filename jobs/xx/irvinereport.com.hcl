@@ -1,5 +1,7 @@
 job "irvinereport.com" {
-  domains    = ["irvinereport.com"]
+  domains = ["irvinereport.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://irvinereport.com/"]
 
   rule {

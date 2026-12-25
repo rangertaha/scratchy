@@ -1,6 +1,8 @@
 job "thesomervillenews.com" {
-  title      = "Somerville Times"
-  domains    = ["thesomervillenews.com"]
+  title   = "Somerville Times"
+  domains = ["thesomervillenews.com"]
+  # It leads to thesomervilletimes.com.
+  enabled    = false
   start_urls = ["https://thesomervillenews.com/"]
 
   rule {

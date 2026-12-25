@@ -1,7 +1,9 @@
 job "thebaltimorebanner.com" {
-  title      = "Baltimore Banner"
-  lang       = "en"
-  domains    = ["thebaltimorebanner.com"]
+  title   = "Baltimore Banner"
+  lang    = "en"
+  domains = ["thebaltimorebanner.com"]
+  # It leads to thebanner.com.
+  enabled    = false
   start_urls = ["https://www.thebaltimorebanner.com/"]
 
   rule {

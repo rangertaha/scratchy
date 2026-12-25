@@ -1,5 +1,7 @@
 job "mymail.co.uk" {
-  domains    = ["mymail.co.uk"]
+  domains = ["mymail.co.uk"]
+  # It leads to newspaper.dailymail.com.
+  enabled    = false
   start_urls = ["https://mymail.co.uk/"]
 
   rule {

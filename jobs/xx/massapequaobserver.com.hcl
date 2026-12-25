@@ -1,6 +1,8 @@
 job "massapequaobserver.com" {
-  title      = "Massapequan Observer"
-  domains    = ["massapequaobserver.com"]
+  title   = "Massapequan Observer"
+  domains = ["massapequaobserver.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://massapequaobserver.com/"]
 
   rule {

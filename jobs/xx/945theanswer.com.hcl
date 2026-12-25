@@ -1,5 +1,7 @@
 job "945theanswer.com" {
-  domains    = ["945theanswer.com"]
+  domains = ["945theanswer.com"]
+  # It leads to sim-cms.net.
+  enabled    = false
   start_urls = ["https://945theanswer.com/"]
 
   rule {

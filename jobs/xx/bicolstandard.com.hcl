@@ -1,5 +1,7 @@
 job "bicolstandard.com" {
-  domains    = ["bicolstandard.com"]
+  domains = ["bicolstandard.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://bicolstandard.com/"]
 
   rule {

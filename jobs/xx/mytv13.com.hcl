@@ -1,6 +1,8 @@
 job "mytv13.com" {
-  title      = "XHDTV"
-  domains    = ["mytv13.com"]
+  title   = "XHDTV"
+  domains = ["mytv13.com"]
+  # It leads to noticiasya.com.
+  enabled    = false
   start_urls = ["https://mytv13.com/"]
 
   rule {

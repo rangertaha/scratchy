@@ -1,5 +1,7 @@
 job "radionotredame.net" {
-  domains    = ["radionotredame.net"]
+  domains = ["radionotredame.net"]
+  # It leads to rcf.fr.
+  enabled    = false
   start_urls = ["https://radionotredame.net/"]
 
   rule {

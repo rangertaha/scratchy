@@ -1,7 +1,7 @@
 job "woai.com" {
   title      = "WOAI"
-  domains    = ["woai.com"]
-  start_urls = ["https://woai.com/"]
+  domains    = ["woai.iheart.com"]
+  start_urls = ["https://woai.iheart.com/"]
 
   rule {
     id = "articles"

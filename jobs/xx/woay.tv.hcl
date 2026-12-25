@@ -1,7 +1,7 @@
 job "woay.tv" {
   title      = "WOAY NewsWatch"
-  domains    = ["woay.tv"]
-  start_urls = ["https://woay.tv/"]
+  domains    = ["woay.com"]
+  start_urls = ["https://woay.com/"]
 
   rule {
     id = "articles"

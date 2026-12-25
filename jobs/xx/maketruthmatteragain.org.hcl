@@ -1,5 +1,7 @@
 job "maketruthmatteragain.org" {
-  domains    = ["maketruthmatteragain.org"]
+  domains = ["maketruthmatteragain.org"]
+  # It leads to maketruthmatter.org.
+  enabled    = false
   start_urls = ["https://maketruthmatteragain.org/"]
 
   rule {

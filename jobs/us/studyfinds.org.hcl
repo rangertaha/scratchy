@@ -1,8 +1,8 @@
 job "studyfinds.org" {
   title      = "Study Finds"
   lang       = "en"
-  domains    = ["studyfinds.org"]
-  start_urls = ["https://studyfinds.org/"]
+  domains    = ["studyfinds.com"]
+  start_urls = ["https://studyfinds.com/"]
 
   rule {
     id = "articles"

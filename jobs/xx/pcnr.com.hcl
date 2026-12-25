@@ -1,7 +1,7 @@
 job "pcnr.com" {
   title      = "Putnam News & Recorder"
   domains    = ["pcnr.com"]
-  start_urls = ["https://pcnr.com/"]
+  start_urls = ["https://www.pcnr.com/"]
 
   rule {
     id = "articles"

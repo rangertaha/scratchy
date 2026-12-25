@@ -1,6 +1,8 @@
 job "wsmh.com" {
-  title      = "WSMH"
-  domains    = ["wsmh.com"]
+  title   = "WSMH"
+  domains = ["wsmh.com"]
+  # It leads to midmichigannow.com.
+  enabled    = false
   start_urls = ["https://wsmh.com/"]
 
   rule {

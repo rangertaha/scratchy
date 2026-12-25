@@ -1,6 +1,8 @@
 job "azteca43.tv" {
-  title      = "KMCE-LP"
-  domains    = ["azteca43.tv"]
+  title   = "KMCE-LP"
+  domains = ["azteca43.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://azteca43.tv/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "localmaine.com" {
-  title      = "WVII"
-  domains    = ["localmaine.com"]
+  title   = "WVII"
+  domains = ["localmaine.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://localmaine.com/"]
 
   rule {

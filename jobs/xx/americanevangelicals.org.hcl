@@ -1,6 +1,6 @@
 job "americanevangelicals.org" {
-  domains    = ["americanevangelicals.org"]
-  start_urls = ["https://americanevangelicals.org/"]
+  domains    = ["americanevangelicals.com"]
+  start_urls = ["https://americanevangelicals.com/"]
 
   rule {
     id = "articles"

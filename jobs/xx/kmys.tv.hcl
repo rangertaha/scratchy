@@ -1,6 +1,8 @@
 job "kmys.tv" {
-  title      = "KMYS"
-  domains    = ["kmys.tv"]
+  title   = "KMYS"
+  domains = ["kmys.tv"]
+  # It leads to gcd.com.
+  enabled    = false
   start_urls = ["https://kmys.tv/"]
 
   rule {

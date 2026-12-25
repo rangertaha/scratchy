@@ -1,7 +1,7 @@
 job "lasvegastribune.net" {
   title      = "Las Vegas Tribune"
-  domains    = ["lasvegastribune.net"]
-  start_urls = ["https://lasvegastribune.net/"]
+  domains    = ["lasvegastribune.com"]
+  start_urls = ["https://www.lasvegastribune.com/"]
 
   rule {
     id = "articles"

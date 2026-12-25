@@ -1,6 +1,8 @@
 job "mydailysentinel.com" {
-  title      = "Daily Sentinel"
-  domains    = ["mydailysentinel.com"]
+  title   = "Daily Sentinel"
+  domains = ["mydailysentinel.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://mydailysentinel.com/"]
 
   rule {

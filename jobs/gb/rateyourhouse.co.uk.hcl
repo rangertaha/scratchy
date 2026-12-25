@@ -1,5 +1,7 @@
 job "rateyourhouse.co.uk" {
-  domains    = ["rateyourhouse.co.uk"]
+  domains = ["rateyourhouse.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rateyourhouse.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wpnews.com" {
-  title      = "West Point News"
-  domains    = ["wpnews.com"]
+  title   = "West Point News"
+  domains = ["wpnews.com"]
+  # It leads to cumingcountynews.com.
+  enabled    = false
   start_urls = ["https://wpnews.com/"]
 
   rule {

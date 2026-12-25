@@ -1,6 +1,8 @@
 job "39online.com" {
-  title      = "KIAH"
-  domains    = ["39online.com"]
+  title   = "KIAH"
+  domains = ["39online.com"]
+  # It leads to cw39.com.
+  enabled    = false
   start_urls = ["https://39online.com/"]
 
   rule {

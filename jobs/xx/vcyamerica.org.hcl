@@ -1,6 +1,8 @@
 job "vcyamerica.org" {
-  title      = "WVCY"
-  domains    = ["vcyamerica.org"]
+  title   = "WVCY"
+  domains = ["vcyamerica.org"]
+  # It leads to vcy.org.
+  enabled    = false
   start_urls = ["https://vcyamerica.org/"]
 
   rule {

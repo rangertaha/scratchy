@@ -1,6 +1,8 @@
 job "cq9tv.com" {
-  title      = "KIMA-2"
-  domains    = ["cq9tv.com"]
+  title   = "KIMA-2"
+  domains = ["cq9tv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cq9tv.com/"]
 
   rule {

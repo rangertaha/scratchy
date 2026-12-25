@@ -1,6 +1,8 @@
 job "starherald-me.com" {
-  title      = "Presque Isle Star-Herald"
-  domains    = ["starherald-me.com"]
+  title   = "Presque Isle Star-Herald"
+  domains = ["starherald-me.com"]
+  # It leads to thecounty.me.
+  enabled    = false
   start_urls = ["https://starherald-me.com/"]
 
   rule {

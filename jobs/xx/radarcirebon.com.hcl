@@ -1,6 +1,8 @@
 job "radarcirebon.com" {
-  title      = "Radar Cirebon"
-  domains    = ["radarcirebon.com"]
+  title   = "Radar Cirebon"
+  domains = ["radarcirebon.com"]
+  # It leads to radarcirebon.disway.id.
+  enabled    = false
   start_urls = ["https://radarcirebon.com/"]
 
   rule {

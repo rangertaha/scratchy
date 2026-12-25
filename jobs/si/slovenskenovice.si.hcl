@@ -1,8 +1,8 @@
 job "slovenskenovice.si" {
   title      = "Slovenske novice"
   lang       = "sl"
-  domains    = ["slovenskenovice.si"]
-  start_urls = ["https://slovenskenovice.si/"]
+  domains    = ["slovenskenovice.delo.si"]
+  start_urls = ["https://slovenskenovice.delo.si/"]
 
   rule {
     id = "articles"

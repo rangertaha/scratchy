@@ -1,6 +1,8 @@
 job "csctimes.com" {
-  title      = "County Times"
-  domains    = ["csctimes.com"]
+  title   = "County Times"
+  domains = ["csctimes.com"]
+  # It leads to baytobaynews.com.
+  enabled    = false
   start_urls = ["https://csctimes.com/"]
 
   rule {

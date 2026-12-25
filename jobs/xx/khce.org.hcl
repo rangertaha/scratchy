@@ -1,6 +1,8 @@
 job "khce.org" {
-  title      = "KHCE"
-  domains    = ["khce.org"]
+  title   = "KHCE"
+  domains = ["khce.org"]
+  # It leads to mikebundrant.com.
+  enabled    = false
   start_urls = ["https://khce.org/"]
 
   rule {

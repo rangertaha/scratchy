@@ -1,6 +1,8 @@
 job "lamesacourier.com" {
-  title      = "La Mesa Courier"
-  domains    = ["lamesacourier.com"]
+  title   = "La Mesa Courier"
+  domains = ["lamesacourier.com"]
+  # It leads to timesofsandiego.com.
+  enabled    = false
   start_urls = ["https://lamesacourier.com/"]
 
   rule {

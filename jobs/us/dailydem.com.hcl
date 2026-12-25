@@ -2,7 +2,9 @@ job "dailydem.com" {
   title       = "Daily Democrat"
   description = "Daily Democrat, from Wikidata Q56236472"
   domains     = ["dailydem.com"]
-  start_urls  = ["https://www.dailydem.com/"]
+  # It leads to mississippivalleypublishing.com.
+  enabled    = false
+  start_urls = ["https://www.dailydem.com/"]
 
   rule {
     id = "articles"

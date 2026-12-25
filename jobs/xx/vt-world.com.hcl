@@ -1,6 +1,8 @@
 job "vt-world.com" {
-  title      = "World"
-  domains    = ["vt-world.com"]
+  title   = "World"
+  domains = ["vt-world.com"]
+  # It leads to timesargus.com.
+  enabled    = false
   start_urls = ["https://vt-world.com/"]
 
   rule {

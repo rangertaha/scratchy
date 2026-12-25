@@ -1,5 +1,7 @@
 job "nationalgeographic.co.uk" {
-  domains    = ["nationalgeographic.co.uk"]
+  domains = ["nationalgeographic.co.uk"]
+  # It leads to nationalgeographic.com.
+  enabled    = false
   start_urls = ["https://nationalgeographic.co.uk/"]
 
   rule {

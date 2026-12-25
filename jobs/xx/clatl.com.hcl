@@ -1,7 +1,7 @@
 job "clatl.com" {
   title      = "Creative Loafing Atlanta"
   domains    = ["clatl.com"]
-  start_urls = ["https://clatl.com/"]
+  start_urls = ["http://clatl.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "fineprintdata.com" {
-  domains    = ["fineprintdata.com"]
+  domains = ["fineprintdata.com"]
+  # It leads to transturcarrental.com.
+  enabled    = false
   start_urls = ["https://fineprintdata.com/"]
 
   rule {

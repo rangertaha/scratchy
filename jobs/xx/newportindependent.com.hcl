@@ -1,6 +1,8 @@
 job "newportindependent.com" {
-  title      = "Newport Independent"
-  domains    = ["newportindependent.com"]
+  title   = "Newport Independent"
+  domains = ["newportindependent.com"]
+  # It leads to jonesborosun.com.
+  enabled    = false
   start_urls = ["https://newportindependent.com/"]
 
   rule {

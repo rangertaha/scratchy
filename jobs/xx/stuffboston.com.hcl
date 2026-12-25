@@ -1,6 +1,8 @@
 job "stuffboston.com" {
-  title      = "Stuff Magazine"
-  domains    = ["stuffboston.com"]
+  title   = "Stuff Magazine"
+  domains = ["stuffboston.com"]
+  # It leads to phoenix.library.northeastern.edu.
+  enabled    = false
   start_urls = ["https://stuffboston.com/"]
 
   rule {

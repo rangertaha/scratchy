@@ -1,6 +1,8 @@
 job "wcwg20.com" {
-  title      = "WCWG"
-  domains    = ["wcwg20.com"]
+  title   = "WCWG"
+  domains = ["wcwg20.com"]
+  # It leads to wxii12.com.
+  enabled    = false
   start_urls = ["https://wcwg20.com/"]
 
   rule {

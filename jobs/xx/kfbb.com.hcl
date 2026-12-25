@@ -1,6 +1,8 @@
 job "kfbb.com" {
-  title      = "KFBB"
-  domains    = ["kfbb.com"]
+  title   = "KFBB"
+  domains = ["kfbb.com"]
+  # It leads to montanarightnow.com.
+  enabled    = false
   start_urls = ["https://kfbb.com/"]
 
   rule {

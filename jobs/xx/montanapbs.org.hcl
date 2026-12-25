@@ -1,7 +1,7 @@
 job "montanapbs.org" {
   title      = "KUFM"
   domains    = ["montanapbs.org"]
-  start_urls = ["https://montanapbs.org/"]
+  start_urls = ["https://www.montanapbs.org/"]
 
   rule {
     id = "articles"

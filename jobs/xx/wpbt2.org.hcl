@@ -1,7 +1,7 @@
 job "wpbt2.org" {
   title      = "WPBT"
   domains    = ["wpbt2.org"]
-  start_urls = ["https://wpbt2.org/"]
+  start_urls = ["https://www.wpbt2.org/"]
 
   rule {
     id = "articles"

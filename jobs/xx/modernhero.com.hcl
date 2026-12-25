@@ -1,5 +1,7 @@
 job "modernhero.com" {
-  domains    = ["modernhero.com"]
+  domains = ["modernhero.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://modernhero.com/"]
 
   rule {

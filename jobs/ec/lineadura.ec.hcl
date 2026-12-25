@@ -1,5 +1,7 @@
 job "lineadura.ec" {
-  domains    = ["lineadura.ec"]
+  domains = ["lineadura.ec"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lineadura.ec/"]
 
   rule {

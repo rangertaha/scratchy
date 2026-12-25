@@ -1,6 +1,8 @@
 job "commercejournal.com" {
-  title      = "Commerce Journal"
-  domains    = ["commercejournal.com"]
+  title   = "Commerce Journal"
+  domains = ["commercejournal.com"]
+  # It leads to heraldbanner.com.
+  enabled    = false
   start_urls = ["https://commercejournal.com/"]
 
   rule {

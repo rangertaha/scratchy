@@ -1,6 +1,8 @@
 job "fox4now.com" {
-  title      = "Fox 4"
-  domains    = ["fox4now.com"]
+  title   = "Fox 4"
+  domains = ["fox4now.com"]
+  # It leads to winknews.com.
+  enabled    = false
   start_urls = ["https://fox4now.com/"]
 
   rule {

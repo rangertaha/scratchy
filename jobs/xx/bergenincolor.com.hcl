@@ -1,5 +1,7 @@
 job "bergenincolor.com" {
-  domains    = ["bergenincolor.com"]
+  domains = ["bergenincolor.com"]
+  # It leads to njincolor.com.
+  enabled    = false
   start_urls = ["https://bergenincolor.com/"]
 
   rule {

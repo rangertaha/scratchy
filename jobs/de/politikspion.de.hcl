@@ -1,5 +1,7 @@
 job "politikspion.de" {
-  domains    = ["politikspion.de"]
+  domains = ["politikspion.de"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://politikspion.de/"]
 
   rule {

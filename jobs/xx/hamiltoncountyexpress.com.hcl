@@ -1,6 +1,8 @@
 job "hamiltoncountyexpress.com" {
-  title      = "Hamilton County Express"
-  domains    = ["hamiltoncountyexpress.com"]
+  title   = "Hamilton County Express"
+  domains = ["hamiltoncountyexpress.com"]
+  # It leads to weeklyexpressnews.com.
+  enabled    = false
   start_urls = ["https://hamiltoncountyexpress.com/"]
 
   rule {

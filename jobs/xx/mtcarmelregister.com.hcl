@@ -1,6 +1,8 @@
 job "mtcarmelregister.com" {
-  title      = "Mount Carmel Register"
-  domains    = ["mtcarmelregister.com"]
+  title   = "Mount Carmel Register"
+  domains = ["mtcarmelregister.com"]
+  # It leads to hometownregister.com.
+  enabled    = false
   start_urls = ["https://mtcarmelregister.com/"]
 
   rule {

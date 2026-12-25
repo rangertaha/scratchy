@@ -1,6 +1,8 @@
 job "wluctv6.com" {
-  title      = "WLUC"
-  domains    = ["wluctv6.com"]
+  title   = "WLUC"
+  domains = ["wluctv6.com"]
+  # It leads to uppermichiganssource.com.
+  enabled    = false
   start_urls = ["https://wluctv6.com/"]
 
   rule {

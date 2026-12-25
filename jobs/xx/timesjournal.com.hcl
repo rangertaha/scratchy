@@ -1,6 +1,8 @@
 job "timesjournal.com" {
-  title      = "Times-Journal"
-  domains    = ["timesjournal.com"]
+  title   = "Times-Journal"
+  domains = ["timesjournal.com"]
+  # It leads to vintonjacksoncourier.com.
+  enabled    = false
   start_urls = ["https://timesjournal.com/"]
 
   rule {

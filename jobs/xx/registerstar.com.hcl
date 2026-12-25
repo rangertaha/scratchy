@@ -1,6 +1,8 @@
 job "registerstar.com" {
-  title      = "Hudson Register-Star"
-  domains    = ["registerstar.com"]
+  title   = "Hudson Register-Star"
+  domains = ["registerstar.com"]
+  # It leads to dailygazette.com.
+  enabled    = false
   start_urls = ["https://registerstar.com/"]
 
   rule {

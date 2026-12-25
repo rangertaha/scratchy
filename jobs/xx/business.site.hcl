@@ -1,6 +1,6 @@
 job "business.site" {
-  domains    = ["business.site"]
-  start_urls = ["https://business.site/"]
+  domains    = ["business.google.com"]
+  start_urls = ["https://business.google.com/"]
 
   rule {
     id = "articles"

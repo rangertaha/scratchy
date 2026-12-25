@@ -1,5 +1,7 @@
 job "sourcingjournal.com" {
-  domains    = ["sourcingjournal.com"]
+  domains = ["sourcingjournal.com"]
+  # It leads to wwd.com.
+  enabled    = false
   start_urls = ["https://sourcingjournal.com/"]
 
   rule {

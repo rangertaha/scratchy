@@ -1,6 +1,8 @@
 job "perrycountynews.com" {
-  title      = "Perry County News"
-  domains    = ["perrycountynews.com"]
+  title   = "Perry County News"
+  domains = ["perrycountynews.com"]
+  # It leads to duboiscountyherald.com.
+  enabled    = false
   start_urls = ["https://perrycountynews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "indyeastend.com" {
-  title      = "East Hampton Independent"
-  domains    = ["indyeastend.com"]
+  title   = "East Hampton Independent"
+  domains = ["indyeastend.com"]
+  # It leads to danspapers.com.
+  enabled    = false
   start_urls = ["https://indyeastend.com/"]
 
   rule {

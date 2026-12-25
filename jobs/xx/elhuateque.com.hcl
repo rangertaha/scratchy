@@ -1,5 +1,7 @@
 job "elhuateque.com" {
-  domains    = ["elhuateque.com"]
+  domains = ["elhuateque.com"]
+  # It leads to filiberto.com.
+  enabled    = false
   start_urls = ["https://elhuateque.com/"]
 
   rule {

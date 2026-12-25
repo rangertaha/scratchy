@@ -1,6 +1,8 @@
 job "nbc-2.com" {
-  title      = "NBC2 News"
-  domains    = ["nbc-2.com"]
+  title   = "NBC2 News"
+  domains = ["nbc-2.com"]
+  # It leads to gulfcoastnewsnow.com.
+  enabled    = false
   start_urls = ["https://nbc-2.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wjhnews.com" {
-  title      = "Waycross Journal-Herald"
-  domains    = ["wjhnews.com"]
+  title   = "Waycross Journal-Herald"
+  domains = ["wjhnews.com"]
+  # It leads to theblacksheartimes.com.
+  enabled    = false
   start_urls = ["https://wjhnews.com/"]
 
   rule {

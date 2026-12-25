@@ -1,6 +1,8 @@
 job "therepublicannews.com" {
-  title      = "Republican Newspaper"
-  domains    = ["therepublicannews.com"]
+  title   = "Republican Newspaper"
+  domains = ["therepublicannews.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://therepublicannews.com/"]
 
   rule {

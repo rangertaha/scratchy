@@ -1,5 +1,7 @@
 job "nextory.se" {
-  domains    = ["nextory.se"]
+  domains = ["nextory.se"]
+  # It leads to nextory.com.
+  enabled    = false
   start_urls = ["https://nextory.se/"]
 
   rule {

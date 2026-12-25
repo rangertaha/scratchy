@@ -1,6 +1,8 @@
 job "weeklynews.net" {
-  title      = "Peabody Lynnfield Weekly"
-  domains    = ["weeklynews.net"]
+  title   = "Peabody Lynnfield Weekly"
+  domains = ["weeklynews.net"]
+  # It leads to itemlive.com.
+  enabled    = false
   start_urls = ["https://weeklynews.net/"]
 
   rule {

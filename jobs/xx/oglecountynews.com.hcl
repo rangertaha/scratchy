@@ -1,6 +1,8 @@
 job "oglecountynews.com" {
-  title      = "Ogle County News"
-  domains    = ["oglecountynews.com"]
+  title   = "Ogle County News"
+  domains = ["oglecountynews.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://oglecountynews.com/"]
 
   rule {

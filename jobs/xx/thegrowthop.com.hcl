@@ -1,5 +1,7 @@
 job "thegrowthop.com" {
-  domains    = ["thegrowthop.com"]
+  domains = ["thegrowthop.com"]
+  # It leads to nationalpost.com.
+  enabled    = false
   start_urls = ["https://thegrowthop.com/"]
 
   rule {

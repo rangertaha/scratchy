@@ -1,6 +1,8 @@
 job "murraycountynews.net" {
-  title      = "Murray County News"
-  domains    = ["murraycountynews.net"]
+  title   = "Murray County News"
+  domains = ["murraycountynews.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://murraycountynews.net/"]
 
   rule {

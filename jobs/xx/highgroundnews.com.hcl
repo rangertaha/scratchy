@@ -1,5 +1,7 @@
 job "highgroundnews.com" {
-  domains    = ["highgroundnews.com"]
+  domains = ["highgroundnews.com"]
+  # It leads to fromcommonground.com.
+  enabled    = false
   start_urls = ["https://highgroundnews.com/"]
 
   rule {

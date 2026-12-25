@@ -1,6 +1,8 @@
 job "njtvonline.org" {
-  title      = "WNJN"
-  domains    = ["njtvonline.org"]
+  title   = "WNJN"
+  domains = ["njtvonline.org"]
+  # It leads to njpbs.org.
+  enabled    = false
   start_urls = ["https://njtvonline.org/"]
 
   rule {

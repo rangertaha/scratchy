@@ -1,6 +1,8 @@
 job "laprensa-sandiego.org" {
-  title      = "La Prensa"
-  domains    = ["laprensa-sandiego.org"]
+  title   = "La Prensa"
+  domains = ["laprensa-sandiego.org"]
+  # It leads to laprensa.org.
+  enabled    = false
   start_urls = ["https://laprensa-sandiego.org/"]
 
   rule {

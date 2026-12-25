@@ -1,6 +1,8 @@
 job "wicu12.com" {
-  title      = "WICU"
-  domains    = ["wicu12.com"]
+  title   = "WICU"
+  domains = ["wicu12.com"]
+  # It leads to erienewsnow.com.
+  enabled    = false
   start_urls = ["https://wicu12.com/"]
 
   rule {

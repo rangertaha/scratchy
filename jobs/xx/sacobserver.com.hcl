@@ -1,6 +1,8 @@
 job "sacobserver.com" {
-  title      = "Observer"
-  domains    = ["sacobserver.com"]
+  title   = "Observer"
+  domains = ["sacobserver.com"]
+  # It leads to theobserver.media.
+  enabled    = false
   start_urls = ["https://sacobserver.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "southernarkansastailgatenews.com" {
-  domains    = ["southernarkansastailgatenews.com"]
+  domains = ["southernarkansastailgatenews.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://southernarkansastailgatenews.com/"]
 
   rule {

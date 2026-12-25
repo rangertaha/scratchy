@@ -1,5 +1,7 @@
 job "miamirepublic.co" {
-  domains    = ["miamirepublic.co"]
+  domains = ["miamirepublic.co"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://miamirepublic.co/"]
 
   rule {

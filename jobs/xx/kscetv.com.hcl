@@ -1,6 +1,8 @@
 job "kscetv.com" {
-  title      = "KSCE"
-  domains    = ["kscetv.com"]
+  title   = "KSCE"
+  domains = ["kscetv.com"]
+  # It leads to lifechristian.tv.
+  enabled    = false
   start_urls = ["https://kscetv.com/"]
 
   rule {

@@ -3,7 +3,9 @@ job "alaskajournal.com" {
   description = "Alaska Journal of Commerce, from Wikidata Q4708555"
   lang        = "en"
   domains     = ["alaskajournal.com"]
-  start_urls  = ["http://www.alaskajournal.com/"]
+  # It leads to adn.com.
+  enabled    = false
+  start_urls = ["http://www.alaskajournal.com/"]
 
   rule {
     id = "articles"

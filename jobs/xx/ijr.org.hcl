@@ -1,5 +1,7 @@
 job "ijr.org" {
-  domains    = ["ijr.org"]
+  domains = ["ijr.org"]
+  # It leads to ijr.com.
+  enabled    = false
   start_urls = ["https://ijr.org/"]
 
   rule {

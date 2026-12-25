@@ -1,5 +1,7 @@
 job "standfornj.org" {
-  domains    = ["standfornj.org"]
+  domains = ["standfornj.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://standfornj.org/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "voicenews.com" {
-  title      = "Voice"
-  domains    = ["voicenews.com"]
+  title   = "Voice"
+  domains = ["voicenews.com"]
+  # It leads to macombdaily.com.
+  enabled    = false
   start_urls = ["https://voicenews.com/"]
 
   rule {

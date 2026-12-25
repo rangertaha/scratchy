@@ -1,6 +1,6 @@
 job "open.com.hk" {
   domains    = ["open.com.hk"]
-  start_urls = ["https://open.com.hk/"]
+  start_urls = ["http://open.com.hk/"]
 
   rule {
     id = "articles"

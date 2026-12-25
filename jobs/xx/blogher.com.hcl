@@ -1,5 +1,7 @@
 job "blogher.com" {
-  domains    = ["blogher.com"]
+  domains = ["blogher.com"]
+  # It leads to shemedia.com.
+  enabled    = false
   start_urls = ["https://blogher.com/"]
 
   rule {

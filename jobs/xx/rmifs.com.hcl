@@ -1,5 +1,7 @@
 job "rmifs.com" {
-  domains    = ["rmifs.com"]
+  domains = ["rmifs.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://rmifs.com/"]
 
   rule {

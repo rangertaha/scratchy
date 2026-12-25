@@ -1,5 +1,7 @@
 job "sarrazins.fr" {
-  domains    = ["sarrazins.fr"]
+  domains = ["sarrazins.fr"]
+  # It leads to hellfestcorner.com.
+  enabled    = false
   start_urls = ["https://sarrazins.fr/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "priestrivertimes.com" {
-  title      = "Priest River Times"
-  domains    = ["priestrivertimes.com"]
+  title   = "Priest River Times"
+  domains = ["priestrivertimes.com"]
+  # It leads to bonnercountydailybee.com.
+  enabled    = false
   start_urls = ["https://priestrivertimes.com/"]
 
   rule {

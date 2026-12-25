@@ -1,5 +1,7 @@
 job "mcclendonreport.com" {
-  domains    = ["mcclendonreport.com"]
+  domains = ["mcclendonreport.com"]
+  # It leads to garrardmcclendon.com.
+  enabled    = false
   start_urls = ["https://mcclendonreport.com/"]
 
   rule {

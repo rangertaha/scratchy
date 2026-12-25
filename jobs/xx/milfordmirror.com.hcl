@@ -1,6 +1,8 @@
 job "milfordmirror.com" {
-  title      = "Milford Mirror"
-  domains    = ["milfordmirror.com"]
+  title   = "Milford Mirror"
+  domains = ["milfordmirror.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://milfordmirror.com/"]
 
   rule {

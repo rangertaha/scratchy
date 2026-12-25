@@ -1,6 +1,8 @@
 job "centennialcitizen.net" {
-  title      = "Centennial Citizen"
-  domains    = ["centennialcitizen.net"]
+  title   = "Centennial Citizen"
+  domains = ["centennialcitizen.net"]
+  # It leads to coloradocommunitymedia.com.
+  enabled    = false
   start_urls = ["https://centennialcitizen.net/"]
 
   rule {

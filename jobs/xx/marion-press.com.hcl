@@ -1,6 +1,8 @@
 job "marion-press.com" {
-  title      = "Marion Press"
-  domains    = ["marion-press.com"]
+  title   = "Marion Press"
+  domains = ["marion-press.com"]
+  # It leads to wilcoxnewspapers.com.
+  enabled    = false
   start_urls = ["https://marion-press.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "infos-solaire.fr" {
-  domains    = ["infos-solaire.fr"]
+  domains = ["infos-solaire.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://infos-solaire.fr/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "newfrontierchronicle.org" {
-  domains    = ["newfrontierchronicle.org"]
+  domains = ["newfrontierchronicle.org"]
+  # It leads to caringmagazine.org.
+  enabled    = false
   start_urls = ["https://newfrontierchronicle.org/"]
 
   rule {

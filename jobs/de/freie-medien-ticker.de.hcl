@@ -1,5 +1,7 @@
 job "freie-medien-ticker.de" {
-  domains    = ["freie-medien-ticker.de"]
+  domains = ["freie-medien-ticker.de"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://freie-medien-ticker.de/"]
 
   rule {

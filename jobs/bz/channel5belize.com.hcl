@@ -1,7 +1,9 @@
 job "channel5belize.com" {
-  title      = "Channel 5"
-  lang       = "en"
-  domains    = ["channel5belize.com"]
+  title   = "Channel 5"
+  lang    = "en"
+  domains = ["channel5belize.com"]
+  # It leads to greaterbelize.com.
+  enabled    = false
   start_urls = ["https://channel5belize.com/"]
 
   rule {

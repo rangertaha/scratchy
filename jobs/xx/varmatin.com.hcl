@@ -1,6 +1,8 @@
 job "varmatin.com" {
-  title      = "Var-Matin"
-  domains    = ["varmatin.com"]
+  title   = "Var-Matin"
+  domains = ["varmatin.com"]
+  # It leads to nicematin.com.
+  enabled    = false
   start_urls = ["https://varmatin.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "epostpaper.com" {
-  title      = "Post Online"
-  domains    = ["epostpaper.com"]
+  title   = "Post Online"
+  domains = ["epostpaper.com"]
+  # It leads to cherokeeherald.com.
+  enabled    = false
   start_urls = ["https://epostpaper.com/"]
 
   rule {

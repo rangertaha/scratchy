@@ -1,5 +1,7 @@
 job "theneighbourhoodnews.info" {
-  domains    = ["theneighbourhoodnews.info"]
+  domains = ["theneighbourhoodnews.info"]
+  # It leads to vxwsitebsz.com.
+  enabled    = false
   start_urls = ["https://theneighbourhoodnews.info/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "othersideoftexas.com" {
-  domains    = ["othersideoftexas.com"]
+  domains = ["othersideoftexas.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://othersideoftexas.com/"]
 
   rule {

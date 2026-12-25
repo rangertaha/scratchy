@@ -1,6 +1,8 @@
 job "sunstatepost.com" {
-  title      = "SunState Post"
-  domains    = ["sunstatepost.com"]
+  title   = "SunState Post"
+  domains = ["sunstatepost.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://sunstatepost.com/"]
 
   rule {

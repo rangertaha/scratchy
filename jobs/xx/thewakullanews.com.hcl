@@ -1,6 +1,8 @@
 job "thewakullanews.com" {
-  title      = "Wakulla News"
-  domains    = ["thewakullanews.com"]
+  title   = "Wakulla News"
+  domains = ["thewakullanews.com"]
+  # It leads to chronicleonline.com.
+  enabled    = false
   start_urls = ["https://thewakullanews.com/"]
 
   rule {

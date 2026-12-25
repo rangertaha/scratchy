@@ -1,6 +1,8 @@
 job "grtimes.com" {
-  title      = "Grand Rapids Times"
-  domains    = ["grtimes.com"]
+  title   = "Grand Rapids Times"
+  domains = ["grtimes.com"]
+  # It leads to bennubio.com.
+  enabled    = false
   start_urls = ["https://grtimes.com/"]
 
   rule {

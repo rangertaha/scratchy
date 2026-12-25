@@ -1,5 +1,7 @@
 job "peoplevoicenow.org" {
-  domains    = ["peoplevoicenow.org"]
+  domains = ["peoplevoicenow.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.peoplevoicenow.org/"]
 
   rule {

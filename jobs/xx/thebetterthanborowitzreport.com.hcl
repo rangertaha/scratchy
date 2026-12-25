@@ -1,5 +1,7 @@
 job "thebetterthanborowitzreport.com" {
-  domains    = ["thebetterthanborowitzreport.com"]
+  domains = ["thebetterthanborowitzreport.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thebetterthanborowitzreport.com/"]
 
   rule {

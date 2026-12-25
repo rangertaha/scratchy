@@ -1,6 +1,8 @@
 job "gouverneurtribunepress.com" {
-  title      = "Gouverneur Tribune-Press"
-  domains    = ["gouverneurtribunepress.com"]
+  title   = "Gouverneur Tribune-Press"
+  domains = ["gouverneurtribunepress.com"]
+  # It leads to dailygazette.com.
+  enabled    = false
   start_urls = ["https://gouverneurtribunepress.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "mygtn.tv" {
-  title      = "WGFL"
-  domains    = ["mygtn.tv"]
+  title   = "WGFL"
+  domains = ["mygtn.tv"]
+  # It leads to mycbs4.com.
+  enabled    = false
   start_urls = ["https://mygtn.tv/"]
 
   rule {

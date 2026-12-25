@@ -1,6 +1,8 @@
 job "channel24.co.za" {
-  title      = "Channel24"
-  domains    = ["channel24.co.za"]
+  title   = "Channel24"
+  domains = ["channel24.co.za"]
+  # It leads to news24.com.
+  enabled    = false
   start_urls = ["https://www.channel24.co.za/"]
 
   rule {

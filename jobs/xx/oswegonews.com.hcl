@@ -1,6 +1,8 @@
 job "oswegonews.com" {
-  title      = "Citizen Outlet"
-  domains    = ["oswegonews.com"]
+  title   = "Citizen Outlet"
+  domains = ["oswegonews.com"]
+  # It leads to nny360.com.
+  enabled    = false
   start_urls = ["https://oswegonews.com/"]
 
   rule {

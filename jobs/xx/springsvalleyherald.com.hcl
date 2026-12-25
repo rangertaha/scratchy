@@ -1,6 +1,8 @@
 job "springsvalleyherald.com" {
-  title      = "Springs Valley Herald"
-  domains    = ["springsvalleyherald.com"]
+  title   = "Springs Valley Herald"
+  domains = ["springsvalleyherald.com"]
+  # It leads to duboiscountyherald.com.
+  enabled    = false
   start_urls = ["https://springsvalleyherald.com/"]
 
   rule {

@@ -1,6 +1,6 @@
 job "roar.media" {
-  domains    = ["roar.media"]
-  start_urls = ["https://roar.media/"]
+  domains    = ["roar.global"]
+  start_urls = ["https://www.roar.global/"]
 
   rule {
     id = "articles"

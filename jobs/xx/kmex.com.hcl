@@ -1,6 +1,8 @@
 job "kmex.com" {
-  title      = "KMEX"
-  domains    = ["kmex.com"]
+  title   = "KMEX"
+  domains = ["kmex.com"]
+  # It leads to univision.com.
+  enabled    = false
   start_urls = ["https://kmex.com/"]
 
   rule {

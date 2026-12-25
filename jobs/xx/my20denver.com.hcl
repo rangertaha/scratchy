@@ -1,6 +1,8 @@
 job "my20denver.com" {
-  title      = "KTVD"
-  domains    = ["my20denver.com"]
+  title   = "KTVD"
+  domains = ["my20denver.com"]
+  # It leads to 9news.com.
+  enabled    = false
   start_urls = ["https://my20denver.com/"]
 
   rule {

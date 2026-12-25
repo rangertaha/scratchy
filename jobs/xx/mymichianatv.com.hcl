@@ -1,6 +1,8 @@
 job "mymichianatv.com" {
-  title      = "WMYS-LP"
-  domains    = ["mymichianatv.com"]
+  title   = "WMYS-LP"
+  domains = ["mymichianatv.com"]
+  # It leads to abc57.com.
+  enabled    = false
   start_urls = ["https://mymichianatv.com/"]
 
   rule {

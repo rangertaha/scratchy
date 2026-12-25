@@ -1,8 +1,8 @@
 job "sbtnews.com.br" {
   title      = "SBT news"
   lang       = "pt"
-  domains    = ["sbtnews.com.br"]
-  start_urls = ["https://www.sbtnews.com.br/"]
+  domains    = ["sbtnews.sbt.com.br"]
+  start_urls = ["https://sbtnews.sbt.com.br/"]
 
   rule {
     id = "articles"

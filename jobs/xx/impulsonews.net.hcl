@@ -1,6 +1,6 @@
 job "impulsonews.net" {
   domains    = ["impulsonews.net"]
-  start_urls = ["https://impulsonews.net/"]
+  start_urls = ["http://impulsonews.net/"]
 
   rule {
     id = "articles"

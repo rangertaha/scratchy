@@ -1,6 +1,8 @@
 job "houstonpbs.org" {
-  title      = "KUHT"
-  domains    = ["houstonpbs.org"]
+  title   = "KUHT"
+  domains = ["houstonpbs.org"]
+  # It leads to houstonpublicmedia.org.
+  enabled    = false
   start_urls = ["https://houstonpbs.org/"]
 
   rule {

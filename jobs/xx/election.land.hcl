@@ -1,5 +1,7 @@
 job "election.land" {
-  domains    = ["election.land"]
+  domains = ["election.land"]
+  # It leads to propublica.org.
+  enabled    = false
   start_urls = ["https://election.land/"]
 
   rule {

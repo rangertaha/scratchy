@@ -1,6 +1,8 @@
 job "gantdaily.com" {
-  title      = "Gant Daily"
-  domains    = ["gantdaily.com"]
+  title   = "Gant Daily"
+  domains = ["gantdaily.com"]
+  # It leads to gantnews.com.
+  enabled    = false
   start_urls = ["https://gantdaily.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wpta21.com" {
-  title      = "ABC21 WPTA"
-  domains    = ["wpta21.com"]
+  title   = "ABC21 WPTA"
+  domains = ["wpta21.com"]
+  # It leads to 21alivenews.com.
+  enabled    = false
   start_urls = ["https://wpta21.com/"]
 
   rule {

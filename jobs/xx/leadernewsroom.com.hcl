@@ -1,6 +1,8 @@
 job "leadernewsroom.com" {
-  title      = "Inter-County Leader"
-  domains    = ["leadernewsroom.com"]
+  title   = "Inter-County Leader"
+  domains = ["leadernewsroom.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://leadernewsroom.com/"]
 
   rule {

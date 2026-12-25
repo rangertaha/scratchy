@@ -1,5 +1,7 @@
 job "inpwrd.com" {
-  domains    = ["inpwrd.com"]
+  domains = ["inpwrd.com"]
+  # It leads to inpowered.ai.
+  enabled    = false
   start_urls = ["https://inpwrd.com/"]
 
   rule {

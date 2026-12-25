@@ -1,6 +1,8 @@
 job "lockportlegend.com" {
-  title      = "Lockport Legend"
-  domains    = ["lockportlegend.com"]
+  title   = "Lockport Legend"
+  domains = ["lockportlegend.com"]
+  # It leads to betparktv246.com.
+  enabled    = false
   start_urls = ["https://lockportlegend.com/"]
 
   rule {

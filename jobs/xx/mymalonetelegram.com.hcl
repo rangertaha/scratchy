@@ -1,6 +1,8 @@
 job "mymalonetelegram.com" {
-  title      = "Malone Telegram"
-  domains    = ["mymalonetelegram.com"]
+  title   = "Malone Telegram"
+  domains = ["mymalonetelegram.com"]
+  # It leads to nny360.com.
+  enabled    = false
   start_urls = ["https://mymalonetelegram.com/"]
 
   rule {

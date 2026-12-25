@@ -1,6 +1,8 @@
 job "dansvilleonline.com" {
-  title      = "Genesee Country Express"
-  domains    = ["dansvilleonline.com"]
+  title   = "Genesee Country Express"
+  domains = ["dansvilleonline.com"]
+  # It leads to eveningtribune.com.
+  enabled    = false
   start_urls = ["https://dansvilleonline.com/"]
 
   rule {

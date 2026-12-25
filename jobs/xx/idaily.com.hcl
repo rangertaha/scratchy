@@ -1,5 +1,7 @@
 job "idaily.com" {
-  domains    = ["idaily.com"]
+  domains = ["idaily.com"]
+  # It leads to markmonitor.com.
+  enabled    = false
   start_urls = ["https://idaily.com/"]
 
   rule {

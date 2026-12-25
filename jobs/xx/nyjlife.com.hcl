@@ -1,5 +1,7 @@
 job "nyjlife.com" {
-  domains    = ["nyjlife.com"]
+  domains = ["nyjlife.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://nyjlife.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "thewamegosmokesignal.com" {
-  title      = "Wamego Smoke Signal"
-  domains    = ["thewamegosmokesignal.com"]
+  title   = "Wamego Smoke Signal"
+  domains = ["thewamegosmokesignal.com"]
+  # It leads to pottcotimes.com.
+  enabled    = false
   start_urls = ["https://thewamegosmokesignal.com/"]
 
   rule {

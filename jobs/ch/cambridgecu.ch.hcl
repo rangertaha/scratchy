@@ -1,5 +1,7 @@
 job "cambridgecu.ch" {
-  domains    = ["cambridgecu.ch"]
+  domains = ["cambridgecu.ch"]
+  # It leads to studyworld.de.
+  enabled    = false
   start_urls = ["https://cambridgecu.ch/"]
 
   rule {

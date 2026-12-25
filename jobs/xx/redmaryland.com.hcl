@@ -1,5 +1,7 @@
 job "redmaryland.com" {
-  domains    = ["redmaryland.com"]
+  domains = ["redmaryland.com"]
+  # It leads to web.archive.org.
+  enabled    = false
   start_urls = ["https://redmaryland.com/"]
 
   rule {

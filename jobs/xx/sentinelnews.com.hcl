@@ -1,6 +1,8 @@
 job "sentinelnews.com" {
-  title      = "Sentinel-News"
-  domains    = ["sentinelnews.com"]
+  title   = "Sentinel-News"
+  domains = ["sentinelnews.com"]
+  # It leads to pmg-ky1.com.
+  enabled    = false
   start_urls = ["https://sentinelnews.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "baltimorecountywaterfront.com" {
-  domains    = ["baltimorecountywaterfront.com"]
+  domains = ["baltimorecountywaterfront.com"]
+  # It leads to captainslistings.com.
+  enabled    = false
   start_urls = ["https://baltimorecountywaterfront.com/"]
 
   rule {

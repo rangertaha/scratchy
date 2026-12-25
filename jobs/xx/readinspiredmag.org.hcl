@@ -1,6 +1,8 @@
 job "readinspiredmag.org" {
-  title      = "Inspired Magazine"
-  domains    = ["readinspiredmag.org"]
+  title   = "Inspired Magazine"
+  domains = ["readinspiredmag.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://readinspiredmag.org/"]
 
   rule {

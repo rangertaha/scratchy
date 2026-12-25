@@ -1,6 +1,8 @@
 job "kmiz.com" {
-  title      = "KMIZ"
-  domains    = ["kmiz.com"]
+  title   = "KMIZ"
+  domains = ["kmiz.com"]
+  # It leads to abc17news.com.
+  enabled    = false
   start_urls = ["https://kmiz.com/"]
 
   rule {

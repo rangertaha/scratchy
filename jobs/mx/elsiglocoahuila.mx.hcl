@@ -1,5 +1,7 @@
 job "elsiglocoahuila.mx" {
-  domains    = ["elsiglocoahuila.mx"]
+  domains = ["elsiglocoahuila.mx"]
+  # It leads to elsiglodetorreon.com.mx.
+  enabled    = false
   start_urls = ["https://elsiglocoahuila.mx/"]
 
   rule {

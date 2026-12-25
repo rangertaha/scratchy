@@ -1,6 +1,8 @@
 job "kjtv34.com" {
-  title      = "KJTV"
-  domains    = ["kjtv34.com"]
+  title   = "KJTV"
+  domains = ["kjtv34.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kjtv34.com/"]
 
   rule {

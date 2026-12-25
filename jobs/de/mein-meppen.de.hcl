@@ -1,6 +1,6 @@
 job "mein-meppen.de" {
   domains    = ["mein-meppen.de"]
-  start_urls = ["https://mein-meppen.de/"]
+  start_urls = ["https://www.mein-meppen.de/"]
 
   rule {
     id = "articles"

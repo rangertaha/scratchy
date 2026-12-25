@@ -2,7 +2,9 @@ job "douglascountynews.info" {
   title       = "Douglas County News"
   description = "Douglas County News, from Wikidata Q5301373"
   domains     = ["douglascountynews.info"]
-  start_urls  = ["http://www.douglascountynews.info/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.douglascountynews.info/"]
 
   rule {
     id = "articles"

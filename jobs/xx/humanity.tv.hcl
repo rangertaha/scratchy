@@ -1,5 +1,7 @@
 job "humanity.tv" {
-  domains    = ["humanity.tv"]
+  domains = ["humanity.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://humanity.tv/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "c-bstatesman.com" {
-  title      = "Statesman"
-  domains    = ["c-bstatesman.com"]
+  title   = "Statesman"
+  domains = ["c-bstatesman.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://c-bstatesman.com/"]
 
   rule {

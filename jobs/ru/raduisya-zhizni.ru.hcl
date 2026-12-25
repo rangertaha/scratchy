@@ -1,5 +1,7 @@
 job "raduisya-zhizni.ru" {
-  domains    = ["raduisya-zhizni.ru"]
+  domains = ["raduisya-zhizni.ru"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://raduisya-zhizni.ru/"]
 
   rule {

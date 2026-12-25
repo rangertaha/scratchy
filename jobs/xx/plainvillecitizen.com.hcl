@@ -1,6 +1,8 @@
 job "plainvillecitizen.com" {
-  title      = "Plainville Citizen"
-  domains    = ["plainvillecitizen.com"]
+  title   = "Plainville Citizen"
+  domains = ["plainvillecitizen.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://plainvillecitizen.com/"]
 
   rule {

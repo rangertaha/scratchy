@@ -1,8 +1,8 @@
 job "yenisafak.com.tr" {
   title      = "Yeni Safak"
   lang       = "tr"
-  domains    = ["yenisafak.com.tr"]
-  start_urls = ["https://www.yenisafak.com.tr/"]
+  domains    = ["yenisafak.com"]
+  start_urls = ["https://www.yenisafak.com/"]
 
   rule {
     id = "articles"

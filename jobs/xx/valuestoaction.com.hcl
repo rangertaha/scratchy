@@ -1,6 +1,6 @@
 job "valuestoaction.com" {
-  domains    = ["valuestoaction.com"]
-  start_urls = ["https://valuestoaction.com/"]
+  domains    = ["valuestoaction.org"]
+  start_urls = ["https://www.valuestoaction.org/"]
 
   rule {
     id = "articles"

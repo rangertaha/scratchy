@@ -1,6 +1,8 @@
 job "centraldakotanews.com" {
-  title      = "Ashley Tribune"
-  domains    = ["centraldakotanews.com"]
+  title   = "Ashley Tribune"
+  domains = ["centraldakotanews.com"]
+  # It leads to napoleonhomestead.com.
+  enabled    = false
   start_urls = ["https://centraldakotanews.com/"]
 
   rule {

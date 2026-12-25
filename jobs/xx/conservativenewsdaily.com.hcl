@@ -1,5 +1,7 @@
 job "conservativenewsdaily.com" {
-  domains    = ["conservativenewsdaily.com"]
+  domains = ["conservativenewsdaily.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://conservativenewsdaily.com/"]
 
   rule {

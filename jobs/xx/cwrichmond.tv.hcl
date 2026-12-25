@@ -1,6 +1,8 @@
 job "cwrichmond.tv" {
-  title      = "WUPV"
-  domains    = ["cwrichmond.tv"]
+  title   = "WUPV"
+  domains = ["cwrichmond.tv"]
+  # It leads to 12onyourside.com.
+  enabled    = false
   start_urls = ["https://cwrichmond.tv/"]
 
   rule {

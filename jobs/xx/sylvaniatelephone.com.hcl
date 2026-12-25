@@ -1,6 +1,8 @@
 job "sylvaniatelephone.com" {
-  title      = "Sylvania Telephone"
-  domains    = ["sylvaniatelephone.com"]
+  title   = "Sylvania Telephone"
+  domains = ["sylvaniatelephone.com"]
+  # It leads to augustachronicle.com.
+  enabled    = false
   start_urls = ["https://sylvaniatelephone.com/"]
 
   rule {

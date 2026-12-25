@@ -1,5 +1,7 @@
 job "midwaymessenger.org" {
-  domains    = ["midwaymessenger.org"]
+  domains = ["midwaymessenger.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://midwaymessenger.org/"]
 
   rule {

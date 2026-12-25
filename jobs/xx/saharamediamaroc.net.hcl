@@ -1,5 +1,7 @@
 job "saharamediamaroc.net" {
-  domains    = ["saharamediamaroc.net"]
+  domains = ["saharamediamaroc.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://www.saharamediamaroc.net/"]
 
   rule {

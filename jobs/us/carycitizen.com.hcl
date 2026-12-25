@@ -1,8 +1,8 @@
 job "carycitizen.com" {
   title       = "Cary Citizen"
   description = "Cary Citizen, from Wikidata Q55667897"
-  domains     = ["carycitizen.com"]
-  start_urls  = ["http://www.carycitizen.com/"]
+  domains     = ["carycitizen.news"]
+  start_urls  = ["https://carycitizen.news/"]
 
   rule {
     id = "articles"

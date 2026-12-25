@@ -1,7 +1,9 @@
 job "tedcdn.com" {
-  title      = "TED Talks Daily (SD video)"
-  lang       = "en"
-  domains    = ["tedcdn.com"]
+  title   = "TED Talks Daily (SD video)"
+  lang    = "en"
+  domains = ["tedcdn.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tedcdn.com/"]
 
   rule {

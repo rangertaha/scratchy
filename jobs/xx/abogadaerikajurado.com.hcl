@@ -1,5 +1,7 @@
 job "abogadaerikajurado.com" {
-  domains    = ["abogadaerikajurado.com"]
+  domains = ["abogadaerikajurado.com"]
+  # It leads to juradograham.com.
+  enabled    = false
   start_urls = ["https://abogadaerikajurado.com/"]
 
   rule {

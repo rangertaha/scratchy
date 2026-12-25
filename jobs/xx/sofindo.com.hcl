@@ -1,5 +1,7 @@
 job "sofindo.com" {
-  domains    = ["sofindo.com"]
+  domains = ["sofindo.com"]
+  # It leads to sedo.com.
+  enabled    = false
   start_urls = ["https://sofindo.com/"]
 
   rule {

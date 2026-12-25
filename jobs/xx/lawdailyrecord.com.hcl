@@ -1,6 +1,8 @@
 job "lawdailyrecord.com" {
-  title      = "Daily Record"
-  domains    = ["lawdailyrecord.com"]
+  title   = "Daily Record"
+  domains = ["lawdailyrecord.com"]
+  # It leads to hometownregister.com.
+  enabled    = false
   start_urls = ["https://lawdailyrecord.com/"]
 
   rule {

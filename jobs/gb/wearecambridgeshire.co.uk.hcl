@@ -1,5 +1,7 @@
 job "wearecambridgeshire.co.uk" {
-  domains    = ["wearecambridgeshire.co.uk"]
+  domains = ["wearecambridgeshire.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wearecambridgeshire.co.uk/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "mibiz.com" {
-  title      = "MiBiz"
-  domains    = ["mibiz.com"]
+  title   = "MiBiz"
+  domains = ["mibiz.com"]
+  # It leads to crainsgrandrapids.com.
+  enabled    = false
   start_urls = ["https://mibiz.com/"]
 
   rule {

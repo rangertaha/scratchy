@@ -1,6 +1,8 @@
 job "polkcountydemocrat.com" {
-  title      = "Polk County Democrat"
-  domains    = ["polkcountydemocrat.com"]
+  title   = "Polk County Democrat"
+  domains = ["polkcountydemocrat.com"]
+  # It leads to aladincash1.com.
+  enabled    = false
   start_urls = ["https://polkcountydemocrat.com/"]
 
   rule {

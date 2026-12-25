@@ -1,5 +1,7 @@
 job "karmaimpact.com" {
-  domains    = ["karmaimpact.com"]
+  domains = ["karmaimpact.com"]
+  # It leads to timelessmedia.com.
+  enabled    = false
   start_urls = ["https://karmaimpact.com/"]
 
   rule {

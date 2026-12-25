@@ -3,7 +3,9 @@ job "dailycall.com" {
   description = "Piqua Daily Call, from Wikidata Q7197526"
   lang        = "en"
   domains     = ["dailycall.com"]
-  start_urls  = ["http://www.dailycall.com/"]
+  # It leads to miamivalleytoday.com.
+  enabled    = false
+  start_urls = ["http://www.dailycall.com/"]
 
   rule {
     id = "articles"

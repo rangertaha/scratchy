@@ -1,6 +1,8 @@
 job "drurymirror.org" {
-  title      = "The Drury Mirror"
-  domains    = ["drurymirror.org"]
+  title   = "The Drury Mirror"
+  domains = ["drurymirror.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://drurymirror.org/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "portagedailyregister.com" {
-  domains    = ["portagedailyregister.com"]
+  domains = ["portagedailyregister.com"]
+  # It leads to wiscnews.com.
+  enabled    = false
   start_urls = ["https://portagedailyregister.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "lagazettelibre.com" {
-  domains    = ["lagazettelibre.com"]
+  domains = ["lagazettelibre.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lagazettelibre.com/"]
 
   rule {

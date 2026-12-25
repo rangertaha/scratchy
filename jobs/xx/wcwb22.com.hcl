@@ -1,6 +1,8 @@
 job "wcwb22.com" {
-  title      = "WPMY"
-  domains    = ["wcwb22.com"]
+  title   = "WPMY"
+  domains = ["wcwb22.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wcwb22.com/"]
 
   rule {

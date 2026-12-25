@@ -1,5 +1,7 @@
 job "23news.ro" {
-  domains    = ["23news.ro"]
+  domains = ["23news.ro"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://23news.ro/"]
 
   rule {

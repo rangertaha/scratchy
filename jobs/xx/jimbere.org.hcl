@@ -1,5 +1,7 @@
 job "jimbere.org" {
-  domains    = ["jimbere.org"]
+  domains = ["jimbere.org"]
+  # It leads to jimberemag.org.
+  enabled    = false
   start_urls = ["https://jimbere.org/"]
 
   rule {

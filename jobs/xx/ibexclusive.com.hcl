@@ -1,5 +1,7 @@
 job "ibexclusive.com" {
-  domains    = ["ibexclusive.com"]
+  domains = ["ibexclusive.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ibexclusive.com/"]
 
   rule {

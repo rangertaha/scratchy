@@ -1,6 +1,8 @@
 job "theozarkscw.com" {
-  title      = "K15CZ"
-  domains    = ["theozarkscw.com"]
+  title   = "K15CZ"
+  domains = ["theozarkscw.com"]
+  # It leads to ky3.com.
+  enabled    = false
   start_urls = ["https://theozarkscw.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wrex.com" {
-  title      = "WREX-TV"
-  domains    = ["wrex.com"]
+  title   = "WREX-TV"
+  domains = ["wrex.com"]
+  # It leads to rockfordnewsfirst.com.
+  enabled    = false
   start_urls = ["https://wrex.com/"]
 
   rule {

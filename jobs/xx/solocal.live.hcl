@@ -1,5 +1,7 @@
 job "solocal.live" {
-  domains    = ["solocal.live"]
+  domains = ["solocal.live"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://solocal.live/"]
 
   rule {

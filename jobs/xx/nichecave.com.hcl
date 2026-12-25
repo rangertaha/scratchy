@@ -1,5 +1,7 @@
 job "nichecave.com" {
-  domains    = ["nichecave.com"]
+  domains = ["nichecave.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://nichecave.com/"]
 
   rule {

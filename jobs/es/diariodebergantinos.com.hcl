@@ -1,8 +1,8 @@
 job "diariodebergantinos.com" {
   title       = "Q5805369"
   description = "Q5805369, from Wikidata Q5805369"
-  domains     = ["diariodebergantinos.com"]
-  start_urls  = ["https://www.diariodebergantinos.com/"]
+  domains     = ["diariodebergantinos.elidealgallego.com"]
+  start_urls  = ["https://diariodebergantinos.elidealgallego.com/"]
 
   rule {
     id = "articles"

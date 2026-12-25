@@ -1,6 +1,8 @@
 job "klsrtvfox.com" {
-  title      = "KLSR"
-  domains    = ["klsrtvfox.com"]
+  title   = "KLSR"
+  domains = ["klsrtvfox.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://klsrtvfox.com/"]
 
   rule {

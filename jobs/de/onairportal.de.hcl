@@ -1,6 +1,6 @@
 job "onairportal.de" {
   domains    = ["onairportal.de"]
-  start_urls = ["https://onairportal.de/"]
+  start_urls = ["https://www.onairportal.de/"]
 
   rule {
     id = "articles"

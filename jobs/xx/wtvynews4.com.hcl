@@ -1,6 +1,8 @@
 job "wtvynews4.com" {
-  title      = "WTVY"
-  domains    = ["wtvynews4.com"]
+  title   = "WTVY"
+  domains = ["wtvynews4.com"]
+  # It leads to wtvy.com.
+  enabled    = false
   start_urls = ["https://wtvynews4.com/"]
 
   rule {

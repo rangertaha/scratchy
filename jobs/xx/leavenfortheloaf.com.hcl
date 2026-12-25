@@ -1,6 +1,6 @@
 job "leavenfortheloaf.com" {
-  domains    = ["leavenfortheloaf.com"]
-  start_urls = ["https://leavenfortheloaf.com/"]
+  domains    = ["leavenfortheloaf.wordpress.com"]
+  start_urls = ["https://leavenfortheloaf.wordpress.com/"]
 
   rule {
     id = "articles"

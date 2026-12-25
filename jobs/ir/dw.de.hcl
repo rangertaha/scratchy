@@ -1,7 +1,9 @@
 job "dw.de" {
-  title      = "DW - Iran"
-  lang       = "en"
-  domains    = ["dw.de"]
+  title   = "DW - Iran"
+  lang    = "en"
+  domains = ["dw.de"]
+  # It leads to dw.com.
+  enabled    = false
   start_urls = ["https://dw.de/"]
 
   rule {

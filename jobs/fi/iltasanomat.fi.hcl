@@ -1,6 +1,8 @@
 job "iltasanomat.fi" {
-  title      = "Ilta-Sanomat"
-  domains    = ["iltasanomat.fi"]
+  title   = "Ilta-Sanomat"
+  domains = ["iltasanomat.fi"]
+  # It leads to is.fi.
+  enabled    = false
   start_urls = ["https://iltasanomat.fi/"]
 
   rule {

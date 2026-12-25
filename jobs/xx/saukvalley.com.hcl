@@ -1,6 +1,8 @@
 job "saukvalley.com" {
-  title      = "Sauk Valley Newspapers"
-  domains    = ["saukvalley.com"]
+  title   = "Sauk Valley Newspapers"
+  domains = ["saukvalley.com"]
+  # It leads to shawlocal.com.
+  enabled    = false
   start_urls = ["https://saukvalley.com/"]
 
   rule {

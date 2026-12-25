@@ -1,5 +1,7 @@
 job "campusmx.tv" {
-  domains    = ["campusmx.tv"]
+  domains = ["campusmx.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://campusmx.tv/"]
 
   rule {

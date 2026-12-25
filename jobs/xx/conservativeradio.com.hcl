@@ -1,5 +1,7 @@
 job "conservativeradio.com" {
-  domains    = ["conservativeradio.com"]
+  domains = ["conservativeradio.com"]
+  # It leads to salemmedia.com.
+  enabled    = false
   start_urls = ["https://conservativeradio.com/"]
 
   rule {

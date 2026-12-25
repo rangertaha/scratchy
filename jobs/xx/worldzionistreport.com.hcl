@@ -1,5 +1,7 @@
 job "worldzionistreport.com" {
-  domains    = ["worldzionistreport.com"]
+  domains = ["worldzionistreport.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://worldzionistreport.com/"]
 
   rule {

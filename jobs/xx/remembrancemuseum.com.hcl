@@ -1,5 +1,7 @@
 job "remembrancemuseum.com" {
-  domains    = ["remembrancemuseum.com"]
+  domains = ["remembrancemuseum.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://remembrancemuseum.com/"]
 
   rule {

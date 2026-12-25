@@ -1,6 +1,8 @@
 job "fox2840.com" {
-  title      = "KFXB"
-  domains    = ["fox2840.com"]
+  title   = "KFXB"
+  domains = ["fox2840.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fox2840.com/"]
 
   rule {

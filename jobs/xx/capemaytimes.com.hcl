@@ -1,6 +1,8 @@
 job "capemaytimes.com" {
-  title      = "Cape May Times"
-  domains    = ["capemaytimes.com"]
+  title   = "Cape May Times"
+  domains = ["capemaytimes.com"]
+  # It leads to capemay.com.
+  enabled    = false
   start_urls = ["https://capemaytimes.com/"]
 
   rule {

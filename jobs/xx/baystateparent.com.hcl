@@ -1,6 +1,8 @@
 job "baystateparent.com" {
-  title      = "Bay State Parent"
-  domains    = ["baystateparent.com"]
+  title   = "Bay State Parent"
+  domains = ["baystateparent.com"]
+  # It leads to wickedlocal.com.
+  enabled    = false
   start_urls = ["https://baystateparent.com/"]
 
   rule {

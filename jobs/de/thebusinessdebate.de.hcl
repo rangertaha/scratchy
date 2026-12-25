@@ -1,5 +1,7 @@
 job "thebusinessdebate.de" {
-  domains    = ["thebusinessdebate.de"]
+  domains = ["thebusinessdebate.de"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thebusinessdebate.de/"]
 
   rule {

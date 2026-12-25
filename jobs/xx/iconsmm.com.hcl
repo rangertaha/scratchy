@@ -1,5 +1,7 @@
 job "iconsmm.com" {
-  domains    = ["iconsmm.com"]
+  domains = ["iconsmm.com"]
+  # It leads to octosmm.io.
+  enabled    = false
   start_urls = ["https://iconsmm.com/"]
 
   rule {

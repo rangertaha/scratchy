@@ -1,6 +1,8 @@
 job "misscotimes.com" {
-  title      = "Mississippi County Times"
-  domains    = ["misscotimes.com"]
+  title   = "Mississippi County Times"
+  domains = ["misscotimes.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://misscotimes.com/"]
 
   rule {

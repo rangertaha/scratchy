@@ -1,5 +1,7 @@
 job "simplemost.com" {
-  domains    = ["simplemost.com"]
+  domains = ["simplemost.com"]
+  # It leads to scrippsnews.com.
+  enabled    = false
   start_urls = ["https://simplemost.com/"]
 
   rule {

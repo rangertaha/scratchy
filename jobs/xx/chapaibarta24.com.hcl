@@ -1,6 +1,8 @@
 job "chapaibarta24.com" {
-  title      = "Independent BD"
-  domains    = ["chapaibarta24.com"]
+  title   = "Independent BD"
+  domains = ["chapaibarta24.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://chapaibarta24.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wbns10tv.com" {
-  title      = "WBNS"
-  domains    = ["wbns10tv.com"]
+  title   = "WBNS"
+  domains = ["wbns10tv.com"]
+  # It leads to 10tv.com.
+  enabled    = false
   start_urls = ["https://wbns10tv.com/"]
 
   rule {

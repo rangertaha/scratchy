@@ -1,6 +1,8 @@
 job "wrxytv.com" {
-  title      = "WRXY"
-  domains    = ["wrxytv.com"]
+  title   = "WRXY"
+  domains = ["wrxytv.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wrxytv.com/"]
 
   rule {

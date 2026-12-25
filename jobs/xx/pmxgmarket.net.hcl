@@ -1,5 +1,7 @@
 job "pmxgmarket.net" {
-  domains    = ["pmxgmarket.net"]
+  domains = ["pmxgmarket.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://pmxgmarket.net/"]
 
   rule {

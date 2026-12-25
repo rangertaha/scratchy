@@ -1,5 +1,7 @@
 job "methodsman.com" {
-  domains    = ["methodsman.com"]
+  domains = ["methodsman.com"]
+  # It leads to fperrywilson.com.
+  enabled    = false
   start_urls = ["https://methodsman.com/"]
 
   rule {

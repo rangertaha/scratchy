@@ -1,5 +1,7 @@
 job "cnbnewsgo.com" {
-  domains    = ["cnbnewsgo.com"]
+  domains = ["cnbnewsgo.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://cnbnewsgo.com/"]
 
   rule {

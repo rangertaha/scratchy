@@ -1,6 +1,8 @@
 job "messengerweekly.net" {
-  title      = "Bates County Messenger"
-  domains    = ["messengerweekly.net"]
+  title   = "Bates County Messenger"
+  domains = ["messengerweekly.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://messengerweekly.net/"]
 
   rule {

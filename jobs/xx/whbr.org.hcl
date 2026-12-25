@@ -1,6 +1,8 @@
 job "whbr.org" {
-  title      = "WHBR"
-  domains    = ["whbr.org"]
+  title   = "WHBR"
+  domains = ["whbr.org"]
+  # It leads to ctnonline.com.
+  enabled    = false
   start_urls = ["https://whbr.org/"]
 
   rule {

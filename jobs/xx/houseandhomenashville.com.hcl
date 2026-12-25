@@ -1,5 +1,7 @@
 job "houseandhomenashville.com" {
-  domains    = ["houseandhomenashville.com"]
+  domains = ["houseandhomenashville.com"]
+  # It leads to grandnailsgainesville.com.
+  enabled    = false
   start_urls = ["https://houseandhomenashville.com/"]
 
   rule {

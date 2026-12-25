@@ -1,6 +1,8 @@
 job "lombardian.info" {
-  title      = "Lombardian"
-  domains    = ["lombardian.info"]
+  title   = "Lombardian"
+  domains = ["lombardian.info"]
+  # It leads to dupagecommunitynews.com.
+  enabled    = false
   start_urls = ["https://lombardian.info/"]
 
   rule {

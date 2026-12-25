@@ -1,6 +1,8 @@
 job "theneighbornewspapers.com" {
-  title      = "South Bay News"
-  domains    = ["theneighbornewspapers.com"]
+  title   = "South Bay News"
+  domains = ["theneighbornewspapers.com"]
+  # It leads to longislandmediagroup.com.
+  enabled    = false
   start_urls = ["https://theneighbornewspapers.com/"]
 
   rule {

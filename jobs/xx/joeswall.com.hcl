@@ -1,6 +1,8 @@
 job "joeswall.com" {
-  title      = "KZJO"
-  domains    = ["joeswall.com"]
+  title   = "KZJO"
+  domains = ["joeswall.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://joeswall.com/"]
 
   rule {

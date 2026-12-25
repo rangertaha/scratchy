@@ -1,6 +1,8 @@
 job "commercecitysentinel.com" {
-  title      = "Sentinel Express"
-  domains    = ["commercecitysentinel.com"]
+  title   = "Sentinel Express"
+  domains = ["commercecitysentinel.com"]
+  # It leads to coloradocommunitymedia.com.
+  enabled    = false
   start_urls = ["https://commercecitysentinel.com/"]
 
   rule {

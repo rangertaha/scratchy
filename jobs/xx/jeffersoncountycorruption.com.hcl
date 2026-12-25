@@ -1,6 +1,6 @@
 job "jeffersoncountycorruption.com" {
   domains    = ["jeffersoncountycorruption.com"]
-  start_urls = ["https://jeffersoncountycorruption.com/"]
+  start_urls = ["http://jeffersoncountycorruption.com/"]
 
   rule {
     id = "articles"

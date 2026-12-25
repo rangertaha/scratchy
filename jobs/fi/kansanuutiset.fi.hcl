@@ -1,5 +1,7 @@
 job "kansanuutiset.fi" {
-  domains    = ["kansanuutiset.fi"]
+  domains = ["kansanuutiset.fi"]
+  # It leads to ku.fi.
+  enabled    = false
   start_urls = ["https://kansanuutiset.fi/"]
 
   rule {

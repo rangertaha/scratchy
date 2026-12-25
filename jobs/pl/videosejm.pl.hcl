@@ -1,5 +1,7 @@
 job "videosejm.pl" {
-  domains    = ["videosejm.pl"]
+  domains = ["videosejm.pl"]
+  # It leads to videoparlament.pl.
+  enabled    = false
   start_urls = ["https://videosejm.pl/"]
 
   rule {

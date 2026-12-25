@@ -1,6 +1,8 @@
 job "piolog.com" {
-  title      = "The Pioneer Log"
-  domains    = ["piolog.com"]
+  title   = "The Pioneer Log"
+  domains = ["piolog.com"]
+  # It leads to mossylog.org.
+  enabled    = false
   start_urls = ["https://piolog.com/"]
 
   rule {

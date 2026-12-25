@@ -1,6 +1,8 @@
 job "cnn.it" {
-  title      = "CNN Politics"
-  domains    = ["cnn.it"]
+  title   = "CNN Politics"
+  domains = ["cnn.it"]
+  # It leads to cnn.com.
+  enabled    = false
   start_urls = ["https://cnn.it/"]
 
   rule {

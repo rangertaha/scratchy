@@ -1,6 +1,8 @@
 job "gsabusiness.com" {
-  title      = "GSA Business Journal"
-  domains    = ["gsabusiness.com"]
+  title   = "GSA Business Journal"
+  domains = ["gsabusiness.com"]
+  # It leads to scbiz.com.
+  enabled    = false
   start_urls = ["https://gsabusiness.com/"]
 
   rule {

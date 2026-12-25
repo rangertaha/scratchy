@@ -1,6 +1,8 @@
 job "milfordchronicle.net" {
-  title      = "Milford Chronicle"
-  domains    = ["milfordchronicle.net"]
+  title   = "Milford Chronicle"
+  domains = ["milfordchronicle.net"]
+  # It leads to milfordchronicle-de.newsmemory.com.
+  enabled    = false
   start_urls = ["https://milfordchronicle.net/"]
 
   rule {

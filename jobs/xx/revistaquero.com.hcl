@@ -1,5 +1,7 @@
 job "revistaquero.com" {
-  domains    = ["revistaquero.com"]
+  domains = ["revistaquero.com"]
+  # It leads to querobolsa.com.br.
+  enabled    = false
   start_urls = ["https://revistaquero.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "vindy.com" {
   title      = "Vindicator Online"
   domains    = ["vindy.com"]
-  start_urls = ["https://vindy.com/"]
+  start_urls = ["https://www.vindy.com/"]
 
   rule {
     id = "articles"

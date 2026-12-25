@@ -1,6 +1,8 @@
 job "kotlin-academy.com" {
-  title      = "Kt. Academy - Medium"
-  domains    = ["kotlin-academy.com"]
+  title   = "Kt. Academy - Medium"
+  domains = ["kotlin-academy.com"]
+  # It leads to kot.academy.
+  enabled    = false
   start_urls = ["https://kotlin-academy.com/"]
 
   rule {

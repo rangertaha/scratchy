@@ -1,6 +1,8 @@
 job "super18tv.com" {
-  title      = "WVTV"
-  domains    = ["super18tv.com"]
+  title   = "WVTV"
+  domains = ["super18tv.com"]
+  # It leads to cw18milwaukee.com.
+  enabled    = false
   start_urls = ["https://super18tv.com/"]
 
   rule {

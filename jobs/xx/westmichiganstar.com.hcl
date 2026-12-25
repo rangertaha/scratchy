@@ -1,6 +1,6 @@
 job "westmichiganstar.com" {
-  domains    = ["westmichiganstar.com"]
-  start_urls = ["https://westmichiganstar.com/"]
+  domains    = ["westmichiganstar.iheart.com"]
+  start_urls = ["https://westmichiganstar.iheart.com/"]
 
   rule {
     id = "articles"

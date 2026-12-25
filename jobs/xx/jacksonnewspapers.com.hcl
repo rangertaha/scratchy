@@ -1,6 +1,8 @@
 job "jacksonnewspapers.com" {
-  title      = "Jackson Herald"
-  domains    = ["jacksonnewspapers.com"]
+  title   = "Jackson Herald"
+  domains = ["jacksonnewspapers.com"]
+  # It leads to wvnews.com.
+  enabled    = false
   start_urls = ["https://jacksonnewspapers.com/"]
 
   rule {

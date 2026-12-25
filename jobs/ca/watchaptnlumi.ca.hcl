@@ -1,5 +1,7 @@
 job "watchaptnlumi.ca" {
-  domains    = ["watchaptnlumi.ca"]
+  domains = ["watchaptnlumi.ca"]
+  # It leads to whc.ca.
+  enabled    = false
   start_urls = ["https://watchaptnlumi.ca/"]
 
   rule {

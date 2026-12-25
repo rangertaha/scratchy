@@ -1,6 +1,8 @@
 job "cbsatlanta.com" {
-  title      = "WGCL"
-  domains    = ["cbsatlanta.com"]
+  title   = "WGCL"
+  domains = ["cbsatlanta.com"]
+  # It leads to cbsnews.com.
+  enabled    = false
   start_urls = ["https://cbsatlanta.com/"]
 
   rule {

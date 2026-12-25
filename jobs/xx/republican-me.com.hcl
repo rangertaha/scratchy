@@ -1,6 +1,8 @@
 job "republican-me.com" {
-  title      = "Aroostook Republican"
-  domains    = ["republican-me.com"]
+  title   = "Aroostook Republican"
+  domains = ["republican-me.com"]
+  # It leads to thecounty.me.
+  enabled    = false
   start_urls = ["https://republican-me.com/"]
 
   rule {

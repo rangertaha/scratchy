@@ -1,6 +1,8 @@
 job "klru.org" {
-  title      = "KLRU"
-  domains    = ["klru.org"]
+  title   = "KLRU"
+  domains = ["klru.org"]
+  # It leads to austinpbs.org.
+  enabled    = false
   start_urls = ["https://klru.org/"]
 
   rule {

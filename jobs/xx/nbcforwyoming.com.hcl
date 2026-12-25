@@ -1,6 +1,8 @@
 job "nbcforwyoming.com" {
-  title      = "KCWY"
-  domains    = ["nbcforwyoming.com"]
+  title   = "KCWY"
+  domains = ["nbcforwyoming.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nbcforwyoming.com/"]
 
   rule {

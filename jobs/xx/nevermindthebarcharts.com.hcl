@@ -1,6 +1,6 @@
 job "nevermindthebarcharts.com" {
   domains    = ["nevermindthebarcharts.com"]
-  start_urls = ["https://nevermindthebarcharts.com/"]
+  start_urls = ["https://www.nevermindthebarcharts.com/"]
 
   rule {
     id = "articles"

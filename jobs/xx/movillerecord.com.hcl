@@ -1,6 +1,8 @@
 job "movillerecord.com" {
-  title      = "Moville Record"
-  domains    = ["movillerecord.com"]
+  title   = "Moville Record"
+  domains = ["movillerecord.com"]
+  # It leads to nwestiowa.com.
+  enabled    = false
   start_urls = ["https://movillerecord.com/"]
 
   rule {

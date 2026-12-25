@@ -1,5 +1,7 @@
 job "ncfire.info" {
-  domains    = ["ncfire.info"]
+  domains = ["ncfire.info"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://ncfire.info/"]
 
   rule {

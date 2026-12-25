@@ -1,6 +1,8 @@
 job "pioneernews.net" {
-  title      = "Pioneer News"
-  domains    = ["pioneernews.net"]
+  title   = "Pioneer News"
+  domains = ["pioneernews.net"]
+  # It leads to pmg-ky1.com.
+  enabled    = false
   start_urls = ["https://pioneernews.net/"]
 
   rule {

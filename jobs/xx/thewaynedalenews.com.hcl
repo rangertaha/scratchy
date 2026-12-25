@@ -1,6 +1,8 @@
 job "thewaynedalenews.com" {
-  title      = "Waynedale News"
-  domains    = ["thewaynedalenews.com"]
+  title   = "Waynedale News"
+  domains = ["thewaynedalenews.com"]
+  # It leads to waynedalenews.com.
+  enabled    = false
   start_urls = ["https://thewaynedalenews.com/"]
 
   rule {

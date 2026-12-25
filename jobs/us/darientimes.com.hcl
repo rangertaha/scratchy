@@ -2,7 +2,9 @@ job "darientimes.com" {
   title       = "Darien Times"
   description = "Darien Times, from Wikidata Q55665887"
   domains     = ["darientimes.com"]
-  start_urls  = ["https://www.darientimes.com/"]
+  # It leads to ctinsider.com.
+  enabled    = false
+  start_urls = ["https://www.darientimes.com/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "greenwich-post.com" {
-  title      = "Greenwich Post"
-  domains    = ["greenwich-post.com"]
+  title   = "Greenwich Post"
+  domains = ["greenwich-post.com"]
+  # It leads to americantv.com.
+  enabled    = false
   start_urls = ["https://greenwich-post.com/"]
 
   rule {

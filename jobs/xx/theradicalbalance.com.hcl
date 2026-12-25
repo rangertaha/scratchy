@@ -1,5 +1,7 @@
 job "theradicalbalance.com" {
-  domains    = ["theradicalbalance.com"]
+  domains = ["theradicalbalance.com"]
+  # It leads to aduan221.dhx4dlogin.co.
+  enabled    = false
   start_urls = ["https://theradicalbalance.com/"]
 
   rule {

@@ -1,7 +1,9 @@
 job "tartupostimees.ee" {
-  title      = "Tartu Postimees"
-  lang       = "et"
-  domains    = ["tartupostimees.ee"]
+  title   = "Tartu Postimees"
+  lang    = "et"
+  domains = ["tartupostimees.ee"]
+  # It leads to tartu.postimees.ee.
+  enabled    = false
   start_urls = ["https://tartupostimees.ee/"]
 
   rule {

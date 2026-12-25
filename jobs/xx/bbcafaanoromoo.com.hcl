@@ -1,5 +1,7 @@
 job "bbcafaanoromoo.com" {
-  domains    = ["bbcafaanoromoo.com"]
+  domains = ["bbcafaanoromoo.com"]
+  # It leads to bbc.com.
+  enabled    = false
   start_urls = ["https://bbcafaanoromoo.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "bothsidesofthetable.com" {
-  domains    = ["bothsidesofthetable.com"]
+  domains = ["bothsidesofthetable.com"]
+  # It leads to medium.com.
+  enabled    = false
   start_urls = ["https://bothsidesofthetable.com/"]
 
   rule {

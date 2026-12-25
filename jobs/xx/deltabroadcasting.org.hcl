@@ -1,6 +1,8 @@
 job "deltabroadcasting.org" {
-  title      = "WDCQ"
-  domains    = ["deltabroadcasting.org"]
+  title   = "WDCQ"
+  domains = ["deltabroadcasting.org"]
+  # It leads to deltapublicmedia.org.
+  enabled    = false
   start_urls = ["https://deltabroadcasting.org/"]
 
   rule {

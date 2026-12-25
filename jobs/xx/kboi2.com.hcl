@@ -1,6 +1,8 @@
 job "kboi2.com" {
-  title      = "KBOI"
-  domains    = ["kboi2.com"]
+  title   = "KBOI"
+  domains = ["kboi2.com"]
+  # It leads to idahonews.com.
+  enabled    = false
   start_urls = ["https://kboi2.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "heraldpub.com" {
-  title      = "Herald"
-  domains    = ["heraldpub.com"]
+  title   = "Herald"
+  domains = ["heraldpub.com"]
+  # It leads to hugedomains.com.
+  enabled    = false
   start_urls = ["https://heraldpub.com/"]
 
   rule {

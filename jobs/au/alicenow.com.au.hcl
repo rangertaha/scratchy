@@ -2,7 +2,9 @@ job "alicenow.com.au" {
   title       = "Centralian Advocate"
   description = "Centralian Advocate, from Wikidata Q19872070"
   domains     = ["alicenow.com.au"]
-  start_urls  = ["http://www.alicenow.com.au/"]
+  # It leads to ntnews.com.au.
+  enabled    = false
+  start_urls = ["http://www.alicenow.com.au/"]
 
   rule {
     id = "articles"

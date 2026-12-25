@@ -1,5 +1,7 @@
 job "expressioninterdite.fr" {
-  domains    = ["expressioninterdite.fr"]
+  domains = ["expressioninterdite.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://expressioninterdite.fr/"]
 
   rule {

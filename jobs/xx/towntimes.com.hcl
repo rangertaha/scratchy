@@ -1,6 +1,8 @@
 job "towntimes.com" {
-  title      = "Town Times"
-  domains    = ["towntimes.com"]
+  title   = "Town Times"
+  domains = ["towntimes.com"]
+  # It leads to ctinsider.com.
+  enabled    = false
   start_urls = ["https://towntimes.com/"]
 
   rule {

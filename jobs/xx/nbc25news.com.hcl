@@ -1,6 +1,8 @@
 job "nbc25news.com" {
-  title      = "Mid-Michigan NOW"
-  domains    = ["nbc25news.com"]
+  title   = "Mid-Michigan NOW"
+  domains = ["nbc25news.com"]
+  # It leads to midmichigannow.com.
+  enabled    = false
   start_urls = ["https://nbc25news.com/"]
 
   rule {

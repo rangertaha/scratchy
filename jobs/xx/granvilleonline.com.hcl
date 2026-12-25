@@ -1,6 +1,8 @@
 job "granvilleonline.com" {
-  title      = "Butner-Creedmoor News"
-  domains    = ["granvilleonline.com"]
+  title   = "Butner-Creedmoor News"
+  domains = ["granvilleonline.com"]
+  # It leads to kenperfume.com.
+  enabled    = false
   start_urls = ["https://granvilleonline.com/"]
 
   rule {

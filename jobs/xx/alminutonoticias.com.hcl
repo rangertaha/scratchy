@@ -1,5 +1,7 @@
 job "alminutonoticias.com" {
-  domains    = ["alminutonoticias.com"]
+  domains = ["alminutonoticias.com"]
+  # It leads to dewi77.com.mx.
+  enabled    = false
   start_urls = ["https://alminutonoticias.com/"]
 
   rule {

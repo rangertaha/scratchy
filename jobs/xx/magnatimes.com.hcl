@@ -1,6 +1,8 @@
 job "magnatimes.com" {
-  title      = "Magna Times"
-  domains    = ["magnatimes.com"]
+  title   = "Magna Times"
+  domains = ["magnatimes.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://magnatimes.com/"]
 
   rule {

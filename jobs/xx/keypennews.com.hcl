@@ -1,7 +1,7 @@
 job "keypennews.com" {
   title      = "Key Peninsula News"
-  domains    = ["keypennews.com"]
-  start_urls = ["https://keypennews.com/"]
+  domains    = ["keypennews.org"]
+  start_urls = ["https://keypennews.org/"]
 
   rule {
     id = "articles"

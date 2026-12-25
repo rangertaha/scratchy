@@ -1,6 +1,8 @@
 job "wymorearborstate.com" {
-  title      = "Wymore Arbor State"
-  domains    = ["wymorearborstate.com"]
+  title   = "Wymore Arbor State"
+  domains = ["wymorearborstate.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://wymorearborstate.com/"]
 
   rule {

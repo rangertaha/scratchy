@@ -1,6 +1,8 @@
 job "lebanon-express.com" {
-  title      = "Lebanon Express"
-  domains    = ["lebanon-express.com"]
+  title   = "Lebanon Express"
+  domains = ["lebanon-express.com"]
+  # It leads to democratherald.com.
+  enabled    = false
   start_urls = ["https://lebanon-express.com/"]
 
   rule {

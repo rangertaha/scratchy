@@ -1,5 +1,7 @@
 job "pollennationmagazine.com" {
-  domains    = ["pollennationmagazine.com"]
+  domains = ["pollennationmagazine.com"]
+  # It leads to citaru88win.com.
+  enabled    = false
   start_urls = ["https://pollennationmagazine.com/"]
 
   rule {

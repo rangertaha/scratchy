@@ -1,6 +1,8 @@
 job "lakeplacidnews.com" {
-  title      = "Lake Placid News"
-  domains    = ["lakeplacidnews.com"]
+  title   = "Lake Placid News"
+  domains = ["lakeplacidnews.com"]
+  # It leads to dailygazette.com.
+  enabled    = false
   start_urls = ["https://lakeplacidnews.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "shorenewstoday.com" {
-  title      = "Brigantine Beachcomber News"
-  domains    = ["shorenewstoday.com"]
+  title   = "Brigantine Beachcomber News"
+  domains = ["shorenewstoday.com"]
+  # It leads to pressofatlanticcity.com.
+  enabled    = false
   start_urls = ["https://shorenewstoday.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "inter-citynews.com" {
-  domains    = ["inter-citynews.com"]
+  domains = ["inter-citynews.com"]
+  # It leads to lotto-resultat.com.
+  enabled    = false
   start_urls = ["https://inter-citynews.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "wtffakenews.net" {
-  domains    = ["wtffakenews.net"]
+  domains = ["wtffakenews.net"]
+  # It leads to wtffn.net.
+  enabled    = false
   start_urls = ["https://wtffakenews.net/"]
 
   rule {

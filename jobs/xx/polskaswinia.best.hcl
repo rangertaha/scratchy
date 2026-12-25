@@ -1,5 +1,7 @@
 job "polskaswinia.best" {
-  domains    = ["polskaswinia.best"]
+  domains = ["polskaswinia.best"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://polskaswinia.best/"]
 
   rule {

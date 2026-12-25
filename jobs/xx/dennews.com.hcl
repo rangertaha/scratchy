@@ -1,6 +1,8 @@
 job "dennews.com" {
-  title      = "Eastern News"
-  domains    = ["dennews.com"]
+  title   = "Eastern News"
+  domains = ["dennews.com"]
+  # It leads to domains.atom.com.
+  enabled    = false
   start_urls = ["https://dennews.com/"]
 
   rule {

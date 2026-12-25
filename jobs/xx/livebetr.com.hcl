@@ -1,5 +1,7 @@
 job "livebetr.com" {
-  domains    = ["livebetr.com"]
+  domains = ["livebetr.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://livebetr.com/"]
 
   rule {

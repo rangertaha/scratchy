@@ -2,7 +2,9 @@ job "bastropadvertiser.com" {
   title       = "The Bastrop Advertiser"
   description = "The Bastrop Advertiser, from Wikidata Q16944420"
   domains     = ["bastropadvertiser.com"]
-  start_urls  = ["https://bastropadvertiser.com/"]
+  # It leads to statesman.com.
+  enabled    = false
+  start_urls = ["https://bastropadvertiser.com/"]
 
   rule {
     id = "articles"

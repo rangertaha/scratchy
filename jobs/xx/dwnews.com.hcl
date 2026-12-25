@@ -1,5 +1,7 @@
 job "dwnews.com" {
-  domains    = ["dwnews.com"]
+  domains = ["dwnews.com"]
+  # It leads to hk01.com.
+  enabled    = false
   start_urls = ["https://dwnews.com/"]
 
   rule {

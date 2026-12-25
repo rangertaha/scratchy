@@ -1,6 +1,8 @@
 job "myandrewsjournal.com" {
-  title      = "Andrews Journal"
-  domains    = ["myandrewsjournal.com"]
+  title   = "Andrews Journal"
+  domains = ["myandrewsjournal.com"]
+  # It leads to cherokeescout.com.
+  enabled    = false
   start_urls = ["https://myandrewsjournal.com/"]
 
   rule {

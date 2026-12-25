@@ -1,6 +1,8 @@
 job "cortlandstandard.net" {
-  title      = "Cortland Standard"
-  domains    = ["cortlandstandard.net"]
+  title   = "Cortland Standard"
+  domains = ["cortlandstandard.net"]
+  # It leads to meandiapparel.com.
+  enabled    = false
   start_urls = ["https://cortlandstandard.net/"]
 
   rule {

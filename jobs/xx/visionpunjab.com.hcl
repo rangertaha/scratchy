@@ -1,5 +1,7 @@
 job "visionpunjab.com" {
-  domains    = ["visionpunjab.com"]
+  domains = ["visionpunjab.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://visionpunjab.com/"]
 
   rule {

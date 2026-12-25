@@ -1,5 +1,7 @@
 job "healthreformexplained.com" {
-  domains    = ["healthreformexplained.com"]
+  domains = ["healthreformexplained.com"]
+  # It leads to edbellis.org.
+  enabled    = false
   start_urls = ["https://healthreformexplained.com/"]
 
   rule {

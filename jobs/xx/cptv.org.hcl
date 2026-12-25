@@ -1,6 +1,8 @@
 job "cptv.org" {
-  title      = "WEDH"
-  domains    = ["cptv.org"]
+  title   = "WEDH"
+  domains = ["cptv.org"]
+  # It leads to ctpublic.org.
+  enabled    = false
   start_urls = ["https://cptv.org/"]
 
   rule {

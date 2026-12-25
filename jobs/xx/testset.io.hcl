@@ -1,5 +1,7 @@
 job "testset.io" {
-  domains    = ["testset.io"]
+  domains = ["testset.io"]
+  # It leads to roltheatre.com.
+  enabled    = false
   start_urls = ["https://testset.io/"]
 
   rule {

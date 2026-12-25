@@ -2,7 +2,9 @@ job "cheshireherald.com" {
   title       = "Cheshire Herald"
   description = "Cheshire Herald, from Wikidata Q55665883"
   domains     = ["cheshireherald.com"]
-  start_urls  = ["https://www.cheshireherald.com/"]
+  # It leads to ctinsider.com.
+  enabled    = false
+  start_urls = ["https://www.cheshireherald.com/"]
 
   rule {
     id = "articles"

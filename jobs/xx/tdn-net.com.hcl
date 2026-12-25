@@ -1,6 +1,8 @@
 job "tdn-net.com" {
-  title      = "Troy Daily News"
-  domains    = ["tdn-net.com"]
+  title   = "Troy Daily News"
+  domains = ["tdn-net.com"]
+  # It leads to miamivalleytoday.com.
+  enabled    = false
   start_urls = ["https://tdn-net.com/"]
 
   rule {

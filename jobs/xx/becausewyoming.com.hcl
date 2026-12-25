@@ -1,5 +1,7 @@
 job "becausewyoming.com" {
-  domains    = ["becausewyoming.com"]
+  domains = ["becausewyoming.com"]
+  # It leads to islandrichards.com.
+  enabled    = false
   start_urls = ["https://becausewyoming.com/"]
 
   rule {

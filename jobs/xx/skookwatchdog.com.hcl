@@ -1,5 +1,7 @@
 job "skookwatchdog.com" {
-  domains    = ["skookwatchdog.com"]
+  domains = ["skookwatchdog.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://skookwatchdog.com/"]
 
   rule {

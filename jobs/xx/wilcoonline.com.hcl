@@ -1,6 +1,8 @@
 job "wilcoonline.com" {
-  title      = "Georgetown Advocate"
-  domains    = ["wilcoonline.com"]
+  title   = "Georgetown Advocate"
+  domains = ["wilcoonline.com"]
+  # It leads to advocatenewstx.com.
+  enabled    = false
   start_urls = ["https://wilcoonline.com/"]
 
   rule {

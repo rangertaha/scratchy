@@ -3,7 +3,9 @@ job "duluthnews.com" {
   description = "Duluth News Tribune, from Wikidata Q5313518"
   lang        = "en"
   domains     = ["duluthnews.com"]
-  start_urls  = ["http://www.duluthnews.com/"]
+  # It leads to duluthnewstribune.com.
+  enabled    = false
+  start_urls = ["http://www.duluthnews.com/"]
 
   rule {
     id = "articles"

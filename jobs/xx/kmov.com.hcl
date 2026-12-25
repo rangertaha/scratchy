@@ -1,6 +1,8 @@
 job "kmov.com" {
-  title      = "KMOV"
-  domains    = ["kmov.com"]
+  title   = "KMOV"
+  domains = ["kmov.com"]
+  # It leads to firstalert4.com.
+  enabled    = false
   start_urls = ["https://kmov.com/"]
 
   rule {

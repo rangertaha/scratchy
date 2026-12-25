@@ -1,5 +1,7 @@
 job "republicanthinker.com" {
-  domains    = ["republicanthinker.com"]
+  domains = ["republicanthinker.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://republicanthinker.com/"]
 
   rule {

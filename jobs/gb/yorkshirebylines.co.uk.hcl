@@ -1,5 +1,7 @@
 job "yorkshirebylines.co.uk" {
-  domains    = ["yorkshirebylines.co.uk"]
+  domains = ["yorkshirebylines.co.uk"]
+  # It leads to bylinesnetwork.org.
+  enabled    = false
   start_urls = ["https://yorkshirebylines.co.uk/"]
 
   rule {

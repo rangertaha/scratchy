@@ -1,6 +1,8 @@
 job "lowellbuyersguide.com" {
-  title      = "Lowell Ledger"
-  domains    = ["lowellbuyersguide.com"]
+  title   = "Lowell Ledger"
+  domains = ["lowellbuyersguide.com"]
+  # It leads to lowellledger.org.
+  enabled    = false
   start_urls = ["https://lowellbuyersguide.com/"]
 
   rule {

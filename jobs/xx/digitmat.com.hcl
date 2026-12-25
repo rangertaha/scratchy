@@ -1,5 +1,7 @@
 job "digitmat.com" {
-  domains    = ["digitmat.com"]
+  domains = ["digitmat.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://digitmat.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "spencercountyjournal.com" {
-  title      = "Spencer County Journal Democrat"
-  domains    = ["spencercountyjournal.com"]
+  title   = "Spencer County Journal Democrat"
+  domains = ["spencercountyjournal.com"]
+  # It leads to duboiscountyherald.com.
+  enabled    = false
   start_urls = ["https://spencercountyjournal.com/"]
 
   rule {

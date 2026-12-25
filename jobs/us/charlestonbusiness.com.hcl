@@ -3,7 +3,9 @@ job "charlestonbusiness.com" {
   description = "Charleston Regional Business Journal, from Wikidata Q55668616"
   lang        = "en"
   domains     = ["charlestonbusiness.com"]
-  start_urls  = ["https://charlestonbusiness.com/"]
+  # It leads to scbiz.com.
+  enabled    = false
+  start_urls = ["https://charlestonbusiness.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "dailyxtra.com" {
-  domains    = ["dailyxtra.com"]
+  domains = ["dailyxtra.com"]
+  # It leads to xtramagazine.com.
+  enabled    = false
   start_urls = ["https://dailyxtra.com/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "tricocanary.com" {
   title      = "Oklee Herald"
   domains    = ["tricocanary.com"]
-  start_urls = ["https://tricocanary.com/"]
+  start_urls = ["http://tricocanary.com/"]
 
   rule {
     id = "articles"

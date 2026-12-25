@@ -1,6 +1,8 @@
 job "thedailymail.net" {
-  title      = "Catskill Daily Mail"
-  domains    = ["thedailymail.net"]
+  title   = "Catskill Daily Mail"
+  domains = ["thedailymail.net"]
+  # It leads to dailygazette.com.
+  enabled    = false
   start_urls = ["https://thedailymail.net/"]
 
   rule {

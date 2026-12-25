@@ -1,6 +1,8 @@
 job "jalrecordonline.com" {
-  title      = "Jal Record"
-  domains    = ["jalrecordonline.com"]
+  title   = "Jal Record"
+  domains = ["jalrecordonline.com"]
+  # It leads to jalrecord.net.
+  enabled    = false
   start_urls = ["https://jalrecordonline.com/"]
 
   rule {

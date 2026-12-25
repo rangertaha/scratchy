@@ -1,6 +1,8 @@
 job "sdnews.com" {
-  title      = "La Jolla Village News"
-  domains    = ["sdnews.com"]
+  title   = "La Jolla Village News"
+  domains = ["sdnews.com"]
+  # It leads to timesofsandiego.com.
+  enabled    = false
   start_urls = ["https://sdnews.com/"]
 
   rule {

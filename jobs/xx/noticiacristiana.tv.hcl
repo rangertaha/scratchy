@@ -1,5 +1,7 @@
 job "noticiacristiana.tv" {
-  domains    = ["noticiacristiana.tv"]
+  domains = ["noticiacristiana.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://noticiacristiana.tv/"]
 
   rule {

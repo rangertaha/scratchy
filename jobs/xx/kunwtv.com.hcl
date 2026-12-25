@@ -1,6 +1,8 @@
 job "kunwtv.com" {
-  title      = "KORX"
-  domains    = ["kunwtv.com"]
+  title   = "KORX"
+  domains = ["kunwtv.com"]
+  # It leads to triyaknews.com.
+  enabled    = false
   start_urls = ["https://kunwtv.com/"]
 
   rule {

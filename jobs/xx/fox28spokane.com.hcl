@@ -1,6 +1,8 @@
 job "fox28spokane.com" {
-  title      = "FOX 28 News & Entertainment"
-  domains    = ["fox28spokane.com"]
+  title   = "FOX 28 News & Entertainment"
+  domains = ["fox28spokane.com"]
+  # It leads to kxly.com.
+  enabled    = false
   start_urls = ["https://fox28spokane.com/"]
 
   rule {

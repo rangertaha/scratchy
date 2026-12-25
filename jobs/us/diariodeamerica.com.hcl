@@ -3,7 +3,9 @@ job "diariodeamerica.com" {
   description = "Diario de América, from Wikidata Q5271867"
   lang        = "es"
   domains     = ["diariodeamerica.com"]
-  start_urls  = ["http://www.diariodeamerica.com/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.diariodeamerica.com/"]
 
   rule {
     id = "articles"

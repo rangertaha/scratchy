@@ -1,5 +1,7 @@
 job "fakt24.pl" {
-  domains    = ["fakt24.pl"]
+  domains = ["fakt24.pl"]
+  # It leads to fakt.pl.
+  enabled    = false
   start_urls = ["https://fakt24.pl/"]
 
   rule {

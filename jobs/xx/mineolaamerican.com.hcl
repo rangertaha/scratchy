@@ -1,6 +1,8 @@
 job "mineolaamerican.com" {
-  title      = "Mineola American"
-  domains    = ["mineolaamerican.com"]
+  title   = "Mineola American"
+  domains = ["mineolaamerican.com"]
+  # It leads to longislandpress.com.
+  enabled    = false
   start_urls = ["https://mineolaamerican.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "vigilantinfo.net" {
-  domains    = ["vigilantinfo.net"]
+  domains = ["vigilantinfo.net"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://vigilantinfo.net/"]
 
   rule {

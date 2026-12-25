@@ -1,5 +1,7 @@
 job "cloudaccountingpodcast.com" {
-  domains    = ["cloudaccountingpodcast.com"]
+  domains = ["cloudaccountingpodcast.com"]
+  # It leads to accounting.show.
+  enabled    = false
   start_urls = ["https://cloudaccountingpodcast.com/"]
 
   rule {

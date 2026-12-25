@@ -1,5 +1,7 @@
 job "dcpentertainment.com" {
-  domains    = ["dcpentertainment.com"]
+  domains = ["dcpentertainment.com"]
+  # It leads to dcpofficial.com.
+  enabled    = false
   start_urls = ["https://dcpentertainment.com/"]
 
   rule {

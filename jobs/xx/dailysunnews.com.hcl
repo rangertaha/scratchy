@@ -1,6 +1,8 @@
 job "dailysunnews.com" {
-  title      = "Daily Sun News"
-  domains    = ["dailysunnews.com"]
+  title   = "Daily Sun News"
+  domains = ["dailysunnews.com"]
+  # It leads to sunnysidesun.com.
+  enabled    = false
   start_urls = ["https://dailysunnews.com/"]
 
   rule {

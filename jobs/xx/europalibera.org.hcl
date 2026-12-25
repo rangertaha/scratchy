@@ -1,6 +1,6 @@
 job "europalibera.org" {
-  domains    = ["europalibera.org"]
-  start_urls = ["https://europalibera.org/"]
+  domains    = ["europalibera.md"]
+  start_urls = ["https://www.europalibera.md/"]
 
   rule {
     id = "articles"

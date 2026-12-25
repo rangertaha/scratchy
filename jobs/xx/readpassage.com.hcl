@@ -1,5 +1,7 @@
 job "readpassage.com" {
-  domains    = ["readpassage.com"]
+  domains = ["readpassage.com"]
+  # It leads to readthemaple.com.
+  enabled    = false
   start_urls = ["https://readpassage.com/"]
 
   rule {

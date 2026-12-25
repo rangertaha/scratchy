@@ -1,5 +1,7 @@
 job "t.me" {
-  domains    = ["t.me"]
+  domains = ["t.me"]
+  # It leads to telegram.org.
+  enabled    = false
   start_urls = ["https://t.me/"]
 
   rule {

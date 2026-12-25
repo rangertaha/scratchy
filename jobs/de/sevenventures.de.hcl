@@ -1,6 +1,6 @@
 job "sevenventures.de" {
-  domains    = ["sevenventures.de"]
-  start_urls = ["https://sevenventures.de/"]
+  domains    = ["sevenventures.com"]
+  start_urls = ["https://www.sevenventures.com/"]
 
   rule {
     id = "articles"

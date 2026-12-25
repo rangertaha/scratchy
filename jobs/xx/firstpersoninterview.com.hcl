@@ -1,5 +1,7 @@
 job "firstpersoninterview.com" {
-  domains    = ["firstpersoninterview.com"]
+  domains = ["firstpersoninterview.com"]
+  # It leads to buzzsprout.com.
+  enabled    = false
   start_urls = ["https://firstpersoninterview.com/"]
 
   rule {

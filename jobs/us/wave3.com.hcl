@@ -1,7 +1,9 @@
 job "wave3.com" {
-  title      = "WAVE"
-  lang       = "en"
-  domains    = ["wave3.com"]
+  title   = "WAVE"
+  lang    = "en"
+  domains = ["wave3.com"]
+  # It leads to wdrbwave.com.
+  enabled    = false
   start_urls = ["https://www.wave3.com/"]
 
   rule {

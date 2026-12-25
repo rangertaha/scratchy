@@ -1,6 +1,8 @@
 job "midwestmessenger.com" {
-  title      = "Burt County Plaindealer"
-  domains    = ["midwestmessenger.com"]
+  title   = "Burt County Plaindealer"
+  domains = ["midwestmessenger.com"]
+  # It leads to agupdate.com.
+  enabled    = false
   start_urls = ["https://midwestmessenger.com/"]
 
   rule {

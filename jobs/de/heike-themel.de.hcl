@@ -1,5 +1,7 @@
 job "heike-themel.de" {
-  domains    = ["heike-themel.de"]
+  domains = ["heike-themel.de"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://heike-themel.de/"]
 
   rule {

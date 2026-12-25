@@ -1,5 +1,7 @@
 job "smallbusinesssociety.co" {
-  domains    = ["smallbusinesssociety.co"]
+  domains = ["smallbusinesssociety.co"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://smallbusinesssociety.co/"]
 
   rule {

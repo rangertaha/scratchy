@@ -1,5 +1,7 @@
 job "lawculture.media" {
-  domains    = ["lawculture.media"]
+  domains = ["lawculture.media"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://lawculture.media/"]
 
   rule {

@@ -1,7 +1,7 @@
 job "douglascountynewspress.net" {
   title      = "Douglas County News-Press"
-  domains    = ["douglascountynewspress.net"]
-  start_urls = ["https://douglascountynewspress.net/"]
+  domains    = ["douglascountynewspress.com"]
+  start_urls = ["https://www.douglascountynewspress.com/"]
 
   rule {
     id = "articles"

@@ -1,5 +1,7 @@
 job "alifelivedlightly.com.au" {
-  domains    = ["alifelivedlightly.com.au"]
+  domains = ["alifelivedlightly.com.au"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://alifelivedlightly.com.au/"]
 
   rule {

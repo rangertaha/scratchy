@@ -1,6 +1,8 @@
 job "essexnewsdaily.com" {
-  title      = "Essex News Daily"
-  domains    = ["essexnewsdaily.com"]
+  title   = "Essex News Daily"
+  domains = ["essexnewsdaily.com"]
+  # It leads to essexunionnews.com.
+  enabled    = false
   start_urls = ["https://essexnewsdaily.com/"]
 
   rule {

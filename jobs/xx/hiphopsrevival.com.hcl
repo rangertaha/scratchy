@@ -1,5 +1,7 @@
 job "hiphopsrevival.com" {
-  domains    = ["hiphopsrevival.com"]
+  domains = ["hiphopsrevival.com"]
+  # It leads to instagram.com.
+  enabled    = false
   start_urls = ["https://hiphopsrevival.com/"]
 
   rule {

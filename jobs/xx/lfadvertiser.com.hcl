@@ -1,6 +1,8 @@
 job "lfadvertiser.com" {
-  title      = "Livermore Falls Advertiser"
-  domains    = ["lfadvertiser.com"]
+  title   = "Livermore Falls Advertiser"
+  domains = ["lfadvertiser.com"]
+  # It leads to sunjournal.com.
+  enabled    = false
   start_urls = ["https://lfadvertiser.com/"]
 
   rule {

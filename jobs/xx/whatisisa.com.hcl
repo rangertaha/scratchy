@@ -1,5 +1,7 @@
 job "whatisisa.com" {
-  domains    = ["whatisisa.com"]
+  domains = ["whatisisa.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://whatisisa.com/"]
 
   rule {

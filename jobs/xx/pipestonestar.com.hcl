@@ -1,7 +1,7 @@
 job "pipestonestar.com" {
   title      = "Pipestone County Star"
   domains    = ["pipestonestar.com"]
-  start_urls = ["https://pipestonestar.com/"]
+  start_urls = ["https://www.pipestonestar.com/"]
 
   rule {
     id = "articles"

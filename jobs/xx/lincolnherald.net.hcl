@@ -1,7 +1,7 @@
 job "lincolnherald.net" {
   title      = "Lincoln Herald"
-  domains    = ["lincolnherald.net"]
-  start_urls = ["https://lincolnherald.net/"]
+  domains    = ["lincolnherald.com"]
+  start_urls = ["https://www.lincolnherald.com/"]
 
   rule {
     id = "articles"

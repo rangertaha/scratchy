@@ -1,5 +1,7 @@
 job "independent24.tv" {
-  domains    = ["independent24.tv"]
+  domains = ["independent24.tv"]
+  # It leads to itvbd.com.
+  enabled    = false
   start_urls = ["https://independent24.tv/"]
 
   rule {

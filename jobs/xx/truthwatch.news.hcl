@@ -1,5 +1,7 @@
 job "truthwatch.news" {
-  domains    = ["truthwatch.news"]
+  domains = ["truthwatch.news"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://truthwatch.news/"]
 
   rule {

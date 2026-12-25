@@ -1,6 +1,8 @@
 job "thechronicleofmtjuliet.com" {
-  title      = "Mt Juliet Chronicle"
-  domains    = ["thechronicleofmtjuliet.com"]
+  title   = "Mt Juliet Chronicle"
+  domains = ["thechronicleofmtjuliet.com"]
+  # It leads to mainstreetmediatn.com.
+  enabled    = false
   start_urls = ["https://thechronicleofmtjuliet.com/"]
 
   rule {

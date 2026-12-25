@@ -1,5 +1,7 @@
 job "nostr-to-rss.deno.dev" {
-  domains    = ["nostr-to-rss.deno.dev"]
+  domains = ["nostr-to-rss.deno.dev"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://nostr-to-rss.deno.dev/"]
 
   rule {

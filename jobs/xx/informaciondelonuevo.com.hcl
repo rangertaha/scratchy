@@ -1,5 +1,7 @@
 job "informaciondelonuevo.com" {
-  domains    = ["informaciondelonuevo.com"]
+  domains = ["informaciondelonuevo.com"]
+  # It leads to ivandthestrangeband.com.
+  enabled    = false
   start_urls = ["https://informaciondelonuevo.com/"]
 
   rule {

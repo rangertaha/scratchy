@@ -1,5 +1,7 @@
 job "farragobooks.com" {
-  domains    = ["farragobooks.com"]
+  domains = ["farragobooks.com"]
+  # It leads to duckworthbooks.co.uk.
+  enabled    = false
   start_urls = ["https://farragobooks.com/"]
 
   rule {

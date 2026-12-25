@@ -3,7 +3,9 @@ job "com.htm" {
   description = "Korea Times New York, from Wikidata Q107128459"
   lang        = "ko"
   domains     = ["com.htm"]
-  start_urls  = ["http://www.koreatimes.com.htm/"]
+  # The domain no longer exists.
+  enabled    = false
+  start_urls = ["http://www.koreatimes.com.htm/"]
 
   rule {
     id = "articles"

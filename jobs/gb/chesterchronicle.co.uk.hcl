@@ -3,7 +3,9 @@ job "chesterchronicle.co.uk" {
   description = "Chester Chronicle, from Wikidata Q1070685"
   lang        = "en"
   domains     = ["chesterchronicle.co.uk"]
-  start_urls  = ["http://chesterchronicle.co.uk/"]
+  # It leads to cheshire-live.co.uk.
+  enabled    = false
+  start_urls = ["http://chesterchronicle.co.uk/"]
 
   rule {
     id = "articles"

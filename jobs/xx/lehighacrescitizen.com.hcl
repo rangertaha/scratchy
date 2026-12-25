@@ -1,7 +1,7 @@
 job "lehighacrescitizen.com" {
   title      = "Lehigh Acres Citizen"
   domains    = ["lehighacrescitizen.com"]
-  start_urls = ["https://lehighacrescitizen.com/"]
+  start_urls = ["https://www.lehighacrescitizen.com/"]
 
   rule {
     id = "articles"

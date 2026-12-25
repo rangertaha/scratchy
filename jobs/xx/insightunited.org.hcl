@@ -1,5 +1,7 @@
 job "insightunited.org" {
-  domains    = ["insightunited.org"]
+  domains = ["insightunited.org"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://insightunited.org/"]
 
   rule {

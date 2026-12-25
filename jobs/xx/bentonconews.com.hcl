@@ -1,6 +1,8 @@
 job "bentonconews.com" {
-  title      = "Benton County News"
-  domains    = ["bentonconews.com"]
+  title   = "Benton County News"
+  domains = ["bentonconews.com"]
+  # It leads to bentoncoherald.com.
+  enabled    = false
   start_urls = ["https://bentonconews.com/"]
 
   rule {

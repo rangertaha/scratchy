@@ -1,5 +1,7 @@
 job "tapchivietkieu.info" {
-  domains    = ["tapchivietkieu.info"]
+  domains = ["tapchivietkieu.info"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tapchivietkieu.info/"]
 
   rule {

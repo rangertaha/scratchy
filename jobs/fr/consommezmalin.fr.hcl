@@ -1,5 +1,7 @@
 job "consommezmalin.fr" {
-  domains    = ["consommezmalin.fr"]
+  domains = ["consommezmalin.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://consommezmalin.fr/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "wabg.com" {
-  title      = "WABG"
-  domains    = ["wabg.com"]
+  title   = "WABG"
+  domains = ["wabg.com"]
+  # It leads to deltanews.tv.
+  enabled    = false
   start_urls = ["https://wabg.com/"]
 
   rule {

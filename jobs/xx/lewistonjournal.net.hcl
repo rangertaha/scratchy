@@ -1,6 +1,8 @@
 job "lewistonjournal.net" {
-  title      = "Journal"
-  domains    = ["lewistonjournal.net"]
+  title   = "Journal"
+  domains = ["lewistonjournal.net"]
+  # It leads to gmdmedia.net.
+  enabled    = false
   start_urls = ["https://lewistonjournal.net/"]
 
   rule {

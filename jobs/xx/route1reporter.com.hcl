@@ -1,5 +1,7 @@
 job "route1reporter.com" {
-  domains    = ["route1reporter.com"]
+  domains = ["route1reporter.com"]
+  # It leads to route1reportercom.wordpress.com.
+  enabled    = false
   start_urls = ["https://route1reporter.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "fox66.tv" {
-  title      = "WFXP"
-  domains    = ["fox66.tv"]
+  title   = "WFXP"
+  domains = ["fox66.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://fox66.tv/"]
 
   rule {

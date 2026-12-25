@@ -1,6 +1,8 @@
 job "coloradoguide.com" {
-  title      = "Colorado Guide"
-  domains    = ["coloradoguide.com"]
+  title   = "Colorado Guide"
+  domains = ["coloradoguide.com"]
+  # It leads to atom.com.
+  enabled    = false
   start_urls = ["https://coloradoguide.com/"]
 
   rule {

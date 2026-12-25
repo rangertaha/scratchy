@@ -1,6 +1,8 @@
 job "sanclementetimes.com" {
-  title      = "Times"
-  domains    = ["sanclementetimes.com"]
+  title   = "Times"
+  domains = ["sanclementetimes.com"]
+  # It leads to picketfencemedia.com.
+  enabled    = false
   start_urls = ["https://sanclementetimes.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "bloombergquint.com" {
-  title      = "BloombergQuint"
-  domains    = ["bloombergquint.com"]
+  title   = "BloombergQuint"
+  domains = ["bloombergquint.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://bloombergquint.com/"]
 
   rule {

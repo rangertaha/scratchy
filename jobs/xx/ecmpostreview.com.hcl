@@ -1,6 +1,8 @@
 job "ecmpostreview.com" {
-  title      = "ECM Post Review"
-  domains    = ["ecmpostreview.com"]
+  title   = "ECM Post Review"
+  domains = ["ecmpostreview.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://ecmpostreview.com/"]
 
   rule {

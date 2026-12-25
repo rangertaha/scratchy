@@ -1,6 +1,6 @@
 job "everythingwestport.com" {
   domains    = ["everythingwestport.com"]
-  start_urls = ["https://everythingwestport.com/"]
+  start_urls = ["http://everythingwestport.com/"]
 
   rule {
     id = "articles"

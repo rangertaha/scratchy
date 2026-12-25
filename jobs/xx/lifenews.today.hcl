@@ -1,5 +1,7 @@
 job "lifenews.today" {
-  domains    = ["lifenews.today"]
+  domains = ["lifenews.today"]
+  # It leads to lifenewstoday.com.
+  enabled    = false
   start_urls = ["https://lifenews.today/"]
 
   rule {

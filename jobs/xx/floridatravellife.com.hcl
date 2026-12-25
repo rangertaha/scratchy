@@ -1,7 +1,7 @@
 job "floridatravellife.com" {
   title      = "Florida Travel and Life"
   domains    = ["floridatravellife.com"]
-  start_urls = ["https://floridatravellife.com/"]
+  start_urls = ["https://www.floridatravellife.com/"]
 
   rule {
     id = "articles"

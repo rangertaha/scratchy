@@ -1,6 +1,8 @@
 job "rumfordfallstimes.com" {
-  title      = "Rumford Falls Times"
-  domains    = ["rumfordfallstimes.com"]
+  title   = "Rumford Falls Times"
+  domains = ["rumfordfallstimes.com"]
+  # It leads to sunjournal.com.
+  enabled    = false
   start_urls = ["https://rumfordfallstimes.com/"]
 
   rule {

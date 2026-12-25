@@ -1,6 +1,8 @@
 job "tricountytimes.com" {
-  title      = "Slater Tri County Times"
-  domains    = ["tricountytimes.com"]
+  title   = "Slater Tri County Times"
+  domains = ["tricountytimes.com"]
+  # It leads to amestrib.com.
+  enabled    = false
   start_urls = ["https://tricountytimes.com/"]
 
   rule {

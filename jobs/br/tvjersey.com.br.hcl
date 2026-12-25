@@ -1,5 +1,7 @@
 job "tvjersey.com.br" {
-  domains    = ["tvjersey.com.br"]
+  domains = ["tvjersey.com.br"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tvjersey.com.br/"]
 
   rule {

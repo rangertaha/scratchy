@@ -1,6 +1,8 @@
 job "sigourneynewsreview.com" {
-  title      = "Sigourney News-Review"
-  domains    = ["sigourneynewsreview.com"]
+  title   = "Sigourney News-Review"
+  domains = ["sigourneynewsreview.com"]
+  # It leads to midamerica.news.
+  enabled    = false
   start_urls = ["https://sigourneynewsreview.com/"]
 
   rule {

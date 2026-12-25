@@ -1,6 +1,8 @@
 job "advertiserdemocrat.com" {
-  title      = "Advertiser Democrat"
-  domains    = ["advertiserdemocrat.com"]
+  title   = "Advertiser Democrat"
+  domains = ["advertiserdemocrat.com"]
+  # It leads to sunjournal.com.
+  enabled    = false
   start_urls = ["https://advertiserdemocrat.com/"]
 
   rule {

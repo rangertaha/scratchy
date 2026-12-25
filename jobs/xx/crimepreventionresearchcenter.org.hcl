@@ -1,5 +1,7 @@
 job "crimepreventionresearchcenter.org" {
-  domains    = ["crimepreventionresearchcenter.org"]
+  domains = ["crimepreventionresearchcenter.org"]
+  # It leads to crimeresearch.org.
+  enabled    = false
   start_urls = ["https://crimepreventionresearchcenter.org/"]
 
   rule {

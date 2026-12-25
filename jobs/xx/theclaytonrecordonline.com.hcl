@@ -1,6 +1,8 @@
 job "theclaytonrecordonline.com" {
-  title      = "Clayton Record"
-  domains    = ["theclaytonrecordonline.com"]
+  title   = "Clayton Record"
+  domains = ["theclaytonrecordonline.com"]
+  # It leads to group-shot-star.com.
+  enabled    = false
   start_urls = ["https://theclaytonrecordonline.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "westsherburnetribune.com" {
-  title      = "West Sherburne Tribune"
-  domains    = ["westsherburnetribune.com"]
+  title   = "West Sherburne Tribune"
+  domains = ["westsherburnetribune.com"]
+  # It leads to inatogelofficial.com.
+  enabled    = false
   start_urls = ["https://westsherburnetribune.com/"]
 
   rule {

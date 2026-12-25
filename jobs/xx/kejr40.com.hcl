@@ -1,6 +1,8 @@
 job "kejr40.com" {
-  title      = "KEJR-LD"
-  domains    = ["kejr40.com"]
+  title   = "KEJR-LD"
+  domains = ["kejr40.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://kejr40.com/"]
 
   rule {

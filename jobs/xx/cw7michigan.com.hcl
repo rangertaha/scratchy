@@ -1,6 +1,8 @@
 job "cw7michigan.com" {
-  title      = "WWMT-2"
-  domains    = ["cw7michigan.com"]
+  title   = "WWMT-2"
+  domains = ["cw7michigan.com"]
+  # It leads to arcwestmichigan.com.
+  enabled    = false
   start_urls = ["https://cw7michigan.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "boonevilledemocrat.com" {
-  title      = "Booneville Democrat"
-  domains    = ["boonevilledemocrat.com"]
+  title   = "Booneville Democrat"
+  domains = ["boonevilledemocrat.com"]
+  # It leads to swtimes.com.
+  enabled    = false
   start_urls = ["https://boonevilledemocrat.com/"]
 
   rule {

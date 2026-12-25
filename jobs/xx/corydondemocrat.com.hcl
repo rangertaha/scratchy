@@ -1,6 +1,8 @@
 job "corydondemocrat.com" {
-  title      = "Corydon Democrat"
-  domains    = ["corydondemocrat.com"]
+  title   = "Corydon Democrat"
+  domains = ["corydondemocrat.com"]
+  # It leads to madisoncourier.com.
+  enabled    = false
   start_urls = ["https://corydondemocrat.com/"]
 
   rule {

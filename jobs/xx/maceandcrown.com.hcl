@@ -1,6 +1,8 @@
 job "maceandcrown.com" {
-  title      = "Mace & Crown"
-  domains    = ["maceandcrown.com"]
+  title   = "Mace & Crown"
+  domains = ["maceandcrown.com"]
+  # It leads to makmur76.me.
+  enabled    = false
   start_urls = ["https://maceandcrown.com/"]
 
   rule {

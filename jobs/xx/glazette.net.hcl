@@ -1,5 +1,7 @@
 job "glazette.net" {
-  domains    = ["glazette.net"]
+  domains = ["glazette.net"]
+  # It leads to neue-gladbecker-zeitung.de.
+  enabled    = false
   start_urls = ["https://glazette.net/"]
 
   rule {

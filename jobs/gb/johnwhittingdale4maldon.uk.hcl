@@ -1,5 +1,7 @@
 job "johnwhittingdale4maldon.uk" {
-  domains    = ["johnwhittingdale4maldon.uk"]
+  domains = ["johnwhittingdale4maldon.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://johnwhittingdale4maldon.uk/"]
 
   rule {

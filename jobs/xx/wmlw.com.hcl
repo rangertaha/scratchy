@@ -1,6 +1,8 @@
 job "wmlw.com" {
-  title      = "WMLW"
-  domains    = ["wmlw.com"]
+  title   = "WMLW"
+  domains = ["wmlw.com"]
+  # It leads to cbs58.com.
+  enabled    = false
   start_urls = ["https://wmlw.com/"]
 
   rule {

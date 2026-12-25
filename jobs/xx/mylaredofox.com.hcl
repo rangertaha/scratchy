@@ -1,6 +1,8 @@
 job "mylaredofox.com" {
-  title      = "KXOF-CA"
-  domains    = ["mylaredofox.com"]
+  title   = "KXOF-CA"
+  domains = ["mylaredofox.com"]
+  # It leads to foxrgv.tv.
+  enabled    = false
   start_urls = ["https://mylaredofox.com/"]
 
   rule {

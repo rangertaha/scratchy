@@ -2,7 +2,7 @@ job "vox.gi" {
   title      = "VOX"
   lang       = "en"
   domains    = ["vox.gi"]
-  start_urls = ["https://www.vox.gi/"]
+  start_urls = ["https://vox.gi/"]
 
   rule {
     id = "articles"

@@ -1,7 +1,9 @@
 job "chess24.com" {
-  title      = "chess24"
-  lang       = "de"
-  domains    = ["chess24.com"]
+  title   = "chess24"
+  lang    = "de"
+  domains = ["chess24.com"]
+  # It leads to chess.com.
+  enabled    = false
   start_urls = ["https://chess24.com/"]
 
   rule {

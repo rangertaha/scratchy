@@ -1,5 +1,7 @@
 job "dansaigon.com" {
-  domains    = ["dansaigon.com"]
+  domains = ["dansaigon.com"]
+  # It leads to webyourcompany.com.
+  enabled    = false
   start_urls = ["https://dansaigon.com/"]
 
   rule {

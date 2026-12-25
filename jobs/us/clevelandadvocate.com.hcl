@@ -3,7 +3,9 @@ job "clevelandadvocate.com" {
   description = "Cleveland Advocate, from Wikidata Q5132051"
   lang        = "en"
   domains     = ["clevelandadvocate.com"]
-  start_urls  = ["http://www.clevelandadvocate.com/"]
+  # It leads to houstonchronicle.com.
+  enabled    = false
+  start_urls = ["http://www.clevelandadvocate.com/"]
 
   rule {
     id = "articles"

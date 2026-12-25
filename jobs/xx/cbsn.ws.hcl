@@ -1,5 +1,7 @@
 job "cbsn.ws" {
-  domains    = ["cbsn.ws"]
+  domains = ["cbsn.ws"]
+  # It leads to cbsnews.com.
+  enabled    = false
   start_urls = ["https://cbsn.ws/"]
 
   rule {

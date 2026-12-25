@@ -1,6 +1,8 @@
 job "henriettapost.com" {
-  title      = "Henrietta Post"
-  domains    = ["henriettapost.com"]
+  title   = "Henrietta Post"
+  domains = ["henriettapost.com"]
+  # It leads to democratandchronicle.com.
+  enabled    = false
   start_urls = ["https://henriettapost.com/"]
 
   rule {

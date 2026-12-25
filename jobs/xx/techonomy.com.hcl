@@ -1,5 +1,7 @@
 job "techonomy.com" {
-  domains    = ["techonomy.com"]
+  domains = ["techonomy.com"]
+  # It leads to worth.com.
+  enabled    = false
   start_urls = ["https://techonomy.com/"]
 
   rule {

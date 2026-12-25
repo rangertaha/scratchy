@@ -1,5 +1,7 @@
 job "tikvibes.fr" {
-  domains    = ["tikvibes.fr"]
+  domains = ["tikvibes.fr"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://tikvibes.fr/"]
 
   rule {

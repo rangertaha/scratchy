@@ -1,5 +1,7 @@
 job "northwestmilitary.com" {
-  domains    = ["northwestmilitary.com"]
+  domains = ["northwestmilitary.com"]
+  # It leads to registrar-transfers.com.
+  enabled    = false
   start_urls = ["https://northwestmilitary.com/"]
 
   rule {

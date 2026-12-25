@@ -1,6 +1,8 @@
 job "bridgton.com" {
-  title      = "Bridgton News"
-  domains    = ["bridgton.com"]
+  title   = "Bridgton News"
+  domains = ["bridgton.com"]
+  # It leads to conwaydailysun.com.
+  enabled    = false
   start_urls = ["https://bridgton.com/"]
 
   rule {

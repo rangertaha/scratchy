@@ -1,6 +1,6 @@
 job "hardwickgazette.com" {
-  domains    = ["hardwickgazette.com"]
-  start_urls = ["https://hardwickgazette.com/"]
+  domains    = ["hardwickgazette.org"]
+  start_urls = ["https://hardwickgazette.org/"]
 
   rule {
     id = "articles"

@@ -1,6 +1,8 @@
 job "lebanondailyrecord.com" {
-  title      = "Lebanon Daily Record"
-  domains    = ["lebanondailyrecord.com"]
+  title   = "Lebanon Daily Record"
+  domains = ["lebanondailyrecord.com"]
+  # It leads to congratulation.io.
+  enabled    = false
   start_urls = ["https://lebanondailyrecord.com/"]
 
   rule {

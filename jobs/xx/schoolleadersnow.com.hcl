@@ -1,5 +1,7 @@
 job "schoolleadersnow.com" {
-  domains    = ["schoolleadersnow.com"]
+  domains = ["schoolleadersnow.com"]
+  # It leads to cashmart.com.sg.
+  enabled    = false
   start_urls = ["https://www.schoolleadersnow.com/"]
 
   rule {

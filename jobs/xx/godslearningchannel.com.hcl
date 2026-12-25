@@ -1,6 +1,8 @@
 job "godslearningchannel.com" {
-  title      = "KMLM"
-  domains    = ["godslearningchannel.com"]
+  title   = "KMLM"
+  domains = ["godslearningchannel.com"]
+  # It leads to glc.us.com.
+  enabled    = false
   start_urls = ["https://godslearningchannel.com/"]
 
   rule {

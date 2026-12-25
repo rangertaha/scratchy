@@ -1,6 +1,8 @@
 job "themsureporter.com" {
-  title      = "Reporter"
-  domains    = ["themsureporter.com"]
+  title   = "Reporter"
+  domains = ["themsureporter.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://themsureporter.com/"]
 
   rule {

@@ -1,6 +1,8 @@
 job "thetd.com" {
-  title      = "Times Dispatch"
-  domains    = ["thetd.com"]
+  title   = "Times Dispatch"
+  domains = ["thetd.com"]
+  # It leads to jonesborosun.com.
+  enabled    = false
   start_urls = ["https://thetd.com/"]
 
   rule {

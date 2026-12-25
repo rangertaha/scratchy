@@ -1,6 +1,8 @@
 job "thegurdontimes.com" {
-  title      = "Gurdon Times"
-  domains    = ["thegurdontimes.com"]
+  title   = "Gurdon Times"
+  domains = ["thegurdontimes.com"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://thegurdontimes.com/"]
 
   rule {

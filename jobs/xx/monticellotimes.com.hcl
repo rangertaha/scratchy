@@ -1,6 +1,8 @@
 job "monticellotimes.com" {
-  title      = "Monticello Times"
-  domains    = ["monticellotimes.com"]
+  title   = "Monticello Times"
+  domains = ["monticellotimes.com"]
+  # It leads to hometownsource.com.
+  enabled    = false
   start_urls = ["https://monticellotimes.com/"]
 
   rule {

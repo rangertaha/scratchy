@@ -1,5 +1,7 @@
 job "greenbiz.com" {
-  domains    = ["greenbiz.com"]
+  domains = ["greenbiz.com"]
+  # It leads to trellis.net.
+  enabled    = false
   start_urls = ["https://greenbiz.com/"]
 
   rule {

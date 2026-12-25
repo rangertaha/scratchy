@@ -1,5 +1,7 @@
 job "rumourjuice.com" {
-  domains    = ["rumourjuice.com"]
+  domains = ["rumourjuice.com"]
+  # It leads to jomsoccerbet.com.
+  enabled    = false
   start_urls = ["https://rumourjuice.com/"]
 
   rule {

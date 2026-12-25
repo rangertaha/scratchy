@@ -1,6 +1,8 @@
 job "blscourierherald.com" {
-  title      = "Courier Herald"
-  domains    = ["blscourierherald.com"]
+  title   = "Courier Herald"
+  domains = ["blscourierherald.com"]
+  # It leads to dewamudaofficial.com.
+  enabled    = false
   start_urls = ["https://blscourierherald.com/"]
 
   rule {

@@ -1,5 +1,7 @@
 job "arrowriver.com" {
-  domains    = ["arrowriver.com"]
+  domains = ["arrowriver.com"]
+  # It leads to sites.google.com.
+  enabled    = false
   start_urls = ["https://arrowriver.com/"]
 
   rule {

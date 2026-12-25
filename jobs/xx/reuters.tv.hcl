@@ -1,5 +1,7 @@
 job "reuters.tv" {
-  domains    = ["reuters.tv"]
+  domains = ["reuters.tv"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://reuters.tv/"]
 
   rule {

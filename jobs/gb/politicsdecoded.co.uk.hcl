@@ -1,5 +1,7 @@
 job "politicsdecoded.co.uk" {
-  domains    = ["politicsdecoded.co.uk"]
+  domains = ["politicsdecoded.co.uk"]
+  # The domain no longer exists.
+  enabled    = false
   start_urls = ["https://politicsdecoded.co.uk/"]
 
   rule {

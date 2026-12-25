@@ -1,6 +1,8 @@
 job "challismessenger.com" {
-  title      = "Challis Messenger"
-  domains    = ["challismessenger.com"]
+  title   = "Challis Messenger"
+  domains = ["challismessenger.com"]
+  # It leads to postregister.com.
+  enabled    = false
   start_urls = ["https://challismessenger.com/"]
 
   rule {

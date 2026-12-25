@@ -1,7 +1,9 @@
 job "binjonline.org" {
-  title      = "Boston Institute for Nonprofit Journalism"
-  lang       = "en"
-  domains    = ["binjonline.org"]
+  title   = "Boston Institute for Nonprofit Journalism"
+  lang    = "en"
+  domains = ["binjonline.org"]
+  # It leads to binj.news.
+  enabled    = false
   start_urls = ["https://www.binjonline.org/"]
 
   rule {

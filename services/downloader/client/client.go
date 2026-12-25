@@ -7,6 +7,7 @@ import (
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/extract"
+	"github.com/rangertaha/scratchy/pkg/model"
 )
 
 // Service is the downloader's name.
@@ -22,6 +23,9 @@ type Fetch struct {
 	FP      string `json:"fp"`
 	Depth   int    `json:"depth"`
 	Attempt int    `json:"attempt"`
+	// Redrive is the dead letter this comes from when its run has finished.
+	// The page's items are stored then, but its links are not followed.
+	Redrive uint64 `json:"redrive,omitempty"`
 }
 
 // MethodTry applies a spec to one page.
@@ -47,7 +51,17 @@ type Tried struct {
 }
 
 // ID names one attempt at one page.
-func (f Fetch) ID() string { return fmt.Sprintf("%s.%d", f.FP, f.Attempt) }
+func (f Fetch) ID() string {
+	if f.Redrive != 0 {
+		return fmt.Sprintf("%s.%d.redrive.%d", f.FP, f.Attempt, f.Redrive)
+	}
+	return fmt.Sprintf("%s.%d", f.FP, f.Attempt)
+}
+
+// For reports whether a job still has a use for the page.
+func (f Fetch) For(j model.Job) bool {
+	return !j.State.Terminal() || (f.Redrive != 0 && j.State != model.Cancelled)
+}
 
 // Client queues work for the downloader.
 type Client struct{ b *bus.Bus }

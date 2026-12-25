@@ -32,8 +32,16 @@ func (c *Client) Dead(ctx context.Context) ([]bus.Letter, error) {
 	return bus.Call[struct{}, []bus.Letter](ctx, c.b, Service, MethodDead, struct{}{})
 }
 
+// Redriven counts dead letters.
+type Redriven struct {
+	Redriven int `json:"redriven"`
+	// Kept is how many stay, as their run is cancelled, forgotten or just
+	// ending.
+	Kept int `json:"kept"`
+}
+
 // Redrive queues failed messages again, of one job or of all when job is
-// empty, and returns how many.
-func (c *Client) Redrive(ctx context.Context, job string) (int, error) {
-	return bus.Call[string, int](ctx, c.b, Service, MethodRedrive, job)
+// empty.
+func (c *Client) Redrive(ctx context.Context, job string) (Redriven, error) {
+	return bus.Call[string, Redriven](ctx, c.b, Service, MethodRedrive, job)
 }

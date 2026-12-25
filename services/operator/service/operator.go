@@ -4,14 +4,19 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/micro"
 	"github.com/rangertaha/scratchy/pkg/model"
+	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
+	htmlclient "github.com/rangertaha/scratchy/services/htmlspider/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	operatorclient "github.com/rangertaha/scratchy/services/operator/client"
+	schedulerclient "github.com/rangertaha/scratchy/services/scheduler/client"
+	xmlclient "github.com/rangertaha/scratchy/services/xmlspider/client"
 )
 
 // Run runs the service.
@@ -54,17 +59,35 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 			})
 			return out, err
 		}),
-		bus.Serve(ctx, b, m, operatorclient.Service, operatorclient.MethodRedrive, func(ctx context.Context, job string) (int, error) {
-			n := 0
+		bus.Serve(ctx, b, m, operatorclient.Service, operatorclient.MethodRedrive, func(ctx context.Context, job string) (operatorclient.Redriven, error) {
+			var out operatorclient.Redriven
+			seen := map[string]model.Job{}
 			err := b.Letters(ctx, func(l bus.Letter) (bool, error) {
 				if job != "" && l.Job != job {
 					return true, nil
 				}
-				n++
+				j, ok := seen[l.Job]
+				if !ok {
+					var err error
+					if j, err = jobclient.Load(ctx, b, l.Job); err != nil && model.AsError(err).Kind != model.KindNotFound {
+						return false, err
+					}
+					seen[l.Job] = j
+				}
+				// The end of a job clears its queues, so nothing is added until
+				// that is done.
+				if j.ID == "" || j.State == model.Cancelled || (j.State.Terminal() && len(j.Cleanup) > 0) {
+					out.Kept++
+					return true, nil
+				}
+				if err := redrive(ctx, b, j, l); err != nil {
+					return false, err
+				}
+				out.Redriven++
 				redriven.WithLabelValues().Inc()
-				return n < 1000, b.Resend(ctx, l)
+				return out.Redriven < 1000, nil
 			})
-			return n, err
+			return out, err
 		}),
 	)
 	if err != nil {
@@ -87,4 +110,26 @@ func failing(now, since model.Counts, minPages int, maxRate float64) string {
 		return fmt.Sprintf("%d of the last %d pages failed", failed, total)
 	}
 	return ""
+}
+
+// redrive tries a letter's work again. A page goes through the scheduler while
+// its job is going on, and is only read once more after that.
+func redrive(ctx context.Context, b *bus.Bus, j model.Job, l bus.Letter) error {
+	switch l.Kind {
+	case downloaderclient.KindFetch, htmlclient.Kind, xmlclient.Kind:
+	default:
+		return b.Resend(ctx, l)
+	}
+	var f downloaderclient.Fetch // a spider's page starts with one too
+	if err := json.Unmarshal(l.Data, &f); err != nil {
+		return err
+	}
+	if !j.State.Terminal() {
+		return schedulerclient.New(b).Reopen(ctx, f, l.Seq)
+	}
+	f.Redrive = l.Seq
+	if err := downloaderclient.New(b).Fetch(ctx, f); err != nil {
+		return err
+	}
+	return b.DropLetter(ctx, l.Seq)
 }

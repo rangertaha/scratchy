@@ -3,6 +3,8 @@ package client
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/bus"
@@ -21,6 +23,8 @@ const (
 	Skipped = "skipped"
 	Failed  = "failed"
 	Retry   = "retry"
+	// Reopened asks for a failed page to be tried again.
+	Reopened = "reopened"
 )
 
 // Outcome is what became of one attempt at one page. The links found on it
@@ -37,6 +41,8 @@ type Outcome struct {
 	Cached     bool          `json:"cached,omitempty"`
 	RetryAfter time.Duration `json:"retry_after,omitempty"`
 	CrawlDelay time.Duration `json:"crawl_delay,omitempty"`
+	// Letter is the dead letter a reopened page comes from.
+	Letter uint64 `json:"letter,omitempty"`
 }
 
 // For starts the outcome of a fetch.
@@ -50,7 +56,24 @@ type Client struct{ b *bus.Bus }
 // New returns a client.
 func New(b *bus.Bus) *Client { return &Client{b} }
 
-// Report queues an outcome for the instance that owns the job.
+// Report queues an outcome for the instance that owns the job. Nobody owns a
+// finished one, so there a page that fails again is an error, which sets it
+// aside again.
 func (c *Client) Report(ctx context.Context, f downloaderclient.Fetch, o Outcome) error {
+	if f.Redrive != 0 {
+		switch {
+		case o.Redirect:
+			return errors.New("the page redirects, and its run has finished; run the job again")
+		case o.Result == Done || o.Result == Skipped:
+			return nil
+		}
+		return errors.New(o.Error)
+	}
 	return c.b.Send(ctx, KindOutcome, o.Job, f.ID()+"."+o.Result, o)
+}
+
+// Reopen has a failed page of a job that is going on tried again. The
+// scheduler removes the letter once it has the page back.
+func (c *Client) Reopen(ctx context.Context, f downloaderclient.Fetch, letter uint64) error {
+	return c.b.Send(ctx, KindOutcome, f.Job, fmt.Sprintf("redrive.%d", letter), Outcome{Job: f.Job, FP: f.FP, Result: Reopened, Letter: letter})
 }

@@ -251,6 +251,9 @@ func (s scheduler) publish(ctx context.Context, st model.Stats) error {
 // outcome records what became of a page. The page's links are stored before
 // the page is marked as finished, so a crash in between loses nothing.
 func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.Outcome) error {
+	if o.Result == schedulerclient.Reopened {
+		return s.reopen(ctx, f, o)
+	}
 	e := f.seen[o.FP]
 	if e == nil || e.State != queued || (o.Attempt < e.Attempt && o.Result != schedulerclient.Done) {
 		return nil // reported before
@@ -305,4 +308,27 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 		f.hostOf(e.host).nextAt = time.Time{}
 	}
 	return nil
+}
+
+// reopen puts a failed page back in the queue and removes its dead letter. The
+// letter stays when the page has not been given up yet, or when nothing is
+// left to crawl: the job is about to finish then.
+func (s scheduler) reopen(ctx context.Context, f *frontier, o schedulerclient.Outcome) error {
+	e := f.seen[o.FP]
+	if e == nil || e.State == queued || f.waiting+len(f.away) == 0 {
+		return nil
+	}
+	if e.State == failed {
+		next := *e
+		next.State = queued
+		next.Attempt++
+		if err := s.Bus.PutJSON(ctx, bus.FrontierBucket, o.Job+"."+o.FP, next); err != nil {
+			return err
+		}
+		f.finished.Failed--
+		*e = next
+		e.notBefore = time.Time{}
+		f.push(e)
+	}
+	return s.Bus.DropLetter(ctx, o.Letter)
 }

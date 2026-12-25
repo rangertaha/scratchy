@@ -224,7 +224,10 @@ func Execute(args []string, out, errOut io.Writer) int {
 					if c.Bool("redrive") {
 						n, err := client(c).Redrive(ctx, c.String("job"))
 						if err == nil {
-							fmt.Fprintln(out, n, "queued again")
+							fmt.Fprintln(out, n.Redriven, "queued again")
+							if n.Kept > 0 {
+								fmt.Fprintln(out, n.Kept, "kept: their runs are cancelled, forgotten or just ending")
+							}
 						}
 						return err
 					}

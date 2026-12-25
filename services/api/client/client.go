@@ -20,6 +20,7 @@ import (
 	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
 	jobclient "github.com/rangertaha/scratchy/services/job/client"
 	managerclient "github.com/rangertaha/scratchy/services/manager/client"
+	operatorclient "github.com/rangertaha/scratchy/services/operator/client"
 )
 
 // Service is the API server's name.
@@ -211,8 +212,6 @@ func (c *Client) Dead(ctx context.Context) (out []bus.Letter, err error) {
 }
 
 // Redrive tries failed messages again, of one job or of all.
-func (c *Client) Redrive(ctx context.Context, job string) (int, error) {
-	var out struct{ Redriven int }
-	err := c.do(ctx, http.MethodPost, "/v1/dead/redrive?job="+url.QueryEscape(job), "", nil, &out)
-	return out.Redriven, err
+func (c *Client) Redrive(ctx context.Context, job string) (out operatorclient.Redriven, err error) {
+	return out, c.do(ctx, http.MethodPost, "/v1/dead/redrive?job="+url.QueryEscape(job), "", nil, &out)
 }

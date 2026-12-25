@@ -49,7 +49,10 @@ Any service can run any number of times.
   service read, so each message goes to one of them. A worker that dies loses
   its message to another after 15 seconds. A message that fails five times is
   set aside: `scratchy dead` lists these and `scratchy dead --redrive` tries
-  them again.
+  them again. A page of a run that is going on is crawled as usual. Once the
+  run has finished, the page's items are still stored, but its links are not
+  followed and the run's counts and export file stay as they are. Messages of
+  a cancelled run, or one that finished over a day ago, are kept and not tried.
 - **Requests** go to one instance of the queue group.
 - **Jobs** of the scheduler and the analyzer are divided between their
   instances, each held by a lease. When an instance dies its jobs move to the

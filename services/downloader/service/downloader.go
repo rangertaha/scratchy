@@ -130,6 +130,9 @@ func Apply(rules *extract.Rules, pageURL string, res Result) (downloaderclient.T
 }
 
 func (s *downloader) dead(ctx context.Context, f downloaderclient.Fetch, err error) error {
+	if f.Redrive != 0 {
+		return nil // the run is over
+	}
 	return s.scheduler.Report(ctx, f, schedulerclient.For(f, schedulerclient.Failed, "downloader: "+firstLine(err)))
 }
 
@@ -143,7 +146,7 @@ func (s *downloader) fetch(ctx context.Context, f downloaderclient.Fetch) error 
 	if err != nil {
 		return err
 	}
-	if !ok || job.State.Terminal() {
+	if !ok || !f.For(job) {
 		return nil
 	}
 	report := func(o schedulerclient.Outcome) error { return s.scheduler.Report(ctx, f, o) }

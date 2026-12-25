@@ -1,16 +1,22 @@
 package app
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/rangertaha/scratchy/pkg/bus"
 	"github.com/rangertaha/scratchy/pkg/model"
 	"github.com/rangertaha/scratchy/pkg/natsctl"
+	"github.com/rangertaha/scratchy/pkg/weburl"
+	downloaderclient "github.com/rangertaha/scratchy/services/downloader/client"
+	operatorclient "github.com/rangertaha/scratchy/services/operator/client"
 )
 
 func spec(name, start, settings string) string {
@@ -135,4 +141,101 @@ func TestLateItem(t *testing.T) {
 		t.Fatal(err)
 	}
 	eventually(t, "the late item", func() bool { return len(d.items(t, id, "")) == 2 })
+}
+
+// TestRedrivePage tries failed pages again, during a crawl and after it.
+func TestRedrivePage(t *testing.T) {
+	t.Parallel()
+	var fixed atomic.Bool
+	hold := make(chan struct{})
+	release := sync.OnceFunc(func() { close(hold) })
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		switch r.URL.Path {
+		case "/":
+			fmt.Fprint(w, "<title>start</title><a href=/broken>x</a><a href=/hold>x</a>")
+		case "/broken":
+			if !fixed.Load() {
+				http.NotFound(w, r)
+				return
+			}
+			fmt.Fprint(w, "<title>broken</title><a href=/found>x</a>")
+		case "/hold":
+			<-hold
+			fmt.Fprint(w, "<title>hold</title>")
+		default:
+			fmt.Fprint(w, "<title>found</title>")
+		}
+	}))
+	defer srv.Close()
+	defer release()
+	cfg := settings(t)
+	d := start(t, cfg)
+	d.healthy(t)
+	a, err := natsctl.Dial("nats://"+cfg.NATS.Listen, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.Close()
+	page := srv.URL + "/broken"
+	letter := func(kind, id string) {
+		t.Helper()
+		f, _ := json.Marshal(downloaderclient.Fetch{Job: id, URL: page, FP: weburl.Fingerprint(page), Depth: 1})
+		l, _ := json.Marshal(bus.Letter{Kind: kind, Job: id, Error: "test", At: time.Now(), Data: f})
+		if err := a.Publish("scratchy.dead."+kind+"."+id, l); err != nil {
+			t.Fatal(err)
+		}
+		eventually(t, "the letter", func() bool { l, err := d.Dead(t.Context()); return err == nil && len(l) == 1 })
+	}
+	redrive := func(want operatorclient.Redriven) {
+		t.Helper()
+		if n, err := d.Redrive(t.Context(), ""); err != nil || n != want {
+			t.Fatalf("redrive = %+v, %v, want %+v", n, err, want)
+		}
+	}
+	none := func() bool { l, err := d.Dead(t.Context()); return err == nil && len(l) == 0 }
+	failed := func(id string) func() bool {
+		return func() bool {
+			j, err := d.Job(t.Context(), id)
+			return err == nil && j.Stats != nil && j.Stats.Failed == 1
+		}
+	}
+	src := spec("live", fmt.Sprintf("%q", srv.URL+"/"), "cache_ttl = \"0s\"\nconcurrency = 8\nper_host = 8")
+
+	id := d.submit(t, src)
+	eventually(t, "the page to fail", failed(id))
+	letter("html", id)
+	fixed.Store(true)
+	redrive(operatorclient.Redriven{Redriven: 1})
+	eventually(t, "the page and its link", func() bool { j, err := d.Job(t.Context(), id); return err == nil && j.Stats.Done == 3 })
+	release()
+	if v := d.until(t, id, model.Completed); v.Stats.Counts != (model.Counts{Done: 4}) {
+		t.Errorf("counts = %+v, want 4 done", v.Stats.Counts)
+	}
+	if n := len(d.items(t, id, "")); n != 4 || !none() {
+		t.Errorf("%d items, want 4 and no letter", n)
+	}
+
+	fixed.Store(false)
+	id = d.submit(t, src)
+	d.until(t, id, model.Completed)
+	letter("fetch", id)
+	redrive(operatorclient.Redriven{Redriven: 1})
+	eventually(t, "the page to be set aside again", func() bool {
+		l, err := d.Dead(t.Context())
+		return err == nil && len(l) == 1 && l[0].Error == "http 404"
+	})
+	fixed.Store(true)
+	redrive(operatorclient.Redriven{Redriven: 1})
+	eventually(t, "the late page's item", func() bool { return len(d.items(t, id, "")) == 3 && none() })
+
+	id = d.submit(t, spec("stopped", fmt.Sprintf("%q", srv.URL+"/"), ""))
+	if _, err := d.Control(t.Context(), id, "cancel"); err != nil {
+		t.Fatal(err)
+	}
+	letter("fetch", id)
+	redrive(operatorclient.Redriven{Kept: 1})
+	if none() {
+		t.Error("the letter of a cancelled run is gone")
+	}
 }

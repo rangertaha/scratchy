@@ -61,6 +61,9 @@ func Run(ctx context.Context, env *micro.Env, ready func(), kind string,
 }
 
 func (s *spider) dead(ctx context.Context, p Page, err error) error {
+	if p.Redrive != 0 {
+		return nil // the run is over
+	}
 	reason, _, _ := strings.Cut(err.Error(), "\n")
 	return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Failed, "spider: "+reason))
 }
@@ -87,7 +90,7 @@ func (s *spider) page(ctx context.Context, p Page) error {
 	if err != nil {
 		return err
 	}
-	if !ok || job.State.Terminal() {
+	if !ok || !p.For(job) {
 		return nil
 	}
 	rules, err := s.compiled(job)

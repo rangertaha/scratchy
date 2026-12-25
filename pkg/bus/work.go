@@ -298,9 +298,17 @@ func (b *Bus) Resend(ctx context.Context, l Letter) error {
 	if err := b.Send(ctx, l.Kind, l.Job, id, json.RawMessage(l.Data)); err != nil {
 		return err
 	}
+	return b.DropLetter(ctx, l.Seq)
+}
+
+// DropLetter removes a dead letter; one that is gone already is fine.
+func (b *Bus) DropLetter(ctx context.Context, seq uint64) error {
 	s, err := b.js.Stream(ctx, DeadStream)
 	if err != nil {
 		return err
 	}
-	return s.DeleteMsg(ctx, l.Seq)
+	if _, err := s.GetMsg(ctx, seq); errors.Is(err, jetstream.ErrMsgNotFound) {
+		return nil
+	}
+	return s.DeleteMsg(ctx, seq)
 }

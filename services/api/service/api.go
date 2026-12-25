@@ -175,8 +175,7 @@ func (a *api) handler(addr net.Addr) http.Handler {
 		"GET /v1/services": func(r *http.Request) (any, error) { return a.manager.Services(r.Context()) },
 		"GET /v1/dead":     func(r *http.Request) (any, error) { return a.operator.Dead(r.Context()) },
 		"POST /v1/dead/redrive": func(r *http.Request) (any, error) {
-			n, err := a.operator.Redrive(r.Context(), r.FormValue("job"))
-			return map[string]int{"redriven": n}, err
+			return a.operator.Redrive(r.Context(), r.FormValue("job"))
 		},
 	} {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {

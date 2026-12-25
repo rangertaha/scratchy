@@ -6,7 +6,8 @@ later. scratchy's scheduler, ``MemoryScheduler``, keeps the pending queue and
 the set of seen URLs in memory, so they last only as long as the process. A
 durable queue is not part of scratchy. A program that needs to resume a crawl
 supplies a ``Scheduler`` of its own that stores them (:doc:`scheduler`): the
-trait's ``open``, ``ack`` and ``persistent`` are there for it.
+trait's ``open``, ``ack`` and ``persistent`` are there for it. ``scratchyd``, the
+service in this repository, is such a program: its queue is in SQLite.
 
 Stopping a crawl
 ----------------

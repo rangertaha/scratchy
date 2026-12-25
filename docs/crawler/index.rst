@@ -51,6 +51,7 @@ Basic concepts
    spiders
    selectors
    extraction
+   learning
    link-extractors
    metadata
    items
@@ -66,6 +67,8 @@ Basic concepts
    Extract the data from web pages using CSS selectors.
 :doc:`extraction`
    Declare typed props found by nested stages and transforms.
+:doc:`learning`
+   Say what to find without selectors, and record whether it was found right.
 :doc:`link-extractors`
    Pull only the links a crawl cares about out of a page.
 :doc:`metadata`

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -55,6 +56,20 @@ func durable(kind, job string) string {
 	return kind + "-" + job
 }
 
+// consumer makes a consumer. A cluster refuses for a while when its members are only
+// just finding each other.
+func (b *Bus) consumer(ctx context.Context, stream string, cfg jetstream.ConsumerConfig) (jetstream.Consumer, error) {
+	for end := time.Now().Add(patience); ; {
+		c, err := b.js.CreateOrUpdateConsumer(ctx, stream, cfg)
+		var api *jetstream.APIError
+		if !errors.As(err, &api) || api.Code != 503 || time.Now().After(end) || ctx.Err() != nil {
+			return c, err
+		}
+		b.Log.Info("waiting for the nats cluster", "error", err)
+		sleep(ctx, time.Second)
+	}
+}
+
 // Work handles messages until ctx ends. Instances that work on the same kind
 // share one durable consumer, so NATS spreads the messages between them.
 func Work[T any](ctx context.Context, b *Bus, w Worker[T], ready func()) error {
@@ -73,7 +88,7 @@ func Work[T any](ctx context.Context, b *Bus, w Worker[T], ready func()) error {
 		cfg.MemoryStorage = true
 	}
 	cfg.FilterSubject = workPrefix + w.Kind + "." + filter
-	open := func() (jetstream.Consumer, error) { return b.js.CreateOrUpdateConsumer(ctx, WorkStream, cfg) }
+	open := func() (jetstream.Consumer, error) { return b.consumer(ctx, WorkStream, cfg) }
 	cons, err := open()
 	if err != nil {
 		return fmt.Errorf("consumer %s: %w", cfg.Durable, err)
@@ -111,7 +126,11 @@ func fetch(ctx context.Context, b *Bus, cons jetstream.Consumer, n int, fn func(
 		err = batch.Error()
 	}
 	if err != nil && ctx.Err() == nil && !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, jetstream.ErrNoMessages) {
-		b.Log.Warn("fetch work", "error", err)
+		level := slog.LevelWarn
+		if errors.Is(err, jetstream.ErrConsumerLeadershipChanged) || errors.Is(err, jetstream.ErrServerShutdown) {
+			level = slog.LevelDebug // another node takes over
+		}
+		b.Log.Log(ctx, level, "fetch work", "error", err)
 		sleep(ctx, time.Second)
 		return err
 	}
@@ -260,7 +279,7 @@ func (b *Bus) drop(ctx context.Context, stream, name string) error {
 // sequence number of each event; the batch is acknowledged once it returns.
 // The read ends when stop says so and nothing is left.
 func Events[T any](ctx context.Context, b *Bus, name, job string, stop func() bool, apply func(context.Context, []T, []uint64) error) error {
-	cons, err := b.js.CreateOrUpdateConsumer(ctx, EventStream, jetstream.ConsumerConfig{
+	cons, err := b.consumer(ctx, EventStream, jetstream.ConsumerConfig{
 		Durable: name + "-" + job, FilterSubject: eventPrefix + job, AckPolicy: jetstream.AckAllPolicy,
 		AckWait: 30 * time.Second, InactiveThreshold: time.Hour, MaxAckPending: 1024, MemoryStorage: true,
 	})

@@ -19,7 +19,7 @@ api {
   # origins = ["https://review.example.com"] # whose pages may call the API
 }
 
-# Jobs and items, for the store service. SQLite is enough for one server; in a
+# Jobs, runs and sites, for the store service. SQLite is enough for one server; in a
 # cluster only one store runs with it.
 database "sqlite" {
   # path = "/var/lib/scratchy/scratchy.db"
@@ -40,7 +40,7 @@ cache "local" {
   # path = "/var/lib/scratchy/cache"
 }
 
-# What makes vectors of items, sites and URLs, to find what is alike. The
+# What makes vectors of sites, URLs and types, to find what is alike. The
 # built-in one goes by the words they share and needs nothing else.
 embedding "builtin" {}
 
@@ -87,6 +87,11 @@ nats {
   # token    = ""               # the API's token unless set
   # replicas = 1                # copies of the data, in a cluster of 3 or more
   #
+  # items {         # how long items are kept, and how many
+  #   age  = "720h" # "0" for as long as there is room
+  #   size = "4GB"  # set aside on the disk
+  # }
+  #
   # server_name = "node1"       # unique, and the same after a restart
   # cluster {
   #   name   = "scratchy"
@@ -108,16 +113,6 @@ scheduler {
   # concurrent_jobs = 100        # jobs, as a rule a domain each, crawled at once
 }
 
-# After each run the analyzer improves the job's rules by what the run showed.
-analyzer {
-  # learn = true
-}
-
-# Files and images that a job downloads for its items go to the storage above.
-files {
-  # max_size = 52428800
-}
-
 # Pages that are empty without JavaScript are opened in a browser. That needs
 # chromium with chromedriver, or firefox with geckodriver. Under systemd it also needs
 # /usr/share/doc/scratchy/browser.conf, see docs/architecture.md.
@@ -127,18 +122,12 @@ webdriver {
   # timeout = "20s"
 }
 
-images {
-  thumbnail = 320 # the longer side in pixels; 0 makes none
-}
-
 # How many messages one instance handles at once.
 workers {
   # downloader = 16
   # spider     = 0 # one for each CPU
   # pipeline   = 4
-  # exporter   = 64 # they save what they have together
-  # files      = 4
-  # images     = 2
+  # exporter   = 64
 }
 
 # A job is paused when this share of its pages fails.

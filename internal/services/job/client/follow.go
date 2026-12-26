@@ -8,7 +8,6 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/model"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 )
 
 // Follow calls fn as a job moves on, with what is known of it, and with each
@@ -17,7 +16,7 @@ import (
 func Follow(ctx context.Context, nc interface {
 	JetStream() jetstream.JetStream
 	Events(ctx context.Context, job string) (<-chan []byte, error)
-}, id string, fn func(j model.JobView, event *analyzerclient.Event) error) error {
+}, id string, fn func(j model.JobView, event *Event) error) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	events, err := nc.Events(ctx, id)
@@ -45,7 +44,7 @@ func Follow(ctx context.Context, nc interface {
 	}
 	var v model.JobView
 	for {
-		var event *analyzerclient.Event
+		var event *Event
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
@@ -75,7 +74,7 @@ func Follow(ctx context.Context, nc interface {
 			}
 			v.Stats = &s
 		case b := <-events:
-			event = &analyzerclient.Event{}
+			event = &Event{}
 			if json.Unmarshal(b, event) != nil {
 				continue
 			}

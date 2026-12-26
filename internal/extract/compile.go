@@ -33,10 +33,6 @@ type Rules struct {
 	domains    weburl.Domains
 	rules      []rule
 	extractors map[string]*extractor
-	// rank is the order of selectors on a page, by extractor and prop.
-	rank func(pageURL string) map[[2]string][]string
-	// probe replaces the reading of records.
-	probe func(*page, *extractor)
 }
 
 type rule struct {
@@ -71,7 +67,6 @@ type prop struct {
 type selector struct {
 	weight     float64 // when values are merged
 	kind       string
-	key        string
 	css        cascadia.Selector
 	xpath      *xpath.Expr
 	attr       string
@@ -123,14 +118,6 @@ func Compile(s *model.Spec) (*Rules, error) {
 	if !active {
 		return nil, model.Invalid("no rule is active")
 	}
-	for _, name := range slices.Concat(s.Settings.Images, s.Settings.Files) {
-		has := func(e model.Extractor) bool {
-			return slices.ContainsFunc(e.Props, func(p model.Prop) bool { return p.Name == name })
-		}
-		if len(s.Extractors) > 0 && !slices.ContainsFunc(s.Extractors, has) {
-			return nil, model.Invalid("settings: no extractor has the prop %q, whose files are to be downloaded", name)
-		}
-	}
 	return out, nil
 }
 
@@ -165,7 +152,7 @@ func compileExtractor(e model.Extractor) (*extractor, error) {
 }
 
 // compileSelectors compiles alternatives and orders them by priority.
-func compileSelectors(where string, in []model.Selector, page bool) ([]selector, error) {
+func compileSelectors(where string, in []model.Step, page bool) ([]selector, error) {
 	out := make([]selector, 0, len(in))
 	for i, s := range in {
 		c, err := compileSelector(fmt.Sprintf("%s selector[%d]", where, i), s, page)
@@ -178,8 +165,8 @@ func compileSelectors(where string, in []model.Selector, page bool) ([]selector,
 	return out, nil
 }
 
-func compileSelector(where string, s model.Selector, page bool) (selector, error) {
-	c := selector{kind: s.Kind, key: s.Key(), priority: s.Priority, weight: 1}
+func compileSelector(where string, s model.Step, page bool) (selector, error) {
+	c := selector{kind: s.Kind, priority: s.Priority, weight: 1}
 	if s.Weight != nil {
 		if c.weight = *s.Weight; c.weight <= 0 {
 			return c, model.Invalid("%s: weight should be above 0", where)
@@ -274,15 +261,6 @@ func (r *rule) at(u *url.URL) bool {
 	target := u.RequestURI()
 	match := func(re *regexp.Regexp) bool { return re.MatchString(target) }
 	return (len(r.allow) == 0 || slices.ContainsFunc(r.allow, match)) && !slices.ContainsFunc(r.deny, match)
-}
-
-// Target is the part of a URL that allow and deny are matched against.
-func Target(raw string) string {
-	u, err := url.Parse(raw)
-	if err != nil {
-		return ""
-	}
-	return u.RequestURI()
 }
 
 // RuleAt reports whether the rule at an index of the spec applies to a URL.

@@ -112,16 +112,15 @@ scratchy domains import news domains.txt    # or .csv; the first column counts
 scratchy domains crawl news
 ```
 
-Jobs improve their own rules from run to run, and can share patterns,
-selectors and extractors. [docs/jobs.md](docs/jobs.md#learning) says how.
+You or an AI agent can check a job, correct what it finds and undo a change, and jobs can
+share patterns, selectors and extractors. [docs/jobs.md](docs/jobs.md#improving-a-job) says how.
 
 [docs/jobs.md](docs/jobs.md#many-domains) says how to tune them one by one, or to
 crawl a whole list as one job.
 
 `scratchy stream --type article` prints new items as they come in. Jobs can also
-[download images and files](docs/jobs.md#images-and-files),
-[open pages in a browser](docs/architecture.md#the-browser) that are empty without JavaScript, and every site is tagged
-with [IPTC topics](docs/jobs.md#topics). There are item types for most things found
+[open pages in a browser](docs/architecture.md#the-browser) that are empty without JavaScript,
+and be sorted by [IPTC topics](docs/jobs.md#topics). There are item types for most things found
 online, and others can be made from [schema.org, Open Graph, Twitter Cards and
 more](docs/jobs.md#metadata-standards).
 
@@ -132,8 +131,8 @@ Point an MCP client at `http://127.0.0.1:7410/mcp`, or have it run
 
 - **Tools** to make jobs (`draft_job`, `try_job`, `submit_job`), improve them
   (`check_job`, `compare_job`, `save_job`), read and review items
-  (`get_items`, `search_items`, `review_item`, `get_file`), sort sites by topic
-  (`list_topics`, `find_sites`, `tag_site`), and manage the server
+  (`get_items`, `get_item`, `review_item`), find sites and topics
+  (`list_topics`, `find_sites`), and manage the server
   (`list_services`, `get_metrics`, `nats_status`). Each has a schema for what it
   takes and returns. A job can be given in HCL or as an object.
 - **Resources** to read for context: the [job guide](docs/jobs.md), the schema of a
@@ -141,6 +140,13 @@ Point an MCP client at `http://127.0.0.1:7410/mcp`, or have it run
   (`scratchy://sites/{name}`).
 - **Prompts** to start it on a task: `create_job`, `fix_job`, `improve_job`, `review_items`,
   `diagnose_run`, `tune_performance` and `define_item_type`.
+
+## Building on it
+
+A Go program can import `github.com/rangertaha/scratchy` and add services, middlewares,
+storage and databases of its own. A service can also run elsewhere, in any language, and
+join over NATS. [docs/architecture.md](docs/architecture.md#adding-to-it)
+has examples.
 
 ## Managing NATS
 
@@ -181,7 +187,18 @@ Run by a user, scratchy reads `~/.config/scratchy` first and keeps its data in
 `~/.local/share/scratchy`.
 
 The API listens on `127.0.0.1:7410`. It refuses to listen anywhere else without
-a token.
+a token. Prometheus finds [the metrics](docs/architecture.md#metrics) of all services at `/metrics`.
+
+### Containers and Kubernetes
+
+```sh
+make image
+docker run -d -p 7410:7410 -v scratchy:/var/lib/scratchy -e SCRATCHY_TOKEN=... scratchy:<version>
+
+helm install scratchy charts/scratchy --set image.repository=registry.example.com/scratchy
+```
+
+[docs/deploy.md](docs/deploy.md) says how to run several, with PostgreSQL and a browser.
 
 ## Architecture
 

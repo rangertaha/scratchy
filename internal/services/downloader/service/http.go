@@ -120,16 +120,8 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 	if resp.StatusCode/100 != 2 {
 		return r, nil
 	}
-	most, raw := Raw(ctx)
-	if !raw {
-		most = h.max
-	}
-	if r.Body, err = readMax(resp.Body, most); err != nil {
+	if r.Body, err = readMax(resp.Body, h.max); err != nil {
 		return r, err
-	}
-	if raw {
-		r.ContentType = sniff(r.ContentType, r.Body)
-		return r, nil
 	}
 	if bytes.HasPrefix(r.Body, []byte{0x1f, 0x8b}) { // sitemap.xml.gz
 		zr, err := gzip.NewReader(bytes.NewReader(r.Body))

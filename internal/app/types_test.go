@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -110,26 +111,60 @@ func TestTypedJob(t *testing.T) {
 
 	var hits []model.Hit
 	eventually(t, "the items to be found", func() bool {
-		hits, err = d.Search(ctx, "silver market", url.Values{})
+		hits, err = d.ToReview(ctx, url.Values{"type": {"asset"}, "domain": {"127.0.0.1"}, "odd": {"true"}})
 		return err == nil && len(hits) == 3 && hits[0].Type == "asset"
 	})
-	first := hits[0]
+	first := hits[slices.IndexFunc(hits, func(h model.Hit) bool { return h.Data["name"] == "Silver" })]
+	same := 0
+	for _, h := range hits {
+		if h.ID == first.ID {
+			same++
+		}
+	}
+	if same != 1 || !strings.HasPrefix(first.ID, "bafyrei") {
+		t.Errorf("the id %q is of %d items", first.ID, same)
+	}
 	if first.Data["name"] != "Silver" || first.Data["price"] != 2.5 || first.Problems != "" {
 		t.Errorf("found %+v", first)
 	}
 	agent := apiclient.New(d.url, "t0ken")
 	agent.By = model.ByAgent
-	if got, err := agent.Review(ctx, first.Seq, model.Review{Values: map[string]any{"price": "3.25"}}); err != nil || got.Data["price"] != 3.25 || got.ReviewedBy != model.ByAgent {
-		t.Errorf("an agent's correction: %+v, %v", got, err)
+	// What is wrong with an item is put right in the job, and the item stays.
+	right := map[string]any{"name": "The market for Silver today"}
+	was, err := d.SavedJob(ctx, "typed")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := d.Review(ctx, first.Seq, model.Review{Values: map[string]any{"price": "much"}}); err == nil {
-		t.Error("a price that is no number")
+	got, err := agent.Review(ctx, model.Review{Job: "typed", URL: first.URL, Values: right})
+	if err != nil || len(got.Changes) != 1 || got.Revision != was.Revision+1 {
+		t.Fatalf("an agent's correction: %+v, %v", got, err)
 	}
-	if _, err := d.Review(ctx, first.Seq, model.Review{Values: map[string]any{"country": "Peru"}}); err != nil {
-		t.Error(err)
+	if i, err := d.Item(ctx, first.ID); err != nil || i.Data["name"] != "Silver" || len(i.Corrections) == 0 || i.Corrections[0].Prop != "name" || i.Corrections[0].By != model.ByAgent {
+		t.Errorf("the item after it: %+v, %v", i, err)
 	}
-	if _, err := agent.Review(ctx, first.Seq, model.Review{Status: model.Bad}); model.AsError(err).Kind != model.KindConflict {
-		t.Errorf("an agent overruled a person: %v", err)
+	now, err := d.SavedJob(ctx, "typed")
+	if err != nil || now.Revision != was.Revision+1 || now.Corrections[0].By != model.ByAgent {
+		t.Errorf("the job is at %d after %d, %v", now.Revision, was.Revision, err)
+	}
+	for _, bad := range []map[string]any{{"price": "much"}, {"country": "Peru"}, {}} {
+		if _, err := d.Review(ctx, model.Review{Job: "typed", URL: first.URL, Item: "asset", Values: bad}); model.AsError(err).Kind != model.KindInvalid {
+			t.Errorf("%v: %v", bad, err)
+		}
+	}
+	if _, err := d.Review(ctx, model.Review{Job: "typed", URL: site.URL + "/other", Values: right}); model.AsError(err).Kind != model.KindConflict {
+		t.Errorf("a page that is not in the cache: %v", err)
+	}
+	again, err := d.Run(ctx, "typed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.until(t, again.ID, model.Completed)
+	eventually(t, "the next run to have the right names", func() bool {
+		l, err := d.Items(ctx, again.ID, "asset", 0, 10)
+		return err == nil && len(l) == 3 && !slices.ContainsFunc(l, func(r model.Record) bool { return !strings.HasPrefix(fmt.Sprint(r.Data["name"]), "The market for ") })
+	})
+	if e, err := d.Evidence(ctx, "typed"); err != nil || len(e.Corrections) == 0 {
+		t.Errorf("evidence %+v, %v", e.Corrections, err)
 	}
 
 	// What an agent reads and is asked.
@@ -175,7 +210,7 @@ func TestTypedJob(t *testing.T) {
 		t.Errorf("schema %v, %v", schema, err)
 	}
 	ask := func(method, from string) *http.Response {
-		req, _ := http.NewRequestWithContext(ctx, method, d.url+"/v1/items/1/review", strings.NewReader(`{"status":"valid"}`))
+		req, _ := http.NewRequestWithContext(ctx, method, d.url+"/v1/review", strings.NewReader(fmt.Sprintf(`{"job":"typed","url":%q,"values":{"name":"The market for Silver today"}}`, first.URL)))
 		req.Header.Set("Origin", from)
 		req.Header.Set("Sec-Fetch-Site", "cross-site")
 		if method == http.MethodOptions {

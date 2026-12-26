@@ -1,0 +1,10 @@
+{{- $name := include "scratchy.name" . -}}
+Scratchy is starting. To see its services and submit a job:
+
+  kubectl -n {{ .Release.Namespace }} exec {{ $name }}-0 -- scratchy services
+  kubectl -n {{ .Release.Namespace }} exec -i {{ $name }}-0 -- scratchy submit - < job.hcl
+
+To use it from your machine, or point an MCP client at http://127.0.0.1:7410/mcp:
+
+  export SCRATCHY_TOKEN=$(kubectl -n {{ .Release.Namespace }} get secret {{ include "scratchy.secret" . }} -o jsonpath='{.data.token}' | base64 -d)
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ $name }} 7410:{{ .Values.service.port }}

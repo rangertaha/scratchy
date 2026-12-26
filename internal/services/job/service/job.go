@@ -15,24 +15,19 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/extract"
-	"github.com/rangertaha/scratchy/internal/learn"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/middleware"
 	"github.com/rangertaha/scratchy/internal/model"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	exporterclient "github.com/rangertaha/scratchy/internal/services/exporter/client"
-	filesclient "github.com/rangertaha/scratchy/internal/services/files/client"
-	imagesclient "github.com/rangertaha/scratchy/internal/services/images/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 	pipelineclient "github.com/rangertaha/scratchy/internal/services/pipeline/client"
 	schedulerclient "github.com/rangertaha/scratchy/internal/services/scheduler/client"
 	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
-	"github.com/rangertaha/scratchy/internal/weburl"
 )
 
 type jobs struct {
 	*micro.Env
-	started, finished *prometheus.CounterVec
+	started, finished, events *prometheus.CounterVec
 	// submit starts a run once the middlewares have seen it.
 	submit Handler
 	db     *storeclient.Client
@@ -45,6 +40,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := jobs{
 		env, env.Metrics.Counter("started_total", "Jobs started.", "trigger"),
 		env.Metrics.Counter("finished_total", "Jobs that ended.", "state"),
+		env.Metrics.Counter("events_total", "Events added to the report of a run.", "kind"),
 		nil, storeclient.New(env.Bus),
 	}
 	var err error
@@ -66,6 +62,11 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		return err
 	}
 	loops.Go(func() { s.watchFiles(ctx) })
+	loops.Go(func() {
+		if err := s.report(ctx); err != nil && ctx.Err() == nil {
+			s.Log.Error("reports are not counted", "error", err)
+		}
+	})
 	loops.Go(func() { s.tidy(ctx) })
 	return bus.Work(ctx, b, bus.Worker[model.Stats]{
 		Kind: jobclient.KindDrained, Workers: 8, Timeout: time.Minute, Meter: m, Handle: s.drained,
@@ -169,7 +170,6 @@ func (s jobs) open(ctx context.Context, sub *Submission) (model.Job, error) {
 		return model.Job{}, err
 	}
 	j := model.Job{ID: sub.id, Spec: *sub.Spec, Source: sub.source, State: model.Running, Trigger: sub.Trigger, Created: time.Now().UTC()}
-	j.Ranks = s.ranks(ctx, sub.Spec)
 	data, err := json.Marshal(j)
 	if err != nil {
 		return j, err
@@ -180,43 +180,6 @@ func (s jobs) open(ctx context.Context, sub *Submission) (model.Job, error) {
 	s.started.WithLabelValues(sub.Trigger).Inc()
 	s.Log.Info("job created", "job", j.ID, "name", j.Spec.Name)
 	return j, nil
-}
-
-const (
-	maxSites   = 50 // of a job whose selectors are ranked
-	maxBeliefs = 5000
-	maxRanks   = 500
-)
-
-// ranks orders the job's selectors by what earlier runs showed. The order stays
-// the same for the whole run. A run does without when it cannot be had.
-func (s jobs) ranks(ctx context.Context, spec *model.Spec) []model.Ranking {
-	if !analyzerclient.Learns(s.Config, spec) {
-		return nil
-	}
-	var sites []string
-	for _, d := range spec.Domains {
-		sites = append(sites, weburl.Site(d))
-	}
-	for _, u := range spec.StartURLs {
-		sites = append(sites, weburl.Site(weburl.Host(u)))
-	}
-	slices.Sort(sites)
-	if sites = slices.Compact(sites); len(sites) == 0 || len(sites) > maxSites {
-		return nil
-	}
-	known, err := s.db.Beliefs(ctx, sites, maxBeliefs)
-	if err != nil {
-		s.Log.Warn("rank the selectors of a job", "name", spec.Name, "error", err)
-		return nil
-	}
-	fit, err := s.db.Model(ctx, learn.FitModel)
-	if err != nil {
-		s.Log.Warn("rank the selectors of a job", "name", spec.Name, "error", err)
-		return nil
-	}
-	ranks := learn.Order(*spec, known, fit)
-	return ranks[:min(len(ranks), maxRanks)]
 }
 
 // update changes a job, starting over when another instance changed it first.
@@ -249,7 +212,7 @@ func (s jobs) update(ctx context.Context, id string, change func(*model.Job) err
 
 func finish(j *model.Job, state model.State, reason string) {
 	j.State, j.Reason, j.Finished = state, reason, new(time.Now().UTC())
-	j.Cleanup = []string{schedulerclient.Service, analyzerclient.Service}
+	j.Cleanup = []string{schedulerclient.Service, jobclient.Service}
 	if j.Spec.Settings.ExportFile {
 		j.Cleanup = append(j.Cleanup, exporterclient.Service)
 	}
@@ -317,11 +280,11 @@ func (s jobs) delete(ctx context.Context, id string) (bool, error) {
 	return true, nil
 }
 
-// drained finishes a job once the items it found, and their files, are stored. An
+// drained finishes a job once the items it found are stored. An
 // item is always queued for the next service before it leaves the queue of the
 // one before, so counting in that order misses none.
 func (s jobs) drained(ctx context.Context, st model.Stats) error {
-	for _, kind := range []string{pipelineclient.KindItem, exporterclient.KindExport, filesclient.KindFile, imagesclient.KindImage} {
+	for _, kind := range []string{pipelineclient.KindItem, exporterclient.KindExport} {
 		for {
 			n, err := s.Bus.PendingWork(ctx, kind, st.Job)
 			if err != nil {

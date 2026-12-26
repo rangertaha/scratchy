@@ -43,7 +43,6 @@ and says what happens then:
 | `extractors` | The same with several, as in `["article", "person"]`. |
 | `id` | A name for error messages. |
 | `status` | `active` unless set. A `proposed` or `rejected` rule is kept but not used. |
-| `origin`, `reason` | `learned`, and what was changed, once the [analyzer](#learning) has changed the rule. |
 
 Every rule that applies is used, and every extractor they name runs, once each. So
 one page can give an article and its author, say, as separate items. A link is queued only if some rule could apply
@@ -88,7 +87,9 @@ extractor "article" {
 - `root` says where the records are. With `many` each match is a record,
   otherwise the first alone; without a root the page is one record.
 - `unique` names the props that tell records apart. Records that agree on them
-  are stored once in a job.
+  are stored once in a run, the first of them. Without it the item type decides, if the
+  extractor names one: a type marks such props with `unique = true`. An item that lacks
+  one of those is told apart by its page and its place there.
 - A `prop` has a `type`: `string` (the default), `number`, `bool`, `date`,
   `object`, `dict`, or `list(...)` of one; see [nested data](#nested-data). `required` drops a record without it. `page = true` reads
   it from the whole page rather than the root.
@@ -175,7 +176,7 @@ scratchy crawl -t product -t review --pages 1000 --save shop shop.example
 
 `crawl` prints the items as they are found, one JSON object to a line, and what it is
 doing on standard error. Ctrl-C leaves the job running, and `--detach` does so at once.
-`--save` keeps it as a saved job that can be changed, scheduled and learned from.
+`--save` keeps it as a saved job that can be changed and scheduled.
 `--depth` says how many links to follow, `--bytes 500MB` how much to download, `--data` leaves out all but the values. `get`
 works without a server too, with the types that come with scratchy.
 
@@ -269,9 +270,11 @@ type "hotel" {
   prop "name" {
     keys     = ["name"]
     required = true
+    unique   = true # with the city: a run stores a hotel once
   }
   prop "city" {
-    keys = ["address.addressLocality"] # of the address within
+    keys   = ["address.addressLocality"] # of the address within
+    unique = true
   }
   prop "image" {
     keys = ["image", "og:image", "twitter:image"]
@@ -283,12 +286,10 @@ A property can have a name in any number of standards, the best first. One in th
 own standard is as it is there, with dots to what is within. Those of others are known by
 their prefix, as `og:title`, `article:author`, `citation_doi` and `DC.creator`, or have
 the standard before them: `html:description`, `schema:Product.brand.name`,
-`microformats:h-recipe.p-name`. The first with a value is taken, and the
-[ranking](#the-order-of-selectors) learns which of them a site gets right.
+`microformats:h-recipe.p-name`. The first with a value is taken.
 
 Rather than take the first, `merge = true` on a property reads all of them and makes
-one value. Each counts 0.8 times as much as the one before it, in the order learned
-for the site, and times the `weight` of its selector where a job sets one. The value
+one value. Each counts 0.8 times as much as the one before it, and times the `weight` of its selector where a job sets one. The value
 with the most behind it wins; "Lamp | The Shop" counts half for "Lamp" as well, texts
 are the same when their words are, and dates when their day is. A list gets what any
 of them found, each thing once. It takes a little longer, and helps where sites are
@@ -436,7 +437,7 @@ extractor "article" {
 
 | Setting | Default | |
 |---------|---------|---|
-| `page_limit` | 0 | Most pages; 0 is no limit. A page and those that redirect to it count as one. Pages whose address looks like that of a story or a thing go before menus, tags and pages about the site. |
+| `page_limit` | 0 | Most pages; 0 is no limit. A page and those that redirect to it count as one. When several rules take items, each has a share of the pages, so many articles leave room for their authors. Pages whose address looks like that of a story or a thing go before menus, tags and pages about the site. |
 | `depth_limit` | 0 | Most links from a start URL, which is at depth 0. `1` crawls the start URLs and the pages they link to; 0 is no limit. A job's report counts its pages by depth. |
 | `concurrency` | 8 | Pages in progress at once. |
 | `per_host` | 2 | Of those, on one host. |
@@ -444,79 +445,52 @@ extractor "article" {
 | `delay` | `"0s"` | Between two pages of a host. A longer `Crawl-delay` in robots.txt wins. It varies from half to one and a half times this. |
 | `retries` | 2 | After a timeout, a 408, a 429 or a 5xx. |
 | `obey_robots` | true | |
-| `byte_limit` | none | Stop downloading after this much in one run, such as `"500MB"` or `"2GiB"`. Pages and files count, those from the cache do not. |
+| `byte_limit` | none | Stop downloading after this much in one run, such as `"500MB"` or `"2GiB"`. Pages from the cache do not count. |
 | `cache_ttl` | `"1h"` | Serve pages fetched this recently, by any job, from the cache. `"0s"` turns it off. |
 | `render` | `"auto"` | Pages to open in a browser, to run their scripts: those that are empty without, `"always"` or `"never"`. |
-| `learn` | the server's | Whether the [analyzer](#learning) may improve the rules. |
-| `images`, `files` | none | [Props whose URLs are downloaded](#images-and-files). |
 | `export_file` | false | Write the records to `exports/<job>.jsonl` in the file store. |
 
 Downloads under way when `byte_limit` is reached still finish, so a run can go over
-it by a few pages or files. The pages left are skipped with the reason `byte limit`,
+it by a few pages. The pages left are skipped with the reason `byte limit`,
 and the run completes with the items it has. Sizes are of what a page holds, not of its
 compressed form.
 
 The scheduler keeps every URL of a running job in memory. Set a `page_limit`
 for sites that never end, such as calendars.
 
-## Images and files
-
-```hcl
-settings {
-  images = ["image"]        # props with URLs of images
-  files  = ["attachments"]  # props with URLs of anything else
-}
-```
-
-What the URLs hold is downloaded once a record is accepted, by the same rules as pages:
-robots.txt, the delay and the throttle all count. A file may come from another domain
-than the job's. Two files that hold the same are kept once. Images also get their
-width, height and a thumbnail; an SVG or AVIF is kept without.
-
-Each item then lists its `files`, with the id, type and size of each, or why it could not
-be had. `scratchy file <id>` shows one with the items that have it, and
-`scratchy file get <id> -o photo.jpg` writes it. The server's `files` and `images`
-settings have the largest size, 50 MB, and the size of thumbnails.
-
 ## How sites are doing
 
 For each site and day there are the pages, bytes, response times, answers by kind of
-status, throttling, failed and skipped pages, files, and items kept and rejected, of all
+status, throttling, failed and skipped pages, and items kept and rejected, of all
 jobs together:
 
 ```sh
-scratchy sites metrics                    # the busiest of the last 7 days
+scratchy sites metrics                    # the busiest in their latest run
 scratchy sites metrics --sort errors      # or by bytes, items, throttled, slow
-scratchy sites metrics example.com --days 30
+scratchy sites metrics example.com
 ```
 
-Agents have `site_metrics`, and other programs `GET /v1/site-metrics?sort=slow` and
-`GET /v1/sites/<site>/metrics`. A running job adds its numbers every 30 seconds, and they
-are kept for 90 days.
+Agents have `site_metrics`, and other programs `GET /v1/site-metrics?sort=slow`; `GET /v1/sites/<site>`
+has those of one site. A running job writes its numbers every 30 seconds, in place of
+those of the run before.
 
 ## Topics
 
-`topics` in a job names what its sites are about, by the names or codes of the IPTC
-Media Topics:
+`topics` in a job says what it is for, by the names or codes of the IPTC Media Topics, to
+find the job by:
 
 ```hcl
 topics = ["economy, business and finance", "tennis"]
 ```
 
-Each site of the job is tagged with them and shows the levels above: tennis is under
-competitive sport, under sport. A site also gets the topics that at least 3 and
-5% of its items name, in props such as `section` and `topics` or as the first part of
-the URL. `politics`, `Politik` and `Politique` all count as the same topic.
-
 ```sh
 scratchy topics                          # the 17 at the top
 scratchy topics medtop:15000000          # those under sport
 scratchy topics --search tennis
-scratchy tag example.com tennis --not "health"
-scratchy sites --topic sport             # about sport or anything under it
+scratchy sites --topic sport             # sites whose jobs are about it or anything under it
 ```
 
-What you say with `tag` overrules everything else.
+### Your own topics
 
 The topics are those of IPTC and your own, which only a file can add:
 
@@ -544,8 +518,7 @@ scratchy stream --job reuters --stop --data    # those there are, and no more
 ```
 
 It prints one JSON object on each line and connects again by itself when the server
-restarts. Each has a `seq`; `--after <seq>` goes on from there. An item's files
-may still be on their way when it is printed. Over HTTP it is
+restarts. Each has a `seq`; `--after <seq>` goes on from there. Over HTTP it is
 `GET /v1/items/stream?job=reuters&type=article`.
 
 ## Saved jobs
@@ -564,7 +537,7 @@ scratchy saved run --all --country FR # queue every enabled one; a few run at on
 The scheduler starts a job when its cron time comes, as long as fewer than
 `concurrent_jobs` (100, in `scratchy.hcl`) are under way. The rest wait their turn.
 
-`jobs/dev` has small jobs to develop with, whose rules the analyzer leaves alone:
+`jobs/dev` has small jobs to develop with:
 `articles` and `profiles` (ProPublica's stories and journalists), `assets` (companies,
 metals and coins by market value), `rates` (the euro's reference rates) and `yields`
 (US Treasury bonds). `scratchy try jobs/dev/assets.hcl` needs no server.
@@ -577,8 +550,8 @@ scratchy saved edit bbc.com   # opens it in $EDITOR
 ```
 
 An AI agent does the same with `get_saved_job`, `try_job` and `save_job`. Each
-change is a new revision. If someone else saved the job in the meantime, the save
-is refused rather than undoing their work.
+job has a number that goes up when it is saved. If someone else saved it in the
+meantime, the save is refused rather than undoing their work.
 
 ## Checking a job
 
@@ -587,85 +560,41 @@ scratchy saved check news --run
 ```
 
 runs a job and says what is wrong with it: pages the site refused, extractors that
-found nothing, properties that are missing or wrong, items that all say the same, and
-kinds of page that gave nothing. Each comes with example pages and what to do. The
+found nothing, properties that are missing or wrong or hardly ever there, items that all
+say the same, and kinds of page that gave nothing. Each comes with example pages and what to do. The
 exit code is 1 while the job does not work.
 
 An AI agent gets the same from the tool `check_job`, and fixes the job in a loop:
 `check_job`, `compare_job`, `save_job`, and `check_job` again until `ok`. The prompt
 `fix_job` starts it. `GET /v1/saved/news/check` is for other programs.
 
-## Learning
+## Improving a job
 
-After a run the analyzer looks for ways to improve the job's rules:
+Rules change only when a person or an AI agent changes them. There are two ways.
 
-- **URLs to leave out.** At least five pages of one shape, such as `/tag/...`,
-  gave no item, and every item can be reached without them: their pattern goes
-  into `deny`.
-- **URLs to take in.** A rule's extractor finds whole records on pages its `allow`
-  leaves out: their pattern goes into `allow`.
-- **Site names in titles.** Most titles of a site start or end with its name, as
-  in `example.com : Title` or `Title | Example News`: a `transform` in the prop takes
-  it off where it is present. Text that does not name the site has to be on nearly
-  all of at least ten titles.
-- **Selectors.** A prop is missing on more than a fifth of the items. The analyzer
-  looks where the value stands on pages that have it, and adds a selector that
-  finds it on the others too. It comes after the existing ones, so it only fills
-  gaps.
-
-It goes by the pages of the run, the job's items from its last ten runs, and
-pages that are still in the cache. A URL that ever gave an item is not left out.
-What was learned on at least three other sites is tried here too: such a pattern
-needs only two pages, and such a selector goes before the built-in ones.
-
-Each change is first tried on those pages, up to 88 of them. It is dropped if any
-record found before would be lost or have another value, but for the name taken
-off a title. What is left is saved as a new
-revision by `analyzer`, for the next run; the report lists it under `learned`.
-No AI model is involved. Runs with fewer than five items teach nothing, nor do
-jobs that take everything.
+**Change the job.** Look at what its pages gave, try other rules, and save them:
 
 ```sh
-scratchy saved show bbc.com     # revisions, and what each run taught
-scratchy saved revert bbc.com   # undo the last change
+scratchy saved evidence bbc.com           # what kinds of URL were good for, the latest items
+scratchy saved compare bbc.com new.hcl    # what would be lost, found or different
+scratchy saved edit bbc.com
 ```
 
-Undoing what the analyzer did also sets `learn = false`, or it would do the same
-again. `analyzer { learn = false }` in `scratchy.hcl` turns it off for all jobs
-that do not say `learn = true`.
+`compare` applies the new rules to the job's pages in the cache, so nothing is
+downloaded. The MCP tools are `get_job_evidence`, `compare_job` and `save_job`.
 
-An AI agent can do the same through MCP, and go further, as it can read the pages:
-`get_job_evidence` shows what URLs were good for, the latest items and what other
-sites taught; `compare_job` tries changed rules on the cached pages and lists what
-would be lost or different; `save_job` keeps them, unless the job was changed in
-the meantime. `saved show` says whether a revision is by a person, `agent` or
-`analyzer`. On the command line there are `saved evidence` and `saved compare`.
+**Correct an item.** Give the right values of a page, with `scratchy review set` or the MCP
+tool `review_item`; `scratchy review` lists items to check. Scratchy looks for
+selectors that find them there without spoiling what they find on the job's other
+pages, and puts them in the job's extractor. The item itself stays as it is; the
+next run finds the right values.
 
-### The order of selectors
-
-A run tries the selectors of a property from the highest priority down. When a site
-changes its pages, the first one may start to find the wrong thing. After each run
-the analyzer therefore has every selector read the run's sample pages by itself. One
-did well if it gave what a reviewer entered or, without that, what most of the
-selectors that gave something agree on.
-
-From this it keeps, for each site and kind of URL, how likely each selector fits. It
-is a hidden Markov model: a selector fits or it does not, that rarely changes, and a
-page is a hint and no proof. One odd page changes little, and a few in a row show that
-the site has changed, however long the selector had been right.
-
-The next run tries a selector before one that is written before it if it is much more
-likely to fit. The job itself is not changed. `get_job_evidence` and
-`GET /v1/saved/<name>/evidence` show the numbers, and `learn = false` keeps the order
-as written.
-
-The model's own numbers are in the database too, and hold for all jobs:
+Either way, what a prop had before and after is kept as a correction, the last ten for each.
+There are no older versions of a whole job.
 
 ```sh
-scratchy models                          # list the models and their values
-scratchy models show selector_fit > m.json
-scratchy models save m.json              # values left out are the built-in ones
-scratchy models reset selector_fit
+scratchy saved show bbc.com     # the job, its corrections and its last runs
+scratchy saved revert bbc.com   # undo the last change, or the last revert
 ```
 
 ## Sharing patterns and selectors

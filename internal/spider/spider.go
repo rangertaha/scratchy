@@ -16,15 +16,13 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/extract"
-	"github.com/rangertaha/scratchy/internal/learn"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/middleware"
 	"github.com/rangertaha/scratchy/internal/model"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 	pipelineclient "github.com/rangertaha/scratchy/internal/services/pipeline/client"
 	schedulerclient "github.com/rangertaha/scratchy/internal/services/scheduler/client"
-	"github.com/rangertaha/scratchy/internal/weburl"
+	"github.com/rangertaha/scratchy/internal/tune"
 )
 
 type spider struct {
@@ -40,8 +38,7 @@ type spider struct {
 
 	mu     sync.Mutex
 	rules  map[string]*extract.Rules
-	taken  map[string]map[string]int // samples by job and shape
-	events *analyzerclient.Client
+	events *jobclient.Client
 }
 
 // Run runs the spider service that reads one kind of page.
@@ -55,7 +52,7 @@ func Run(ctx context.Context, env *micro.Env, ready func(), kind string, parse P
 		return err
 	}
 	s := &spider{
-		Env: env, parse: parse, reader: reader, jobs: jobs, rules: map[string]*extract.Rules{}, taken: map[string]map[string]int{}, events: analyzerclient.New(env.Bus),
+		Env: env, parse: parse, reader: reader, jobs: jobs, rules: map[string]*extract.Rules{}, events: jobclient.New(env.Bus),
 		pipeline: pipelineclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus),
 		pages:   env.Metrics.Counter("pages_total", "Pages read: ok, unmatched by any rule, ignored by a middleware, or broken.", "result"),
 		links:   env.Metrics.Counter("links_total", "Links found that a rule applies to."),
@@ -87,10 +84,8 @@ func (s *spider) compiled(j model.Job) (*extract.Rules, error) {
 	if err != nil {
 		return nil, err
 	}
-	r.Rank(learn.Ranker(j.Ranks))
 	if len(s.rules) >= 256 {
 		clear(s.rules)
-		clear(s.taken)
 	}
 	s.rules[j.ID] = r
 	return r, nil
@@ -147,8 +142,8 @@ func (s *spider) page(ctx context.Context, p Page) error {
 			return err
 		}
 	}
-	if analyzerclient.Learns(s.Config, &job.Spec) && p.Redrive == 0 {
-		s.note(ctx, p, found)
+	if tune.Wants(&job.Spec) && p.Redrive == 0 {
+		s.note(ctx, p)
 	}
 	// Last, so that a job is not drained before its items are queued.
 	o := schedulerclient.For(p.Fetch, schedulerclient.Done, "")
@@ -163,43 +158,10 @@ func (s *spider) page(ctx context.Context, p Page) error {
 	return err
 }
 
-// How many pages of a run are kept for the analyzer: in all, of one shape with
-// records, and of one without.
-const (
-	maxSamples  = 48
-	withRecords = 24
-	without     = 4
-)
-
-// note tells the analyzer what a page held, and keeps some whole. The crawl does
-// not depend on it, so it goes on when this fails.
-func (s *spider) note(ctx context.Context, p Page, found extract.Found) {
-	e := analyzerclient.Event{Kind: analyzerclient.Read, FP: p.FP, URL: p.URL}
-	for _, l := range found.Links[:min(len(found.Links), 500)] {
-		e.Links = append(e.Links, learn.Key(weburl.Fingerprint(l)))
-	}
-	if err := s.events.Record(ctx, p.Job, p.FP, e); err != nil {
-		s.Log.Warn("tell the analyzer about a page", "job", p.Job, "error", err)
-		return
-	}
-	shape, most := learn.Shape(p.URL), without
-	if len(found.Records) > 0 {
-		shape, most = "+"+shape, withRecords
-	}
-	s.mu.Lock()
-	taken := s.taken[p.Job]
-	if taken == nil {
-		taken = map[string]int{}
-		s.taken[p.Job] = taken
-	}
-	take := taken[shape] < most && taken[""] < maxSamples && len(p.Body) < 512<<10
-	if take {
-		taken[shape]++
-		taken[""]++
-	}
-	s.mu.Unlock()
-	if take {
-		// A full bucket is no matter: there is less to learn from.
-		_ = s.Bus.PutJSON(ctx, bus.SamplesBucket, p.Job+"."+learn.Key(p.FP), learn.Sample{URL: p.URL, ContentType: p.ContentType, Body: p.Body})
+// note says that a page was read, for the report. The crawl does not depend on it, so it
+// goes on when this fails.
+func (s *spider) note(ctx context.Context, p Page) {
+	if err := s.events.Record(ctx, p.Job, p.FP, jobclient.Event{Kind: jobclient.Read, FP: p.FP, URL: p.URL}); err != nil {
+		s.Log.Warn("report a page", "job", p.Job, "error", err)
 	}
 }

@@ -61,7 +61,6 @@ func TestBrowser(t *testing.T) {
   }
   settings {
     %s
-    learn = false
   }
 }`, site.URL+"/", render))
 			v = d.until(t, id, model.Completed)

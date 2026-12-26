@@ -14,8 +14,8 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/extract"
 	"github.com/rangertaha/scratchy/internal/model"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
+	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 	webdriverclient "github.com/rangertaha/scratchy/internal/services/webdriver/client"
 	"github.com/rangertaha/scratchy/internal/weburl"
 )
@@ -31,11 +31,10 @@ const little = 250
 // and most pages need no more.
 func (s *downloader) page(ctx context.Context, r *Request) (Response, error) {
 	settings := r.Job.Spec.Settings
-	_, raw := Raw(ctx)
 	// What a middleware logs in to is not opened in a browser, which would have to
 	// send the password to every host that the page loads from.
 	secret := r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != ""
-	if settings.Render == model.RenderNever || raw || secret {
+	if settings.Render == model.RenderNever || secret {
 		return s.plain(ctx, r)
 	}
 	f, ttl, key := r.fetch, settings.CacheTime(), ""
@@ -82,7 +81,7 @@ func (s *downloader) page(ctx context.Context, r *Request) (Response, error) {
 		}
 	}
 	if f.Job != "" {
-		e := analyzerclient.Event{Kind: analyzerclient.Rendered, Host: weburl.Host(r.URL), Bytes: int(out.Bytes), Millis: out.Millis}
+		e := jobclient.Event{Kind: jobclient.Rendered, Host: weburl.Host(r.URL), Bytes: int(out.Bytes), Millis: out.Millis}
 		if err := s.events.Record(ctx, f.Job, f.ID(), e); err != nil {
 			return res, ownError{err}
 		}

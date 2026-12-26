@@ -32,6 +32,51 @@ job "propublica.org" {
     }
   }
 
+  extractor "person" {
+    extends = "person"
+
+    prop "name" {
+      selector {
+        kind     = "css"
+        value    = "h1.people-listing-header__hed"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
+    }
+
+    prop "job_title" {
+      selector {
+        kind     = "css"
+        value    = ".people-listing-header__bio-short"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
+    }
+
+    prop "description" {
+      selector {
+        kind     = "css"
+        value    = ".people-listing-bio"
+        priority = 10
+
+        transform "sanitize" {
+        }
+      }
+    }
+
+    prop "image" {
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:image']@content"
+        priority = 10
+      }
+    }
+  }
+
   settings {
     page_limit  = 40
     depth_limit = 2

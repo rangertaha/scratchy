@@ -1,389 +1,231 @@
 package store
 
-import (
-	"time"
-
-	"github.com/rangertaha/scratchy/internal/model"
-)
+import "github.com/rangertaha/scratchy/internal/model"
 
 // tables are all there are. docs/implementation.md says what each is for.
 var tables = []any{
-	// Jobs.
-	&jobRow{}, &jobTopicRow{}, &revisionRow{},
-	// What jobs share, and who uses it.
-	&patternRow{}, &selectorRow{}, &extractorRow{}, &jobSelectorRow{}, &jobExtractorRow{}, &jobPatternRow{},
-	// Runs and items.
-	&runRow{}, &itemRow{}, &itemTypeRow{}, &correctionRow{}, &verdictRow{},
-	// Sites.
-	&domainRow{}, &jobDomainRow{}, &urlPatternRow{}, &domainMetricRow{}, &topicRow{}, &domainTopicRow{},
-	// Files.
-	&fileRow{}, &fileURLRow{}, &itemFileRow{},
-	// What the analyzer learned.
-	&lessonRow{}, &selectorFitRow{}, &modelRow{},
-	// The database itself.
-	&settingRow{},
+	&Domain{},
+	&URLPattern{},
+	&Topic{},
+	&Job{},
+	&Pattern{},
+	&Selector{},
+	&Extractor{},
+	&Domains{},
+	&Patterns{},
+	&Selectors{},
+	&Extractors{},
+	&ItemType{},
+	&Run{},
+	&Correction{},
 }
 
-// jobRow is a job: what it crawls (Spec, and the columns copied from it), and
-// where its schedule and its runs are.
-type jobRow struct {
-	ID       string `gorm:"primaryKey;size:32"`
-	Name     string `gorm:"uniqueIndex;not null"`
-	Revision int64
-	Created  int64
-	Updated  int64
-	By       *string
-	Spec     string
-	Enabled  bool `gorm:"index"`
-	Priority int64
-	Country  *string `gorm:"index"`
-	City     *string `gorm:"index"`
-	// Stext is what a search looks in: name, title and domains.
-	Stext  string
-	Status string `gorm:"index"`
-	Queued *int64
-	// Scheduled says the current run was started by the schedule.
-	Scheduled bool
-	Claim     *string
-	// Backoff is when the schedule may start the job again after a failure.
-	Backoff *int64 `gorm:"index"`
-	// Streak counts the failed runs in a row.
-	Streak         int64
-	Error          *string
-	DisabledReason *string `gorm:"index"`
-	Disabled       *int64
-	Last           *int64
-	// Run is the current run's id.
-	Run            *string
-	Next           *int64 `gorm:"index"`
-	ScheduleLast   *int64
-	ScheduleOk     int64
-	ScheduleFailed int64
-	RunsOk         int64
-	RunsFailed     int64
-	LearnError     *string
-	LearnedAt      *int64
+// Domain is a site. Its vector is empty while it waits for a new one, and Updated is
+// when it was last said to need that: what comes up meanwhile is not lost.
+type Domain struct {
+	ID      uint64             `gorm:"primaryKey" json:"id"`
+	Name    string             `gorm:"uniqueIndex" json:"name" hcl:"name,label"`
+	Vector  Vector             `json:"-"`
+	Metrics map[string]float64 `gorm:"serializer:json;type:json" json:"metrics,omitempty"` // {"items": 0.2, "latency": 1.2}
+	Created int64              `gorm:"autoCreateTime:nano" json:"created"`
+	Updated int64              `gorm:"autoUpdateTime:nano" json:"updated"`
+
+	Jobs     []Job        `gorm:"many2many:domains;constraint:OnDelete:CASCADE" json:"-"`
+	Patterns []URLPattern `gorm:"foreignKey:DomainID;constraint:OnDelete:CASCADE" json:"patterns,omitempty"`
 }
 
-func (jobRow) TableName() string { return "job" }
-
-type jobTopicRow struct {
-	Job   string `gorm:"primaryKey;size:32"`
-	Topic string `gorm:"primaryKey;index"`
+// URLPattern is a kind of URL that a site has, and what its pages gave in the latest
+// run that read some. The vector is of the words in it.
+type URLPattern struct {
+	ID          uint64             `gorm:"primaryKey" json:"id"`
+	DomainID    uint64             `gorm:"uniqueIndex:idx_url_pattern" json:"domain_id"`
+	Pattern     string             `gorm:"uniqueIndex:idx_url_pattern" json:"pattern,omitempty"`
+	Example     string             `json:"example,omitempty"`
+	Metrics     map[string]float64 `gorm:"serializer:json;type:json" json:"metrics,omitempty"` // {"pages": 10, "items": 8}
+	Vector      Vector             `json:"-"`
+	VectorModel string             `json:"vector_model,omitempty"`
+	Updated     int64              `gorm:"autoUpdateTime:nano" json:"updated"`
 }
 
-func (jobTopicRow) TableName() string { return "job_topic" }
+// Topic is a topic, under its parent: one of the IPTC Media Topics, or one from the
+// files that are read when the program starts.
+type Topic struct {
+	ID          uint64            `gorm:"primaryKey" json:"id"`
+	ParentID    *uint64           `gorm:"index" json:"parent_id,omitempty"`
+	Code        string            `gorm:"uniqueIndex" json:"code" hcl:"code,label"` // medtop:15000000
+	Name        string            `json:"name" hcl:"name"`
+	Definition  string            `json:"definition,omitempty" hcl:"definition,optional"`
+	Level       int               `json:"level,omitempty"`
+	Retired     string            `json:"retired,omitempty"`
+	Labels      map[string]string `gorm:"serializer:json;type:json" json:"labels,omitempty" hcl:"labels,optional"` // {"de": "Sport", "fr": "Sport"}
+	Vector      Vector            `json:"-"`
+	VectorModel string            `json:"vector_model,omitempty"`
 
-// revisionRow is a job's spec as it was once written.
-type revisionRow struct {
-	Kind     string `gorm:"primaryKey;size:16"`
-	Subject  string `gorm:"primaryKey;size:32"`
-	Revision int64  `gorm:"primaryKey;autoIncrement:false"`
-	Body     string
-	Created  int64
-	By       *string
+	Children []Topic `gorm:"foreignKey:ParentID;constraint:-" json:"children,omitempty" hcl:"topic,block"`
 }
 
-func (revisionRow) TableName() string { return "revision" }
+// Job is a saved job: what to crawl, and when.
+type Job struct {
+	ID          uint64             `gorm:"primaryKey" json:"id"`
+	Name        string             `gorm:"uniqueIndex" json:"name" hcl:"name,label"`
+	Title       string             `json:"title,omitempty" hcl:"title,optional"`
+	Description string             `json:"description,omitempty" hcl:"description,optional"`
+	Lang        string             `json:"lang,omitempty" hcl:"lang,optional"`
+	Place       *model.Place       `gorm:"serializer:json;type:json" json:"place,omitempty" hcl:"place,block"`
+	Revision    int64              `json:"revision,omitempty"`
+	Enabled     bool               `json:"enabled" hcl:"enabled,optional"`
+	Priority    int64              `json:"priority,omitempty" hcl:"priority,optional"`
+	Schedule    string             `json:"schedule,omitempty" hcl:"schedule,optional"`                              // cron
+	Status      string             `gorm:"index" json:"status"`                                                     // idle, queued or running
+	Next        int64              `gorm:"index" json:"next,omitempty"`                                             // when it runs again; 0 is never
+	Topics      map[string]float64 `gorm:"serializer:json;type:json" json:"topics,omitempty" hcl:"topics,optional"` // {"medtop:15000000": 1}
+	Hosts       []string           `gorm:"serializer:json;type:json" json:"hosts,omitempty" hcl:"domains,optional"` // those it stays on, as they are written
+	DomainLists []string           `gorm:"serializer:json;type:json" json:"domain_lists,omitempty" hcl:"domain_lists,optional"`
+	StartURLs   []string           `gorm:"serializer:json;type:json" json:"start_urls,omitempty" hcl:"start_urls,optional"`
+	Rules       []model.Rule       `gorm:"serializer:json;type:json" json:"rules,omitempty" hcl:"rule,block"`
+	Settings    *model.Settings    `gorm:"embedded" json:"settings,omitempty" hcl:"settings,block"`
+	Created     int64              `gorm:"autoCreateTime:nano" json:"created"`
+	Updated     int64              `gorm:"autoUpdateTime:nano" json:"updated"`
 
-// sharedRow is a pattern set, a set of selectors or an extractor that jobs share.
-type sharedRow struct {
-	Name     string `gorm:"primaryKey"`
-	Revision int64
-	Created  int64
-	Updated  int64
-	By       *string
-	Body     string
+	Runs       []Run       `gorm:"foreignKey:JobID;constraint:OnDelete:CASCADE" json:"runs,omitempty"`
+	Domains    []Domain    `gorm:"many2many:domains;constraint:OnDelete:CASCADE" json:"domains,omitempty" hcl:"domain,block"`
+	Patterns   []Pattern   `gorm:"many2many:patterns;constraint:OnDelete:CASCADE" json:"patterns,omitempty" hcl:"patterns,block"`
+	Selectors  []Selector  `gorm:"many2many:selectors;constraint:OnDelete:CASCADE" json:"selectors,omitempty" hcl:"selectors,block"`
+	Extractors []Extractor `gorm:"many2many:extractors;constraint:OnDelete:CASCADE" json:"extractors,omitempty" hcl:"extractor,block"`
 }
 
-type (
-	patternRow struct {
-		Row sharedRow `gorm:"embedded"`
-	}
-	selectorRow struct {
-		Row sharedRow `gorm:"embedded"`
-	}
-	extractorRow struct {
-		Row sharedRow `gorm:"embedded"`
-	}
+// Pattern is a set of URL patterns that jobs share.
+type Pattern struct {
+	ID       uint64  `gorm:"primaryKey" json:"id"`
+	Name     string  `gorm:"uniqueIndex" json:"name" hcl:"name,label"`
+	Revision int64   `json:"revision,omitempty"`
+	By       *string `json:"by,omitempty"`
+	Created  int64   `gorm:"autoCreateTime:nano" json:"created"`
+	Updated  int64   `gorm:"autoUpdateTime:nano" json:"updated"`
 
-	// These say which jobs use which.
-	jobPatternRow struct {
-		Job     string `gorm:"primaryKey;size:32"`
-		Pattern string `gorm:"primaryKey;index"`
-	}
-	jobSelectorRow struct {
-		Job      string `gorm:"primaryKey;size:32"`
-		Selector string `gorm:"primaryKey;index"`
-	}
-	jobExtractorRow struct {
-		Job       string `gorm:"primaryKey;size:32"`
-		Extractor string `gorm:"primaryKey;index"`
-	}
-)
+	Description string   `json:"description,omitempty" hcl:"description,optional"`
+	Match       []string `gorm:"serializer:json;type:json" json:"match,omitempty" hcl:"match"` // regular expressions
 
-func (patternRow) TableName() string { return "pattern" }
-
-func (selectorRow) TableName() string { return "selector" }
-
-func (extractorRow) TableName() string { return "extractor" }
-
-func (jobPatternRow) TableName() string { return "job_pattern" }
-
-func (jobSelectorRow) TableName() string { return "job_selector" }
-
-func (jobExtractorRow) TableName() string { return "job_extractor" }
-
-// runRow is one crawl of a job. Data, Progress and Report are copies of what
-// NATS holds; the other columns are taken from them, to query by.
-type runRow struct {
-	ID          string `gorm:"primaryKey;size:32"`
-	Job         string `gorm:"index;size:32"`
-	Revision    int64
-	Status      string `gorm:"index"`
-	Trigger     string
-	Started     int64 `gorm:"index"`
-	Finished    *int64
-	Pages       int64
-	Items       int64
-	PageLimit   int64
-	Error       *string
-	Data        string
-	DataRev     uint64
-	Progress    string
-	ProgressRev uint64
-	Report      string
-	ReportRev   uint64
+	Jobs []Job `gorm:"many2many:patterns;constraint:OnDelete:CASCADE" json:"-"`
 }
 
-func (runRow) TableName() string { return "run" }
+// Selector is a set of selectors that jobs share.
+type Selector struct {
+	ID       uint64  `gorm:"primaryKey" json:"id"`
+	Name     string  `gorm:"uniqueIndex" json:"name" hcl:"name,label"`
+	Revision int64   `json:"revision,omitempty"`
+	By       *string `json:"by,omitempty"`
+	Created  int64   `gorm:"autoCreateTime:nano" json:"created"`
+	Updated  int64   `gorm:"autoUpdateTime:nano" json:"updated"`
 
-type itemRow struct {
-	Seq       uint64    `gorm:"primaryKey;autoIncrement;index:idx_items_job_seq,priority:2"`
-	UID       string    `gorm:"uniqueIndex;size:64;not null"`
-	Job       string    `gorm:"index:idx_items_job_seq,priority:1;size:32;not null"`
-	Item      string    `gorm:"not null"`
-	URL       string    `gorm:"not null"`
-	FetchedAt time.Time `gorm:"not null"`
-	Data      string    `gorm:"not null"`
-	// Domain is the site of the URL.
-	Domain string `gorm:"index;not null;default:''"`
-	Vector []byte
-	// Embedding is the model that made the vector, or found nothing to make one
-	// of. It is empty while the item waits.
-	Embedding string `gorm:"index;not null;default:''"`
-	// Status is what a reviewer said, and Fixes the corrections, in JSON.
-	Status     string `gorm:"not null;default:''"`
-	ReviewedBy *string
-	Reviewed   int64  `gorm:"not null;default:0"`
-	Fixes      string `gorm:"not null;default:''"`
-	// Type is the kind of item, Problems what it lacks for one, and Typed the
-	// version of the types that this goes by.
-	Type     string `gorm:"index;not null;default:''"`
-	Problems string `gorm:"not null;default:''"`
-	Typed    int64  `gorm:"index;not null;default:0"`
+	Description string       `json:"description,omitempty" hcl:"description,optional"`
+	Steps       []model.Step `gorm:"serializer:json;type:json" json:"selectors,omitempty" hcl:"selector,block"`
+
+	Jobs []Job `gorm:"many2many:selectors;constraint:OnDelete:CASCADE" json:"-"`
 }
 
-func (itemRow) TableName() string { return "items" }
+// Extractor finds the records on a page. One that jobs share has a plain name, and one
+// of a job's own is named job/extractor.
+type Extractor struct {
+	ID       uint64  `gorm:"primaryKey" json:"id"`
+	Name     string  `gorm:"uniqueIndex" json:"name" hcl:"name,label"`
+	Revision int64   `json:"revision,omitempty"`
+	By       *string `json:"by,omitempty"`
+	Created  int64   `gorm:"autoCreateTime:nano" json:"created"`
+	Updated  int64   `gorm:"autoUpdateTime:nano" json:"updated"`
 
-// itemTypeRow is a kind of item. Its vector is of what is written about it and
-// its latest items.
-type itemTypeRow struct {
-	Name     string `gorm:"primaryKey"`
-	Revision int64
-	Created  int64
-	Updated  int64
-	By       *string
-	Body     string
-	Vector   []byte
-	// Embedding is the model, and Upto the last item the vector knows of.
-	Embedding string `gorm:"not null;default:''"`
-	Upto      uint64 `gorm:"not null;default:0"`
+	ItemType string       `gorm:"index" json:"item_type,omitempty" hcl:"item_type,optional"`                 // such as article
+	Extends  string       `json:"extends,omitempty" hcl:"extends,optional"`                                  // a built-in extractor
+	Root     *model.Root  `gorm:"serializer:json;type:json" json:"root,omitempty" hcl:"root,block"`          // where the records are; without it, the page is one
+	Unique   []string     `gorm:"serializer:json;type:json" json:"unique,omitempty" hcl:"unique,optional"`   // props that tell two records apart
+	Use      []string     `gorm:"serializer:json;type:json" json:"use,omitempty" hcl:"use,optional"`         // selectors by name
+	Steps    []model.Step `gorm:"serializer:json;type:json" json:"selectors,omitempty" hcl:"selector,block"` // each names its prop
+	Props    []model.Prop `gorm:"serializer:json;type:json" json:"props,omitempty" hcl:"prop,block"`
+
+	Jobs []Job `gorm:"many2many:extractors;constraint:OnDelete:CASCADE" json:"-"`
 }
 
-func (itemTypeRow) TableName() string { return "item_type" }
-
-// correctionRow is a value that was extracted wrongly from a page and what it
-// should have been, in JSON. The id is of the page, the extractor, the prop and
-// the wrong value, so the next run that reads the same gets it right.
-type correctionRow struct {
-	ID      string `gorm:"primaryKey;size:64"`
-	Job     string `gorm:"index;size:32"`
-	Item    string
-	URL     string
-	Prop    string
-	Was     string
-	Now     string
-	By      *string
-	Created int64 `gorm:"index"`
+// Domains are the sites of jobs. In these four, what has the most weight goes first.
+type Domains struct {
+	JobID    uint64  `gorm:"primaryKey;autoIncrement:false" json:"job_id"`
+	DomainID uint64  `gorm:"primaryKey;autoIncrement:false;index" json:"domain_id"`
+	Weight   float64 `json:"weight"`
 }
 
-func (correctionRow) TableName() string { return "correction" }
-
-// verdictRow is what was said of an item, by its page, extractor and values. It
-// goes for the same item in later runs too.
-type verdictRow struct {
-	ID      string `gorm:"primaryKey;size:64"`
-	Status  string
-	By      *string
-	Created int64
+// Patterns are the shared patterns that jobs use.
+type Patterns struct {
+	JobID     uint64  `gorm:"primaryKey;autoIncrement:false" json:"job_id"`
+	PatternID uint64  `gorm:"primaryKey;autoIncrement:false;index" json:"pattern_id"`
+	Weight    float64 `json:"weight"`
 }
 
-func (verdictRow) TableName() string { return "verdict" }
-
-// domainRow is a site. Its vector says what it writes about: Seed is what its
-// jobs say of it, and Vector is that together with its latest items.
-type domainRow struct {
-	Name      string `gorm:"primaryKey"`
-	Seed      []byte
-	Vector    []byte
-	Items     int64
-	Embedding string `gorm:"not null;default:''"`
-	// Stale says the vector is to be made again. Marks counts the reasons, so
-	// that one that comes up meanwhile is not lost.
-	Stale   bool `gorm:"index"`
-	Marks   int64
-	Created int64
-	Updated int64 `gorm:"index"`
+// Selectors are the shared selectors that jobs use.
+type Selectors struct {
+	JobID      uint64  `gorm:"primaryKey;autoIncrement:false" json:"job_id"`
+	SelectorID uint64  `gorm:"primaryKey;autoIncrement:false;index" json:"selector_id"`
+	Weight     float64 `json:"weight"`
 }
 
-func (domainRow) TableName() string { return "domain" }
-
-type jobDomainRow struct {
-	Job    string `gorm:"primaryKey;size:32"`
-	Domain string `gorm:"primaryKey;index"`
+// Extractors are the extractors of jobs, their own and shared ones.
+type Extractors struct {
+	JobID       uint64  `gorm:"primaryKey;autoIncrement:false" json:"job_id"`
+	ExtractorID uint64  `gorm:"primaryKey;autoIncrement:false;index" json:"extractor_id"`
+	Weight      float64 `json:"weight"`
 }
 
-func (jobDomainRow) TableName() string { return "job_domain" }
-
-// urlPatternRow is a kind of URL that a site has, and what its pages gave in
-// the latest run that read some. The vector is of the words in it.
-type urlPatternRow struct {
-	Domain    string `gorm:"primaryKey"`
-	Pattern   string `gorm:"primaryKey"`
-	Example   string
-	Pages     int64
-	Items     int64
-	Updated   int64
-	Vector    []byte
-	Embedding string `gorm:"not null;default:'';index"`
+// Run is one crawl of a job. Its items are in JetStream, see internal/items.
+type Run struct {
+	ID        uint64             `gorm:"primaryKey;autoIncrement:false" json:"id"`
+	JobID     uint64             `gorm:"index" json:"job_id"`
+	Status    string             `gorm:"index" json:"status"` // running, paused, completed, failed or cancelled
+	Trigger   string             `json:"trigger,omitempty"`   // manual or schedule
+	StartTime int64              `json:"start_time,omitempty"`
+	EndTime   *int64             `json:"end_time,omitempty"`
+	Error     string             `json:"error,omitempty"`
+	State     *RunState          `gorm:"serializer:json;type:json" json:"state,omitempty"`   // the copy of what NATS holds
+	Metrics   map[string]float64 `gorm:"serializer:json;type:json" json:"metrics,omitempty"` // {"pages": 40, "items": 31}
 }
 
-func (urlPatternRow) TableName() string { return "url_pattern" }
-
-// domainMetricRow is what happened on a site in one day, by UTC.
-type domainMetricRow struct {
-	Domain           string `gorm:"primaryKey"`
-	Day              string `gorm:"primaryKey;size:10;index"`
-	model.SiteCounts `gorm:"embedded"`
+// RunState is the copy of what NATS holds of a run, each part with its revision: an
+// older one never replaces a newer one.
+type RunState struct {
+	Job       *model.Job    `json:"job,omitempty"`
+	JobRev    uint64        `json:"job_rev,omitempty"`
+	Stats     *model.Stats  `json:"stats,omitempty"`
+	StatsRev  uint64        `json:"stats_rev,omitempty"`
+	Report    *model.Report `json:"report,omitempty"`
+	ReportRev uint64        `json:"report_rev,omitempty"`
 }
 
-func (domainMetricRow) TableName() string { return "domain_metric" }
-
-// topicRow is a topic, under its parent: one of the IPTC Media Topics, or one
-// from the files that are read when the program starts.
-type topicRow struct {
-	Code       string  `gorm:"primaryKey;size:32"`
-	Name       string  `gorm:"index;not null"`
-	Definition string  `gorm:"not null;default:''"`
-	Parent     *string `gorm:"index;size:32"`
-	Level      int     `gorm:"not null"`
-	Retired    string  `gorm:"not null;default:''"`
-	// Labels are its names in other languages, in JSON.
-	Labels string `gorm:"not null;default:'{}'"`
+// ItemType is a kind of item, such as article. Its vector is of what is written about
+// it and its latest items, and waits as that of a Domain does.
+type ItemType struct {
+	ID          uint64           `gorm:"primaryKey" json:"id"`
+	Name        string           `gorm:"uniqueIndex" json:"name" hcl:"name,label"`
+	Title       string           `json:"title,omitempty" hcl:"title,optional"`
+	Description string           `json:"description,omitempty" hcl:"description,optional"`
+	Standard    string           `json:"standard,omitempty" hcl:"standard,optional"` // schema:Recipe
+	Declared    bool             `json:"declared,omitempty" hcl:"declared,optional"` // only for extractors that name it
+	Revision    int64            `json:"revision"`
+	Props       []model.TypeProp `gorm:"serializer:json;type:json" json:"props,omitempty" hcl:"prop,block"`
+	Vector      Vector           `json:"-"`
+	Created     int64            `gorm:"autoCreateTime:nano" json:"created"`
+	Updated     int64            `gorm:"autoUpdateTime:nano" json:"updated"`
 }
 
-func (topicRow) TableName() string { return "topic" }
-
-// domainTopicRow says that a site is about a topic, or that it is not. Source is
-// who says so: job:<id>, items, agent or person.
-type domainTopicRow struct {
-	Domain  string  `gorm:"primaryKey"`
-	Topic   string  `gorm:"primaryKey;size:32;index"`
-	Source  string  `gorm:"primaryKey;size:40;index"`
-	Share   float64 `gorm:"not null;default:0"`
-	Not     bool    `gorm:"column:denied;not null;default:false"`
-	Updated int64
+// Correction is a change that puts something right, in any table: Row is the id there.
+// What is wrong with an item is put right in the extractor that found it. Those of one save
+// have the same time. The values are JSON, empty for none. A type or a shared extractor that
+// was deleted has one of its name, which keeps it from being added again at the next start.
+type Correction struct {
+	ID       uint64  `gorm:"primaryKey" json:"id"`
+	Table    string  `gorm:"index:idx_correction_row" json:"table,omitempty"`
+	Row      uint64  `gorm:"index:idx_correction_row" json:"row,omitempty"` // the ID in that table
+	Field    string  `json:"field,omitempty"`
+	Previous string  `json:"previous,omitempty"`
+	Current  string  `json:"current,omitempty"`
+	Weight   float64 `json:"weight"`
+	By       string  `json:"by,omitempty"`
+	Created  int64   `gorm:"autoCreateTime:nano" json:"created"`
+	Updated  int64   `gorm:"autoUpdateTime:nano" json:"updated"`
 }
-
-func (domainTopicRow) TableName() string { return "domain_topic" }
-
-// fileRow is a downloaded file. What it holds is in the file store.
-type fileRow struct {
-	ID          string `gorm:"primaryKey;size:64"`
-	ContentType string `gorm:"not null;default:''"`
-	Size        int64  `gorm:"not null"`
-	Created     int64  `gorm:"index;not null"`
-	Width       int    `gorm:"not null;default:0"`
-	Height      int    `gorm:"not null;default:0"`
-	Thumbnail   bool   `gorm:"not null;default:false"`
-}
-
-func (fileRow) TableName() string { return "file" }
-
-// fileURLRow is what a URL held when it was last downloaded.
-type fileURLRow struct {
-	FP      string `gorm:"primaryKey;size:64"`
-	URL     string `gorm:"not null"`
-	File    string `gorm:"index;size:64;not null"`
-	Fetched int64  `gorm:"not null"`
-}
-
-func (fileURLRow) TableName() string { return "file_url" }
-
-// itemFileRow links an item to its files, many to many.
-type itemFileRow struct {
-	Seq   uint64 `gorm:"primaryKey;autoIncrement"`
-	Item  string `gorm:"uniqueIndex:idx_item_file,priority:1;size:64;not null"`
-	Prop  string `gorm:"uniqueIndex:idx_item_file,priority:2;not null"`
-	FP    string `gorm:"uniqueIndex:idx_item_file,priority:3;size:64;not null"`
-	URL   string `gorm:"not null"`
-	Job   string `gorm:"index;size:32;not null"`
-	File  string `gorm:"index;size:64;not null;default:''"`
-	Error string `gorm:"not null;default:''"`
-}
-
-func (itemFileRow) TableName() string { return "item_file" }
-
-// lessonRow is something the analyzer learned about a job's site.
-type lessonRow struct {
-	Job   string `gorm:"primaryKey;size:32"`
-	Kind  string `gorm:"primaryKey;size:16;index:idx_lesson_what,priority:1"`
-	Prop  string `gorm:"primaryKey;index:idx_lesson_what,priority:2"`
-	Value string `gorm:"primaryKey"`
-}
-
-func (lessonRow) TableName() string { return "lesson" }
-
-// selectorFitRow is how likely a selector fits one kind of page of a site, by
-// every run so far.
-type selectorFitRow struct {
-	Domain   string  `gorm:"primaryKey"`
-	Shape    string  `gorm:"primaryKey"`
-	Prop     string  `gorm:"primaryKey"`
-	Selector string  `gorm:"primaryKey;size:16"`
-	Text     string  `gorm:"not null;default:''"`
-	Fits     float64 `gorm:"not null"`
-	Seen     int64   `gorm:"not null;default:0"`
-}
-
-func (selectorFitRow) TableName() string { return "selector_fit" }
-
-// modelRow is a model whose values were changed from the built-in ones.
-type modelRow struct {
-	Name     string `gorm:"primaryKey"`
-	Revision int64
-	Updated  int64
-	By       *string
-	Body     string
-}
-
-func (modelRow) TableName() string { return "model" }
-
-// settingRow is something the database knows about itself.
-type settingRow struct {
-	Name  string `gorm:"primaryKey"`
-	Value string
-}
-
-func (settingRow) TableName() string { return "setting" }

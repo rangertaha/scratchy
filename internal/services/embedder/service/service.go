@@ -1,47 +1,39 @@
-// Package service is the embedder: it gives items, URL patterns and sites their
-// vectors. It works behind the crawl, which never waits for a model.
+// Package service is the embedder: it gives URL patterns, sites, item
+// types and topics their vectors. It works behind the crawl, which never waits for a model.
 package service
 
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
+
 	"github.com/rangertaha/scratchy/internal/embed"
+	"github.com/rangertaha/scratchy/internal/items"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/model"
 	embedderclient "github.com/rangertaha/scratchy/internal/services/embedder/client"
-	exporterclient "github.com/rangertaha/scratchy/internal/services/exporter/client"
 	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
 )
 
 const (
-	batch = 64
+	batch = 64 // texts in one question to the model
+	few   = 8  // sites or types at a time, each with its latest items
+	past  = 50 // of those items
 	// settle is how long a type's vector is good for while more items come.
 	settle = 10 * time.Second
-	// many items that wait to be stored go first, but not for longer than patience,
-	// or a long crawl would leave all vectors to its end.
-	many     = 50
-	patience = 10 * time.Second
 )
 
 // Run runs the service. Each kind of vector is made by one instance at a time.
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
-	db := storeclient.New(env.Bus)
-	classified := env.Metrics.Counter("items_classified_total", "Items given their type.")
-	classify := func(ctx context.Context) (int, error) {
-		n, err := db.ClassifyItems(ctx, batch)
-		classified.WithLabelValues().Add(float64(n))
-		return n, err
-	}
 	ready()
 	if env.Embed == nil {
-		env.Bus.Own(ctx, embedderclient.Service, func() []string { return []string{model.OfTypes} }, func(ctx context.Context, of string) error {
-			loop(ctx, env, of, classify)
-			return nil
-		})
+		<-ctx.Done()
 		return nil
 	}
+	db := storeclient.New(env.Bus)
 	name := env.Embed.Name()
 	for wait := time.Second; ; wait = min(2*wait, time.Minute) {
 		err := db.Embedded(ctx, name)
@@ -54,57 +46,102 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		env.Log.Warn("tell the database which model makes the vectors", "error", err, "again_in", wait)
 		sleep(ctx, wait)
 	}
-	made := env.Metrics.Counter("vectors_total", "Vectors made.", "of")
-	took := env.Metrics.Seconds("embed_seconds", "Time taken by the model for a batch of texts.")
-	step := func(ctx context.Context, of string) (int, error) {
-		rows, err := db.Unembedded(ctx, of, name, batch)
-		if err != nil || len(rows) == 0 {
-			return 0, err
+	e := embedder{env, db, items.New(env.Bus), env.Metrics.Counter("vectors_total", "Vectors made.", "of"),
+		env.Metrics.Seconds("embed_seconds", "Time taken by the model for a batch of texts.")}
+	env.Bus.Own(ctx, embedderclient.Service, func() []string {
+		return []string{model.OfTypes, model.OfPatterns, model.OfDomains, model.OfTopics}
+	}, func(ctx context.Context, of string) error {
+		size, rest := batch, time.Second
+		if of == model.OfDomains || of == model.OfTypes {
+			size = few
 		}
-		texts := make([]string, len(rows))
-		for i, r := range rows {
-			texts[i] = r.Text
-		}
-		start := time.Now()
-		vectors, err := vectors(ctx, env.Embed, texts)
-		if err != nil {
-			return 0, err
-		}
-		took.WithLabelValues().Observe(time.Since(start).Seconds())
-		if err := db.SetVectors(ctx, storeclient.Vectors{Of: of, Model: name, Rows: rows, Vectors: vectors}); err != nil {
-			return 0, err
-		}
-		made.WithLabelValues(of).Add(float64(len(rows)))
-		env.Meter.Handled.Add(1)
-		return len(rows), nil
-	}
-	next := time.Time{}
-	typed := func(ctx context.Context) (int, error) {
-		n, err := classify(ctx)
-		if err != nil || n > 0 || time.Now().Before(next) {
-			return n, err
-		}
-		next = time.Now().Add(settle)
-		_, err = step(ctx, model.OfTypes)
-		return 0, err
-	}
-	env.Bus.Own(ctx, embedderclient.Service, func() []string { return []string{model.OfTypes, model.OfItems, model.OfPatterns, model.OfDomains} }, func(ctx context.Context, of string) error {
 		if of == model.OfTypes {
-			loop(ctx, env, of, typed)
-		} else {
-			loop(ctx, env, of, func(ctx context.Context) (int, error) { return step(ctx, of) })
+			rest = settle
 		}
+		loop(ctx, env, of, size, rest, func(ctx context.Context) (int, error) { return e.step(ctx, of, size) })
 		return nil
 	})
 	return nil
 }
 
-// loop does one batch after another, and waits a second when there is less than
-// a full one, or longer when the model or the database fails.
-func loop(ctx context.Context, env *micro.Env, what string, step func(context.Context) (int, error)) {
+type embedder struct {
+	*micro.Env
+	db    *storeclient.Client
+	items *items.Items
+	made  *prometheus.CounterVec
+	took  *prometheus.HistogramVec
+}
+
+// step makes the vectors of a few that wait for one.
+func (e embedder) step(ctx context.Context, of string, size int) (int, error) {
+	rows, err := e.db.Unembedded(ctx, of, e.Embed.Name(), size)
+	if err != nil || len(rows) == 0 {
+		return 0, err
+	}
+	made := make([][]float32, len(rows))
+	if of == model.OfDomains || of == model.OfTypes {
+		for i, r := range rows {
+			if made[i], err = e.blend(ctx, of, r); err != nil {
+				return 0, err
+			}
+		}
+	} else {
+		texts := make([]string, len(rows))
+		for i, r := range rows {
+			texts[i] = r.Text
+		}
+		if made, err = e.vectors(ctx, texts); err != nil {
+			return 0, err
+		}
+	}
+	if err := e.db.SetVectors(ctx, storeclient.Vectors{Of: of, Model: e.Embed.Name(), Rows: rows, Vectors: made}); err != nil {
+		return 0, err
+	}
+	e.made.WithLabelValues(of).Add(float64(len(rows)))
+	e.Meter.Handled.Add(1)
+	return len(rows), nil
+}
+
+// blend makes the vector of a site or a type from what is written about it and its latest
+// items.
+func (e embedder) blend(ctx context.Context, of string, r model.Unembedded) ([]float32, error) {
+	f := items.Filter{Site: r.Name}
+	if of == model.OfTypes {
+		f = items.Filter{Type: r.Name}
+	}
+	l, err := e.items.Latest(ctx, f, 0, past)
+	if err != nil {
+		return nil, err
+	}
+	texts := []string{r.Text}
+	for _, x := range l {
+		texts = append(texts, embed.ItemText(x.Data))
+	}
+	v, err := e.vectors(ctx, texts)
+	if err != nil {
+		return nil, err
+	}
+	return embed.Blend(v[0], slices.DeleteFunc(v[1:], func(v []float32) bool { return v == nil })), nil
+}
+
+func (e embedder) vectors(ctx context.Context, texts []string) (out [][]float32, err error) {
+	for part := range slices.Chunk(texts, batch) {
+		start := time.Now()
+		v, err := vectors(ctx, e.Embed, part)
+		if err != nil {
+			return nil, err
+		}
+		e.took.WithLabelValues().Observe(time.Since(start).Seconds())
+		out = append(out, v...)
+	}
+	return out, nil
+}
+
+// loop does one batch after another, and rests when there is less than a full one, or
+// longer when the model or the database fails.
+func loop(ctx context.Context, env *micro.Env, what string, size int, rest time.Duration, step func(context.Context) (int, error)) {
 	wait := time.Second
 	for ctx.Err() == nil {
-		yield(ctx, env)
 		n, err := step(ctx)
 		switch {
 		case err != nil && ctx.Err() == nil:
@@ -112,23 +149,12 @@ func loop(ctx context.Context, env *micro.Env, what string, step func(context.Co
 			env.Log.Warn("make vectors", "of", what, "error", err, "again_in", wait)
 			sleep(ctx, wait)
 			wait = min(2*wait, time.Minute)
-		case n < batch:
+		case n < size:
 			wait = time.Second
-			sleep(ctx, wait)
+			sleep(ctx, rest)
 		default:
 			wait = time.Second
 		}
-	}
-}
-
-// yield waits while the crawl has items to store: SQLite has one writer at a time,
-// and vectors can come later.
-func yield(ctx context.Context, env *micro.Env) {
-	for end := time.Now().Add(patience); time.Now().Before(end) && ctx.Err() == nil; {
-		if n, err := env.Bus.Waiting(ctx, exporterclient.KindExport); err != nil || n < many {
-			return
-		}
-		sleep(ctx, 200*time.Millisecond)
 	}
 }
 

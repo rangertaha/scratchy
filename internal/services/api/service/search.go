@@ -1,11 +1,8 @@
 package service
 
 import (
-	"encoding/json"
 	"io"
-	"math"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/rangertaha/scratchy/internal/extract"
@@ -34,24 +31,6 @@ func (a *api) vector(r *http.Request, text string) ([]float32, error) {
 	return v[0], nil
 }
 
-// search finds items by what they say.
-func (a *api) search(r *http.Request) (any, error) {
-	q := r.URL.Query()
-	limit, err := number(r, "limit", 10, 100)
-	if err != nil {
-		return nil, err
-	}
-	v, err := a.vector(r, q.Get("q"))
-	if err != nil {
-		return nil, err
-	}
-	domain := q.Get("domain")
-	if domain != "" {
-		domain = weburl.Site(domain)
-	}
-	return a.db.SearchItems(r.Context(), storeclient.Near{Model: a.Embed.Name(), Vector: v, Item: q.Get("item"), Domain: domain, Limit: max(int(limit), 1)})
-}
-
 // urlPatterns finds the kinds of URL on other sites that are like one, with
 // what their pages gave.
 func (a *api) urlPatterns(r *http.Request) (any, error) {
@@ -65,61 +44,6 @@ func (a *api) urlPatterns(r *http.Request) (any, error) {
 		return nil, err
 	}
 	return a.db.SimilarPatterns(r.Context(), storeclient.Near{Model: a.Embed.Name(), Vector: v, Domain: weburl.Site(weburl.Host(raw)), Limit: max(int(limit), 1)})
-}
-
-func (a *api) toReview(r *http.Request) (any, error) {
-	q := r.URL.Query()
-	limit, err := number(r, "limit", 20, 200)
-	if err != nil {
-		return nil, err
-	}
-	before, err := number(r, "before", 0, math.MaxInt64)
-	if err != nil {
-		return nil, err
-	}
-	f := model.ReviewFilter{Job: q.Get("job"), Domain: q.Get("domain"), Item: q.Get("item"), Before: uint64(before), Odd: q.Get("odd") == "true", Limit: max(int(limit), 1), Type: q.Get("type"), Problems: q.Get("problems") == "true"}
-	if f.Domain != "" {
-		f.Domain = weburl.Site(f.Domain)
-	}
-	if f.Odd && a.Embed == nil {
-		return nil, model.Invalid("finding odd items needs vectors, which are off")
-	}
-	return a.db.ToReview(r.Context(), f)
-}
-
-func itemNumber(r *http.Request) (uint64, error) {
-	n, err := strconv.ParseUint(r.PathValue("seq"), 10, 63)
-	if err != nil {
-		return 0, model.Invalid("%q is not an item's number", r.PathValue("seq"))
-	}
-	return n, nil
-}
-
-func (a *api) item(r *http.Request) (any, error) {
-	n, err := itemNumber(r)
-	if err != nil {
-		return nil, err
-	}
-	return a.db.Item(r.Context(), n)
-}
-
-// review takes what a person or an agent says of an item.
-func (a *api) review(r *http.Request) (any, error) {
-	n, err := itemNumber(r)
-	if err != nil {
-		return nil, err
-	}
-	by, err := author(r)
-	if err != nil {
-		return nil, err
-	}
-	var in model.Review
-	d := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 4<<20))
-	d.DisallowUnknownFields()
-	if err := d.Decode(&in); err != nil {
-		return nil, model.Invalid("read the review: %v", err)
-	}
-	return a.db.Review(r.Context(), n, in, by)
 }
 
 // saveTypes takes a file of type blocks.
@@ -139,51 +63,7 @@ func (a *api) saveTypes(r *http.Request) (any, error) {
 	if err := a.db.SaveTypes(r.Context(), l, by); err != nil {
 		return nil, err
 	}
-	return a.db.Types(r.Context())
-}
-
-// tagSite says which topics a site is about, and which not.
-func (a *api) tagSite(r *http.Request) (any, error) {
-	by, err := author(r)
-	if err != nil {
-		return nil, err
-	}
-	var t struct {
-		Add    []string `json:"add"`
-		Remove []string `json:"remove"`
-	}
-	d := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20))
-	d.DisallowUnknownFields()
-	if err := d.Decode(&t); err != nil {
-		return nil, model.Invalid("read the topics: %v", err)
-	}
-	if len(t.Add)+len(t.Remove) == 0 {
-		return nil, model.Invalid("give topics to add or to remove")
-	}
-	name := weburl.Site(strings.ToLower(r.PathValue("name")))
-	if err := a.db.TagSite(r.Context(), storeclient.TagSite{Site: name, Add: t.Add, Remove: t.Remove, By: by}); err != nil {
-		return nil, err
-	}
-	return a.db.Site(r.Context(), name, 10)
-}
-
-// saveModel changes the values of a model.
-func (a *api) saveModel(r *http.Request) (any, error) {
-	by, err := author(r)
-	if err != nil {
-		return nil, err
-	}
-	var m model.Statistical
-	d := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20))
-	d.DisallowUnknownFields()
-	if err := d.Decode(&m); err != nil {
-		return nil, model.Invalid("read the model: %v", err)
-	}
-	m.Name = r.PathValue("name")
-	if err := a.db.SaveModel(r.Context(), m, by); err != nil {
-		return nil, err
-	}
-	return a.db.Model(r.Context(), m.Name)
+	return a.types(r)
 }
 
 // standardType returns a type of a standard with all its props and as an item

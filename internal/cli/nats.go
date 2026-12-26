@@ -14,7 +14,6 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/model"
 	"github.com/rangertaha/scratchy/internal/natsctl"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 )
 
@@ -69,11 +68,11 @@ func watch(out io.Writer) *cli.Command {
 			defer a.Close()
 			var end model.JobView
 			last := ""
-			err = jobclient.Follow(ctx, a, id, func(j model.JobView, e *analyzerclient.Event) error {
+			err = jobclient.Follow(ctx, a, id, func(j model.JobView, e *jobclient.Event) error {
 				end = j
 				if e != nil {
 					fmt.Fprintf(out, "  %-9s %s", e.Kind, e.Host)
-					if e.Kind == analyzerclient.Fetched {
+					if e.Kind == jobclient.Fetched {
 						fmt.Fprintf(out, " depth=%d status=%d bytes=%d %dms", e.Depth, e.Status, e.Bytes, e.Millis)
 						if e.Cached {
 							fmt.Fprint(out, " cached")

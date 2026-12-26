@@ -8,7 +8,7 @@ job "npr.org" {
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/people/\\d+/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -17,7 +17,7 @@ job "npr.org" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/people/\\d+/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
@@ -30,6 +30,48 @@ job "npr.org" {
 
     prop "type" {
       required = true
+    }
+  }
+
+  extractor "person" {
+    extends = "person"
+
+    prop "name" {
+      selector {
+        kind     = "css"
+        value    = ".storytitle h1"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
+    }
+
+    prop "description" {
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:description']@content"
+        priority = 10
+      }
+    }
+
+    prop "image" {
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:image']@content"
+        priority = 10
+      }
+    }
+
+    prop "job_title" {
+      selector {
+        kind     = "css"
+        value    = ".storytitle h2.contentsubtitle"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
     }
   }
 

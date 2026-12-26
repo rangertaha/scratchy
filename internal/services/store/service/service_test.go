@@ -2,19 +2,19 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
-	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"reflect"
-	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/config"
+	"github.com/rangertaha/scratchy/internal/items"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/model"
 	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
@@ -41,44 +41,38 @@ func nats(t *testing.T) *bus.Bus {
 	return b
 }
 
-// TestLargeItems reads more than fits in one message.
-func TestLargeItems(t *testing.T) {
+// TestUnknownRun has progress come before its run, and after that was deleted.
+func TestUnknownRun(t *testing.T) {
 	ctx, b, db := t.Context(), nats(t), open(t, t.TempDir())
-	if err := Serve(ctx, b, &bus.Meter{}, db); err != nil {
+	r := runs{b, db, items.New(b)}
+	id, gone := model.NewID(), model.NewID()
+	data, _ := json.Marshal(model.Job{ID: id, Spec: model.Spec{Name: "early"}, State: model.Running})
+	if _, err := b.KV(bus.JobsBucket).Create(ctx, id, data); err != nil {
 		t.Fatal(err)
 	}
-	c := storeclient.New(b)
-	if _, err := c.SavedJob(ctx, "none"); model.AsError(err).Kind != model.KindNotFound {
-		t.Errorf("a job there is not: %v", err)
+	stored := false
+	if err := r.known(ctx, id, func() error { stored = true; return nil }); err != nil || !stored {
+		t.Errorf("progress of a run that is new: %v, %v", stored, err)
 	}
-	for i := range 8 {
-		r := model.Record{ID: fmt.Sprint("r", i), Job: "big", Item: "x", URL: "https://a.example/", FetchedAt: time.Now(), Data: map[string]any{"body": strings.Repeat("a", 2<<20)}}
-		for range 2 {
-			err := c.AddItems(ctx, []model.Record{r})
-			if err != nil && model.AsError(err).Kind == model.KindUnavailable {
-				// A busy disk can take longer than a call may. The exporter sends
-				// the items again then, too.
-				err = c.AddItems(ctx, []model.Record{r})
-			}
-			if err != nil {
-				t.Fatal(err)
-			}
-		}
-	}
-	n, calls := 0, 0
-	for after := uint64(0); ; calls++ {
-		l, err := c.Items(ctx, "big", "", after, 500)
-		if err != nil {
+	for _, job := range []string{"early", "other"} {
+		if err := r.items.Add(ctx, "x", model.Record{JobName: job, Job: id, Item: "x", URL: "https://a.example/"}); err != nil {
 			t.Fatal(err)
 		}
-		if len(l) == 0 {
-			break
-		}
-		n += len(l)
-		after = l[len(l)-1].Seq
 	}
-	if n != 8 || calls < 3 {
-		t.Errorf("%d items in %d calls", n, calls)
+	if err := r.known(ctx, gone, func() error { t.Error("saved the progress of a run that was deleted"); return nil }); err != nil {
+		t.Error(err)
+	}
+	if err := db.Lose(ctx, id, "over"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.deleteSaved(ctx, "early"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.KV(bus.JobsBucket).Get(ctx, id); err == nil {
+		t.Error("NATS still has a run of the deleted job")
+	}
+	if n, err := r.items.Count(ctx, items.Filter{}); err != nil || n != 1 {
+		t.Errorf("%d items are left of two jobs, one of them deleted: %v", n, err)
 	}
 }
 

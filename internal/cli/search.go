@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -12,37 +11,6 @@ import (
 
 	"github.com/urfave/cli/v3"
 )
-
-func search(out io.Writer) *cli.Command {
-	return &cli.Command{
-		Name: "search", Usage: "find items by what they say", ArgsUsage: "<text>",
-		Flags: []cli.Flag{
-			&cli.StringFlag{Name: "extractor", Aliases: []string{"e"}, Usage: "only items of this extractor"},
-			&cli.StringFlag{Name: "domain", Aliases: []string{"d"}, Usage: "only from this site"},
-			&cli.IntFlag{Name: "limit", Aliases: []string{"n"}, Value: 10, Usage: "how many"},
-			&cli.BoolFlag{Name: "json", Usage: "print the whole items"},
-		},
-		Action: func(ctx context.Context, c *cli.Command) error {
-			if c.Args().Len() == 0 {
-				return errors.New("give a text to look for")
-			}
-			l, err := client(c).Search(ctx, strings.Join(c.Args().Slice(), " "), url.Values{
-				"item": {c.String("extractor")}, "domain": {c.String("domain")}, "limit": {strconv.Itoa(c.Int("limit"))},
-			})
-			if err != nil {
-				return err
-			}
-			if c.Bool("json") {
-				return printJSON(out, l)
-			}
-			w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
-			for _, h := range l {
-				fmt.Fprintf(w, "%.2f\t%s\t%s\t%s\n", h.Score, h.Item, label(h.Data), h.URL)
-			}
-			return w.Flush()
-		},
-	}
-}
 
 func label(data map[string]any) string {
 	for _, k := range []string{"title", "headline", "name", "symbol", "description"} {
@@ -73,12 +41,12 @@ func sites(out io.Writer) *cli.Command {
 				if err != nil {
 					return err
 				}
-				fmt.Fprintf(w, "%s: %d items; jobs: %s\n", s.Name, s.Items, strings.Join(s.Jobs, ", "))
+				fmt.Fprintf(w, "%s; jobs: %s\n", s.Name, strings.Join(s.Jobs, ", "))
 				if len(s.Topics) > 0 {
-					fmt.Fprintln(w, "\nTOPIC\tBY")
+					fmt.Fprintln(w, "\nTOPICS")
 				}
 				for _, t := range s.Topics {
-					fmt.Fprintf(w, "%s\t%s\n", levels(t), strings.Join(t.By, ", "))
+					fmt.Fprintf(w, "%s\n", levels(t))
 				}
 				if len(s.Patterns) > 0 {
 					fmt.Fprintln(w, "\nPAGES\tITEMS\tURL")
@@ -103,7 +71,7 @@ func sites(out io.Writer) *cli.Command {
 				for _, t := range s.Topics {
 					about = append(about, t.Name)
 				}
-				fmt.Fprintf(w, "%s\t%d items\t%s\n", s.Name, s.Items, strings.Join(about, "; "))
+				fmt.Fprintf(w, "%s\t%s\n", s.Name, strings.Join(about, "; "))
 			}
 			return w.Flush()
 		},

@@ -119,14 +119,14 @@ func TestManyDomains(t *testing.T) {
 	t.Logf("%d jobs saved in %s", n, time.Since(began))
 	busiest, left := 0, n
 	for end := time.Now().Add(9 * time.Minute); left > 0 && time.Now().Before(end); time.Sleep(200 * time.Millisecond) {
+		w.mu.Lock()
+		done := w.asked == 3*n // before the list, which has every job then
+		w.mu.Unlock()
 		busy, err := d.SavedJobs(t.Context(), url.Values{"status": {"running"}, "limit": {"1000"}})
 		if err != nil {
 			t.Fatal(err)
 		}
 		busiest = max(busiest, len(busy))
-		w.mu.Lock()
-		done := w.asked == 3*n
-		w.mu.Unlock()
 		if done && len(busy) == 0 {
 			left = 0
 		}

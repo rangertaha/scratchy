@@ -29,6 +29,8 @@ const (
 	WorkStream   = "SCRATCHY_WORK"
 	EventStream  = "SCRATCHY_EVENTS"
 	DeadStream   = "SCRATCHY_DEAD"
+	ItemStream   = "SCRATCHY_ITEMS"
+	ItemPrefix   = "scratchy.item."
 	workPrefix   = "scratchy.work."
 	eventPrefix  = "scratchy.event."
 	deadPrefix   = "scratchy.dead."
@@ -52,9 +54,7 @@ const (
 	DomainsBucket  = "scratchy_domains"
 	// RobotsBucket is a cache the downloaders share.
 	RobotsBucket = "scratchy_robots"
-	// SamplesBucket holds a few pages of each run for the analyzer.
-	SamplesBucket = "scratchy_samples"
-	PaceBucket    = "scratchy_pace"
+	PaceBucket   = "scratchy_pace"
 	// DatabaseBucket remembers whose SQLite file a cluster uses.
 	DatabaseBucket = "scratchy_database"
 )
@@ -83,7 +83,6 @@ var buckets = map[string]bucket{
 	RegistryBucket: {ttl: 15 * time.Second, memory: true},
 	MetricsBucket:  {ttl: 15 * time.Second, memory: true},
 	RobotsBucket:   {ttl: time.Hour, max: 32 << 20},
-	SamplesBucket:  {ttl: 24 * time.Hour, max: 64 << 20},
 	PaceBucket:     {ttl: PaceTTL, memory: true},
 }
 
@@ -93,7 +92,8 @@ const PaceTTL = 10 * time.Minute
 const (
 	leaseTTL   = 10 * time.Second
 	stateTTL   = 90 * 24 * time.Hour
-	markerTTL  = time.Hour // how long NATS tells watchers that a key ran out
+	patience   = 2 * time.Minute // how long NATS may take to be there
+	markerTTL  = time.Hour       // how long NATS tells watchers that a key ran out
 	maxPayload = 8 << 20
 )
 
@@ -118,7 +118,7 @@ type Bus struct {
 // makes sure the streams and buckets exist.
 func Open(ctx context.Context, cfg *config.NATS, dataDir string, log *slog.Logger) (*Bus, error) {
 	host, _ := os.Hostname()
-	b := &Bus{Instance: host + "-" + model.NewID()[11:], Log: log, kv: map[string]jetstream.KeyValue{}}
+	b := &Bus{Instance: host + "-" + model.NewID()[8:], Log: log, kv: map[string]jetstream.KeyValue{}}
 	opts := []nats.Option{
 		nats.Name("scratchy " + b.Instance),
 		nats.MaxReconnects(-1),
@@ -139,8 +139,18 @@ func Open(ctx context.Context, cfg *config.NATS, dataDir string, log *slog.Logge
 		}
 		opts = append(opts, nats.InProcessServer(b.srv))
 	}
+	ctx, cancel := context.WithTimeout(ctx, patience)
+	defer cancel()
 	var err error
-	if b.nc, err = nats.Connect(target, opts...); err != nil {
+	for {
+		// The server may start after this process, or be on its way to another machine.
+		if b.nc, err = nats.Connect(target, opts...); !errors.Is(err, nats.ErrNoServers) || ctx.Err() != nil {
+			break
+		}
+		log.Info("waiting for the nats server")
+		sleep(ctx, time.Second)
+	}
+	if err != nil {
 		b.Close()
 		return nil, fmt.Errorf("connect to nats: %w", err)
 	}
@@ -149,13 +159,11 @@ func Open(ctx context.Context, cfg *config.NATS, dataDir string, log *slog.Logge
 		return nil, err
 	}
 	// A cluster has no JetStream until enough members are up.
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
-	defer cancel()
 	for {
 		// A request made before there is a leader is never answered, so each
 		// try gets a time of its own.
 		tctx, done := context.WithTimeout(ctx, 10*time.Second)
-		err = b.setup(tctx, cfg.Replicas)
+		err = b.setup(tctx, cfg)
 		done()
 		if err == nil {
 			return b, nil
@@ -163,7 +171,7 @@ func Open(ctx context.Context, cfg *config.NATS, dataDir string, log *slog.Logge
 		var api *jetstream.APIError
 		if errors.As(err, &api) && api.ErrorCode == errNoStorage {
 			b.Close()
-			return nil, fmt.Errorf("not enough free disk for the NATS streams, which take about 420 MiB: %w", err)
+			return nil, fmt.Errorf("not enough free disk for the NATS streams, which take about 420 MiB and the size of items in the nats block: %w", err)
 		}
 		log.Info("waiting for jetstream", "error", err)
 		select {
@@ -227,12 +235,23 @@ func (b *Bus) startServer(cfg *config.NATS, dir string) error {
 	return nil
 }
 
-func (b *Bus) setup(ctx context.Context, replicas int) error {
+func (b *Bus) setup(ctx context.Context, cfg *config.NATS) error {
+	if cfg.Join {
+		return b.join(ctx)
+	}
+	replicas := cfg.Replicas
+	age, size := cfg.Items.Limits()
 	for _, s := range []jetstream.StreamConfig{
 		{Name: WorkStream, Subjects: []string{workPrefix + ">"}, Retention: jetstream.WorkQueuePolicy, MaxAge: 7 * 24 * time.Hour},
 		{Name: EventStream, Subjects: []string{eventPrefix + ">"}, MaxAge: 24 * time.Hour, MaxBytes: 256 << 20},
 		{Name: DeadStream, Subjects: []string{deadPrefix + ">"}, MaxAge: 7 * 24 * time.Hour, MaxBytes: 64 << 20},
+		{Name: ItemStream, Subjects: []string{ItemPrefix + ">"}, MaxAge: age, MaxBytes: size},
 	} {
+		if s.Name == ItemStream && cfg.Items != nil && cfg.Items.Unset {
+			if have, err := b.js.Stream(ctx, s.Name); err == nil { // another server says how much is kept
+				s.MaxAge, s.MaxBytes = have.CachedInfo().Config.MaxAge, max(have.CachedInfo().Config.MaxBytes, 0)
+			}
+		}
 		s.Replicas = replicas
 		s.Compression = jetstream.S2Compression
 		if err := b.ensure(ctx, s); err != nil {
@@ -254,6 +273,19 @@ func (b *Bus) setup(ctx context.Context, replicas int) error {
 		})
 		if err != nil {
 			return fmt.Errorf("bucket %s: %w", name, err)
+		}
+		b.kv[name] = kv
+	}
+	return nil
+}
+
+// join finds the buckets that scratchy made. A program that only adds a service does not
+// know the settings of the servers, and must not put its own in their place.
+func (b *Bus) join(ctx context.Context) error {
+	for name := range buckets {
+		kv, err := b.js.KeyValue(ctx, name)
+		if err != nil {
+			return fmt.Errorf("bucket %s: %w; is scratchy running with this NATS server?", name, err)
 		}
 		b.kv[name] = kv
 	}
@@ -334,6 +366,9 @@ func EventSubject(job string) string { return eventPrefix + job }
 // Conn is the connection, for the tools that manage NATS.
 func (b *Bus) Conn() *nats.Conn { return b.nc }
 
+// JetStream is for the packages that keep something in a stream of their own.
+func (b *Bus) JetStream() jetstream.JetStream { return b.js }
+
 // KV returns a bucket.
 func (b *Bus) KV(bucket string) jetstream.KeyValue { return b.kv[bucket] }
 
@@ -398,15 +433,16 @@ func PutManyJSON[T any](ctx context.Context, b *Bus, bucket string, values map[s
 
 // PurgeKeys forgets every key that matches pattern.
 func (b *Bus) PurgeKeys(ctx context.Context, bucket, pattern string) error {
-	return b.purge(ctx, "KV_"+bucket, "$KV."+bucket+"."+pattern)
+	return b.Purge(ctx, "KV_"+bucket, "$KV."+bucket+"."+pattern)
 }
 
 // PurgeWork drops all the work queued for a job.
 func (b *Bus) PurgeWork(ctx context.Context, job string) error {
-	return b.purge(ctx, WorkStream, workPrefix+"*."+job)
+	return b.Purge(ctx, WorkStream, workPrefix+"*."+job)
 }
 
-func (b *Bus) purge(ctx context.Context, stream, subject string) error {
+// Purge drops what a stream has under a subject.
+func (b *Bus) Purge(ctx context.Context, stream, subject string) error {
 	s, err := b.js.Stream(ctx, stream)
 	if err != nil {
 		return err
@@ -439,7 +475,19 @@ func (b *Bus) Emit(ctx context.Context, job, id string, v any) error {
 	return b.publish(ctx, eventPrefix+job, job+"."+id, v)
 }
 
+// Once stores v under a subject, unless there is something already that matches.
+func (b *Bus) Once(ctx context.Context, subject, match string, v any) error {
+	if err := b.put(ctx, subject, v, jetstream.WithExpectLastSequenceForSubject(0, match)); !Conflict(err) {
+		return err
+	}
+	return nil
+}
+
 func (b *Bus) publish(ctx context.Context, subject, id string, v any) error {
+	return b.put(ctx, subject, v, jetstream.WithMsgID(id))
+}
+
+func (b *Bus) put(ctx context.Context, subject string, v any, opt jetstream.PublishOpt) error {
 	data, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -447,7 +495,7 @@ func (b *Bus) publish(ctx context.Context, subject, id string, v any) error {
 	if int64(len(data))+1024 > b.nc.MaxPayload() {
 		return ErrTooLarge
 	}
-	_, err = b.js.Publish(ctx, subject, data, jetstream.WithMsgID(id))
+	_, err = b.js.Publish(ctx, subject, data, opt)
 	return err
 }
 

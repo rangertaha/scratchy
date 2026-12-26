@@ -48,7 +48,6 @@ type page struct {
 	ldRead bool
 	mdRead bool
 	nested int // records found within others
-	rank   map[[2]string][]string
 }
 
 // HTML applies the rules to a web page. contentType is the response's
@@ -142,9 +141,6 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 		return f, nil
 	}
 	p := &page{base: u}
-	if r.rank != nil {
-		p.rank = r.rank(pageURL)
-	}
 	links, err := parse(p)
 	if err != nil {
 		return f, err
@@ -173,10 +169,6 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 				continue
 			}
 			done[e.name] = true
-			if r.probe != nil {
-				r.probe(p, e)
-				continue
-			}
 			if e.all {
 				f.Records = append(f.Records, Record{Everything, everything(p, all)})
 				continue
@@ -220,7 +212,7 @@ func (e *extractor) records(p *page) []Record {
 	shared := map[string]any{}
 	for _, x := range e.props {
 		if x.page {
-			if v, ok := p.ranked(e, x).read(p, p.doc); ok {
+			if v, ok := x.read(p, p.doc); ok {
 				shared[x.name] = v
 			}
 		}
@@ -236,7 +228,7 @@ func (e *extractor) records(p *page) []Record {
 				}
 				continue
 			}
-			if v, ok := p.ranked(e, x).read(p, root); ok {
+			if v, ok := x.read(p, root); ok {
 				values[x.name], own = v, true
 			}
 		}

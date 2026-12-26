@@ -1,0 +1,116 @@
+image:
+  repository: ghcr.io/rangertaha/scratchy
+  tag: "" # the chart's appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Pods that run every service, each with a NATS server. One uses SQLite. Three or five
+# form a NATS cluster, and need PostgreSQL.
+replicas: 1
+
+# More instances of single services, which join the pods above. For example:
+#   downloader:
+#     replicas: 3
+#   spiders:
+#     services: [htmlspider, xmlspider]
+#     replicas: 2
+#     resources: {}
+# Without services, the name is the service.
+workers: {}
+
+# Pods with Chromium, for pages that are empty without JavaScript.
+browser:
+  enabled: false
+  replicas: 1
+  tag: "" # the image's tag with -browser after it
+  # Chromium's own sandbox needs system calls that RuntimeDefault forbids.
+  seccompProfile:
+    type: Unconfined
+  resources: {}
+
+# The tokens of the API and of NATS. They are generated, and stay the same when the
+# release is upgraded. A Secret of your own has the keys "token" and "nats-token".
+auth:
+  existingSecret: ""
+  token: ""
+  natsToken: ""
+
+database:
+  type: sqlite # or postgres
+  postgres:
+    host: ""
+    port: 5432
+    name: scratchy
+    user: scratchy
+    sslmode: verify-full
+    # The Secret with the password.
+    secret: ""
+    key: password
+
+nats:
+  items: # what is kept of the items; size is set aside on each pod's volume
+    age: 720h
+    size: 4GB
+
+# Any other settings, in HCL, as configs/scratchy.hcl shows them. A cache in S3, Azure
+# or Google Cloud is shared by the pods, a local one is not.
+config: ""
+#  scheduler {
+#    concurrent_jobs = 200
+#  }
+#  cache "s3" {
+#    bucket = "my-cache"
+#  }
+
+# Files by name, such as news.hcl. Jobs are loaded and queued at the start, topics
+# are added to those of IPTC.
+jobs: {}
+types: {}
+topics: {}
+
+# Environment variables, such as the keys of a cloud.
+env: []
+envFrom: []
+
+persistence:
+  size: 20Gi
+  storageClass: "" # the cluster's default
+  accessModes: [ReadWriteOnce]
+
+service:
+  type: ClusterIP
+  port: 7410
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: scratchy.example.com
+  tls: [] # as in an Ingress
+
+# Metrics are at /metrics, behind the token.
+serviceMonitor: # for the Prometheus Operator
+  enabled: false
+  interval: 30s
+  labels: {}
+
+# Lets only pods of this release reach NATS. Your network must support policies.
+networkPolicy:
+  enabled: false
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {} # such as the cloud role that may use the bucket
+
+resources: {}
+#  requests: {cpu: 500m, memory: 512Mi}
+#  limits: {memory: 2Gi}
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {} # by default the pods prefer different nodes
+priorityClassName: ""
+terminationGracePeriodSeconds: 60

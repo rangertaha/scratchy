@@ -11,8 +11,7 @@ says what each service is for, and [jobs.md](jobs.md) what a job can say.
 - [The frontier](#the-frontier)
 - [Reading a page](#reading-a-page)
 - [Items and their types](#items-and-their-types)
-- [Learning](#learning)
-- [Files and images](#files-and-images)
+- [Improving a job](#improving-a-job)
 - [Pages that need a browser](#pages-that-need-a-browser)
 - [Which pages go first](#which-pages-go-first)
 - [Saving items](#saving-items)
@@ -27,7 +26,7 @@ says what each service is for, and [jobs.md](jobs.md) what a job can say.
 ## Where things are
 
 ```
-scratchy.go          what a program of your own can import: stages and Register functions
+scratchy.go          what a program of your own can import: services, stages and Register functions
 cmd/scratchy         main, nothing else
 internal/cli         the commands
 internal/mcpserver   tools, resources and prompts for AI agents
@@ -36,8 +35,8 @@ internal/services    one folder per microservice: service/ does the work, client
 internal/bus         everything about NATS
 internal/model       jobs, items and types, and reading them from HCL and JSON
 internal/extract     applies a job's rules to a page
-internal/learn       works out better rules from what a run showed
-internal/markov      the hidden Markov model that ranks selectors
+internal/tune        checks and compares rules, and finds selectors for a correction
+internal/items       the stream of items, and their ids
 internal/store       the database
 configs, init        the settings file and the systemd units that are installed
 jobs, examples       job files
@@ -45,7 +44,7 @@ docs                 these pages, which the MCP server offers too
 ```
 
 A service imports the clients of others, never their `service` package.
-`internal/extract` and `internal/learn` know neither NATS nor the database, which makes them
+`internal/extract` and `internal/tune` know neither NATS nor the database, which makes them
 easy to test: pages and rules go in, records or changes come out.
 
 ## Starting up
@@ -71,7 +70,7 @@ service returns an error, all stop and the process ends, for systemd to restart.
 |-|-----|-------------------|------|
 | Work | Pages, records, outcomes | It waits, for up to a week | `Send`, `Work` |
 | Request | Questions with an answer | The caller waits a few seconds, then gets `unavailable` | `Call`, `Serve` |
-| Event | What happened, for the analyzer | It waits, for up to a day | `Emit`, `Events` |
+| Event | What happened, for a run's report | It waits, for up to a day | `Emit`, `Events` |
 | Signal | News that may be lost, such as heartbeats | It is lost | `Signal`, `OnSignal` |
 
 Work is in the stream `SCRATCHY_WORK`, on subjects `scratchy.work.<kind>.<run>`. All
@@ -103,7 +102,7 @@ However a job arrives, it ends as a `model.Spec`:
 
 `extract.Check` does all four. The store does the same in `verify`, inside the
 transaction that saves the job, against the types in the database. Everything that
-saves a job goes through it, be it a person, an agent, the analyzer or a job file.
+saves a job goes through it, be it a person, an agent or a job file.
 What is saved is the spec as it was given; it is resolved anew for each run, so a
 change to something shared reaches the jobs that use it. For that reason a changed
 type or shared selector is refused if a job that uses it could no longer run.
@@ -127,13 +126,14 @@ A run's first page, `https://news.example/`:
 4. **Scheduler.** `outcome` stores the new links before it marks the page as done.
    After a crash in between, the outcome comes again and finds the links known.
 5. **Pipeline.** `check` drops a record without a required property, and gives the
-   others an id: a hash of the run, the extractor and either its `unique` properties
+   others a key: a hash of the run, the extractor and either its `unique` properties
    or the page and the record's place on it.
-6. **Exporter.** It asks the store to save the record. The id is unique in the
-   database, so a record that arrives twice is saved once.
+6. **Exporter.** It finds the item's type (`kinds.go`), which may have unique properties
+   and so another key, and publishes the item. NATS takes it only if the run has none
+   with that key, so a record that arrives twice is stored once.
 7. When no page waits or is away, the scheduler reports the run as **drained**. The
    job service waits until the queues of the pipeline and exporter hold nothing of
-   the run, and marks it completed. The analyzer, exporter and scheduler then clean
+   the run, and marks it completed. It, the exporter and the scheduler then clean
    up after it.
 
 ## The frontier
@@ -182,18 +182,17 @@ the page holds. A panic in a parser becomes an error of that one page.
 
 ## Items and their types
 
-An item type lists properties: name, type, whether it is required, allowed values.
+An item type lists properties: name, type, whether it is required or unique, allowed values.
 `internal/model/types.hcl` has the first ones; the database has the ones in use.
 
-After an item is saved, the embedder has the store classify it
-(`extract.Classify`): the type its extractor declares, or that has the extractor's
-name, or else the one that most of its properties fit. `Problems` then lists what is
-missing or wrong. This happens after the crawl, in batches, so that a crawl never
-waits for it.
+Before the exporter publishes an item it finds its type (`extract.Classify`): the one its
+extractor declares, or that has the extractor's name, or else the one that most of its
+properties fit. `Problems` then lists what is missing or wrong. The exporter reads the
+types anew every ten seconds; a changed type counts for the items that come later.
 
-A review stores each corrected property in `correction`, by site, extractor, page
-and property. When the page is crawled again and still says the same, the
-correction is applied again. When the page has changed, the new value stands.
+Items never change. A review gives the right values for a page, and `review.go` in the
+API service looks for selectors that find them there without spoiling what they find on
+other pages. The job gets them, and `correction` a row with the prop before and after.
 
 Types are used in two more ways: `ItemType.Schema` makes a JSON Schema for forms,
 and `model.Draft` writes a job that looks for them.
@@ -205,43 +204,24 @@ is in the binary. When the store opens the database, `firstTypes` and `firstExtr
 add what is not there yet. The author `type` in the `extractor` table marks those made from
 a type, which are made again when it changes; one that somebody edited is left alone.
 
-## Learning
+## Improving a job
 
-When a run completes, the analyzer calls `learn.Improve` with the job, what each
-page gave, some whole pages, past items, corrections, and lessons that several
-other jobs learned. Five steps each suggest changes:
+`internal/tune` has what people and agents need to improve one. It changes nothing by
+itself, and no AI model is involved:
 
-| Step | Does |
-|------|------|
-| `correct` | Finds selectors that give the values reviewers entered. |
-| `exclude` | Denies kinds of URL that cost pages and gave nothing. |
-| `include` | Has a rule cover pages like those that gave items. |
-| `selectors` | Finds a selector for a property that is often missing. |
-| `titles` | Removes text that every title has, such as the site's name. |
+| | |
+|-|-|
+| `Check` | Says what is wrong with a run, from its report and its latest items. |
+| `Compare` | Applies two sets of rules to the same pages, and lists what is lost, found or different. |
+| `Correct` | Finds selectors that give the values a reviewer entered. |
 
-After each step `worse` applies the new rules to the kept pages. If any loses an
-item or a value, the step is undone. What is left is saved as a new revision,
-unless someone changed the job in the meantime. `scratchy saved revert` goes back,
-and turns learning off for the job.
+The API service calls them. It gets the pages from the cache, so a review works for as long as
+`cache_ttl` keeps them. `Correct` takes a selector only if the job's other pages give what
+they gave before.
 
-The analyzer also has every selector read the run's sample pages by itself
-(`learn.Sightings`) and the store keeps how likely each fits, by site and kind of URL
-(`markov.Chain`, table `selector_fit`). When a run starts, the job service turns that
-into an order (`learn.Order`) and stores it with the run, so that every spider uses
-the same one until the run ends.
-
-## Files and images
-
-The settings `images` and `files` name props that hold URLs. After the pipeline has
-accepted an item it sends one message for each URL to the files service. That asks
-the store whether the URL was fetched within the job's `cache_ttl`, and otherwise has
-the downloader save it. The download goes through the same middlewares, robots.txt
-and address checks as a page, but its body goes to the file store and not over NATS.
-Its name there is its SHA-256, so the same picture on a hundred pages is one file.
-
-The images service then reads the picture from the file store. It looks at the
-claimed size before it decodes anything, as a small file can claim to be a huge
-image. The API sends files as attachments that no browser will run.
+The store writes one `correction` for each prop or field that a save changed, all with
+the same time. `Revert` in `correction.go` puts back those of the latest save. It writes corrections
+too, so a second revert undoes the first.
 
 ## Pages that need a browser
 
@@ -264,9 +244,11 @@ is at its `page_limit`, a better link takes the place of the worst page still wa
 
 ## Saving items
 
-The exporter handles 64 items at once, and `batch.go` saves those that come up while
-others are being saved in one transaction. Each message is acknowledged after that, so NATS
-has the item on disk until the database does. The embedder waits while many are queued.
+`internal/items` is all that knows the stream. `Add` publishes with the condition that
+nothing matches the run and key yet, which NATS checks and stores in one step. `cid.go`
+makes the id. `List` and `Follow` read forward through a consumer that lives as long as
+they do. NATS cannot read backwards, so `Latest` halves its way to the number from which
+on there are enough items.
 
 ## Limits on a run
 
@@ -278,10 +260,8 @@ left without asking the site.
 ## Topics
 
 `internal/topics` has the tree and finds a topic by code or by name in any of twelve
-languages. A site gets topics from the `topics` of its jobs when they are saved
-(`tagByJob`), from its items when a run ends (`learn.SiteTopics`), and from agents
-and people (`TagSite`). Each says so in a row of its own, and `merge` settles what
-holds: a person overrules an agent, and an agent the rest.
+languages. Jobs name them, to be found by. When it starts, the store adds those of
+`topics.d`.
 
 ## Vectors
 
@@ -289,77 +269,63 @@ The embedder asks the store for rows without a vector, 64 at a time, turns their
 text into vectors and stores them. It never holds up a crawl, and starts over by
 itself when the model in the settings changes.
 
-- An **item's** vector is made from its text, a **URL pattern's** from its words.
-- A **site's** and a **type's** are the average of their items' vectors. A type
-  begins with its description.
+- A **URL pattern's** vector is made from its words, and a **topic's** from its name,
+  those above it and its definition.
+- A **site's** and a **type's** come from what is written about them and the average of
+  their latest 50 items. They are made again when a run of the site or type ends.
+- **Items** have none in store. `review --odd` makes those of the latest 500 when asked.
 
 `nearest` in `internal/store/vector.go` compares with every row, in batches. That is
-exact and needs no extension, but its time grows with the number of items. The
+exact and needs no extension, but its time grows with the number of rows. The
 built-in model compares words and not meaning; `embedding "name" { ... }` in the
 settings chooses another.
 
 ## The database
 
 `internal/store` is the only package that uses GORM, and `internal/services/store` the only
-service that uses `internal/store`. All tables are in `internal/store/tables.go`.
+service that uses `internal/store`. All tables are in `internal/store/tables.go`,
+and `migrate.go` brings those of an older version up to date.
 
 **Jobs**
 
 | Table | One row is |
 |-------|------------|
-| `job` | A saved job: its spec as JSON, when it runs next, how its last runs went, and why it is disabled |
-| `job_topic` | A topic that a job names, to list jobs by topic |
-| `revision` | An older or the current version of a job or a shared part, for `revert` |
+| `job` | A saved job: its spec, when it runs next, its topics |
 
 **What jobs share**
 
 | Table | One row is |
 |-------|------------|
 | `pattern`, `selector`, `extractor` | A named part that any job can use, one table for each kind. The extractors of the built-in types are here too |
-| `job_pattern`, `job_selector`, `job_extractor` | A job that uses such a part, so that a change to it reaches the job and one in use is not deleted |
+| `patterns`, `selectors`, `extractors` | A job that uses such a part, so that a change to it reaches the job and one in use is not deleted |
 
-**Runs and items**
+**Runs and types**
 
 | Table | One row is |
 |-------|------------|
 | `run` | One crawl of a job: its state, progress and report, each with the revision it had in NATS |
-| `items` | An item from a page: its values, type, what is wrong with it, its review and its vector |
 | `item_type` | A type such as `article`: its properties, which are required, and a vector to rank pages by |
-| `correction` | A value that a reviewer changed, before and after. The analyzer learns from it, and it is applied again when the page is crawled again |
-| `verdict` | Whether a reviewer approved or rejected an item, kept for the next crawl |
+| `correction` | A prop of an extractor, or a field of a job, before and after somebody changed it: the last ten for each. `revert` undoes the latest. One for the name of a built-in type or extractor says that it was deleted and is not to be added again |
 
 **Sites**
 
 | Table | One row is |
 |-------|------------|
-| `domain` | A site, with the vector of what it is about |
-| `job_domain` | A site of a job |
+| `domain` | A site, with its vector and the numbers of its latest run |
+| `domains` | A site of a job |
 | `url_pattern` | A kind of URL on a site, such as `/news/*`: how many pages and items it gave, and its vector |
-| `domain_metric` | What a site did on one day: requests, bytes, time, errors and items. Kept for 90 days |
-| `topic` | A topic under its parent: those of IPTC, and those of `topics.d` with codes that start with `own:` |
-| `domain_topic` | Someone's word that a site is about a topic, or is not: a job, its items, an agent or a person |
+| `topic` | A topic under its parent: those of IPTC, and those of `topics.d` with codes that start with `own:`. With a vector |
 
-**Files**
+```
+job >──< domain                         domains
+job >──< pattern, selector, extractor   patterns, selectors, extractors
+domain ──< url_pattern
+job ──< run
+```
 
-| Table | One row is |
-|-------|------------|
-| `file` | A stored file by the hash of its content, so the same one is stored once |
-| `file_url` | An address a file came from, so it is not downloaded again too soon |
-| `item_file` | A file that an item points to, or why it could not be had |
-
-**What was learned**
-
-| Table | One row is |
-|-------|------------|
-| `lesson` | Something the analyzer changed in a job, which it may try on other sites |
-| `selector_fit` | How often a selector found its property on a kind of URL. The better ones are tried first |
-| `model` | Values of a decision model that differ from the built-in ones |
-
-**The database itself**
-
-| Table | One row is |
-|-------|------------|
-| `setting` | A value about the database itself: its id, the model of its vectors and the release of the topics |
+These are foreign keys. A link goes with either end. What is below a site goes when the
+site does, and a site goes with its last job. The number of rows does not grow with what
+is crawled, but for runs.
 
 Runs live in NATS while they go on. The store service watches three buckets and
 copies every change (`mirror`), with the bucket's revision, so an older copy never
@@ -408,7 +374,8 @@ its `json` and `hcl` names, its default in `Normalize`, and a line in
 
 **A new transform:** add a case to `compileTransform` in `internal/extract/transform.go`.
 
-**A new service:** make `internal/services/<name>/client` with its subjects and messages, and
+**A new service** of a program of your own: see [A service](architecture.md#a-service). One
+that comes with scratchy: make `internal/services/<name>/client` with its subjects and messages, and
 `internal/services/<name>/service` with a `Run`. Add it to `services` in `internal/app/app.go` and
 to `config.Services`. Metrics added to `env.Metrics` are collected without more.
 

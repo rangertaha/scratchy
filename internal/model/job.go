@@ -2,10 +2,12 @@ package model
 
 import (
 	"crypto/rand"
-	"encoding/hex"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -41,9 +43,6 @@ type Job struct {
 	Baseline Counts `json:"baseline"`
 	// Cleanup names the services that still hold state for a finished job.
 	Cleanup []string `json:"cleanup,omitempty"`
-	// Ranks is where the run tries selectors in another order than written,
-	// by how they did in earlier runs.
-	Ranks []Ranking `json:"ranks,omitempty"`
 	// Revision orders two copies of the same job.
 	Revision uint64 `json:"revision,omitempty"`
 }
@@ -92,8 +91,8 @@ type SavedSpec struct {
 	Source string `json:"source,omitempty"`
 	// Runs are the latest crawls, newest first, to judge the rules by.
 	Runs []JobView `json:"runs,omitempty"`
-	// Revisions are the latest ones, newest first.
-	Revisions []Revision `json:"revisions,omitempty"`
+	// Corrections are its latest changes, newest first.
+	Corrections []Correction `json:"corrections,omitempty"`
 }
 
 // Counts are totals of finished pages.
@@ -111,7 +110,7 @@ type Stats struct {
 	InFlight int `json:"in_flight"`
 }
 
-// Report is what the analyzer learned from a job's events.
+// Report is what a run's events add up to.
 type Report struct {
 	Job       string         `json:"job"`
 	Seq       uint64         `json:"seq"`
@@ -131,8 +130,8 @@ type Report struct {
 	TotalMilli int64                  `json:"total_millis"`
 	// Shapes are the kinds of URL read, those with the most pages first.
 	Shapes []Shape `json:"shapes,omitempty"`
-	// Learned is what the analyzer changed in the job after this run.
-	Learned []string `json:"learned,omitempty"`
+	// Sites are the numbers of each site.
+	Sites map[string]SiteCounts `json:"sites,omitempty"`
 }
 
 // ItemReport is the quality of one kind of item.
@@ -155,26 +154,38 @@ type Record struct {
 	Seq       uint64         `json:"seq,omitempty"`
 	ID        string         `json:"id"`
 	Job       string         `json:"job"`
+	JobName   string         `json:"job_name,omitempty"` // of the saved job, once stored
 	Item      string         `json:"item"`
 	URL       string         `json:"url"`
 	FetchedAt time.Time      `json:"fetched_at"`
 	Data      map[string]any `json:"data"`
-	// Files are those that were downloaded for it.
-	Files []Attached `json:"files,omitempty"`
-	// Status is Valid or Bad once someone has reviewed the record.
-	Status string `json:"status,omitempty"`
 	// Type is the kind of item, and Problems what that says is wrong with it.
 	Type     string `json:"type,omitempty"`
 	Problems string `json:"problems,omitempty"`
-	// ReviewedBy is "agent", or empty for a person.
-	ReviewedBy string `json:"reviewed_by,omitempty"`
 }
 
 // NewID returns an id that sorts by creation time.
 func NewID() string {
 	b := make([]byte, 4)
 	_, _ = rand.Read(b)
-	return fmt.Sprintf("%011x%s", time.Now().UnixMilli(), hex.EncodeToString(b))
+	return ID(uint64(time.Now().UnixMilli())<<20 | uint64(binary.BigEndian.Uint32(b)>>12))
+}
+
+// ID writes the number of a run as its id.
+func ID(n uint64) string { return fmt.Sprintf("%016x", n) }
+
+// ParseID reads the number of a run from its id, also from one of those that had 19
+// digits.
+func ParseID(id string) (n uint64, ok bool) {
+	long := len(id) == 19
+	if long {
+		id = id[:16]
+	}
+	if len(id) != 16 || strings.ToLower(id) != id {
+		return 0, false
+	}
+	n, err := strconv.ParseUint(id, 16, 63)
+	return n, err == nil && n > 0
 }
 
 // Error kinds, kept across the bus and the HTTP API.
@@ -214,14 +225,6 @@ func AsError(err error) *Error {
 	return &Error{Kind: KindInternal, Message: err.Error()}
 }
 
-// Revision is one version of a job's spec.
-type Revision struct {
-	Revision int64     `json:"revision"`
-	Created  time.Time `json:"created"`
-	// By is "analyzer" or "agent" for what one of those changed.
-	By string `json:"by,omitempty"`
-}
-
 // Shape is a kind of URL, such as all tag pages, and what they were good for.
 type Shape struct {
 	// Pattern would match them in a rule's allow or deny. It is empty when they
@@ -239,13 +242,8 @@ type Evidence struct {
 	Shapes []Shape `json:"shapes"`
 	// Items are the latest, with long texts cut short.
 	Items []Found `json:"items"`
-	// Corrections are what reviewers put right, the latest first.
-	Corrections []CorrectedValue `json:"corrections"`
-	// Common is what the analyzer learned on several other sites.
-	Common []Hint `json:"common"`
-	// Selectors are those tried on the job's sites, with how likely each fits
-	// the kind of page.
-	Selectors []Belief `json:"selectors"`
+	// Corrections are its latest changes, newest first.
+	Corrections []Correction `json:"corrections"`
 }
 
 // Found is an item with the page it is from.
@@ -253,13 +251,6 @@ type Found struct {
 	URL       string         `json:"url"`
 	Extractor string         `json:"extractor"`
 	Values    map[string]any `json:"values"`
-}
-
-// Hint is a deny pattern, or a selector in JSON for a prop.
-type Hint struct {
-	Kind  string `json:"kind"`
-	Prop  string `json:"prop,omitempty"`
-	Value string `json:"value"`
 }
 
 // Comparison is what a changed spec would do with pages that are known.
@@ -297,14 +288,14 @@ type Hit struct {
 
 // Site is a domain and what is known of it.
 type Site struct {
-	Name string `json:"name"`
-	// Items is how many of the latest items its vector was made of.
-	Items int64    `json:"items"`
-	Jobs  []string `json:"jobs,omitempty"`
-	// Topics are the IPTC topics that the site is about.
+	Name string   `json:"name"`
+	Jobs []string `json:"jobs,omitempty"`
+	// Topics are those that its jobs name.
 	Topics   []SiteTopic  `json:"topics,omitempty"`
 	Patterns []URLPattern `json:"patterns,omitempty"`
 	Similar  []Near       `json:"similar,omitempty"`
+	// Metrics are the numbers of the latest run.
+	Metrics *SiteMetrics `json:"metrics,omitempty"`
 }
 
 // Near is a site that is like another.
@@ -320,35 +311,36 @@ type URLPattern struct {
 	Shape
 }
 
-// What a reviewer can say of an item.
-const (
-	Valid = "valid"
-	Bad   = "invalid"
-)
-
-// Review is what a reviewer says of an item.
+// Review says what a page should have given. Its job is changed so that it finds these
+// values; items stay as they are.
 type Review struct {
-	Status string `json:"status,omitempty"`
-	// Values are the right ones for props that are wrong; null takes one away.
-	Values map[string]any `json:"values,omitempty"`
+	Job string `json:"job"` // a saved job, by name
+	URL string `json:"url"`
+	// Item is the extractor, which can be left out if the job has one of its own.
+	Item string `json:"item,omitempty"`
+	// Values are the right ones for props that are wrong, as they stand on the page.
+	Values map[string]any `json:"values"`
+	By     string         `json:"by,omitempty"`
 }
 
-// Correction is a value that a reviewer changed.
+// Fixed says how a job was changed for a review. Without changes it found the values
+// already.
+type Fixed struct {
+	Job      string   `json:"job"`
+	Revision int64    `json:"revision"`
+	Changes  []string `json:"changes"`
+}
+
+// Correction is a change of a job. Prop is a prop of the extractor, or with a dot before it
+// something else there, such as .root. Without an extractor it is a field of the job, such
+// as rules. Was or Now is empty when it was added or taken away.
 type Correction struct {
-	Prop string    `json:"prop"`
-	Was  any       `json:"was"`
-	Now  any       `json:"now"`
-	By   string    `json:"by,omitempty"`
-	At   time.Time `json:"at"`
-}
-
-// CorrectedValue is a correction with the page it is of.
-type CorrectedValue struct {
-	URL       string `json:"url"`
-	Extractor string `json:"extractor"`
-	Prop      string `json:"prop"`
-	Was       any    `json:"was"`
-	Now       any    `json:"now"`
+	Extractor string    `json:"extractor,omitempty"`
+	Prop      string    `json:"prop"`
+	Was       any       `json:"was,omitempty"`
+	Now       any       `json:"now,omitempty"`
+	By        string    `json:"by,omitempty"`
+	At        time.Time `json:"at"`
 }
 
 // Reviewed is an item with what a reviewer needs to know.
@@ -356,21 +348,7 @@ type Reviewed struct {
 	Record
 	// Types are those of the props the item can have.
 	Types       map[string]string `json:"types,omitempty"`
-	Corrections []Correction      `json:"corrections,omitempty"`
-}
-
-// ReviewFilter picks items to review.
-type ReviewFilter struct {
-	// Job is the name of a saved job.
-	Job, Domain, Item string
-	// Before goes on from an item, by its number.
-	Before uint64
-	// Odd puts those first that are least like the rest of their site.
-	Odd   bool
-	Limit int
-	// Type is a kind of item. Problems asks for those that have some.
-	Type     string
-	Problems bool
+	Corrections []Correction      `json:"corrections,omitempty"` // of its extractor
 }
 
 // Claim is a saved job that is to be run now, as the run with id Run.
@@ -381,20 +359,18 @@ type Claim struct {
 
 // What has vectors.
 const (
-	OfItems    = "items"
 	OfPatterns = "patterns"
 	OfDomains  = "domains"
+	OfTopics   = "topics"
 	OfTypes    = "types"
 )
 
 // Unembedded is something in the database that waits for a vector of its text.
 type Unembedded struct {
-	// Seq is an item's, and Name a site's or a type's.
-	Seq  uint64 `json:"seq,omitempty"`
+	// Seq is its number, and Name what a site is called.
+	Seq  uint64 `json:"seq"`
 	Name string `json:"name,omitempty"`
-	// Pattern is a URL pattern of the site Name.
-	Pattern string `json:"pattern,omitempty"`
-	// Version changes when the text does.
+	// Version changes when something comes up.
 	Version int64  `json:"version,omitempty"`
 	Text    string `json:"text"`
 }
@@ -410,8 +386,5 @@ type SavedQuery struct {
 	Limit int
 }
 
-// Who changes things, besides people.
-const (
-	ByAnalyzer = "analyzer"
-	ByAgent    = "agent"
-)
+// ByAgent is who made a change that no person did.
+const ByAgent = "agent"

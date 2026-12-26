@@ -15,7 +15,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/model"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 	operatorclient "github.com/rangertaha/scratchy/internal/services/operator/client"
@@ -37,7 +36,7 @@ type scheduler struct {
 	client     *jobclient.Client
 	jobs       *jobclient.View
 	downloader *downloaderclient.Client
-	events     *analyzerclient.Client
+	events     *jobclient.Client
 	operator   *operatorclient.Client
 	db         *storeclient.Client
 	enqueue    Handler
@@ -54,7 +53,7 @@ type scheduler struct {
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := scheduler{
 		Env: env, client: jobclient.New(env.Bus), downloader: downloaderclient.New(env.Bus),
-		events: analyzerclient.New(env.Bus), operator: operatorclient.New(env.Bus), db: storeclient.New(env.Bus),
+		events: jobclient.New(env.Bus), operator: operatorclient.New(env.Bus), db: storeclient.New(env.Bus),
 		owned:    env.Metrics.Gauge("jobs", "Jobs whose frontier this instance keeps."),
 		sent:     env.Metrics.Counter("pages_sent_total", "Pages handed to the downloaders."),
 		links:    env.Metrics.Counter("links_queued_total", "New links added to a frontier."),
@@ -312,18 +311,18 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	}
 	next := *e
 	var wait time.Duration
-	event := analyzerclient.Event{Host: e.host, Error: o.Error}
+	event := jobclient.Event{Host: e.host, Error: o.Error}
 	switch o.Result {
 	case schedulerclient.Done:
 		next.State = done
 	case schedulerclient.Skipped:
-		next.State, event.Kind = skipped, analyzerclient.PageSkipped
+		next.State, event.Kind = skipped, jobclient.PageSkipped
 	case schedulerclient.Deferred:
 		next.Attempt++
 		next.Deferred++
 		wait = o.RetryAfter
 	default:
-		next.State, event.Kind = failed, analyzerclient.PageLost
+		next.State, event.Kind = failed, jobclient.PageLost
 		if o.Result == schedulerclient.Retry && e.Attempt-e.Deferred < *f.job.Spec.Settings.Retries {
 			next.State, event.Kind = queued, ""
 			next.Attempt++

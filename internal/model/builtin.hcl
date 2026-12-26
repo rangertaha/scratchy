@@ -116,6 +116,11 @@ extractor "article" {
       kind  = "css"
       value = "article p"
     }
+    selector {
+      kind     = "css"
+      value    = "[itemprop='articleBody'] p, .entry-content p, .article-body p, .article__body p, .article-content p, .post-content p, .story-body p"
+      priority = -1
+    }
   }
 
   prop "published" {
@@ -139,6 +144,10 @@ extractor "article" {
       kind     = "attr"
       value    = "meta[itemprop='datePublished']@content"
       priority = 1
+    }
+    selector {
+      kind  = "attr"
+      value = "meta[property='parsely-pub-date'], meta[name='parsely-pub-date']@content"
     }
     selector {
       kind  = "attr"
@@ -208,6 +217,17 @@ extractor "article" {
     selector {
       kind  = "jsonld"
       value = "$[?(@['@type']=='Person' || @['@type'][?@=='Person'])].name"
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='parsely-author'], meta[name='parsely-author']@content"
+      priority = -1
+    }
+    selector {
+      kind     = "css"
+      value    = "a[rel=author]"
+      priority = -2
+      transform "trim" {}
     }
   }
 
@@ -332,12 +352,49 @@ extractor "person" {
       kind  = "jsonld"
       value = "$[?(@['@type']=='Person' || @['@type'][?@=='Person'])].url"
     }
+    selector {
+      kind     = "attr"
+      value    = "link[rel=canonical]@href"
+      priority = -1
+      transform "clean_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "meta[property='og:url']@content"
+      priority = -2
+      transform "clean_url" {}
+    }
   }
 
   prop "name" {
+    required = true
     selector {
       kind  = "jsonld"
       value = "$[?(@['@type']=='Person' || @['@type'][?@=='Person'])].name"
+    }
+    # Many pages about an author say so only in their address or og:type.
+    selector {
+      kind     = "css"
+      value    = "html:has(meta[property='og:type'][content='profile'], link[rel=canonical][href*='/author/'], meta[property='og:url'][content*='/author/'], link[rel=canonical][href*='/authors/'], meta[property='og:url'][content*='/authors/'], link[rel=canonical][href*='/autor/'], meta[property='og:url'][content*='/autor/'], link[rel=canonical][href*='/autores/'], meta[property='og:url'][content*='/autores/'], link[rel=canonical][href*='/auteur/'], meta[property='og:url'][content*='/auteur/'], link[rel=canonical][href*='/auteurs/'], meta[property='og:url'][content*='/auteurs/'], link[rel=canonical][href*='/staff/'], meta[property='og:url'][content*='/staff/'], link[rel=canonical][href*='/profile/'], meta[property='og:url'][content*='/profile/'], link[rel=canonical][href*='/profiles/'], meta[property='og:url'][content*='/profiles/'], link[rel=canonical][href*='/journalist/'], meta[property='og:url'][content*='/journalist/'], link[rel=canonical][href*='/journalists/'], meta[property='og:url'][content*='/journalists/'], link[rel=canonical][href*='/reporter/'], meta[property='og:url'][content*='/reporter/'], link[rel=canonical][href*='/reporters/'], meta[property='og:url'][content*='/reporters/'], link[rel=canonical][href*='/columnist/'], meta[property='og:url'][content*='/columnist/'], link[rel=canonical][href*='/columnists/'], meta[property='og:url'][content*='/columnists/']) h1"
+      priority = -1
+      transform "trim" {}
+      transform "replace" {
+        pattern = "(?i)^((all )?(articles|stories|posts|news) (written )?(by|from)|author|autore?|auteur)\\s*:?\\s+"
+        with    = ""
+      }
+    }
+    selector {
+      kind     = "attr"
+      value    = "html:has(meta[property='og:type'][content='profile']) meta[property='og:title']@content"
+      priority = -2
+      transform "replace" {
+        pattern = "(?i)^((all )?(articles|stories|posts|news) (written )?(by|from)|author|autore?|auteur)\\s*:?\\s+"
+        with    = ""
+      }
+      transform "replace" {
+        pattern = "(?i)(, author at | [|–—-] ).*$"
+        with    = ""
+      }
     }
   }
 
@@ -345,6 +402,11 @@ extractor "person" {
     selector {
       kind  = "jsonld"
       value = "$[?(@['@type']=='Person' || @['@type'][?@=='Person'])].description"
+    }
+    selector {
+      kind     = "attr"
+      value    = "html:has(meta[property='og:type'][content='profile']) meta[property='og:description']@content"
+      priority = -1
     }
   }
 

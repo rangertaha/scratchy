@@ -13,6 +13,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 
 	"github.com/rangertaha/scratchy/internal/bus"
+	"github.com/rangertaha/scratchy/internal/items"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/middleware"
 	"github.com/rangertaha/scratchy/internal/model"
@@ -24,24 +25,26 @@ import (
 type exporter struct {
 	*micro.Env
 	client *jobclient.Client
-	db     *storeclient.Client
+	items  *items.Items
 	files  *prometheus.CounterVec
 }
 
 // Run runs the service.
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
-	e := exporter{env, jobclient.New(env.Bus), storeclient.New(env.Bus), env.Metrics.Counter("files_total", "Files written of finished jobs.")}
-	stored := env.Metrics.Counter("items_stored_total", "Items stored in the database.")
-	took := env.Metrics.Seconds("store_seconds", "Time taken to store an item, with the wait for others that go along.")
-	batches := env.Metrics.Counter("batches_total", "Times items were stored, many at once when there are many.")
+	e := exporter{env, jobclient.New(env.Bus), items.New(env.Bus), env.Metrics.Counter("files_total", "Files written of finished jobs.")}
+	stored := env.Metrics.Counter("items_stored_total", "Items stored.")
+	took := env.Metrics.Seconds("store_seconds", "Time taken to store an item.")
 	jobs, err := e.client.Watch(ctx)
 	if err != nil {
 		return err
 	}
-	saver := &batcher{db: e.db, in: make(chan entry)}
+	types := &kinds{db: storeclient.New(env.Bus)}
 	next, err := Middleware.Wrap(env.Config.Middleware, func(ctx context.Context, r *Record) (struct{}, error) {
 		start := time.Now()
-		err := saver.save(ctx, r.Record)
+		key, err := types.sort(ctx, &r.Job.Spec, &r.Record)
+		if err == nil {
+			err = e.items.Add(ctx, key, r.Record)
+		}
 		took.WithLabelValues().Observe(time.Since(start).Seconds())
 		if err == nil {
 			stored.WithLabelValues().Inc()
@@ -52,19 +55,19 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		return err
 	}
 	var wg sync.WaitGroup
-	wg.Go(func() { saver.run(ctx, func() { batches.WithLabelValues().Inc() }) })
 	wg.Go(func() {
 		env.Bus.Own(ctx, exporterclient.Service, func() []string { return jobs.Finished(exporterclient.Service) }, e.file)
 	})
 	defer wg.Wait()
 	return bus.Work(ctx, env.Bus, bus.Worker[model.Record]{
 		Kind: exporterclient.KindExport, Workers: env.Config.Workers.Exporter, Timeout: 30 * time.Second, Meter: env.Meter,
-		Handle: func(ctx context.Context, r model.Record) error {
-			job, _, err := jobs.Get(ctx, r.Job)
-			if err != nil {
+		Handle: func(ctx context.Context, x model.Record) error {
+			job, ok, err := jobs.Get(ctx, x.Job)
+			if err != nil || !ok { // it was deleted
 				return err
 			}
-			_, err = next(ctx, &Record{job, r})
+			x.JobName = job.Spec.Name
+			_, err = next(ctx, &Record{job, x})
 			if _, ok := middleware.Reason(err); ok {
 				return nil
 			}
@@ -93,19 +96,8 @@ func (e exporter) lines(ctx context.Context, job string, out io.Writer) error {
 	b := bufio.NewWriter(out)
 	enc := json.NewEncoder(b)
 	enc.SetEscapeHTML(false)
-	for after := uint64(0); ; {
-		items, err := e.db.Items(ctx, job, "", after, 500)
-		if err != nil {
-			return err
-		}
-		if len(items) == 0 {
-			return b.Flush()
-		}
-		for _, it := range items {
-			after = it.Seq
-			if err := enc.Encode(it); err != nil {
-				return err
-			}
-		}
+	if err := e.items.Read(ctx, []items.Filter{{Run: job}}, 0, func(r model.Record) error { return enc.Encode(r) }); err != nil {
+		return err
 	}
+	return b.Flush()
 }

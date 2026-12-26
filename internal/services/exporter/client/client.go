@@ -20,7 +20,7 @@ type Client struct{ b *bus.Bus }
 // New returns a client.
 func New(b *bus.Bus) *Client { return &Client{b} }
 
-// Export queues a record to be stored.
+// Export queues an item to be stored.
 func (c *Client) Export(ctx context.Context, r model.Record) error {
 	return c.b.Send(ctx, KindExport, r.Job, r.ID, r)
 }

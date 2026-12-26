@@ -1,0 +1,12 @@
+*
+!cmd
+!configs
+!docs/*.go
+!docs/*.md
+!internal
+!go.mod
+!go.sum
+!scratchy.go
+!LICENSE
+docs/notes.md
+**/*_test.go

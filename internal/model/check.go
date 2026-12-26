@@ -15,8 +15,6 @@ type Check struct {
 	Items int  `json:"items"`
 	// Findings are what is wrong, errors first.
 	Findings []Finding `json:"findings"`
-	// Learned is what the analyzer changed after the run by itself.
-	Learned []string `json:"learned,omitempty"`
 	// Sample is a few items to compare with their pages.
 	Sample []Record `json:"sample,omitempty"`
 }

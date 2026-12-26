@@ -173,17 +173,13 @@ func Execute(args []string, out, errOut io.Writer) int {
 			},
 			watch(out),
 			domains(out),
-			search(out),
 			review(out),
 			itemTypes(out),
-			models(out),
-			file(out),
 			topics(out),
 			stream(out),
 			metadata(out),
 			get(out, configFlag),
 			crawl(out, errOut),
-			tag(out),
 			sites(out),
 			shared(out),
 			natsCommand(out),
@@ -463,27 +459,34 @@ func wait(ctx context.Context, c *apiclient.Client, id string, errOut io.Writer)
 }
 
 func serve(ctx context.Context, c *cli.Command) error {
-	cfg, err := config.Load(c.String("config"), userAgent(), c.StringSlice("service")...)
-	if err != nil {
-		return err
-	}
-	var level slog.Level
-	if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
-		return fmt.Errorf("log_level: %w", err)
-	}
-	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
 	reload := make(chan struct{}, 1)
 	hup := make(chan os.Signal, 1)
 	signal.Notify(hup, syscall.SIGHUP)
 	defer signal.Stop(hup)
 	go func() {
 		for range hup {
-			log.Info("reading the job files again")
 			select {
 			case reload <- struct{}{}:
 			default:
 			}
 		}
 	}()
+	return Serve(ctx, c.String("config"), nil, reload, c.StringSlice("service")...)
+}
+
+// Serve runs the services with the settings of a file, or without a path of the usual one.
+// Those named here replace the ones it names. Without a logger they write to stderr.
+func Serve(ctx context.Context, file string, log *slog.Logger, reload <-chan struct{}, services ...string) error {
+	cfg, err := config.Load(file, userAgent(), services...)
+	if err != nil {
+		return err
+	}
+	if log == nil {
+		var level slog.Level
+		if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
+			return fmt.Errorf("log_level: %w", err)
+		}
+		log = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
+	}
 	return app.Run(ctx, cfg, version.Version, log, reload)
 }

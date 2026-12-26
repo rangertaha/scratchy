@@ -172,7 +172,7 @@ selector {
 
 // TestExtendsItsName has a job's extractor build on the shared one of its name.
 func TestExtendsItsName(t *testing.T) {
-	css := []Selector{{Kind: "css", Value: "b"}}
+	css := []Step{{Kind: "css", Value: "b"}}
 	types, _ := FirstTypes()
 	for _, item := range []string{"", "article"} {
 		l := Library{Types: types, Extractors: []Extractor{{Name: "story", ItemType: item, Props: []Prop{{Name: "title", Selectors: css}}}}}

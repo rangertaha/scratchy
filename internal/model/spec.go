@@ -85,10 +85,6 @@ type Rule struct {
 	Extractor string `json:"extractor,omitempty" hcl:"extractor,optional"`
 	// Extractors are more of them. Each takes its own records from the page.
 	Extractors []string `json:"extractors,omitempty" hcl:"extractors,optional"`
-	// Origin is who wrote the rule: "manual", or "learned" once the analyzer
-	// has changed it. Reason is what it changed last.
-	Origin string `json:"origin,omitempty" hcl:"origin,optional"`
-	Reason string `json:"reason,omitempty" hcl:"reason,optional"`
 	// Status is "active", or "proposed" or "rejected" for a rule that is kept
 	// but not used.
 	Status string `json:"status,omitempty" hcl:"status,optional"`
@@ -113,16 +109,16 @@ type Extractor struct {
 	Use []string `json:"use,omitempty" hcl:"use,optional"`
 	// Selectors are a short way to write props that have nothing but selectors.
 	// Reading a spec moves them to the prop that each names.
-	Selectors []Selector `json:"selectors,omitempty" hcl:"selector,block"`
-	Props     []Prop     `json:"props" hcl:"prop,block"`
+	Selectors []Step `json:"selectors,omitempty" hcl:"selector,block"`
+	Props     []Prop `json:"props" hcl:"prop,block"`
 }
 
 // Root finds the records. Many makes every match a record, not only the first.
 type Root struct {
 	Many bool `json:"many,omitempty" hcl:"many,optional"`
 	// Use names shared sets of selectors, which come after its own.
-	Use       []string   `json:"use,omitempty" hcl:"use,optional"`
-	Selectors []Selector `json:"selectors" hcl:"selector,block"`
+	Use       []string `json:"use,omitempty" hcl:"use,optional"`
+	Selectors []Step   `json:"selectors" hcl:"selector,block"`
 }
 
 // Prop is one named, typed value of a record.
@@ -133,8 +129,8 @@ type Prop struct {
 	Page     bool `json:"page,omitempty" hcl:"page,optional"`
 	Required bool `json:"required,omitempty" hcl:"required,optional"`
 	// Use names shared sets of selectors, which come after its own.
-	Use       []string   `json:"use,omitempty" hcl:"use,optional"`
-	Selectors []Selector `json:"selectors,omitempty" hcl:"selector,block"`
+	Use       []string `json:"use,omitempty" hcl:"use,optional"`
+	Selectors []Step   `json:"selectors,omitempty" hcl:"selector,block"`
 	// Merge makes one value of what all selectors give, instead of taking that of
 	// the first which gives any: the value with the most weight behind it, or for
 	// a list all that they find.
@@ -160,9 +156,9 @@ type Records struct {
 // MaxNesting is how deep records may lie within records.
 const MaxNesting = 16
 
-// Selector is one stage of finding a value. Of a prop's selectors, the one
+// Step is one stage of finding a value. Of a prop's selectors, the one
 // with the highest priority that yields a value of the prop's type wins.
-type Selector struct {
+type Step struct {
 	// Prop is the property it fills, for a selector that does not stand in one.
 	Prop string `json:"prop,omitempty" hcl:"prop,optional"`
 	// Field is the key it fills in a prop of type object. Those without one find
@@ -174,7 +170,7 @@ type Selector struct {
 	// set. Each also counts less than the one before it.
 	Weight     *float64    `json:"weight,omitempty" hcl:"weight,optional"`
 	Priority   int         `json:"priority,omitempty" hcl:"priority,optional"`
-	Then       []Selector  `json:"then,omitempty" hcl:"then,block"`
+	Then       []Step      `json:"then,omitempty" hcl:"then,block"`
 	Transforms []Transform `json:"transforms,omitempty" hcl:"transform,block"`
 }
 
@@ -211,15 +207,8 @@ type Settings struct {
 	CacheTTL          string `json:"cache_ttl,omitempty" hcl:"cache_ttl,optional"`
 	// Render says which pages are opened in a browser, to run their scripts:
 	// those that are empty without, all, or none.
-	Render string `json:"render,omitempty" hcl:"render,optional"`
-	// Learn lets the analyzer improve the rules after a run; the server's
-	// settings decide when it is not set.
-	Learn      *bool `json:"learn,omitempty" hcl:"learn,optional"`
-	ExportFile bool  `json:"export_file,omitempty" hcl:"export_file,optional"`
-	// Images and Files name props that hold URLs, whose images or files are
-	// downloaded too.
-	Images []string `json:"images,omitempty" hcl:"images,optional"`
-	Files  []string `json:"files,omitempty" hcl:"files,optional"`
+	Render     string `json:"render,omitempty" hcl:"render,optional"`
+	ExportFile bool   `json:"export_file,omitempty" hcl:"export_file,optional"`
 }
 
 // Values of Render.
@@ -313,9 +302,8 @@ func DecodeSpec(name string, src []byte) (Spec, error) {
 	return f.Job, fold(f.Job.Extractors)
 }
 
-// Origins of a rule, besides Manual, and its statuses.
+// Statuses of a rule.
 const (
-	Learned  = "learned"
 	Active   = "active"
 	Proposed = "proposed"
 	Rejected = "rejected"
@@ -440,9 +428,6 @@ func (s *Spec) Normalize() error {
 	used := map[string]bool{}
 	for i := range s.Rules {
 		r := &s.Rules[i]
-		if r.Origin != "" && r.Origin != Manual && r.Origin != Learned {
-			return Invalid("rule[%d]: origin %q should be manual or learned", i, r.Origin)
-		}
 		for _, p := range slices.Concat(r.Allow, r.Deny) {
 			if m := sharedName.FindStringSubmatch(p); m != nil {
 				return noPatterns(m[1])
@@ -531,11 +516,6 @@ func (s *Settings) normalize() error {
 	if _, err := ParseSize(s.ByteLimit); err != nil {
 		return Invalid("settings: byte_limit: %s", AsError(err).Message)
 	}
-	for _, p := range s.Images {
-		if slices.Contains(s.Files, p) {
-			return Invalid("settings: %q is in both images and files", p)
-		}
-	}
 	if s.ObeyRobots == nil {
 		s.ObeyRobots = new(true)
 	}
@@ -605,6 +585,9 @@ func normalizeProps(where string, props []Prop, depth int) (map[string]bool, err
 }
 
 func (e *Extractor) normalize() error {
+	if err := e.named(); err != nil {
+		return err
+	}
 	if len(e.Props) == 0 {
 		return Invalid("extractor %q needs at least one prop", e.Name)
 	}
@@ -622,6 +605,14 @@ func (e *Extractor) normalize() error {
 		if !names[u] {
 			return Invalid("extractor %q: unique names %q, which is not a prop", e.Name, u)
 		}
+	}
+	return nil
+}
+
+// named checks the name. The database keeps an extractor of a job as job/extractor.
+func (e *Extractor) named() error {
+	if e.Name == "" || strings.Contains(e.Name, "/") {
+		return Invalid("extractor %q: the name must not be empty or have a / in it", e.Name)
 	}
 	return nil
 }
@@ -657,7 +648,7 @@ func fold(in []Extractor) error {
 	return nil
 }
 
-func (e *Extractor) fold(in []Selector) error {
+func (e *Extractor) fold(in []Step) error {
 	for _, s := range in {
 		if s.Prop == "" {
 			return Invalid("extractor %q: a selector outside of a prop needs prop, the property it fills", e.Name)
@@ -673,6 +664,6 @@ func (e *Extractor) fold(in []Selector) error {
 	return nil
 }
 
-func named(in []Selector) bool {
-	return slices.ContainsFunc(in, func(s Selector) bool { return s.Prop != "" || named(s.Then) })
+func named(in []Step) bool {
+	return slices.ContainsFunc(in, func(s Step) bool { return s.Prop != "" || named(s.Then) })
 }

@@ -1,0 +1,49 @@
+{{- $name := include "scratchy.name" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "scratchy.labels" . | nindent 4 }}
+  {{- with .Values.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - {name: http, port: {{ .Values.service.port }}, targetPort: http}
+  selector:
+    {{- include "scratchy.selector" . | nindent 4 }}
+    app.kubernetes.io/component: server
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-nats
+  labels:
+    {{- include "scratchy.labels" . | nindent 4 }}
+spec:
+  # Workers must reach NATS for the pods to become ready.
+  publishNotReadyAddresses: true
+  ports:
+    - {name: nats, port: 7411, targetPort: nats}
+  selector:
+    {{- include "scratchy.selector" . | nindent 4 }}
+    app.kubernetes.io/component: server
+---
+# Gives each pod a name of its own.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-pods
+  labels:
+    {{- include "scratchy.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - {name: cluster, port: 6222}
+  selector:
+    {{- include "scratchy.selector" . | nindent 4 }}
+    app.kubernetes.io/component: server

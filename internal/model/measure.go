@@ -1,14 +1,15 @@
 package model
 
-// SiteCounts is what happened on a site in some time.
+import "time"
+
+// SiteCounts is what happened on a site in a run.
 type SiteCounts struct {
 	// Fetches are the pages that were answered, those from the cache too.
 	Fetches   int64 `json:"fetches"`
 	CacheHits int64 `json:"cache_hits"`
-	Files     int64 `json:"files"`
 	// Rendered are pages that were opened in a browser.
 	Rendered int64 `json:"rendered"`
-	// Bytes is what was downloaded, pages and files.
+	// Bytes is what was downloaded.
 	Bytes int64 `json:"bytes"`
 	// Millis is how long the site took for its answers, all together.
 	Millis    int64 `json:"millis"`
@@ -32,7 +33,6 @@ type SiteCounts struct {
 func (c *SiteCounts) Add(o SiteCounts) {
 	c.Fetches += o.Fetches
 	c.CacheHits += o.CacheHits
-	c.Files += o.Files
 	c.Rendered += o.Rendered
 	c.Bytes += o.Bytes
 	c.Millis += o.Millis
@@ -48,11 +48,11 @@ func (c *SiteCounts) Add(o SiteCounts) {
 	c.Rejected += o.Rejected
 }
 
-// SiteMetrics are the counts of a site with what follows from them.
+// SiteMetrics are the counts of a site in its latest run, with what follows from
+// them.
 type SiteMetrics struct {
-	Site string `json:"site"`
-	// Day is a date in UTC, or empty for a total.
-	Day string `json:"day,omitempty"`
+	Site string    `json:"site"`
+	At   time.Time `json:"at"`
 	SiteCounts
 	AvgMillis float64 `json:"avg_millis"`
 	// ErrorRate is the share of pages that failed or were answered with an error.
@@ -60,8 +60,8 @@ type SiteMetrics struct {
 }
 
 // Measured works out the averages.
-func Measured(site, day string, c SiteCounts) SiteMetrics {
-	m := SiteMetrics{Site: site, Day: day, SiteCounts: c}
+func Measured(site string, at time.Time, c SiteCounts) SiteMetrics {
+	m := SiteMetrics{Site: site, At: at, SiteCounts: c}
 	if asked := c.Fetches - c.CacheHits; asked > 0 {
 		m.AvgMillis = float64(c.Millis) / float64(asked)
 	}

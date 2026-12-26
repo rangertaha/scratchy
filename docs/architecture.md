@@ -16,19 +16,16 @@ walks through the code.
 
 | Service | Does |
 |---------|------|
-| `api` | The HTTP API and MCP server. |
+| `api` | The HTTP API and MCP server. Turns a reviewer's values into better selectors. |
 | `store` | The only service that opens the database. Copies runs into it as they change. |
-| `job` | Starts runs, moves them between states, imports `types.d` and `jobs.d`, keeps domain lists. |
+| `job` | Starts runs, moves them between states and turns their events into a report: statuses, errors, how often props are found. Imports `types.d` and `jobs.d`, keeps domain lists. |
 | `scheduler` | Starts saved jobs when their cron time comes, and keeps each run's frontier: what was seen, what is next, how fast. |
 | `downloader` | Fetches pages, obeys robots.txt, caches. |
 | `webdriver` | Opens pages in Chromium or Firefox for the downloader, when they are empty until their scripts have run. |
 | `htmlspider`, `xmlspider` | Apply a job's rules to a page: links and records. |
 | `pipeline` | Checks records and gives each a stable id. |
-| `files` | Gets the files that items point to, by way of the downloader, keeps each once and links it to its items. Removes those no item has. |
-| `images` | Measures downloaded images and makes thumbnails. |
-| `exporter` | Has the store save records and writes finished jobs to files. |
-| `analyzer` | Turns events into a report: statuses, errors, how often props are found. Improves a job's rules by what its run showed. |
-| `embedder` | Gives items their type, and items, sites, URL patterns and types their vectors. |
+| `exporter` | Gives each item its type, publishes it to the stream of items and writes finished jobs to files. |
+| `embedder` | Gives sites, URL patterns, item types and topics their vectors. |
 | `instrumentation` | Collects the metrics every service emits. |
 | `manager` | Knows which instances are alive. |
 | `operator` | Pauses jobs that mostly fail, and requeues work that kept failing. |
@@ -46,10 +43,9 @@ hours before it is set aside as failed.
 3. The spider sends the records to the pipeline, then the page's outcome with
    its links to the scheduler.
 4. The scheduler stores the new links, then marks the page as finished.
-5. The pipeline has the files service get the images and files that the job
-   wants of an item.
-6. When no page is left, the job service waits for the last records and files to
-   be stored and completes the job.
+5. The pipeline checks each record, and the exporter publishes it.
+6. When no page is left, the job service waits for the last records to be stored and
+   completes the job.
 
 Links travel in the same message as the outcome, and records are queued before
 it, so a job never looks finished while there is something left to do.
@@ -116,7 +112,7 @@ workers {
   followed and the run's counts and export file stay as they are. Messages of
   a cancelled run, or one that finished over a day ago, are kept and not tried.
 - **Requests** go to one instance of the queue group.
-- **Jobs** of the scheduler and the analyzer are divided between their
+- **Jobs** of the scheduler and the job service are divided between their
   instances, each held by a lease. When an instance dies its jobs move to the
   others within about ten seconds. Jobs do not move to an instance that joins
   later; new ones do.
@@ -171,6 +167,19 @@ service for them:
 | `scratchy metrics -s downloader` | The same as a table. |
 
 A metric is named after its service, as in `scratchy_downloader_responses_total`.
+Any server that runs `api` answers for all of them, so Prometheus should ask one, with the
+token if there is one:
+
+```yaml
+scrape_configs:
+  - job_name: scratchy
+    honor_labels: true
+    authorization:
+      credentials_file: /etc/prometheus/scratchy-token
+    static_configs:
+      - targets: ["127.0.0.1:7410"]
+```
+
 Every service also has `scratchy_messages_total`, `scratchy_errors_total`,
 `scratchy_busy` and `scratchy_uptime_seconds`. An instance that stops drops out
 after 15 seconds.
@@ -201,29 +210,60 @@ cache "s3" {
 Leases, live instances and metrics are kept in memory, as they are renewed every
 few seconds.
 
-The database has a table `job` of saved jobs, with `job_topic` and
-`revision`, whose columns are named as in gns. `run` holds each crawl. `pattern`,
-`selector` and `extractor` are what jobs share, tied to them by `job_pattern`,
-`job_selector` and `job_extractor`. `lesson` holds what the analyzer learned about
-each job that may help others. `item_type` holds the kinds of item, `correction` and
-`verdict` what reviewers said, and `domain`, `job_domain` and `url_pattern` what is
-known of each site. `selector_fit` holds how likely each selector fits each kind of
-page, and `model` the values of the model behind it where they were changed.
+### Items
+
+Items are not in the database. The exporter publishes each to the JetStream stream
+`SCRATCHY_ITEMS`, on the subject
+
+```
+scratchy.item.<job>.<run>.<type>.<extractor>.<site>.<key>.<id>
+```
+
+so a reader gets just those of a job, a run, a type or a site, and any program that
+speaks NATS can follow them. What is not a letter, digit, `-` or `_` in a name is written
+as `%` and its code. The oldest items go when they are 30 days old or the stream is full:
+
+```hcl
+nats {
+  items {
+    age  = "720h" # "0" keeps them until there is no more room
+    size = "4GB"  # NATS sets this much of the disk aside
+  }
+}
+```
+
+A job with `export_file` also writes its items to a file, which stays.
+
+The `id` of an item is its content: the [CID](https://docs.ipfs.tech/concepts/content-addressing/)
+of its `url` and `data` as [DAG-CBOR](https://ipld.io/docs/codecs/known/dag-cbor/), with
+SHA-256. The same content has the same id in every run and on every server, and another
+id means that something changed. The `key` is what a run stores only one of; see `unique`
+in [jobs.md](jobs.md).
+
+### The database
+
+`job` holds the saved jobs, and `run` each crawl.
+`pattern`, `selector` and `extractor` are what jobs share, tied to them by `patterns`,
+`selectors` and `extractors`. `item_type` holds the kinds of item, and `correction` what
+was changed in them, the last ten times for each prop. `domain`, `domains` and
+`url_pattern` are what is known of each site.
 
 The metadata standards, such as schema.org, are not in the database but in the program,
 in `internal/standards`.
 
-`domain_metric` has the numbers of each site and day, added up by the analyzer from the
-events of runs. They are not among the metrics for Prometheus, which would get a
+`domain.metrics` has the numbers of a site in its latest run, added up by the job service from
+the events. There is no history. They are not among the metrics for Prometheus, which would get a
 series for each of thousands of sites.
 
 `topic` holds the [IPTC Media Topics](https://iptc.org/standards/media-topics/), each
-with its parent and level, and `domain_topic` which sites are about which. They are
+with its parent, level and vector. They are
 filled from `internal/topics/iptc.json` when the database is made, and again when a newer
-list comes with scratchy. `file` is a downloaded file, `file_url` what a URL held, and
-`item_file` links items to files, many to many.
-The columns for what scratchy does not do, such as `score`,
-keep their defaults.
+list comes with scratchy.
+Specs and numbers are JSON columns, which SQLite and PostgreSQL can both look into.
+Times are nanoseconds since 1970. A database of an older version is taken over when the
+program starts, in one transaction. An older scratchy cannot open it after that. Items
+are not taken along: SQLite has them in the copy that is made next to the file, and
+PostgreSQL in the schema `scratchy_old`.
 
 ## More than one server
 
@@ -238,6 +278,10 @@ nats {
   url = "nats://nats.internal:4222"
 }
 ```
+
+Settings can use environment variables, as in `server_name = env.HOSTNAME`, so all servers
+can have the same file. A process waits up to two minutes for NATS when it starts.
+[deploy.md](deploy.md) has containers and Kubernetes.
 
 `systemctl enable --now scratchy@downloader` runs a single service. The built-in
 NATS servers can also form a cluster; `configs/scratchy.hcl` shows how. With
@@ -264,11 +308,102 @@ picks one:
 | An order for the queue | `RegisterQueue` | `scheduler { queue = "name" }` |
 | A downloader | `RegisterDownloader` | `downloader { type = "name" }` |
 | A model for vectors | `RegisterEmbedder` | `embedding "name" { ... }` |
+| A service | `RegisterService` | `service "name" { ... }`, for its settings |
 
 The function gets the block and decodes its own settings from it.
 `internal/files/local.go` is a short example. These functions are in the package
 `github.com/rangertaha/scratchy`, the only one other programs can import. A program that
 registers its own and calls `scratchy.Main()` is a complete scratchy with them built in.
+One with a command line of its own calls `scratchy.Run` instead, and `scratchy.NewClient`
+talks to a server that runs elsewhere.
+
+### A service
+
+A service is a function that runs until its context ends. It runs beside the others, or
+alone with `serve --service alerts`, and shows up in `scratchy services` and the metrics:
+
+```go
+package main
+
+import (
+	"context"
+
+	"github.com/rangertaha/scratchy"
+)
+
+func init() { scratchy.RegisterService("alerts", alerts) }
+
+func main() { scratchy.Main() }
+
+// alerts logs every new item of a type.
+func alerts(ctx context.Context, env *scratchy.Env, ready func()) error {
+	var cfg struct {
+		Type string `hcl:"type"`
+	}
+	if err := env.Settings.Decode(&cfg); err != nil {
+		return err
+	}
+	items := scratchy.NewItems(env.Bus)
+	next, err := items.Next(ctx)
+	if err != nil {
+		return err
+	}
+	ready()
+	return items.Follow(ctx, []scratchy.Filter{{Type: cfg.Type}}, next-1, func(r scratchy.Record) error {
+		env.Log.Info("new item", "url", r.URL)
+		return nil
+	}, func() error { return nil })
+}
+```
+
+```hcl
+service "alerts" {
+  type = "article"
+}
+```
+
+| To | Use |
+|----|-----|
+| Answer other services, one instance for each call | `scratchy.Serve`, and `scratchy.Call` to ask |
+| Queue work that must not be lost | `env.Bus.Send`, and `scratchy.Work` to handle it |
+| Read or follow items | `scratchy.NewItems` |
+| Give each thing to one instance | `env.Bus.Own` |
+| Count something | `env.Metrics` |
+
+### A service somewhere else
+
+A service can also be a program of its own, on this server or another, that joins a
+running scratchy through its NATS server. The built-in one listens on this machine only;
+`listen = "0.0.0.0:7411"` and a `token` in the `nats` block open it to others.
+
+In Go, `Join` runs one with nothing but the address, and `Main` or `Run` with a settings
+file whose `nats` block has the `url`:
+
+```go
+err := scratchy.Join(ctx, "nats://crawler:7411", token, "alerts", alerts, nil)
+```
+
+What joins this way uses the streams as they are and changes none of their limits.
+
+Any other language needs a NATS client and JSON:
+
+| To | Do |
+|----|----|
+| Answer calls | Subscribe to `scratchy.rpc.<service>.<method>` in the queue group `<service>`. Reply `{"data": ...}`, or `{"error": {"kind": "invalid", "message": "..."}}`; the kinds are `invalid`, `not_found`, `conflict`, `unavailable` and `internal` |
+| Ask a service | Send a request to that subject. No responder means that none runs |
+| Read items | Read the stream `SCRATCHY_ITEMS`, by a [subject](#items) such as `scratchy.item.*.*.article.>`. A durable consumer goes on where it was |
+| Queue work | Publish to `scratchy.work.<kind>.<run>`, with a header `Nats-Msg-Id` so that a copy is dropped |
+| Do work | Read `SCRATCHY_WORK` through a durable consumer named `<kind>`, filtered by `scratchy.work.<kind>.*`, and acknowledge each message when it is done |
+| Be listed in `scratchy services` | Every 3 seconds publish `{"service", "instance", "version", "pid", "started", "seen"}` to `scratchy.signal.manager.heartbeat`; with `"leaving": true` when it stops |
+| Have metrics collected | Publish `{"service", "instance", "text"}` to `scratchy.signal.instrumentation.sample`, the text in the format of Prometheus |
+
+`<service>` and `<kind>` must be names that scratchy does not use. The HTTP API is the
+other way in, for programs that start jobs and read what they found.
+
+### Several instances
+
+`Follow` gives every instance all items. With several, let a middleware `OnRecord` queue
+them as work. An error that a service returns stops the program.
 
 ### Middleware
 
@@ -370,4 +505,4 @@ The stages are `OnRequest` (`api`), `OnJob`, `OnLink` (`scheduler`), `OnDownload
 - `scratchy try` uses the downloader's and spider's middlewares too.
 - Every server that runs a service needs the same blocks for it.
 
-The analyzer, operator, manager and instrumentation services have no stage.
+The operator, manager and instrumentation services have no stage.

@@ -74,8 +74,8 @@ func compileProp(where string, p model.Prop, inPage bool) (prop, error) {
 		c.records.props, err = compileProps(where, p.Records.Props, false)
 		return c, err
 	}
-	var whole []model.Selector
-	fields := map[string][]model.Selector{}
+	var whole []model.Step
+	fields := map[string][]model.Step{}
 	var names []string
 	for _, s := range p.Selectors {
 		if s.Field == "" {

@@ -33,7 +33,7 @@ func (l lost) Unwrap() error { return l.error }
 func Lost(err error) bool { return errors.As(err, new(lost)) }
 
 // Stream calls fn with each item as it is stored.
-func (c *Client) Stream(ctx context.Context, s *Stream, fn func(model.FeedItem) error) error {
+func (c *Client) Stream(ctx context.Context, s *Stream, fn func(model.Record) error) error {
 	q := url.Values{"job": s.Jobs, "type": s.Types}
 	if s.After != "" {
 		q.Set("after", s.After)
@@ -76,7 +76,7 @@ func (c *Client) Stream(ctx context.Context, s *Stream, fn func(model.FeedItem) 
 		if len(line) == 1 {
 			continue
 		}
-		var i model.FeedItem
+		var i model.Record
 		if err := json.Unmarshal(line, &i); err != nil {
 			return err
 		}

@@ -1,0 +1,64 @@
+{{- include "scratchy.check" . }}
+{{- $name := include "scratchy.name" . }}
+{{- $n := int .Values.replicas }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "scratchy.labels" . | nindent 4 }}
+data:
+  scratchy.hcl: |
+    api {
+      listen = "0.0.0.0:7410"
+    }
+
+    nats {
+      listen      = "0.0.0.0:7411"
+      server_name = env.POD_NAME
+      replicas    = {{ min $n 3 }}
+
+      items {
+        age  = {{ .Values.nats.items.age | quote }}
+        size = {{ .Values.nats.items.size | quote }}
+      }
+      {{- if gt $n 1 }}
+
+      cluster {
+        name   = {{ $name | quote }}
+        listen = "0.0.0.0:6222"
+        routes = [
+          {{- range $i := until $n }}
+          "nats-route://{{ $name }}-{{ $i }}.{{ $name }}-pods:6222",
+          {{- end }}
+        ]
+      }
+      {{- end }}
+    }
+    {{- with include "scratchy.common" . | trim }}
+
+    {{- . | nindent 4 }}
+    {{- end }}
+{{- if or .Values.workers .Values.browser.enabled }}
+  worker.hcl: |
+    nats {
+      url = "nats://{{ $name }}-nats:7411"
+    }
+    {{- with include "scratchy.common" . | trim }}
+
+    {{- . | nindent 4 }}
+    {{- end }}
+{{- end }}
+{{- range $kind := list "jobs" "types" "topics" }}
+{{- with index $.Values $kind }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-{{ $kind }}
+  labels:
+    {{- include "scratchy.labels" $ | nindent 4 }}
+data:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- end }}

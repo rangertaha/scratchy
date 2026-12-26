@@ -56,6 +56,5 @@ job "dev-articles" {
     depth_limit = 1
     delay       = "2s"
     per_host    = 1
-    learn       = false
   }
 }

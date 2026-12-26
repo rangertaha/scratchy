@@ -27,8 +27,52 @@ job "themarkup.org" {
   extractor "article" {
     extends = "article"
 
+    prop "authors" {
+      type = "list(string)"
+
+      selector {
+        kind     = "css"
+        value    = "a.article-author__link"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
+    }
+
     prop "type" {
       required = true
+    }
+  }
+
+  extractor "person" {
+    extends = "person"
+
+    prop "name" {
+      selector {
+        kind     = "css"
+        value    = "h1.category-title"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
+    }
+
+    prop "job_title" {
+      selector {
+        kind     = "attr"
+        value    = "meta[name='description']@content"
+        priority = 10
+      }
+    }
+
+    prop "image" {
+      selector {
+        kind     = "attr"
+        value    = "meta[property='og:image']@content"
+        priority = 10
+      }
     }
   }
 

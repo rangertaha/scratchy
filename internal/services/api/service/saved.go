@@ -2,19 +2,18 @@ package service
 
 import (
 	"encoding/json"
-	"maps"
 	"math"
 	"net/http"
 	"slices"
 	"strconv"
 
 	"github.com/rangertaha/scratchy/internal/extract"
-	"github.com/rangertaha/scratchy/internal/learn"
+	"github.com/rangertaha/scratchy/internal/items"
 	"github.com/rangertaha/scratchy/internal/model"
 	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
 	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
-	"github.com/rangertaha/scratchy/internal/weburl"
+	"github.com/rangertaha/scratchy/internal/tune"
 )
 
 // save keeps a job under its name without running it.
@@ -50,7 +49,7 @@ func (a *api) savedJob(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	j.Revisions, err = a.db.Revisions(r.Context(), j.ID, 10)
+	j.Corrections, err = a.db.Corrections(r.Context(), j.ID, 20)
 	return j, err
 }
 
@@ -181,13 +180,9 @@ func (a *api) crawlList(r *http.Request) (any, error) {
 	return out, nil
 }
 
-// revert goes back to an earlier revision.
+// revert undoes the last change.
 func (a *api) revert(r *http.Request) (any, error) {
-	to, err := number(r, "revision", 0, math.MaxInt64)
-	if err != nil {
-		return nil, err
-	}
-	return a.db.Revert(r.Context(), r.PathValue("name"), int64(to))
+	return a.db.Revert(r.Context(), r.PathValue("name"))
 }
 
 // shared looks up what a spec uses of the library.
@@ -225,7 +220,7 @@ func (a *api) evidence(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := model.Evidence{Revision: j.Revision, Shapes: []model.Shape{}, Items: []model.Found{}, Common: []model.Hint{}, Corrections: []model.CorrectedValue{}}
+	out := model.Evidence{Revision: j.Revision, Shapes: []model.Shape{}, Items: []model.Found{}}
 	runs, err := a.db.Runs(ctx, j.ID, 5)
 	if err != nil {
 		return nil, err
@@ -236,35 +231,15 @@ func (a *api) evidence(r *http.Request) (any, error) {
 			break
 		}
 	}
-	items, err := a.db.ItemsOfSaved(ctx, name, shownItems)
+	past, err := a.items.Latest(ctx, items.Filter{Job: name}, 0, shownItems)
 	if err != nil {
 		return nil, err
 	}
-	for _, i := range items {
-		values, _ := learn.Short(i.Values).(map[string]any)
-		out.Items = append(out.Items, model.Found{URL: i.URL, Extractor: i.Extractor, Values: values})
+	for _, i := range past {
+		values, _ := tune.Short(i.Data).(map[string]any)
+		out.Items = append(out.Items, model.Found{URL: i.URL, Extractor: i.Item, Values: values})
 	}
-	fixes, err := a.db.Corrections(ctx, j.ID, 50)
-	if err != nil {
-		return nil, err
-	}
-	for _, c := range fixes {
-		out.Corrections = append(out.Corrections, model.CorrectedValue{URL: c.URL, Extractor: c.Extractor, Prop: c.Prop, Was: learn.Short(c.Was), Now: learn.Short(c.Now)})
-	}
-	sites := map[string]bool{}
-	for _, s := range out.Shapes {
-		sites[weburl.Site(weburl.Host(s.Example))] = true
-	}
-	out.Selectors = []model.Belief{}
-	if len(sites) > 0 {
-		if out.Selectors, err = a.db.Beliefs(ctx, slices.Sorted(maps.Keys(sites)), 100); err != nil {
-			return nil, err
-		}
-	}
-	common, err := a.db.Lessons(ctx, 3, 30)
-	for _, c := range common {
-		out.Common = append(out.Common, model.Hint(c))
-	}
+	out.Corrections, err = a.db.Corrections(ctx, j.ID, 50)
 	return out, err
 }
 
@@ -283,15 +258,15 @@ func (a *api) compare(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	items, err := a.db.ItemsOfSaved(ctx, name, pastItems)
+	past, err := a.items.Latest(ctx, items.Filter{Job: name}, 0, pastItems)
 	if err != nil {
 		return nil, err
 	}
-	urls := make([]string, len(items))
-	for i, x := range items {
+	urls := make([]string, len(past))
+	for i, x := range past {
 		urls[i] = x.URL
 	}
-	return learn.Compare(j.Spec, now, a.shared(r), items, downloaderclient.AddCached(ctx, a.Cache, nil, urls, cachedPages))
+	return tune.Compare(j.Spec, now, a.shared(r), tune.Past(past), downloaderclient.AddCached(ctx, a.Cache, nil, urls, cachedPages))
 }
 
 // author is who makes a change: "agent", or empty for a person.
@@ -320,7 +295,7 @@ func (a *api) check(r *http.Request) (any, error) {
 		return out, nil
 	}
 	v := runs[0]
-	items, err := a.db.Items(ctx, v.ID, "", 0, 200)
+	l, err := a.items.List(ctx, items.Filter{Run: v.ID}, 0, 200)
 	if err != nil {
 		return nil, err
 	}
@@ -338,34 +313,19 @@ func (a *api) check(r *http.Request) (any, error) {
 		out.Pages = v.Stats.Done
 	}
 	if v.Report != nil {
-		out.Learned = v.Report.Learned
 		for _, i := range v.Report.Items {
 			out.Items += i.Accepted
 		}
 	}
-	sites := map[string]bool{}
-	for _, i := range items {
-		sites[weburl.Site(weburl.Host(i.URL))] = true
-	}
-	var known []model.Belief
-	if len(sites) > 0 {
-		if known, err = a.db.Beliefs(ctx, slices.Sorted(maps.Keys(sites)), 5000); err != nil {
-			return nil, err
-		}
-	}
-	fit, err := a.db.Model(ctx, learn.FitModel)
-	if err != nil {
-		return nil, err
-	}
-	found, err := learn.Diagnose(j.Spec, a.shared(r), v, items, types, known, fit)
+	found, err := tune.Diagnose(j.Spec, a.shared(r), v, l, types)
 	if err != nil {
 		return nil, err
 	}
 	out.Findings = append(out.Findings, found...)
 	out.OK = out.Items > 0 && !slices.ContainsFunc(found, func(f model.Finding) bool { return f.Severity == model.Broken })
-	for i := 0; i < len(items) && len(out.Sample) < 3; i += max(1, len(items)/3) {
-		items[i].Data, _ = learn.Short(items[i].Data).(map[string]any)
-		out.Sample = append(out.Sample, items[i])
+	for i := 0; i < len(l) && len(out.Sample) < 3; i += max(1, len(l)/3) {
+		l[i].Data, _ = tune.Short(l[i].Data).(map[string]any)
+		out.Sample = append(out.Sample, l[i])
 	}
 	return out, nil
 }

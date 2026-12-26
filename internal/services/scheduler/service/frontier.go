@@ -41,6 +41,8 @@ type entry struct {
 
 	host    string
 	promise int
+	// lane is the rule that takes items from the page, or -1.
+	lane int
 	// sent is when the page was handed out; zero while it waits.
 	sent time.Time
 }
@@ -67,6 +69,8 @@ type frontier struct {
 	// weak are waiting pages that a more promising one may take the place of once
 	// page_limit is reached, by their promise. Some have been crawled since.
 	weak [2][]*entry
+	// lanes share page_limit out between the rules that take items.
+	lanes *lanes
 	// gone are the keys of those that lost their place, until they are deleted.
 	gone          []string
 	ready, asleep hostHeap
@@ -84,6 +88,9 @@ func newFrontier(j model.Job, before Before, across bool) *frontier {
 	f := &frontier{
 		job: j, before: before, across: across, domains: weburl.NewDomains(j.Spec.Domains),
 		seen: map[string]*entry{}, hosts: map[string]*host{}, sites: map[string]*domain{}, away: map[string]*entry{},
+	}
+	if across && *j.Spec.Settings.PageLimit > 0 {
+		f.lanes = newLanes(&j.Spec)
 	}
 	f.asleep.less = func(a, b *host) bool { return a.wake.Before(b.wake) }
 	f.ready.less = func(a, b *host) bool {
@@ -111,8 +118,8 @@ func (f *frontier) admit(link string, depth, hops int) *entry {
 		return nil
 	}
 	e := &entry{URL: link, FP: fp, Depth: depth, Hops: hops, State: queued}
-	e.look()
-	if *s.PageLimit > 0 && hops == 0 && f.pages >= *s.PageLimit && !f.makeRoom(e.promise) {
+	f.look(e)
+	if *s.PageLimit > 0 && hops == 0 && f.pages >= *s.PageLimit && !f.makeRoom(e) {
 		return nil
 	}
 	e.Seq = f.turn()
@@ -121,39 +128,56 @@ func (f *frontier) admit(link string, depth, hops int) *entry {
 }
 
 // look sets what follows from the address.
-func (e *entry) look() {
+func (f *frontier) look(e *entry) {
 	e.host = weburl.Host(e.URL)
 	e.promise = 3
 	if e.Depth > 0 && e.Hops == 0 {
 		e.promise = promise(e.URL)
 	}
+	e.lane = f.lanes.of(e.URL)
 }
 
-// makeRoom drops a waiting page that promises less than a new one. The last that
-// was found goes first.
-func (f *frontier) makeRoom(promise int) bool {
+// makeRoom drops a waiting page for a new one: one of the rule with the most pages, if
+// the new one's rule has less than it is owed, or else one that promises less. The last
+// that was found goes first.
+func (f *frontier) makeRoom(e *entry) bool {
 	if !f.across {
 		return false // the queue is to keep the order in which pages were found
 	}
-	for p := range min(promise, len(f.weak)) {
-		for n := len(f.weak[p]) - 1; n >= 0; n-- {
-			e := f.weak[p][n]
-			f.weak[p] = f.weak[p][:n]
-			if f.seen[e.FP] != e || e.State != queued || e.Attempt > 0 || f.away[e.FP] != nil {
-				continue
-			}
-			h := f.hostOf(e.host)
-			if !h.queue.remove(e) {
-				continue
-			}
-			f.waiting--
-			h.domain.pages--
-			f.forget(e)
-			f.place(h)
-			f.leave(h.domain)
-			f.gone = append(f.gone, e.FP)
+	if from := f.lanes.owing(e.lane); from >= 0 && f.drop(&f.lanes.waiting[from], nil) {
+		return true
+	}
+	for p := range min(e.promise, len(f.weak)) {
+		if f.drop(&f.weak[p], func(old *entry) bool { return f.lanes.spare(old.lane) || old.lane == e.lane }) {
 			return true
 		}
+	}
+	return false
+}
+
+// drop takes the last page that may go off a list, and out of the queue.
+func (f *frontier) drop(list *[]*entry, may func(*entry) bool) bool {
+	for n := len(*list) - 1; n >= 0; n-- {
+		e := (*list)[n]
+		if f.seen[e.FP] != e || e.State != queued || e.Attempt > 0 || f.away[e.FP] != nil {
+			*list = slices.Delete(*list, n, n+1) // it was crawled, or dropped before
+			continue
+		}
+		if may != nil && !may(e) {
+			continue
+		}
+		*list = slices.Delete(*list, n, n+1)
+		h := f.hostOf(e.host)
+		if !h.queue.remove(e) {
+			continue
+		}
+		f.waiting--
+		h.domain.pages--
+		f.forget(e)
+		f.place(h)
+		f.leave(h.domain)
+		f.gone = append(f.gone, e.FP)
+		return true
 	}
 	return false
 }
@@ -183,6 +207,7 @@ func (f *frontier) see(e *entry) {
 	f.seen[e.FP] = e
 	if e.Hops == 0 {
 		f.pages++
+		f.lanes.count(e.lane, 1)
 	}
 }
 
@@ -191,12 +216,13 @@ func (f *frontier) forget(e *entry) {
 	delete(f.seen, e.FP)
 	if e.Hops == 0 {
 		f.pages--
+		f.lanes.count(e.lane, -1)
 	}
 }
 
 // restore adds an entry an earlier owner stored.
 func (f *frontier) restore(e *entry) {
-	e.look()
+	f.look(e)
 	f.seq = max(f.seq, e.Seq)
 	f.see(e)
 	if e.State == queued {
@@ -238,6 +264,9 @@ func (f *frontier) push(e *entry) {
 	heap.Push(&h.queue, e)
 	if f.across && *f.job.Spec.Settings.PageLimit > 0 && e.promise < len(f.weak) && e.Priority <= 0 && e.Attempt == 0 {
 		f.weak[e.promise] = append(f.weak[e.promise], e)
+	}
+	if e.Depth > 0 && e.Hops == 0 && e.Priority <= 0 && e.Attempt == 0 {
+		f.lanes.push(e)
 	}
 	h.domain.pages++
 	f.waiting++

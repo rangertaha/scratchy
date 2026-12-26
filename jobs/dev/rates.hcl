@@ -57,6 +57,5 @@ job "dev-rates" {
     depth_limit = 0
     delay       = "2s"
     per_host    = 1
-    learn       = false
   }
 }

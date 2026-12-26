@@ -3,10 +3,10 @@ package store
 import (
 	"cmp"
 	"context"
+	"database/sql/driver"
 	"encoding/binary"
-	"encoding/json"
-	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strings"
@@ -22,16 +22,31 @@ import (
 
 func site(raw string) string { return weburl.Site(weburl.Host(raw)) }
 
-func blob(v []float32) []byte {
+// Vector is a vector as it is stored: nil is NULL and waits, and an empty one is of what
+// has nothing to make one of.
+type Vector []byte
+
+// Value implements driver.Valuer. SQLite would take nil for an empty one.
+func (v Vector) Value() (driver.Value, error) {
 	if v == nil {
-		return nil
+		return nil, nil
 	}
-	b := make([]byte, 0, 4*len(v))
+	return []byte(v), nil
+}
+
+// GormDataType says which kind of column it needs.
+func (Vector) GormDataType() string { return "bytes" }
+
+func blob(v []float32) Vector {
+	b := make(Vector, 0, 4*len(v))
 	for _, x := range v {
 		b = binary.LittleEndian.AppendUint32(b, math.Float32bits(x))
 	}
 	return b
 }
+
+// embedded is a condition that there is a vector.
+const embedded = "vector IS NOT NULL AND LENGTH(vector) > 0"
 
 func unblob(b []byte) []float32 {
 	if len(b) == 0 {
@@ -44,22 +59,49 @@ func unblob(b []byte) []float32 {
 	return v
 }
 
-// mark has the vectors of sites made again, and adds those that are new. They
-// go in order, so that two of these cannot block each other.
-func mark(tx *gorm.DB, names []string) error {
-	names = slices.DeleteFunc(slices.Compact(slices.Sorted(slices.Values(names))), func(n string) bool { return n == "" })
-	rows := make([]domainRow, len(names))
-	now := time.Now().UnixMicro()
-	for i, n := range names {
-		rows[i] = domainRow{Name: n, Stale: true, Marks: 1, Created: now}
+func sorted(names []string) []string {
+	return slices.DeleteFunc(slices.Compact(slices.Sorted(slices.Values(names))), func(n string) bool { return n == "" })
+}
+
+// mark has the vectors of sites made again. They go in order, so that two of these
+// cannot block each other.
+func mark(tx *gorm.DB, ids []uint64) error {
+	for _, id := range slices.Compact(slices.Sorted(slices.Values(ids))) {
+		if err := tx.Model(&Domain{}).Where("id = ?", id).UpdateColumns(map[string]any{"vector": nil, "updated": time.Now().UnixNano()}).Error; err != nil {
+			return err
+		}
 	}
-	if len(rows) == 0 {
-		return nil
+	return nil
+}
+
+// addDomains adds the sites that are not there yet, and returns the ids of all.
+func addDomains(tx *gorm.DB, names []string) (map[string]uint64, error) {
+	names = sorted(names)
+	out := map[string]uint64{}
+	for part := range slices.Chunk(names, 500) {
+		for again := range 2 {
+			var rows []Domain
+			if err := tx.Select("id", "name").Where("name IN ?", part).Find(&rows).Error; err != nil {
+				return nil, err
+			}
+			for _, r := range rows {
+				out[r.Name] = r.ID
+			}
+			var add []Domain
+			for _, n := range part {
+				if out[n] == 0 {
+					add = append(add, Domain{Name: n})
+				}
+			}
+			if len(add) == 0 || again == 1 {
+				break
+			}
+			if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&add).Error; err != nil {
+				return nil, err
+			}
+		}
 	}
-	return tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "name"}},
-		DoUpdates: clause.Assignments(map[string]any{"stale": true, "marks": gorm.Expr("domain.marks + 1")}),
-	}).CreateInBatches(rows, 500).Error
+	return out, nil
 }
 
 // sitesOf lists the sites that a job is for.
@@ -70,55 +112,37 @@ func sitesOf(spec *model.Spec) (names []string) {
 	for _, u := range spec.StartURLs {
 		names = append(names, site(u))
 	}
-	return slices.DeleteFunc(slices.Compact(slices.Sorted(slices.Values(names))), func(n string) bool { return n == "" })
+	return sorted(names)
 }
 
 // linkDomains writes down which sites a job is for.
-func linkDomains(tx *gorm.DB, job string, spec *model.Spec) error {
-	if err := tx.Where("job = ?", job).Delete(&jobDomainRow{}).Error; err != nil {
-		return err
-	}
+func linkDomains(tx *gorm.DB, job uint64, spec *model.Spec) error {
 	names := sitesOf(spec)
-	if err := tagByJob(tx, job, spec, names); err != nil {
+	ids, err := addDomains(tx, names)
+	if err != nil {
 		return err
 	}
-	rows := make([]jobDomainRow, len(names))
+	if err := mark(tx, slices.Collect(maps.Values(ids))); err != nil {
+		return err
+	}
+	if err := tx.Where("job_id = ?", job).Delete(&Domains{}).Error; err != nil {
+		return err
+	}
+	rows := make([]Domains, len(names))
 	for i, n := range names {
-		rows[i] = jobDomainRow{job, n}
+		rows[i] = Domains{JobID: job, DomainID: ids[n], Weight: 1}
 	}
 	if len(rows) == 0 {
 		return nil
 	}
-	if err := tx.CreateInBatches(rows, 500).Error; err != nil {
-		return err
-	}
-	return mark(tx, names)
+	return tx.CreateInBatches(rows, 500).Error
 }
 
-// dropDomains forgets the sites of a job that is going, but for those another
-// job or an item has.
-func dropDomains(tx *gorm.DB, job string) error {
-	var names []string
-	if err := tx.Model(&jobDomainRow{}).Where("job = ?", job).Pluck("domain", &names).Error; err != nil {
-		return err
-	}
-	if err := tx.Where("source = ?", jobSource+job).Delete(&domainTopicRow{}).Error; err != nil {
-		return err
-	}
-	if err := tx.Where("job = ?", job).Delete(&jobDomainRow{}).Error; err != nil {
-		return err
-	}
-	for part := range slices.Chunk(names, 500) {
-		var gone []string
-		if err := tx.Model(&domainRow{}).Where("name IN ?", part).
-			Where("NOT EXISTS (SELECT 1 FROM job_domain WHERE job_domain.domain = domain.name)").
-			Where("NOT EXISTS (SELECT 1 FROM items WHERE items.domain = domain.name)").Pluck("name", &gone).Error; err != nil {
-			return err
-		}
-		if len(gone) == 0 {
-			continue
-		}
-		if err := errors.Join(tx.Where("name IN ?", gone).Delete(&domainRow{}).Error, tx.Where("domain IN ?", gone).Delete(&urlPatternRow{}).Error, tx.Where("domain IN ?", gone).Delete(&selectorFitRow{}).Error, tx.Where("domain IN ?", gone).Delete(&domainTopicRow{}).Error); err != nil {
+// dropDomains forgets those sites that have no job.
+func dropDomains(tx *gorm.DB, ids []uint64) error {
+	for part := range slices.Chunk(ids, 500) {
+		if err := tx.Where("NOT EXISTS (SELECT 1 FROM domains WHERE domains.domain_id = domain.id)").
+			Where("id IN ?", part).Delete(&Domain{}).Error; err != nil {
 			return err
 		}
 	}
@@ -126,141 +150,116 @@ func dropDomains(tx *gorm.DB, job string) error {
 }
 
 func putPatterns(tx *gorm.DB, shapes []model.Shape) error {
-	now := time.Now().UnixMicro()
-	var rows []urlPatternRow
+	var names []string
 	for _, s := range shapes {
-		if d := site(s.Example); s.Pattern != "" && d != "" {
-			rows = append(rows, urlPatternRow{Domain: d, Pattern: s.Pattern, Example: s.Example, Pages: int64(s.Pages), Items: int64(s.Items), Updated: now})
+		if s.Pattern != "" {
+			names = append(names, site(s.Example))
+		}
+	}
+	ids, err := addDomains(tx, names)
+	if err != nil {
+		return err
+	}
+	var rows []URLPattern
+	for _, s := range shapes {
+		if id := ids[site(s.Example)]; s.Pattern != "" && id > 0 {
+			rows = append(rows, URLPattern{DomainID: id, Pattern: s.Pattern, Example: s.Example, Metrics: map[string]float64{"pages": float64(s.Pages), "items": float64(s.Items)}})
 		}
 	}
 	if len(rows) == 0 {
 		return nil
 	}
-	slices.SortFunc(rows, func(a, b urlPatternRow) int {
-		return cmp.Or(cmp.Compare(a.Domain, b.Domain), cmp.Compare(a.Pattern, b.Pattern))
-	})
-	rows = slices.CompactFunc(rows, func(a, b urlPatternRow) bool { return a.Domain == b.Domain && a.Pattern == b.Pattern })
+	same := func(a, b URLPattern) int {
+		return cmp.Or(cmp.Compare(a.DomainID, b.DomainID), cmp.Compare(a.Pattern, b.Pattern))
+	}
+	slices.SortFunc(rows, same)
+	rows = slices.CompactFunc(rows, func(a, b URLPattern) bool { return same(a, b) == 0 })
 	return tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "domain"}, {Name: "pattern"}},
-		DoUpdates: clause.AssignmentColumns([]string{"example", "pages", "items", "updated"}),
+		Columns:   []clause.Column{{Name: "domain_id"}, {Name: "pattern"}},
+		DoUpdates: clause.AssignmentColumns([]string{"example", "metrics", "updated"}),
 	}).Create(&rows).Error
 }
 
-// Embedded says that vectors are now made by a model. Those of another are
-// made again. It also finds the sites of jobs from before there was a table of
-// them.
+// Embedded says that vectors are now made by a model. If those there are by another,
+// all are made again.
 func (s *Store) Embedded(ctx context.Context, name string) error {
-	db := s.db.WithContext(ctx)
-	if err := errors.Join(
-		db.Model(&itemRow{}).Where("embedding NOT IN ?", []string{"", name}).Update("embedding", "").Error,
-		db.Model(&urlPatternRow{}).Where("embedding NOT IN ?", []string{"", name}).Update("embedding", "").Error,
-		db.Model(&domainRow{}).Where("embedding NOT IN ?", []string{"", name}).Updates(map[string]any{"stale": true, "embedding": ""}).Error,
-	); err != nil {
-		return err
-	}
-	for {
-		var rows []jobRow
-		if err := db.Select("id", "spec").Where("id NOT IN (?)", db.Model(&jobDomainRow{}).Select("job")).
-			Where("spec LIKE ? OR spec LIKE ?", `%"domains":["%`, `%"start_urls":["%`).Limit(500).Find(&rows).Error; err != nil || len(rows) == 0 {
-			return err
-		}
-		done := 0
-		for _, r := range rows {
-			var spec model.Spec
-			if json.Unmarshal([]byte(r.Spec), &spec) != nil {
-				continue
-			}
-			if err := db.Transaction(func(tx *gorm.DB) error { return linkDomains(tx, r.ID, &spec) }); err != nil {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		other := false
+		for _, of := range []any{&Topic{}, &URLPattern{}} {
+			var n int64
+			if err := tx.Model(of).Where("vector_model NOT IN ?", []string{"", name}).Limit(1).Count(&n).Error; err != nil {
 				return err
 			}
-			done++
+			other = other || n > 0
 		}
-		if done < len(rows) {
+		if !other {
 			return nil
 		}
-	}
-}
-
-// ItemsToEmbed lists items without a vector.
-func (s *Store) ItemsToEmbed(ctx context.Context, limit int) ([]model.Unembedded, error) {
-	var rows []itemRow
-	if err := s.db.WithContext(ctx).Select("seq", "url", "data", "reviewed").Where("embedding = ''").Limit(limit).Find(&rows).Error; err != nil {
-		return nil, err
-	}
-	out := make([]model.Unembedded, len(rows))
-	for i, r := range rows {
-		out[i] = model.Unembedded{Seq: r.Seq, Name: site(r.URL), Version: r.Reviewed}
-		var values map[string]any
-		if json.Unmarshal([]byte(r.Data), &values) == nil {
-			out[i].Text = embed.ItemText(values)
+		for _, err := range []error{
+			tx.Model(&ItemType{}).Where("vector IS NOT NULL").UpdateColumn("vector", nil).Error,
+			tx.Model(&Domain{}).Where("vector IS NOT NULL").UpdateColumn("vector", nil).Error,
+			tx.Model(&URLPattern{}).Where("vector_model <> ''").UpdateColumns(map[string]any{"vector": nil, "vector_model": ""}).Error,
+			tx.Model(&Topic{}).Where("vector_model <> ''").UpdateColumns(map[string]any{"vector": nil, "vector_model": ""}).Error,
+		} {
+			if err != nil {
+				return err
+			}
 		}
-	}
-	return out, nil
+		return nil
+	})
 }
 
 // PatternsToEmbed lists URL patterns without a vector.
 func (s *Store) PatternsToEmbed(ctx context.Context, limit int) ([]model.Unembedded, error) {
-	var rows []urlPatternRow
-	if err := s.db.WithContext(ctx).Select("domain", "pattern").Where("embedding = ''").Limit(limit).Find(&rows).Error; err != nil {
+	var rows []URLPattern
+	if err := s.db.WithContext(ctx).Select("id", "pattern").Where("vector_model = ''").Limit(limit).Find(&rows).Error; err != nil {
 		return nil, err
 	}
 	out := make([]model.Unembedded, len(rows))
 	for i, r := range rows {
-		out[i] = model.Unembedded{Name: r.Domain, Pattern: r.Pattern, Text: weburl.PatternText(r.Pattern)}
+		out[i] = model.Unembedded{Seq: r.ID, Text: weburl.PatternText(r.Pattern)}
 	}
 	return out, nil
 }
 
-// DomainsToEmbed lists sites whose vector is out of date, with what their jobs
-// say of them. A busy site waits a while in between.
+// DomainsToEmbed lists sites without a vector, with what their jobs say of them. A busy
+// site waits until nothing new came for a while.
 func (s *Store) DomainsToEmbed(ctx context.Context, limit int, wait time.Duration) ([]model.Unembedded, error) {
-	db := s.db.WithContext(ctx)
-	var rows []domainRow
-	if err := db.Select("name", "marks").Where("stale = ? AND updated < ?", true, time.Now().Add(-wait).UnixMicro()).
-		Order("updated").Limit(limit).Find(&rows).Error; err != nil {
+	var rows []Domain
+	if err := s.db.WithContext(ctx).Select("id", "name", "updated").Preload("Jobs", func(q *gorm.DB) *gorm.DB {
+		return q.Select("id", "name", "title", "description", "topics", "hosts").Order("name")
+	}).Where("vector IS NULL AND updated < ?", time.Now().Add(-wait).UnixNano()).Order("updated").Limit(limit).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	l, err := allTopics(s.db.WithContext(ctx))
+	if err != nil {
 		return nil, err
 	}
 	out := make([]model.Unembedded, len(rows))
 	for i, r := range rows {
-		out[i] = model.Unembedded{Name: r.Name, Version: r.Marks}
-		var jobs []jobRow
-		if err := db.Select("spec").Where("id IN (?)", db.Model(&jobDomainRow{}).Select("job").Where("domain = ?", r.Name)).
-			Order("name").Limit(5).Find(&jobs).Error; err != nil {
-			return nil, err
-		}
 		about := []string{weburl.PatternText(r.Name)}
-		for _, j := range jobs {
-			var spec model.Spec
-			if json.Unmarshal([]byte(j.Spec), &spec) == nil && len(spec.Domains) < 10 { // one for many sites says little of each
-				about = append(about, spec.Title, spec.Description, strings.Join(spec.Topics, ", "))
+		for _, j := range r.Jobs[:min(len(r.Jobs), 5)] {
+			if len(j.Hosts) < 10 { // one for many sites says little of each
+				about = append(about, j.Title, j.Description)
+				for _, code := range slices.Sorted(maps.Keys(j.Topics)) {
+					about = append(about, nameOf(l, code))
+				}
 			}
 		}
-		out[i].Text = strings.Join(slices.DeleteFunc(about, func(t string) bool { return t == "" }), "\n")
+		out[i] = model.Unembedded{Seq: r.ID, Name: r.Name, Version: r.Updated, Text: strings.Join(slices.DeleteFunc(about, func(t string) bool { return t == "" }), "\n")}
 	}
 	return out, nil
-}
-
-// SetItemVectors stores the vectors of items, nil for those that have none.
-func (s *Store) SetItemVectors(ctx context.Context, name string, rows []model.Unembedded, vectors [][]float32) error {
-	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var sites []string
-		for i, r := range rows {
-			if err := tx.Model(&itemRow{}).Where("seq = ? AND reviewed = ?", r.Seq, r.Version).
-				Updates(map[string]any{"vector": blob(vectors[i]), "embedding": name, "domain": r.Name}).Error; err != nil {
-				return err
-			}
-			sites = append(sites, r.Name)
-		}
-		return mark(tx, sites)
-	})
 }
 
 // SetPatternVectors stores the vectors of URL patterns.
 func (s *Store) SetPatternVectors(ctx context.Context, name string, rows []model.Unembedded, vectors [][]float32) error {
+	return s.setVectors(ctx, &URLPattern{}, name, rows, vectors)
+}
+
+func (s *Store) setVectors(ctx context.Context, of any, name string, rows []model.Unembedded, vectors [][]float32) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for i, r := range rows {
-			if err := tx.Model(&urlPatternRow{}).Where("domain = ? AND pattern = ?", r.Name, r.Pattern).
-				Updates(map[string]any{"vector": blob(vectors[i]), "embedding": name}).Error; err != nil {
+			if err := tx.Model(of).Where("id = ?", r.Seq).UpdateColumns(map[string]any{"vector": blob(vectors[i]), "vector_model": name}).Error; err != nil {
 				return err
 			}
 		}
@@ -268,32 +267,20 @@ func (s *Store) SetPatternVectors(ctx context.Context, name string, rows []model
 	})
 }
 
-// SetDomainVectors stores the vectors of sites, given those of what their jobs
-// say.
-func (s *Store) SetDomainVectors(ctx context.Context, name string, rows []model.Unembedded, seeds [][]float32) error {
-	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		for i, r := range rows {
-			var raw [][]byte
-			if err := tx.Model(&itemRow{}).Where("domain = ? AND embedding = ? AND vector IS NOT NULL AND status <> ?", r.Name, name, model.Bad).
-				Order("seq DESC").Limit(500).Pluck("vector", &raw).Error; err != nil {
-				return err
-			}
-			items := make([][]float32, len(raw))
-			for j, v := range raw {
-				items[j] = unblob(v)
-			}
-			q := tx.Model(&domainRow{}).Where("name = ?", r.Name)
-			if err := q.Updates(map[string]any{
-				"seed": blob(seeds[i]), "vector": blob(embed.Blend(seeds[i], items)), "items": len(items), "embedding": name, "updated": time.Now().UnixMicro(),
-			}).Error; err != nil {
-				return err
-			}
-			if err := tx.Model(&domainRow{}).Where("name = ? AND marks = ?", r.Name, r.Version).Update("stale", false).Error; err != nil {
-				return err
-			}
+// SetDomainVectors stores the vectors of sites.
+func (s *Store) SetDomainVectors(ctx context.Context, rows []model.Unembedded, vectors [][]float32) error {
+	return renew(s.db.WithContext(ctx).Model(&Domain{}), rows, vectors)
+}
+
+// renew stores vectors that wait to be made again. What came up meanwhile has changed the
+// time, and then they go on waiting.
+func renew(of *gorm.DB, rows []model.Unembedded, vectors [][]float32) error {
+	for i, r := range rows {
+		if err := of.Session(&gorm.Session{}).Where("id = ? AND updated = ?", r.Seq, r.Version).UpdateColumn("vector", blob(vectors[i])).Error; err != nil {
+			return err
 		}
-		return nil
-	})
+	}
+	return nil
 }
 
 type scored[K any] struct {
@@ -339,87 +326,47 @@ func nearest[K any](q *gorm.DB, v []float32, k int) ([]scored[K], error) {
 	return best, rows.Err()
 }
 
-// SearchItems returns the items most like a vector, of one extractor or site
-// if those are given.
-func (s *Store) SearchItems(ctx context.Context, name string, v []float32, extractor, domain string, limit int) ([]model.Hit, error) {
-	db := s.db.WithContext(ctx)
-	q := db.Model(&itemRow{}).Select("seq", "vector").Where("embedding = ? AND vector IS NOT NULL AND status <> ?", name, model.Bad)
-	if extractor != "" {
-		q = q.Where("item = ?", extractor)
-	}
-	if domain != "" {
-		q = q.Where("domain = ?", domain)
-	}
-	// The same page is often read by many runs, and counts once.
-	best, err := nearest[uint64](q, v, 5*limit)
-	if err != nil {
-		return nil, err
-	}
-	seqs := make([]uint64, len(best))
-	for i, b := range best {
-		seqs[i] = b.key
-	}
-	var rows []itemRow
-	if err := db.Omit("vector").Where("seq IN ?", seqs).Find(&rows).Error; err != nil {
-		return nil, err
-	}
-	bySeq := map[uint64]itemRow{}
-	for _, r := range rows {
-		bySeq[r.Seq] = r
-	}
-	out, seen := []model.Hit{}, map[string]bool{}
-	for _, b := range best {
-		r, ok := bySeq[b.key]
-		if !ok {
-			continue
-		}
-		rec, err := r.record()
-		if err != nil {
-			return nil, err
-		}
-		same := r.Item + "\n" + r.URL + "\n" + embed.ItemText(rec.Data)
-		if seen[same] || len(out) == limit {
-			continue
-		}
-		seen[same] = true
-		out = append(out, model.Hit{Score: b.score, Record: rec})
-	}
-	return out, nil
-}
-
 // Sites lists the sites there are, by name after another.
 func (s *Store) Sites(ctx context.Context, search, after, topic string, limit int) ([]model.Site, error) {
 	db := s.db.WithContext(ctx)
-	q := db.Model(&domainRow{}).Select("name", "items", "updated").Where("name > ?", after).Order("name").Limit(limit)
-	if search != "" {
-		q = q.Where("name LIKE ? ESCAPE '!'", "%"+strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(search))+"%")
+	l, err := allTopics(db)
+	if err != nil {
+		return nil, err
 	}
-	if topic != "" {
-		l, err := allTopics(db)
-		if err != nil {
-			return nil, err
+	find := func() *gorm.DB {
+		q := db.Where("domain.name > ?", after)
+		if search != "" {
+			q = q.Where("domain.name LIKE ? ESCAPE '!'", "%"+like(strings.ToLower(search))+"%")
 		}
+		return q
+	}
+	out := []model.Site{}
+	if topic != "" {
 		t, ok := l.Find(topic)
 		if !ok {
 			return nil, model.Errorf(model.KindNotFound, "no topic %q", topic)
 		}
-		q = q.Where("name IN (?)", tagged(db, l, t.Code))
+		under := l.Under(t.Code)
+		return out, tagged(find(), func(site string, codes []string) bool {
+			if slices.ContainsFunc(codes, func(c string) bool { return c == t.Code || slices.Contains(under, c) }) {
+				out = append(out, model.Site{Name: site, Topics: topicsOf(l, codes)})
+			}
+			return len(out) < limit
+		})
 	}
-	var rows []domainRow
-	if err := q.Find(&rows).Error; err != nil {
+	var names []string
+	if err := find().Model(&Domain{}).Order("domain.name").Limit(limit).Pluck("name", &names).Error; err != nil {
 		return nil, err
 	}
-	names := make([]string, len(rows))
-	for i, r := range rows {
-		names[i] = r.Name
-	}
-	about, err := topicsOf(db, names)
-	if err != nil {
+	about := map[string][]string{}
+	if err := tagged(db.Where("domain.name IN ?", names), func(site string, codes []string) bool {
+		about[site] = codes
+		return true
+	}); err != nil {
 		return nil, err
 	}
-	out := make([]model.Site, len(rows))
-	for i, r := range rows {
-		out[i] = model.Site{Name: r.Name, Items: r.Items, Topics: about[r.Name]}
+	for _, n := range names {
+		out = append(out, model.Site{Name: n, Topics: topicsOf(l, about[n])})
 	}
 	return out, nil
 }
@@ -428,64 +375,76 @@ func (s *Store) Sites(ctx context.Context, search, after, topic string, limit in
 // it.
 func (s *Store) Site(ctx context.Context, name string, limit int) (model.Site, error) {
 	db := s.db.WithContext(ctx)
-	var r domainRow
-	if err := db.Where("name = ?", name).Take(&r).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+	var r Domain
+	if err := db.Preload("Jobs", func(q *gorm.DB) *gorm.DB { return q.Select("id", "name").Order("name").Limit(20) }).
+		Preload("Patterns", func(q *gorm.DB) *gorm.DB { return q.Omit("vector") }).
+		Where("name = ?", name).Take(&r).Error; err != nil {
+		if missing(err) {
 			err = model.Errorf(model.KindNotFound, "no site %q", name)
 		}
 		return model.Site{}, err
 	}
-	about, err := topicsOf(db, []string{name})
+	l, err := allTopics(db)
 	if err != nil {
 		return model.Site{}, err
 	}
-	out := model.Site{Name: r.Name, Items: r.Items, Topics: about[name]}
-	if err := db.Model(&jobRow{}).Where("id IN (?)", db.Model(&jobDomainRow{}).Select("job").Where("domain = ?", name)).
-		Order("name").Limit(20).Pluck("name", &out.Jobs).Error; err != nil {
+	out := model.Site{Name: r.Name}
+	if err := tagged(db.Where("domain.id = ?", r.ID), func(_ string, codes []string) bool {
+		out.Topics = topicsOf(l, codes)
+		return true
+	}); err != nil {
 		return out, err
 	}
-	var patterns []urlPatternRow
-	if err := db.Omit("vector").Where("domain = ?", name).Order("pages DESC, pattern").Limit(40).Find(&patterns).Error; err != nil {
-		return out, err
+	if r.Metrics != nil {
+		out.Metrics = new(metricsOf(r))
 	}
-	for _, p := range patterns {
-		out.Patterns = append(out.Patterns, model.URLPattern{Shape: p.shape()})
+	for _, j := range r.Jobs {
+		out.Jobs = append(out.Jobs, j.Name)
 	}
-	if r.Vector == nil {
+	for _, p := range r.Patterns {
+		out.Patterns = append(out.Patterns, model.URLPattern{Shape: shapeOf(p)})
+	}
+	slices.SortFunc(out.Patterns, func(a, b model.URLPattern) int {
+		return cmp.Or(cmp.Compare(b.Pages, a.Pages), cmp.Compare(a.Pattern, b.Pattern))
+	})
+	out.Patterns = out.Patterns[:min(len(out.Patterns), 40)]
+	if len(r.Vector) == 0 {
 		return out, nil
 	}
-	best, err := nearest[string](db.Model(&domainRow{}).Select("name", "vector").Where("name <> ? AND embedding = ? AND vector IS NOT NULL", name, r.Embedding), unblob(r.Vector), limit)
+	best, err := nearest[string](db.Model(&Domain{}).Select("name", "vector").Where("name <> ?", name).Where(embedded), unblob(r.Vector), limit)
 	for _, b := range best {
 		out.Similar = append(out.Similar, model.Near{Name: b.key, Score: b.score})
 	}
 	return out, err
 }
 
-func (r urlPatternRow) shape() model.Shape {
-	return model.Shape{Pattern: r.Pattern, Example: r.Example, Pages: int(r.Pages), Items: int(r.Items)}
+func shapeOf(r URLPattern) model.Shape {
+	return model.Shape{Pattern: r.Pattern, Example: r.Example, Pages: int(r.Metrics["pages"]), Items: int(r.Metrics["items"])}
 }
 
 // SimilarPatterns returns the URL patterns most like a vector, but for those
 // of one site.
 func (s *Store) SimilarPatterns(ctx context.Context, name string, v []float32, but string, limit int) ([]model.URLPattern, error) {
 	db := s.db.WithContext(ctx)
-	// The key is both columns: neither has a line break in it.
-	best, err := nearest[string](db.Model(&urlPatternRow{}).Select("domain || ? || pattern, vector", "\n").
-		Where("domain <> ? AND embedding = ? AND vector IS NOT NULL", but, name), v, limit)
+	best, err := nearest[uint64](db.Model(&URLPattern{}).Select("id", "vector").Where("vector_model = ?", name).Where(embedded).
+		Where("domain_id NOT IN (?)", db.Model(&Domain{}).Select("id").Where("name = ?", but)), v, limit)
 	if err != nil {
 		return nil, err
 	}
 	out := []model.URLPattern{}
 	for _, b := range best {
-		domain, pattern, _ := strings.Cut(b.key, "\n")
-		var r urlPatternRow
-		if err := db.Omit("vector").Where("domain = ? AND pattern = ?", domain, pattern).Take(&r).Error; err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+		var r URLPattern
+		if err := db.Omit("vector").Where("id = ?", b.key).Take(&r).Error; err != nil {
+			if missing(err) {
 				continue
 			}
 			return nil, fmt.Errorf("read a pattern: %w", err)
 		}
-		out = append(out, model.URLPattern{Domain: domain, Score: b.score, Shape: r.shape()})
+		p := model.URLPattern{Score: b.score, Shape: shapeOf(r)}
+		if err := db.Model(&Domain{}).Where("id = ?", r.DomainID).Select("name").Scan(&p.Domain).Error; err != nil {
+			return nil, err
+		}
+		out = append(out, p)
 	}
 	return out, nil
 }

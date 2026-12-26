@@ -42,20 +42,3 @@ func topics(out io.Writer) *cli.Command {
 		},
 	}
 }
-
-func tag(out io.Writer) *cli.Command {
-	return &cli.Command{
-		Name: "tag", Usage: "say which topics a site is about, by name or code", ArgsUsage: "<site> [topic]...",
-		Flags: []cli.Flag{&cli.StringSliceFlag{Name: "not", Usage: "a topic the site is not about; may be given more than once"}},
-		Action: func(ctx context.Context, c *cli.Command) error {
-			s, err := client(c).TagSite(ctx, c.Args().First(), c.Args().Tail(), c.StringSlice("not"), "")
-			if err != nil {
-				return err
-			}
-			for _, t := range s.Topics {
-				fmt.Fprintf(out, "%s (%s)\n", levels(t), strings.Join(t.By, ", "))
-			}
-			return nil
-		},
-	}
-}

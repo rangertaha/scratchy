@@ -187,7 +187,7 @@ func follow(ctx context.Context, api *apiclient.Client, id string, data bool, ou
 	enc.SetEscapeHTML(false)
 	seen := map[uint64]bool{}
 	s := apiclient.Stream{Jobs: []string{id}, After: "0", Stop: true}
-	show := func(i model.FeedItem) error {
+	show := func(i model.Record) error {
 		if seen[i.Seq] {
 			return nil
 		}

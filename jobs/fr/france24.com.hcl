@@ -7,7 +7,7 @@ job "france24.com" {
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/[a-z]{2}/(author|auteur|autor)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,7 +16,7 @@ job "france24.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/[a-z]{2}/(author|auteur|autor)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
@@ -26,6 +26,19 @@ job "france24.com" {
   # Any page is read, so only what states that it is an article is kept.
   extractor "article" {
     extends = "article"
+
+    prop "body" {
+      type = "list(string)"
+
+      selector {
+        kind     = "css"
+        value    = ".t-content__body p"
+        priority = 10
+
+        transform "trim" {
+        }
+      }
+    }
 
     prop "type" {
       required = true

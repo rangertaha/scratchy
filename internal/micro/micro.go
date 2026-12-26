@@ -17,8 +17,10 @@ import (
 type Env struct {
 	Bus    *bus.Bus
 	Config *config.Config
-	Log    *slog.Logger
-	Meter  *bus.Meter
+	// Settings is the block of a service that was added: service "name" { ... }.
+	Settings *config.Backend
+	Log      *slog.Logger
+	Meter    *bus.Meter
 	// Metrics is where the service adds the metrics it emits.
 	Metrics *metrics.Set
 	// Store is the database. Only the store service has it; the others ask

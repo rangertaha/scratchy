@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/rangertaha/scratchy/internal/config"
 	"github.com/rangertaha/scratchy/internal/embed"
@@ -27,12 +26,13 @@ func embedAll(t *testing.T, s *Store) string {
 	}
 	for _, k := range []struct {
 		list func() ([]model.Unembedded, error)
-		save func(context.Context, string, []model.Unembedded, [][]float32) error
+		save func(context.Context, []model.Unembedded, [][]float32) error
 	}{
-		{func() ([]model.Unembedded, error) { return s.ItemsToEmbed(ctx, 7) }, s.SetItemVectors},
-		{func() ([]model.Unembedded, error) { return s.PatternsToEmbed(ctx, 7) }, s.SetPatternVectors},
+		{func() ([]model.Unembedded, error) { return s.PatternsToEmbed(ctx, 7) }, func(ctx context.Context, l []model.Unembedded, v [][]float32) error {
+			return s.SetPatternVectors(ctx, e.Name(), l, v)
+		}},
 		{func() ([]model.Unembedded, error) { return s.DomainsToEmbed(ctx, 7, 0) }, s.SetDomainVectors},
-		{func() ([]model.Unembedded, error) { return s.TypesToEmbed(ctx, e.Name()) }, s.SetTypeVectors},
+		{func() ([]model.Unembedded, error) { return s.TypesToEmbed(ctx) }, s.SetTypeVectors},
 	} {
 		for n := 0; ; n++ {
 			rows, err := k.list()
@@ -50,7 +50,7 @@ func embedAll(t *testing.T, s *Store) string {
 				texts[i] = r.Text
 			}
 			v, _ := e.Embed(ctx, texts, false)
-			if err := k.save(ctx, e.Name(), rows, v); err != nil {
+			if err := k.save(ctx, rows, v); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -67,21 +67,14 @@ func vectors(t *testing.T, s *Store) {
 			"goal.example":  {"Striker scores twice in the cup final", "The cup final goes to penalties", "Goalkeeper signs for a new club"},
 		}
 		for d, titles := range topics {
-			if _, err := s.SaveJob(ctx, model.Spec{Name: d, Title: d, Domains: []string{d}, StartURLs: []string{"https://www." + d + "/"}}, 0, ""); err != nil {
+			if _, err := s.SaveJob(ctx, model.Spec{Name: d, Title: strings.Join(titles, ". "), Domains: []string{d}, StartURLs: []string{"https://www." + d + "/"}}, 0, ""); err != nil {
 				t.Fatal(err)
 			}
-			if err := s.PutJob(ctx, model.Job{ID: "run-" + d, Spec: model.Spec{Name: d}, State: model.Completed, Revision: 1}); err != nil {
+			if err := s.PutJob(ctx, model.Job{ID: runID(d), Spec: model.Spec{Name: d}, State: model.Completed, Revision: 1}); err != nil {
 				t.Fatal(err)
-			}
-			for i, title := range titles {
-				for run := range 2 { // two runs read the same page
-					if err := s.AddItems(ctx, []model.Record{{ID: fmt.Sprint(d, i, run), Job: "run-" + d, Item: "article", URL: fmt.Sprintf("https://www.%s/%d", d, i), FetchedAt: time.Now(), Data: map[string]any{"title": title}}}); err != nil {
-						t.Fatal(err)
-					}
-				}
 			}
 		}
-		if err := s.PutReport(ctx, model.Report{Job: "run-bank.example", Shapes: []model.Shape{
+		if err := s.PutReport(ctx, model.Report{Job: runID("bank.example"), Shapes: []model.Shape{
 			{Pattern: "^/tag/[^/?]+$", Example: "https://www.bank.example/tag/bonds", Pages: 9},
 			{Pattern: `^/\d+$`, Example: "https://www.bank.example/1", Pages: 3, Items: 3}, {Example: "https://www.bank.example/", Pages: 1},
 		}}, 5); err != nil {
@@ -89,29 +82,8 @@ func vectors(t *testing.T, s *Store) {
 		}
 		name := embedAll(t, s)
 
-		find := func(text, extractor, domain string) []model.Hit {
-			t.Helper()
-			e, _ := embed.Open(&config.Backend{Type: "builtin"})
-			v, _ := e.Embed(ctx, []string{text}, true)
-			l, err := s.SearchItems(ctx, name, v[0], extractor, domain, 4)
-			if err != nil {
-				t.Fatal(err)
-			}
-			return l
-		}
-		hits := find("interest rates of the central bank", "", "")
-		if len(hits) != 4 || hits[0].Data["title"] != "Central bank raises interest rates" || hits[0].Score < hits[3].Score || hits[1].URL == hits[0].URL {
-			t.Errorf("hits = %+v", hits)
-		}
-		if l := find("cup final", "article", "bank.example"); slices.ContainsFunc(l, func(h model.Hit) bool { return h.Job != "run-bank.example" }) {
-			t.Errorf("of one site: %+v", l)
-		}
-		if l := find("cup final", "person", ""); len(l) != 0 {
-			t.Errorf("of another extractor: %+v", l)
-		}
-
 		site, err := s.Site(ctx, "bank.example", 5)
-		if err != nil || site.Items != 6 || !slices.Equal(site.Jobs, []string{"bank.example"}) || len(site.Patterns) != 2 || len(site.Similar) == 0 || site.Similar[0].Name != "money.example" {
+		if err != nil || !slices.Equal(site.Jobs, []string{"bank.example"}) || len(site.Patterns) != 2 || len(site.Similar) == 0 || site.Similar[0].Name != "money.example" {
 			t.Errorf("site = %+v, %v", site, err)
 		}
 		if l, err := s.Sites(ctx, "ex_mple", "", "", 10); err != nil || len(l) != 0 {
@@ -131,32 +103,59 @@ func vectors(t *testing.T, s *Store) {
 		if err := s.Embedded(ctx, "other"); err != nil {
 			t.Fatal(err)
 		}
-		if l, err := s.ItemsToEmbed(ctx, 100); err != nil || len(l) != 18 {
-			t.Errorf("%d items to make again, %v", len(l), err)
+		waiting := func() int {
+			t.Helper()
+			l, err := s.DomainsToEmbed(ctx, 100, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return len(l)
+		}
+		if n := waiting(); n != 3 {
+			t.Errorf("%d sites to make again", n)
 		}
 		embedAll(t, s)
 
-		// A site goes with its last job and item.
-		if err := s.DeleteJob(ctx, "run-goal.example"); err != nil {
+		// So does the end of a run, for its sites and the types that it looks for.
+		if n := waiting(); n != 0 {
+			t.Errorf("%d sites wait", n)
+		}
+		spec := model.Spec{Name: "bank.example", Extractors: []model.Extractor{{Name: "article"}, {Name: "x", ItemType: "price"}}}
+		for i, state := range []model.State{model.Running, model.Completed, model.Completed} {
+			if err := s.PutJob(ctx, model.Job{ID: runID("bank again"), Spec: spec, State: state, Revision: uint64(i + 1)}); err != nil {
+				t.Fatal(err)
+			}
+			kinds, err := s.TypesToEmbed(ctx)
+			if n := waiting(); err != nil || n != min(i, 1) || len(kinds) != 2*min(i, 1) {
+				t.Errorf("%d sites and %d types wait when the run is %s, %v", n, len(kinds), state, err)
+			}
+		}
+		embedAll(t, s)
+		if err := s.DeleteJob(ctx, runID("bank again")); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.DeleteSaved(ctx, "goal.example"); err != nil {
+
+		// A site goes with its last job.
+		if err := s.DeleteJob(ctx, runID("goal.example")); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.DeleteSaved(ctx, "money.example"); err != nil {
+		if err := forget(s, ctx, "goal.example"); err != nil {
 			t.Fatal(err)
 		}
-		if l, err := s.Sites(ctx, "", "", "", 10); err != nil || len(l) != 2 {
+		if err := forget(s, ctx, "money.example"); err != nil {
+			t.Fatal(err)
+		}
+		if l, err := s.Sites(ctx, "", "", "", 10); err != nil || len(l) != 1 {
 			t.Errorf("sites left = %v, %v", l, err)
 		}
 
 		// The rest of the tests start without any of it.
 		for _, d := range []string{"bank.example", "money.example"} {
-			if err := s.DeleteJob(ctx, "run-"+d); err != nil {
+			if err := s.DeleteJob(ctx, runID(d)); err != nil {
 				t.Fatal(err)
 			}
 		}
-		if err := s.DeleteSaved(ctx, "bank.example"); err != nil {
+		if err := forget(s, ctx, "bank.example"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -180,109 +179,151 @@ func BenchmarkNearest(b *testing.B) {
 	defer func() { _ = s.Close() }()
 	v := make([]float32, 384)
 	const n = 50000
-	rows := make([]itemRow, n)
+	rows := make([]Domain, n)
 	for i := range rows {
 		v[i%384]++
-		rows[i] = itemRow{UID: fmt.Sprint(i), Job: "j", Item: "a", URL: "u", Data: `{"body":"` + fmt.Sprintf("%02000d", i) + `"}`, Embedding: "m", Vector: blob(embed.Unit(v))}
+		rows[i] = Domain{Name: fmt.Sprint(i, ".example"), Vector: blob(embed.Unit(v))}
 	}
 	if err := s.db.CreateInBatches(rows, 500).Error; err != nil {
 		b.Fatal(err)
 	}
 	for b.Loop() {
-		if _, err := s.SearchItems(b.Context(), "m", embed.Unit(v), "", "", 10); err != nil {
+		if _, err := s.Site(b.Context(), "7.example", 10); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
-func reviews(t *testing.T, s *Store) {
+// testCorrections changes an extractor many times over.
+func testCorrections(t *testing.T, s *Store) {
 	ctx := t.Context()
-	fail := func(err error) {
+	css := func(v string) []model.Step { return []model.Step{{Kind: "css", Value: v}} }
+	never := model.Extractor{Name: "never", Props: []model.Prop{{Name: "title", Selectors: css("h2")}}}
+	spec := model.Spec{Name: "fixed", StartURLs: []string{"https://fixed.example/"}, Extractors: []model.Extractor{{Name: "story", Props: []model.Prop{{Name: "title", Selectors: css("h1")}, {Name: "author", Selectors: css(".by")}}}, never}}
+	j, err := s.SaveJob(ctx, spec, 0, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := func() []model.Correction {
 		t.Helper()
+		l, err := s.Corrections(ctx, j.ID, 100)
 		if err != nil {
 			t.Fatal(err)
 		}
+		return l
 	}
-	spec := model.Spec{Name: "rev", StartURLs: []string{"https://rev.example/"}, Domains: []string{"rev.example"}, Extractors: []model.Extractor{{Name: "asset", Props: []model.Prop{
-		{Name: "name", Required: true}, {Name: "price", Type: "number"}, {Name: "date", Type: "date"}, {Name: "tags", Type: "list(string)"},
-	}}}}
-	filled(&spec)
-	_, err := s.SaveJob(ctx, spec, 0, "")
-	fail(err)
-	add := func(run string) uint64 {
-		t.Helper()
-		fail(s.PutJob(ctx, model.Job{ID: run, Spec: spec, State: model.Completed, Revision: 1}))
-		fail(s.AddItems(ctx, []model.Record{{ID: "rev-" + run, Job: run, Item: "asset", URL: "https://rev.example/a", FetchedAt: time.Now(), Data: map[string]any{"name": "McDonald", "price": 2.5, "tags": []any{"x"}}}}))
-		l, err := s.Items(ctx, run, "", 0, 5)
-		fail(err)
-		if len(l) != 1 {
-			t.Fatalf("%d items", len(l))
+	if l := list(); len(l) != 0 {
+		t.Errorf("a new job was corrected: %+v", l)
+	}
+	for n := range kept + 3 {
+		spec.Extractors[0].Props[0].Selectors = css(fmt.Sprintf(".t%d", n))
+		if _, err := s.SaveJob(ctx, spec, 0, model.ByAgent); err != nil {
+			t.Fatal(err)
 		}
-		return l[0].Seq
 	}
-	seq := add("rev1")
-	queue := func() int {
+	spec.Extractors[0].Props = spec.Extractors[0].Props[:1]
+	if _, err := s.SaveJob(ctx, spec, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	l := list()
+	if len(l) != kept+1 {
+		t.Fatalf("%d corrections are kept", len(l))
+	}
+	if x := l[0]; x.Extractor != "story" || x.Prop != "author" || x.Was == nil || x.Now != nil || x.By != "" {
+		t.Errorf("a prop that was taken away: %+v", x)
+	}
+	if x := l[1]; x.Prop != "title" || x.By != model.ByAgent || !strings.Contains(fmt.Sprint(x.Now), fmt.Sprintf(".t%d", kept+2)) || !strings.Contains(fmt.Sprint(x.Was), fmt.Sprintf(".t%d", kept+1)) {
+		t.Errorf("the latest: %+v", x)
+	}
+	if err := forget(s, ctx, "fixed"); err != nil {
+		t.Fatal(err)
+	}
+	var left int64
+	if err := s.db.Model(&Correction{}).Where("field <> 'name'").Count(&left).Error; err != nil || left != 0 {
+		t.Errorf("%d corrections of a deleted job, %v", left, err)
+	}
+}
+
+// testRevert undoes changes of all kinds.
+func testRevert(t *testing.T, s *Store) {
+	ctx := t.Context()
+	css := func(v string) []model.Step { return []model.Step{{Kind: "css", Value: v}} }
+	first := func() model.Spec {
+		return model.Spec{
+			Name: "undone", Title: "Undone", StartURLs: []string{"https://undone.example/"}, Topics: []string{"sport"},
+			Rules: []model.Rule{{Allow: []string{"^/a/"}, Extractors: []string{"story", "person"}}},
+			Extractors: []model.Extractor{
+				{Name: "story", Unique: []string{"title"}, Props: []model.Prop{{Name: "title", Selectors: css("h1")}, {Name: "author", Selectors: css(".by")}}},
+				{Name: "person", Props: []model.Prop{{Name: "name", Selectors: css("h2")}}},
+			},
+		}
+	}
+	text := func() string {
 		t.Helper()
-		l, err := s.ToReview(ctx, model.ReviewFilter{Job: "rev", Domain: "rev.example", Item: "asset", Limit: 10})
-		fail(err)
-		return len(l)
+		j, err := s.SavedJob(ctx, "undone")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return written(lean(j.Spec))
 	}
-	if queue() != 1 {
-		t.Error("the item is not up for review")
+	save := func(spec model.Spec, by string) model.SavedJob {
+		t.Helper()
+		j, err := s.SaveJob(ctx, spec, 0, by)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return j
 	}
-	for _, bad := range []model.Review{
-		{}, {Status: "fine"}, {Values: map[string]any{"nme": "x"}}, {Values: map[string]any{"name": nil}}, {Values: map[string]any{"price": "cheap"}}, {Values: map[string]any{"tags": "x"}},
+	var before, left int64
+	if err := s.db.Model(&Correction{}).Count(&before).Error; err != nil {
+		t.Fatal(err)
+	}
+	j := save(first(), "")
+	was := text()
+	if j = save(first(), ""); j.Revision != 1 {
+		t.Errorf("the same spec is revision %d", j.Revision)
+	}
+	if _, err := s.Revert(ctx, "undone"); model.AsError(err).Kind != model.KindNotFound {
+		t.Errorf("nothing to undo: %v", err)
+	}
+	for what, change := range map[string]func(*model.Spec){
+		"the rules":            func(x *model.Spec) { x.Rules[0].Deny = []string{"^/tag/"} },
+		"the title and topics": func(x *model.Spec) { x.Title, x.Topics = "", nil },
+		"the settings":         func(x *model.Spec) { x.Settings = &model.Settings{PageLimit: new(7)} },
+		"a prop":               func(x *model.Spec) { x.Extractors[0].Props[0].Selectors = css("h3") },
+		"a prop less":          func(x *model.Spec) { x.Extractors[0].Props = x.Extractors[0].Props[:1] },
+		"a prop more": func(x *model.Spec) {
+			x.Extractors[1].Props = append(x.Extractors[1].Props, model.Prop{Name: "job", Selectors: css("i")})
+		},
+		"what is unique":    func(x *model.Spec) { x.Extractors[0].Unique = nil },
+		"an extractor less": func(x *model.Spec) { x.Extractors, x.Rules[0].Extractors = x.Extractors[:1], []string{"story"} },
+		"an extractor more": func(x *model.Spec) {
+			x.Rules[0].Extractors = append(x.Rules[0].Extractors, "more")
+			x.Extractors = append(x.Extractors, model.Extractor{Name: "more", Props: []model.Prop{{Name: "a", Selectors: css("a")}}})
+		},
+		"an extractor and more": func(x *model.Spec) { x.Extractors[1].Props[0].Selectors, x.Rules[0].Allow = css("b"), nil },
 	} {
-		if _, err := s.Review(ctx, seq, bad, ""); model.AsError(err).Kind != model.KindInvalid {
-			t.Errorf("%+v: %v", bad, err)
+		spec := first()
+		change(&spec)
+		save(spec, model.ByAgent)
+		now := text()
+		if now == was {
+			t.Errorf("%s: nothing changed", what)
 		}
+		if _, err := s.Revert(ctx, "undone"); err != nil || text() != was {
+			t.Errorf("%s: %v\n%s\nwas\n%s", what, err, text(), was)
+		}
+		if _, err := s.Revert(ctx, "undone"); err != nil || text() != now {
+			t.Errorf("%s, undone twice: %v\n%s\nwas\n%s", what, err, text(), now)
+		}
+		save(first(), "")
 	}
-	if _, err := s.Review(ctx, 1<<40, model.Review{Status: model.Valid}, ""); model.AsError(err).Kind != model.KindNotFound {
-		t.Errorf("no such item: %v", err)
+	if err := forget(s, ctx, "undone"); err != nil {
+		t.Fatal(err)
 	}
-	got, err := s.Review(ctx, seq, model.Review{Values: map[string]any{"name": "McDonald's!", "price": "1,250.5", "date": "2026-12-24", "tags": nil}}, Agent)
-	fail(err)
-	if got.Data["price"] != 1250.5 || got.Data["date"] != "2026-12-24T00:00:00Z" || got.Data["tags"] != nil || got.Status != model.Valid || got.ReviewedBy != Agent || len(got.Corrections) != 4 || got.Types["price"] != "number" {
-		t.Errorf("%+v", got)
+	if err := s.db.Model(&Correction{}).Count(&left).Error; err != nil || left != before {
+		t.Errorf("%d corrections of a deleted job, %v", left-before, err)
 	}
-	// A person goes over it; what the page gave stays on record.
-	got, err = s.Review(ctx, seq, model.Review{Values: map[string]any{"name": "McDonald's", "price": 2.5}}, "")
-	fail(err)
-	if i := slices.IndexFunc(got.Corrections, func(c model.Correction) bool { return c.Prop == "name" }); len(got.Corrections) != 3 || i < 0 || got.Corrections[i].Was != "McDonald" {
-		t.Errorf("%+v", got.Corrections)
-	}
-	if _, err := s.Review(ctx, seq, model.Review{Status: model.Bad}, Agent); model.AsError(err).Kind != model.KindConflict {
-		t.Errorf("an agent overruled a person: %v", err)
-	}
-	if queue() != 0 {
-		t.Error("a reviewed item is still up for review")
-	}
-	// The next run reads the same wrong values.
-	next, err := s.Item(ctx, add("rev2"))
-	fail(err)
-	if next.Data["name"] != "McDonald's" || next.Data["price"] != 2.5 || next.Data["tags"] != nil {
-		t.Errorf("the next run has %+v", next.Data)
-	}
-	fixes, err := s.CorrectionsOf(ctx, "rev2", 10)
-	if err != nil || len(fixes) != 3 {
-		t.Errorf("corrections = %+v, %v", fixes, err)
-	}
-	fail(s.Embedded(ctx, "builtin-1"))
-	rows, err := s.ItemsToEmbed(ctx, 100)
-	fail(err)
-	_, err = s.Review(ctx, next.Seq, model.Review{Status: model.Bad}, "")
-	fail(err)
-	if l, err := s.ItemsOfJob(ctx, "rev2", 10); err != nil || len(l) != 1 || !l[0].Reviewed {
-		t.Errorf("to learn from: %+v, %v", l, err)
-	}
-	fail(s.SetItemVectors(ctx, "builtin-1", rows, make([][]float32, len(rows)))) // made of the item before
-	if l, err := s.ItemsToEmbed(ctx, 100); err != nil || len(l) != 1 {
-		t.Errorf("%d items wait for a vector, %v", len(l), err)
-	}
-	for _, run := range []string{"rev1", "rev2"} {
-		fail(s.DeleteJob(ctx, run))
-	}
-	fail(s.DeleteSaved(ctx, "rev"))
 }
 
 func itemTypes(t *testing.T, s *Store) {
@@ -302,65 +343,17 @@ func itemTypes(t *testing.T, s *Store) {
 	filled(&spec)
 	_, err := s.SaveJob(ctx, spec, 0, "")
 	fail(err)
-	fail(s.PutJob(ctx, model.Job{ID: "typed1", Spec: spec, State: model.Completed, Revision: 1}))
-	for i, x := range []struct {
-		item string
-		data map[string]any
-	}{
-		{"story", map[string]any{"title": "Rates rise", "published": "2026-12-24T00:00:00Z", "authors": []any{"Ann"}}},
-		{"person", map[string]any{"job_title": "Editor"}},
-		{"row", map[string]any{"symbol": "EURUSD", "price": 1.07, "date": "2026-12-24T00:00:00Z"}},
-		{"other", map[string]any{"colour": "red"}},
-	} {
-		fail(s.AddItems(ctx, []model.Record{{ID: fmt.Sprint("typed", i), Job: "typed1", Item: x.item, URL: fmt.Sprintf("https://typed.example/%d", i), FetchedAt: time.Now(), Data: x.data}}))
-	}
-	classify := func() []model.Record {
-		t.Helper()
-		for {
-			n, err := s.ClassifyItems(ctx, 3)
-			fail(err)
-			if n == 0 {
-				break
-			}
-		}
-		l, err := s.Items(ctx, "typed1", "", 0, 10)
-		fail(err)
-		return l
-	}
-	l := classify()
-	for i, want := range [][2]string{{"article", ""}, {"profile", "no name"}, {"price", ""}, {"", ""}} {
-		if l[i].Type != want[0] || l[i].Problems != want[1] {
-			t.Errorf("%s is %q with %q, want %q", l[i].Item, l[i].Type, l[i].Problems, want)
-		}
-	}
-	if q, err := s.ToReview(ctx, model.ReviewFilter{Problems: true, Type: "profile", Limit: 5}); err != nil || len(q) != 1 {
-		t.Errorf("with problems: %+v, %v", q, err)
-	}
-	// A form made from the type can fill in what the extractor has no prop for.
-	if got, err := s.Review(ctx, l[1].Seq, model.Review{Values: map[string]any{"name": "Ann Lee", "affiliation": "Example"}}, ""); err != nil || got.Types["same_as"] != "list(string)" {
-		t.Errorf("%+v, %v", got, err)
-	}
-	if l = classify(); l[1].Problems != "" {
-		t.Errorf("a corrected item still has %q", l[1].Problems)
-	}
-	// A new type is found among the items there are.
 	add, err := model.DecodeTypes("t", []byte("type \"paint\" {\n  prop \"colour\" {\n    required = true\n    values = [\"blue\"]\n  }\n}"))
 	fail(err)
-	fail(s.SaveTypes(ctx, add, Agent))
-	if l = classify(); l[3].Type != "paint" || l[3].Problems != "colour cannot be red" {
-		t.Errorf("%+v", l[3])
-	}
-	if _, err := s.Review(ctx, l[3].Seq, model.Review{Values: map[string]any{"colour": "green"}}, ""); model.AsError(err).Kind != model.KindInvalid {
-		t.Errorf("green: %v", err)
-	}
+	fail(s.SaveTypes(ctx, add, model.ByAgent))
 	all, err := s.Types(ctx)
 	fail(err)
-	if i := slices.IndexFunc(all, func(x model.SavedType) bool { return x.Name == "paint" }); len(all) != 39 || i < 0 || all[i].Items != 1 || all[i].Problems != 1 {
+	if i := slices.IndexFunc(all, func(x model.SavedType) bool { return x.Name == "paint" }); len(all) != 39 || i < 0 {
 		t.Errorf("types = %+v", all)
 	}
-	name := embedAll(t, s)
+	embedAll(t, s)
 	var with int64
-	fail(s.db.Model(&itemTypeRow{}).Where("vector IS NOT NULL AND embedding = ?", name).Count(&with).Error)
+	fail(s.db.Model(&ItemType{}).Where(embedded).Count(&with).Error)
 	if with != 39 {
 		t.Errorf("%d types have a vector", with)
 	}
@@ -379,42 +372,36 @@ func itemTypes(t *testing.T, s *Store) {
 		}
 	}
 	// Nothing is saved whose selectors fill no property of the type.
-	css := func(prop string) model.Selector { return model.Selector{Prop: prop, Kind: "css", Value: "b"} }
-	fail(s.SaveLibrary(ctx, model.Library{Selectors: []model.SelectorSet{{Name: "paints", Selectors: []model.Selector{css("colour")}}}}))
+	css := func(prop string) model.Step { return model.Step{Prop: prop, Kind: "css", Value: "b"} }
+	fail(s.SaveLibrary(ctx, model.Library{Selectors: []model.SelectorSet{{Name: "paints", Selectors: []model.Step{css("colour")}}}}))
 	painter.Extractors = []model.Extractor{{Name: "x", ItemType: "paint", Use: []string{"paints"}}}
 	saved, err := s.SaveJob(ctx, painter, 0, "")
 	fail(err)
-	if err := s.SaveLibrary(ctx, model.Library{Selectors: []model.SelectorSet{{Name: "paints", Selectors: []model.Selector{css("size")}}}}); model.AsError(err).Kind != model.KindConflict || !strings.Contains(err.Error(), "painter") {
+	if err := s.SaveLibrary(ctx, model.Library{Selectors: []model.SelectorSet{{Name: "paints", Selectors: []model.Step{css("size")}}}}); model.AsError(err).Kind != model.KindConflict || !strings.Contains(err.Error(), "painter") {
 		t.Errorf("shared selectors that a job cannot use: %v", err)
 	}
 	wrong := painter
-	wrong.Extractors = []model.Extractor{{Name: "x", ItemType: "paint", Props: []model.Prop{{Name: "size", Selectors: []model.Selector{{Kind: "css", Value: "b"}}}}}}
+	wrong.Extractors = []model.Extractor{{Name: "x", ItemType: "paint", Props: []model.Prop{{Name: "size", Selectors: []model.Step{{Kind: "css", Value: "b"}}}}}}
 	if _, err := s.SaveJob(ctx, wrong, 0, ""); err == nil || !strings.Contains(err.Error(), `no property "size"`) {
 		t.Errorf("a property that is not there: %v", err)
 	}
 	if err := s.SaveJobs(ctx, []model.Spec{wrong}); model.AsError(err).Kind != model.KindInvalid {
 		t.Errorf("among many: %v", err)
 	}
-	if err := s.Learned(ctx, wrong, saved.Revision, true, nil, nil); model.AsError(err).Kind != model.KindInvalid {
-		t.Errorf("from the analyzer: %v", err)
-	}
+
 	// A run of it is stored all the same.
-	fail(s.PutJob(ctx, model.Job{ID: "paint1", Spec: wrong, Source: string(model.EncodeSpec(wrong)), State: model.Completed, Revision: 1}))
+	fail(s.PutJob(ctx, model.Job{ID: runID("paint1"), Spec: wrong, Source: string(model.EncodeSpec(wrong)), State: model.Completed, Revision: 1}))
 	if j, err := s.SavedJob(ctx, "painter"); err != nil || j.Revision != saved.Revision {
 		t.Errorf("revision %d, %v", j.Revision, err)
 	}
-	if _, err := s.Job(ctx, "paint1"); err != nil {
+	if _, err := s.Job(ctx, runID("paint1")); err != nil {
 		t.Error(err)
 	}
-	fail(s.DeleteJob(ctx, "paint1"))
-	fail(s.DeleteSaved(ctx, "painter"))
+	fail(s.DeleteJob(ctx, runID("paint1")))
+	fail(forget(s, ctx, "painter"))
 	fail(s.DeleteShared(ctx, model.SharedSelectors, "paints"))
 	fail(s.DeleteType(ctx, "paint"))
-	if l = classify(); l[3].Type != "" || l[3].Problems != "" {
-		t.Errorf("%+v", l[3])
-	}
-	fail(s.DeleteJob(ctx, "typed1"))
-	fail(s.DeleteSaved(ctx, "typed"))
+	fail(forget(s, ctx, "typed"))
 }
 
 // filled gives every prop a selector, as a job needs to be saved.
@@ -422,7 +409,7 @@ func filled(s *model.Spec) {
 	for _, e := range s.Extractors {
 		for i := range e.Props {
 			if len(e.Props[i].Selectors) == 0 {
-				e.Props[i].Selectors = []model.Selector{{Kind: "css", Value: "b"}}
+				e.Props[i].Selectors = []model.Step{{Kind: "css", Value: "b"}}
 			}
 		}
 	}

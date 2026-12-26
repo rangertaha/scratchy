@@ -27,9 +27,9 @@ type Library struct {
 
 // SelectorSet is a named list of selectors, which a prop or a root names in use.
 type SelectorSet struct {
-	Name        string     `json:"name" hcl:"name,label"`
-	Description string     `json:"description,omitempty" hcl:"description,optional"`
-	Selectors   []Selector `json:"selectors" hcl:"selector,block"`
+	Name        string `json:"name" hcl:"name,label"`
+	Description string `json:"description,omitempty" hcl:"description,optional"`
+	Selectors   []Step `json:"selectors" hcl:"selector,block"`
 }
 
 // PatternSet is a named list of regular expressions, which a rule names in its
@@ -102,6 +102,9 @@ func DecodeLibrary(name string, src []byte) (Library, error) {
 		sets[x.Name] = true
 	}
 	for _, e := range l.Extractors {
+		if err := e.named(); err != nil {
+			return l, err
+		}
 		if seen[e.Name] || e.Name == EverythingExtractor {
 			return l, Invalid("extractor %q: the name is taken", e.Name)
 		}
@@ -277,7 +280,7 @@ func (l Library) base(e *Extractor, shared bool) (*Extractor, error) {
 
 // fill puts the shared selectors an extractor names after its own.
 func (l Library) fill(e *Extractor) error {
-	add := func(to *[]Selector, use *[]string, prop string) error {
+	add := func(to *[]Step, use *[]string, prop string) error {
 		for _, name := range *use {
 			i := slices.IndexFunc(l.Selectors, func(x SelectorSet) bool { return x.Name == name })
 			if i < 0 {

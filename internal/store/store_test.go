@@ -4,17 +4,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/hashicorp/hcl/v2/hclsimple"
 
 	"github.com/rangertaha/scratchy/internal/config"
-	"github.com/rangertaha/scratchy/internal/learn"
 	"github.com/rangertaha/scratchy/internal/model"
 	"github.com/rangertaha/scratchy/internal/topics"
 )
@@ -55,6 +56,19 @@ func TestBadBlocks(t *testing.T) {
 	}
 }
 
+// forget deletes a job.
+func forget(s *Store, ctx context.Context, name string) error {
+	_, err := s.DeleteSaved(ctx, name)
+	return err
+}
+
+// runID makes the id of a run from a name.
+func runID(name string) string {
+	h := fnv.New64a()
+	_, _ = h.Write([]byte(name))
+	return model.ID(h.Sum64() >> 2)
+}
+
 func check(t *testing.T, cfg *config.Backend) {
 	dir := t.TempDir()
 	s, err := Open(cfg, dir)
@@ -68,12 +82,12 @@ func check(t *testing.T, cfg *config.Backend) {
 	}
 	_ = again.Close()
 	vectors(t, s)
-	reviews(t, s)
 	itemTypes(t, s)
-	testModels(t, s)
-	testFiles(t, s)
+	testCorrections(t, s)
+	testRevert(t, s)
 	testTopics(t, s)
-	testDropUnused(t, s)
+	testRelations(t, s)
+	testStale(t, s)
 	testFirstTypes(t, s)
 	testMeasure(t, s)
 
@@ -85,41 +99,68 @@ func check(t *testing.T, cfg *config.Backend) {
 			t.Fatal(err)
 		}
 	}
-	// Progress may arrive before the job, and an old copy after a new one.
-	fail(s.PutStats(ctx, model.Stats{Job: id, Queued: 3}, 9))
+	// Nothing is stored of a run that is not, and an old copy never replaces a new one.
+	if err := s.PutStats(ctx, model.Stats{Job: id, Queued: 3}, 9); model.AsError(err).Kind != model.KindNotFound {
+		t.Errorf("progress of a run that is not there: %v", err)
+	}
+	if l, err := s.Unknown(ctx, id, id); err != nil || !slices.Equal(l, []string{id}) {
+		t.Errorf("unknown: %v, %v", l, err)
+	}
 	if _, err := s.Job(ctx, id); err == nil || model.AsError(err).Kind != model.KindNotFound {
 		t.Errorf("half a job: %v", err)
 	}
-	fail(s.PutJob(ctx, model.Job{ID: id, State: model.Completed, Revision: 5}))
-	fail(s.PutJob(ctx, model.Job{ID: id, State: model.Running, Revision: 4}))
+	fail(s.PutJob(ctx, model.Job{ID: id, Spec: model.Spec{Name: "first" + id}, State: model.Completed, Revision: 5}))
+	fail(s.PutStats(ctx, model.Stats{Job: id, Queued: 3}, 9))
+	fail(s.PutStats(ctx, model.Stats{Job: id, Queued: 4}, 8))
+	fail(s.PutJob(ctx, model.Job{ID: id, Spec: model.Spec{Name: "first" + id}, State: model.Running, Revision: 4}))
 	j, err := s.Job(ctx, id)
 	fail(err)
 	if j.State != model.Completed || j.Stats == nil || j.Stats.Queued != 3 || j.Report != nil {
 		t.Errorf("job = %+v", j)
 	}
-	for i := range 5 {
-		r := model.Record{ID: fmt.Sprint(id, i/2), Job: id, Item: []string{"a", "b"}[i/2%2], URL: "u", FetchedAt: time.Now(), Data: map[string]any{"n": i}}
-		fail(s.AddItems(ctx, []model.Record{r})) // 0,0,1,1,2: a repeat is stored once
-	}
-	all, err := s.Items(ctx, id, "", 0, 10)
-	fail(err)
-	if len(all) != 3 || all[1].Data["n"] != 2.0 {
-		t.Fatalf("items = %+v", all)
-	}
-	if b, err := s.Items(ctx, id, "b", 0, 10); err != nil || len(b) != 1 {
-		t.Errorf("items of b = %v, %v", b, err)
-	}
-	if rest, err := s.Items(ctx, id, "", all[0].Seq, 1); err != nil || len(rest) != 1 || rest[0].ID != all[1].ID {
-		t.Errorf("next page = %v, %v", rest, err)
-	}
 	if l, err := s.Jobs(ctx, "", 1); err != nil || len(l) != 1 || l[0].ID != id {
 		t.Errorf("jobs = %v, %v", l, err)
 	}
+	atOnce(t, s)
 	saved(t, s)
 	library(t, s)
 	fail(s.DeleteJob(ctx, id))
-	if left, err := s.Items(ctx, id, "", 0, 10); err != nil || len(left) != 0 {
-		t.Errorf("after deletion: %v, %v", left, err)
+	fail(forget(s, ctx, "first"+id))
+	if _, err := s.Job(ctx, id); model.AsError(err).Kind != model.KindNotFound {
+		t.Errorf("after deletion: %v", err)
+	}
+}
+
+// atOnce has several stores hear of new runs of new jobs at the same moment.
+func atOnce(t *testing.T, s *Store) {
+	ctx := t.Context()
+	for n := range 10 {
+		spec := model.Spec{Name: fmt.Sprint("at once ", n), StartURLs: []string{"https://once.example/"}, Domains: []string{"once.example"}}
+		var wg sync.WaitGroup
+		for i := range 4 {
+			wg.Go(func() {
+				j := model.Job{ID: runID(fmt.Sprint(spec.Name, i%2)), Spec: spec, Source: string(model.EncodeSpec(spec)), State: []model.State{model.Running, model.Completed}[i/2], Revision: uint64(1 + i/2)}
+				if err := s.PutJob(ctx, j); err != nil {
+					t.Error(err)
+				}
+			})
+		}
+		wg.Wait()
+		if j, err := s.SavedJob(ctx, spec.Name); err != nil || j.Revision != 1 {
+			t.Errorf("revision %d, %v", j.Revision, err)
+		}
+		for i := range 2 {
+			id := runID(fmt.Sprint(spec.Name, i))
+			if j, err := s.Job(ctx, id); err != nil || j.Revision != 2 {
+				t.Errorf("run %d is at %d, %v", i, j.Revision, err)
+			}
+			if err := s.DeleteJob(ctx, id); err != nil {
+				t.Error(err)
+			}
+		}
+		if err := forget(s, ctx, spec.Name); err != nil {
+			t.Error(err)
+		}
 	}
 }
 
@@ -161,12 +202,6 @@ func saved(t *testing.T, s *Store) {
 	if j, err = s.SaveJob(ctx, spec, 1, ""); err != nil || j.Revision != 2 || j.Title != "Two" {
 		t.Errorf("changed: %+v, %v", j, err)
 	}
-	var topics, revisions int64
-	fail(s.db.Model(&jobTopicRow{}).Where("job = ?", j.ID).Count(&topics).Error)
-	fail(s.db.Model(&revisionRow{}).Where("subject = ?", j.ID).Count(&revisions).Error)
-	if topics != 2 || revisions != 2 {
-		t.Errorf("%d topics, %d revisions", topics, revisions)
-	}
 	for _, q := range []model.SavedQuery{{Text: strings.ToLower(name)}, {Text: name, Country: "fr", Topic: "health", Status: "idle", Enabled: new(true)}} {
 		q.Limit = 10
 		if l, err := s.SavedJobs(ctx, q); err != nil || len(l) != 1 {
@@ -193,7 +228,7 @@ func saved(t *testing.T, s *Store) {
 	}
 	makeDue := func() {
 		t.Helper()
-		fail(s.db.Model(&jobRow{}).Where("name = ?", name).Updates(map[string]any{"next": 1, "backoff": nil}).Error)
+		fail(s.db.Model(&Job{}).Where("name = ?", name).Update("next", 1).Error)
 	}
 	makeDue()
 	got := due()
@@ -205,7 +240,7 @@ func saved(t *testing.T, s *Store) {
 	if v, err := s.SavedJob(ctx, name); err != nil || v.Status != "running" || v.Run != run.ID {
 		t.Errorf("under way: %+v, %v", v, err)
 	}
-	if err := s.DeleteSaved(ctx, name); model.AsError(err).Kind != model.KindConflict {
+	if err := forget(s, ctx, name); model.AsError(err).Kind != model.KindConflict {
 		t.Errorf("deleted while it runs: %v", err)
 	}
 	run.State, run.Revision = model.Completed, 2
@@ -229,10 +264,10 @@ func saved(t *testing.T, s *Store) {
 	if v, err := s.SavedJob(ctx, name); err != nil || v.Enabled || v.DisabledReason != "failed" || v.RunsBad != failLimit {
 		t.Errorf("after many failures: %+v, %v", v, err)
 	}
-	if j, err = s.EnableJob(ctx, name, true); err != nil || !j.Enabled || j.Streak != 0 || j.DisabledReason != "" {
+	if j, err = s.EnableJob(ctx, name, true); err != nil || !j.Enabled || j.DisabledReason != "" {
 		t.Errorf("enabled: %+v, %v", j, err)
 	}
-	fail(s.DeleteSaved(ctx, name))
+	fail(forget(s, ctx, name))
 	if _, err := s.SavedJob(ctx, name); model.AsError(err).Kind != model.KindNotFound {
 		t.Errorf("after deletion: %v", err)
 	}
@@ -354,10 +389,10 @@ extractor "storyNAME" {
 			t.Errorf("deleting %s, which is in use: %v", x[1], err)
 		}
 	}
-	if err := errors.Join(s.DeleteSaved(ctx, "one"+n), s.DeleteShared(ctx, model.SharedPatterns, "live"+n)); err != nil {
+	if err := errors.Join(forget(s, ctx, "one"+n), s.DeleteShared(ctx, model.SharedPatterns, "live"+n)); err != nil {
 		t.Error(err)
 	}
-	if err := errors.Join(s.DeleteSaved(ctx, "two"+n)); err != nil {
+	if err := errors.Join(forget(s, ctx, "two"+n)); err != nil {
 		t.Error(err)
 	}
 	if err := s.DeleteShared(ctx, model.SharedSelectors, "byline"+n); model.AsError(err).Kind != model.KindConflict || !strings.Contains(err.Error(), "story"+n) {
@@ -368,153 +403,6 @@ extractor "storyNAME" {
 	}
 	if got := jobs("tags"); got != 0 {
 		t.Errorf("after both jobs are gone %d use the tags", got)
-	}
-}
-
-func testModels(t *testing.T, s *Store) {
-	ctx := t.Context()
-	m, err := s.Model(ctx, learn.FitModel)
-	if err != nil || m.Revision != 0 || m.Values["good"] != 0.95 {
-		t.Fatalf("built in: %+v, %v", m, err)
-	}
-	for _, bad := range []map[string]float64{{"good": 1.5}, {"good": 0.05}, {"keep": 0.01}, {"pages": 0}, {"speed": 1}} {
-		if err := s.SaveModel(ctx, model.Statistical{Name: learn.FitModel, Values: bad}, ""); model.AsError(err).Kind != model.KindInvalid {
-			t.Errorf("%v gave %v", bad, err)
-		}
-	}
-	if err := s.SaveModel(ctx, model.Statistical{Name: "nope"}, ""); model.AsError(err).Kind != model.KindNotFound {
-		t.Errorf("an unknown model gave %v", err)
-	}
-	for i, good := range []float64{0.9, 0.8} {
-		if err := s.SaveModel(ctx, model.Statistical{Name: learn.FitModel, Values: map[string]float64{"good": good}}, "ann"); err != nil {
-			t.Fatal(err)
-		}
-		if m, err = s.Model(ctx, learn.FitModel); err != nil || m.Revision != int64(i+1) || m.Values["good"] != good || m.Values["luck"] != 0.1 {
-			t.Errorf("saved: %+v, %v", m, err)
-		}
-	}
-	m.Revision = 1
-	if err := s.SaveModel(ctx, m, ""); model.AsError(err).Kind != model.KindConflict {
-		t.Errorf("an old revision gave %v", err)
-	}
-	if err := s.ResetModel(ctx, learn.FitModel); err != nil {
-		t.Fatal(err)
-	}
-	if l, err := s.Models(ctx); err != nil || len(l) != 1 || l[0].Revision != 0 || l[0].Values["good"] != 0.95 {
-		t.Errorf("after a reset: %+v, %v", l, err)
-	}
-	if err := s.SaveModel(ctx, model.Statistical{Name: learn.FitModel}, ""); err != nil {
-		t.Errorf("save after a reset: %v", err)
-	}
-}
-
-func testFiles(t *testing.T, s *Store) {
-	ctx := t.Context()
-	id, other := strings.Repeat("a", 64), strings.Repeat("b", 64)
-	link := func(item, prop, url, file, why string, fresh bool) error {
-		a := model.Attached{Item: item, Job: "files", Prop: prop, URL: url, Error: why}
-		if file != "" {
-			a.File = &model.File{ID: file, ContentType: "image/png", Size: 3}
-		}
-		return s.Attach(ctx, a, fresh)
-	}
-	for _, i := range []string{"f1", "f2"} {
-		if err := s.AddItems(ctx, []model.Record{{ID: i, Job: "files", Item: "x", URL: "https://f.example/" + i, FetchedAt: time.Now(), Data: map[string]any{"n": i}}}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	start := time.Now().Add(-time.Second)
-	for _, err := range []error{
-		link("f1", "image", "https://f.example/a.png", id, "", true),
-		link("f2", "image", "https://f.example/a.png", id, "", false),
-		link("f2", "doc", "https://f.example/b.pdf", "", "http 404", false),
-		link("f2", "doc", "https://f.example/b.pdf", other, "", true), // a later try
-		s.SetImage(ctx, model.File{ID: id, Width: 10, Height: 20, Thumbnail: true}),
-	} {
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := link("f1", "doc", "https://f.example/c", strings.Repeat("c", 64), "", false); model.AsError(err).Kind != model.KindConflict {
-		t.Errorf("a link to a file that is gone gave %v", err)
-	}
-	items, err := s.Items(ctx, "files", "", 0, 10)
-	if err != nil || len(items) != 2 || len(items[0].Files) != 1 || len(items[1].Files) != 2 {
-		t.Fatalf("items %+v, %v", items, err)
-	}
-	if f := items[0].Files[0].File; f == nil || f.ID != id || f.Width != 10 || !f.Thumbnail {
-		t.Errorf("file %+v", f)
-	}
-	if f := items[1].Files[1]; f.Error != "" || f.File == nil || f.File.ID != other {
-		t.Errorf("after a later try: %+v", f)
-	}
-	if f, err := s.FileAt(ctx, "https://f.example/a.png", start); err != nil || f == nil || f.ID != id {
-		t.Errorf("file at a URL: %+v, %v", f, err)
-	}
-	if f, err := s.FileAt(ctx, "https://f.example/a.png", time.Now().Add(time.Hour)); err != nil || f != nil {
-		t.Errorf("an old file at a URL: %+v, %v", f, err)
-	}
-	if _, l, err := s.File(ctx, id, 10); err != nil || len(l) != 2 {
-		t.Errorf("items of a file: %+v, %v", l, err)
-	}
-	later := time.Now().Add(time.Hour)
-	if ids, err := s.ForgetFiles(ctx, later, 10); err != nil || len(ids) != 0 {
-		t.Errorf("forgot %v that items have, %v", ids, err)
-	}
-	if err := s.DeleteJob(ctx, "files"); err != nil {
-		t.Fatal(err)
-	}
-	if ids, err := s.ForgetFiles(ctx, start, 10); err != nil || len(ids) != 0 {
-		t.Errorf("forgot %v that are new, %v", ids, err)
-	}
-	if ids, err := s.ForgetFiles(ctx, later, 10); err != nil || len(ids) != 2 {
-		t.Errorf("forgot %v, %v", ids, err)
-	}
-	if f, err := s.FileAt(ctx, "https://f.example/a.png", start); err != nil || f != nil {
-		t.Errorf("a file that was forgotten: %+v, %v", f, err)
-	}
-}
-
-// A database of an older version loses what nothing used, and keeps its jobs.
-func testDropUnused(t *testing.T, s *Store) {
-	spec := model.Spec{Name: "older", Domains: []string{"older.example"}, StartURLs: []string{"https://older.example/"}}
-	if _, err := s.SaveJob(t.Context(), spec, 0, ""); err != nil {
-		t.Fatal(err)
-	}
-	for _, q := range []string{
-		"CREATE TABLE job_rule (job text, id text, PRIMARY KEY (job, id))",
-		"INSERT INTO job_rule VALUES ('a', 'b')",
-		"CREATE TABLE standard (name text PRIMARY KEY)",
-		"INSERT INTO setting (name, value) VALUES ('standards', 'x')",
-		"ALTER TABLE job ADD COLUMN ttl bigint",
-		"CREATE INDEX idx_job_ttl ON job (ttl)",
-		"ALTER TABLE job ADD COLUMN budget text NOT NULL DEFAULT '{}'",
-	} {
-		if err := s.db.Exec(q).Error; err != nil {
-			t.Fatal(q, err)
-		}
-	}
-	for range 2 {
-		if err := dropUnused(s.db); err != nil {
-			t.Fatal(err)
-		}
-	}
-	have, err := s.db.Migrator().ColumnTypes(&jobRow{})
-	if err != nil || s.db.Migrator().HasTable("job_rule") || s.db.Migrator().HasTable("standard") {
-		t.Errorf("a table is still there, or %v", err)
-	}
-	names := map[string]bool{}
-	for _, c := range have {
-		names[c.Name()] = true
-	}
-	if names["ttl"] || names["budget"] || !names["status"] || !names["priority"] {
-		t.Errorf("columns: %v", names)
-	}
-	if j, err := s.SavedJob(t.Context(), "older"); err != nil || j.Name != "older" {
-		t.Errorf("the job: %+v, %v", j, err)
-	}
-	if err := s.DeleteSaved(t.Context(), "older"); err != nil {
-		t.Fatal(err)
 	}
 }
 
@@ -566,7 +454,7 @@ func testTopics(t *testing.T, s *Store) {
 			t.Fatal(err)
 		}
 		for _, p := range x.Topics {
-			out += p.Levels[0].Name + ">" + p.Name + p.By[0] + " "
+			out += p.Name + ", "
 		}
 		return out
 	}
@@ -581,60 +469,52 @@ func testTopics(t *testing.T, s *Store) {
 		}
 		return out
 	}
-	if got := about("court.example"); got != "sport>tennisjob " {
+	if got := about("court.example"); got != "tennis, " {
 		t.Errorf("court is about %q", got)
 	}
-	if l := names("sport"); !slices.Equal(l, []string{"court.example"}) {
-		t.Errorf("sites about sport: %v", l)
+	for _, topic := range []string{"sport", "tennis"} {
+		if l := names(topic); !slices.Equal(l, []string{"court.example"}) {
+			t.Errorf("sites about %s: %v", topic, l)
+		}
 	}
-	if got := about("town.example"); got != "society>local newsjob " {
-		t.Errorf("town is about %q", got)
+	if l := names("weather"); len(l) != 0 {
+		t.Errorf("sites about weather: %v", l)
 	}
-	if l := names("society"); !slices.Contains(l, "town.example") {
-		t.Errorf("sites about society: %v", l)
+	if l, err := s.Topics(ctx, "", "tennis", 10); err != nil || !slices.ContainsFunc(l, func(t model.Topic) bool { return t.Name == "tennis" && t.Sites == 1 }) {
+		t.Errorf("tennis: %+v, %v", l, err)
 	}
-	if l, err := s.Topics(ctx, "", "local news", 10); err != nil || len(l) != 1 || l[0].Sites != 1 || l[0].Level != 2 {
+	if l, err := s.Topics(ctx, "", "local news", 10); err != nil || len(l) != 1 || l[0].Level != 2 {
 		t.Errorf("local news: %+v, %v", l, err)
 	}
-	health, _ := topics.IPTC().Find("health")
-	if err := s.TagByItems(ctx, map[string][]model.SiteTopic{"court.example": {{Code: health.Code, Share: 0.4}}}); err != nil {
-		t.Fatal(err)
-	}
-	// An agent overrules the job, and a person the agent.
-	for _, x := range []struct {
-		by          string
-		add, remove []string
-		want        []string
-	}{
-		{model.ByAgent, nil, []string{"tennis"}, nil},
-		{"", []string{"tennis"}, nil, []string{"court.example"}},
-		{"", nil, []string{"tennis"}, nil},
-	} {
-		if err := s.TagSite(ctx, "court.example", x.add, x.remove, x.by); err != nil {
+
+	// Each has a vector, but those that were given up.
+	waiting := 0
+	for {
+		l, err := s.TopicsToEmbed(ctx, 500)
+		if err != nil {
 			t.Fatal(err)
 		}
-		if l := names("sport"); !slices.Equal(l, x.want) {
-			t.Errorf("after %+v sites about sport: %v", x, l)
+		if len(l) == 0 {
+			break
+		}
+		if waiting += len(l); l[0].Text == "" || waiting > 5000 {
+			t.Fatalf("%d topics wait, the first with %q", waiting, l[0].Text)
+		}
+		v := make([][]float32, len(l))
+		for i := range l {
+			v[i] = []float32{1, 0}
+		}
+		if err := s.SetTopicVectors(ctx, "toy", l, v); err != nil {
+			t.Fatal(err)
 		}
 	}
-	if got := about("court.example"); got != "health>healthitems " {
-		t.Errorf("court is about %q", got)
+	if waiting < 1000 {
+		t.Errorf("only %d topics got a vector", waiting)
 	}
-	if err := s.TagSite(ctx, "court.example", []string{"tennis"}, nil, model.ByAgent); model.AsError(err).Kind != model.KindConflict {
-		t.Errorf("an agent against a person: %v", err)
-	}
-	if err := s.TagSite(ctx, "court.example", []string{"no such topic"}, nil, ""); model.AsError(err).Kind != model.KindInvalid {
-		t.Errorf("an unknown topic: %v", err)
-	}
-	job("money", "health")
-	if got := about("money.example"); got != "health>healthjob " {
-		t.Errorf("after the job changed, money is about %q", got)
-	}
-	if err := s.DeleteSaved(ctx, "money"); err != nil {
-		t.Fatal(err)
-	}
-	if l := names("health"); !slices.Equal(l, []string{"court.example"}) {
-		t.Errorf("after the job was deleted: %v", l)
+	for _, name := range []string{"court", "money", "town"} {
+		if err := forget(s, ctx, name); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 
@@ -654,8 +534,9 @@ func testFirstTypes(t *testing.T, s *Store) {
 		t.Errorf("a deleted type: %v", err)
 	}
 	// A database from before there were more gets them, but not those deleted.
-	fail(s.db.Where("name = ?", "types").Delete(&settingRow{}).Error)
-	fail(s.db.Where("name = ?", "event").Delete(&itemTypeRow{}).Error)
+	var event ItemType
+	fail(s.db.Where("name = ?", "event").Take(&event).Error)
+	fail(s.db.Delete(&event).Error)
 	fail(firstTypes(s.db))
 	if _, err := s.Type(ctx, "event"); err != nil {
 		t.Errorf("a new type: %v", err)
@@ -676,6 +557,12 @@ func testFirstTypes(t *testing.T, s *Store) {
 	}
 	if _, ok := shared("article"); ok {
 		t.Error("article is built in, and shared too")
+	}
+	// So does an extractor.
+	fail(s.DeleteShared(ctx, model.SharedExtractor, "book"))
+	fail(firstExtractors(s.db))
+	if _, ok := shared("book"); ok {
+		t.Error("a deleted extractor came back")
 	}
 	hotel := func(props string) {
 		t.Helper()
@@ -702,45 +589,46 @@ func testFirstTypes(t *testing.T, s *Store) {
 	if err := s.DeleteType(ctx, "hotel"); model.AsError(err).Kind != model.KindConflict {
 		t.Errorf("a type whose extractor is in use: %v", err)
 	}
-	mine := model.Extractor{Name: "hotel", ItemType: "hotel", Props: []model.Prop{{Name: "name", Selectors: []model.Selector{{Kind: "css", Value: "h1"}}}}}
+	mine := model.Extractor{Name: "hotel", ItemType: "hotel", Props: []model.Prop{{Name: "name", Selectors: []model.Step{{Kind: "css", Value: "h1"}}}}}
 	fail(s.SaveLibrary(ctx, model.Library{Extractors: []model.Extractor{mine}}))
 	hotel(" prop \"stars\" {\n keys = [\"starRating.ratingValue\"]\n }\n")
 	fail(firstExtractors(s.db))
 	if x, _ := shared("hotel"); x.Revision != 3 || strings.Contains(x.Source, "starRating") {
 		t.Errorf("a changed extractor was written over: %+v", x)
 	}
-	fail(s.DeleteSaved(ctx, "stay"))
+	fail(forget(s, ctx, "stay"))
 }
 
 func testMeasure(t *testing.T, s *Store) {
 	ctx := t.Context()
-	old := domainMetricRow{Domain: "slow.example", Day: "2020-01-01", SiteCounts: model.SiteCounts{Fetches: 9}}
-	if err := s.db.Create(&old).Error; err != nil {
+	if _, err := addDomains(s.db, []string{"slow.example", "fast.example", "new.example"}); err != nil {
 		t.Fatal(err)
 	}
-	for _, add := range []map[string]model.SiteCounts{
-		{"slow.example": {Fetches: 3, CacheHits: 1, Bytes: 100, Millis: 900, MaxMillis: 800, OK: 1, ServerErrors: 1}, "fast.example": {Fetches: 10, Millis: 100, MaxMillis: 20, OK: 10, Items: 4}},
-		{"slow.example": {Fetches: 1, Millis: 600, MaxMillis: 600, OK: 1}},
+	for _, run := range []map[string]model.SiteCounts{
+		{"slow.example": {Fetches: 99, Bytes: 999}},
+		{"slow.example": {Fetches: 4, CacheHits: 1, Bytes: 100, Millis: 1500, MaxMillis: 800, OK: 2, ServerErrors: 1}, "fast.example": {Fetches: 10, Millis: 100, MaxMillis: 20, OK: 10, Items: 4}, "cdn.example": {Fetches: 1}},
 		{},
 	} {
-		if err := s.Measure(ctx, add); err != nil {
+		if err := s.Measure(ctx, run); err != nil {
 			t.Fatal(err)
 		}
 	}
-	l, err := s.SiteDays(ctx, "slow.example", 90)
-	if err != nil || len(l) != 1 || l[0].Fetches != 4 || l[0].MaxMillis != 800 || l[0].AvgMillis != 500 || l[0].ErrorRate != 0.25 || l[0].Bytes != 100 {
-		t.Errorf("by day %+v, %v", l, err)
+	x, err := s.Site(ctx, "slow.example", 0)
+	if err != nil || x.Metrics == nil || x.Metrics.Fetches != 4 || x.Metrics.MaxMillis != 800 || x.Metrics.AvgMillis != 500 || x.Metrics.ErrorRate != 0.25 || x.Metrics.Bytes != 100 || x.Metrics.At.IsZero() {
+		t.Errorf("%+v, %v", x.Metrics, err)
 	}
-	var left int64
-	if err := s.db.Model(&domainMetricRow{}).Where("day = ?", old.Day).Count(&left).Error; err != nil || left != 0 {
-		t.Errorf("%d old rows, %v", left, err)
+	if x, err := s.Site(ctx, "new.example", 0); err != nil || x.Metrics != nil {
+		t.Errorf("a site without a run: %+v, %v", x.Metrics, err)
 	}
 	for by, first := range map[string]string{"fetches": "fast.example", "slow": "slow.example", "errors": "slow.example", "items": "fast.example"} {
-		if l, err := s.SiteTotals(ctx, 7, by, 2); err != nil || len(l) != 2 || l[0].Site != first {
+		if l, err := s.SiteMetrics(ctx, by, 9); err != nil || len(l) != 2 || l[0].Site != first {
 			t.Errorf("by %s: %+v, %v", by, l, err)
 		}
 	}
-	if _, err := s.SiteTotals(ctx, 7, "name; DROP TABLE item", 2); model.AsError(err).Kind != model.KindInvalid {
+	if l, err := s.SiteMetrics(ctx, "items", 1); err != nil || len(l) != 1 {
+		t.Errorf("one site: %+v, %v", l, err)
+	}
+	if _, err := s.SiteMetrics(ctx, "name; DROP TABLE item", 2); model.AsError(err).Kind != model.KindInvalid {
 		t.Errorf("a bad order: %v", err)
 	}
 }

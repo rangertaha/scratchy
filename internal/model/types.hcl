@@ -4,6 +4,7 @@
 type "article" {
   description = "A news story, report, blog post or opinion piece with a headline, written by someone and published on a date."
   prop "title" {
+    unique = true
     required = true
   }
   prop "body" {
@@ -29,6 +30,7 @@ type "article" {
   prop "section" {}
   prop "language" {}
   prop "url" {
+    unique = true
     title = "URL"
   }
 }
@@ -58,9 +60,11 @@ type "profile" {
 type "asset" {
   description = "Something that is traded: a company's shares, a metal, fund, coin or commodity, with its ticker symbol and market value."
   prop "symbol" {
+    unique = true
     required = true
   }
   prop "name" {
+    unique = true
     required = true
   }
   prop "price" {
@@ -97,6 +101,7 @@ type "asset" {
 type "price" {
   description = "What an asset, currency pair or bond was worth at a time: a quote, rate or closing price."
   prop "symbol" {
+    unique = true
     required = true
   }
   prop "price" {
@@ -104,6 +109,7 @@ type "price" {
     required = true
   }
   prop "date" {
+    unique = true
     type     = "date"
     required = true
   }
@@ -240,6 +246,7 @@ type "product" {
   standard = "schema:Product"
   declared = true
   prop "name" {
+    unique = true
     keys = ["name", "microformats:h-product.p-name", "og:title", "twitter:title", "DC.title"]
     required = true
   }
@@ -251,6 +258,7 @@ type "product" {
     long = true
   }
   prop "sku" {
+    unique = true
     keys = ["sku", "product:retailer_item_id"]
   }
   prop "gtin" {
@@ -343,10 +351,12 @@ type "event" {
   standard = "schema:Event"
   declared = true
   prop "name" {
+    unique = true
     keys = ["name", "microformats:h-event.p-name", "og:title", "twitter:title", "DC.title"]
     required = true
   }
   prop "start" {
+    unique = true
     type = "date"
     keys = ["startDate", "microformats:h-event.dt-start"]
     required = true
@@ -402,6 +412,7 @@ type "job_posting" {
   standard = "schema:JobPosting"
   declared = true
   prop "title" {
+    unique = true
     keys = ["title"]
     required = true
   }
@@ -457,6 +468,7 @@ type "job_posting" {
     keys = ["validThrough"]
   }
   prop "url" {
+    unique = true
     title = "URL"
     keys = ["url", "html:canonical", "og:url", "twitter:url"]
   }
@@ -678,6 +690,7 @@ type "video" {
   standard = "schema:VideoObject"
   declared = true
   prop "title" {
+    unique = true
     keys = ["name"]
     required = true
   }
@@ -713,6 +726,7 @@ type "video" {
     long = true
   }
   prop "url" {
+    unique = true
     title = "URL"
     keys = ["url", "html:canonical", "og:url", "twitter:url"]
   }
@@ -874,6 +888,7 @@ type "book" {
   standard = "schema:Book"
   declared = true
   prop "title" {
+    unique = true
     keys = ["name", "og:title", "twitter:title", "DC.title"]
     required = true
   }
@@ -883,6 +898,7 @@ type "book" {
     required = true
   }
   prop "isbn" {
+    unique = true
     keys = ["isbn", "book:isbn", "citation_isbn"]
   }
   prop "publisher" {
@@ -1092,6 +1108,7 @@ type "repository" {
   standard = "schema:SoftwareSourceCode"
   declared = true
   prop "name" {
+    unique = true
     keys = ["name"]
     required = true
   }
@@ -1130,6 +1147,7 @@ type "repository" {
     keys = ["dateModified", "article:modified_time", "DCTERMS.modified"]
   }
   prop "url" {
+    unique = true
     title = "URL"
     keys = ["url", "html:canonical", "og:url", "twitter:url"]
   }
@@ -1237,6 +1255,7 @@ type "paper" {
   standard = "scholar:journal_article"
   declared = true
   prop "title" {
+    unique = true
     keys = ["citation_title", "schema:ScholarlyArticle.name", "schema:ScholarlyArticle.headline", "DC.title"]
     required = true
   }
@@ -1264,6 +1283,7 @@ type "paper" {
     keys = ["citation_lastpage"]
   }
   prop "doi" {
+    unique = true
     keys = ["citation_doi", "DC.identifier"]
   }
   prop "published" {
@@ -1507,10 +1527,12 @@ type "match" {
   standard = "schema:SportsEvent"
   declared = true
   prop "name" {
+    unique = true
     keys = ["name", "og:title", "twitter:title", "DC.title"]
     required = true
   }
   prop "start" {
+    unique = true
     type = "date"
     keys = ["startDate"]
     required = true

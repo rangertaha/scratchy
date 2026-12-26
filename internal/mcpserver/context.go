@@ -58,7 +58,7 @@ func addResources(s *mcp.Server, c *apiclient.Client) {
 				return text(scheme+uri, mime, body), nil
 			})
 	}
-	fixed("guide/jobs", "job-guide", "Job guide", "How to write a job: rules, extractors, selectors, transforms, item types, sharing and learning.", markdown, docs.Jobs)
+	fixed("guide/jobs", "job-guide", "Job guide", "How to write a job: rules, extractors, selectors, transforms, item types, sharing and improving.", markdown, docs.Jobs)
 	fixed("guide/architecture", "architecture", "Architecture", "The services, what each does, and the metrics they emit.", markdown, docs.Architecture)
 	fixed("guide/implementation", "implementation", "Implementation", "A walk through the code, for changing scratchy itself.", markdown, docs.Implementation)
 	fixed("extractors", "built-in-extractors", "Built-in extractors", "The extractors every job can name or extend, as an example of how selectors are written.", hcl, model.BuiltinSource())
@@ -167,7 +167,7 @@ func addPrompts(s *mcp.Server, c *apiclient.Client) {
 			return []mcp.Content{say(`Get the scratchy job %q to work.
 
 1. Call check_job with run.
-2. Compare the sample with its pages: what no check can see is a value that looks fine and is wrong. Tell review_item what you verified.
+2. Compare the sample with its pages: what no check can see is a value that looks fine and is wrong. Correct it with review_item.
 3. If ok is true and the sample is right, stop.
 4. Otherwise fix the first error: read the spec with get_saved_job, look at an example page with try_job, change the selector or pattern at fault, make sure with compare_job that nothing is lost, and call save_job with the revision you read.
 5. Go back to 1. Stop after five rounds, or when the same error comes twice, and tell me what is in the way.
@@ -197,7 +197,7 @@ At the end list what you changed.`, a["name"])}, nil
 5. Show me what you changed and why. When I agree, call save_job with revision %d.`, a["name"], j.Revision, j.Revision)}, nil
 		})
 
-	add(&mcp.Prompt{Name: "review_items", Title: "Review items", Description: "Compare items with their pages and correct them.",
+	add(&mcp.Prompt{Name: "review_items", Title: "Review items", Description: "Compare items with their pages and correct the jobs that found them.",
 		Arguments: []*mcp.PromptArgument{
 			{Name: "type", Title: "Item type", Description: "only items of this type"},
 			{Name: "domain", Title: "Site", Description: "only items from this site"},
@@ -214,8 +214,8 @@ At the end list what you changed.`, a["name"])}, nil
 
 1. Call list_items_to_review, first with problems, then with odd.
 2. Compare each item with its page. Open the page yourself, or use try_job with the item's URL.
-3. Call review_item: valid when it is right, invalid when the page is no such item, and with values when some are wrong. Correct only what you have seen on the page.
-4. If the same thing is wrong with many items of a site, the job's selector is at fault: say so, and offer to improve the job.
+3. Call review_item with the right values when some are wrong: it changes the job so that it finds them. Correct only what you have seen on the page. When the page is no such item, the job should not read it: say so.
+4. If review_item finds no selector, say so, and offer to improve the job.
 5. Stop after 20 items and tell me what you found.`, of)}, nil
 		})
 

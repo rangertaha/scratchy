@@ -102,7 +102,7 @@ func init() {
 				if err != nil {
 					return struct{}{}, err // it comes again
 				}
-				sent.Store(r.Job.Spec.Name+" "+r.ID, true)
+				sent.Store(fmt.Sprint(r.Job.Spec.Name, r.Data["title"]), true)
 				return next(ctx, r)
 			}
 		}, nil
@@ -205,7 +205,7 @@ middleware "exporter" "send" {}
 		if r.Data["seen"] != true {
 			t.Errorf("%v was not seen by the pipeline's middleware", r.Data["title"])
 		}
-		if _, ok := sent.Load("mw " + r.ID); !ok {
+		if _, ok := sent.Load(fmt.Sprint("mw", r.Data["title"])); !ok {
 			t.Errorf("%v was not seen by the exporter's middleware", r.Data["title"])
 		}
 	}

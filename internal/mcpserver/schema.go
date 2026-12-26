@@ -12,7 +12,7 @@ import (
 // These have the fields of the types that hold themselves, for which no schema
 // can be inferred directly.
 type (
-	selectorFields model.Selector
+	selectorFields model.Step
 	propFields     model.Prop
 	recordsFields  model.Records
 )
@@ -20,9 +20,9 @@ type (
 // jobSchema describes a job as JSON. The types that hold themselves are in $defs.
 var jobSchema = func() *jsonschema.Schema {
 	o := &jsonschema.ForOptions{TypeSchemas: map[reflect.Type]*jsonschema.Schema{
-		reflect.TypeFor[model.Selector](): {Ref: "#/$defs/selector"},
-		reflect.TypeFor[model.Prop]():     {Ref: "#/$defs/prop"},
-		reflect.TypeFor[model.Records]():  {Ref: "#/$defs/records"},
+		reflect.TypeFor[model.Step]():    {Ref: "#/$defs/selector"},
+		reflect.TypeFor[model.Prop]():    {Ref: "#/$defs/prop"},
+		reflect.TypeFor[model.Records](): {Ref: "#/$defs/records"},
 	}}
 	s := schemaOf[model.Spec](o)
 	prop := schemaOf[propFields](o)

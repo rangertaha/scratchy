@@ -21,7 +21,6 @@ import (
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 	managerclient "github.com/rangertaha/scratchy/internal/services/manager/client"
 	operatorclient "github.com/rangertaha/scratchy/internal/services/operator/client"
-	storeclient "github.com/rangertaha/scratchy/internal/services/store/client"
 )
 
 // Service is the API server's name.
@@ -205,7 +204,7 @@ func (c *Client) Enable(ctx context.Context, name string, on bool) (j model.Save
 	return j, c.do(ctx, http.MethodPost, "/v1/saved/"+url.PathEscape(name)+"/"+verb, "", nil, &j)
 }
 
-// DeleteSaved forgets a saved job; its past runs stay.
+// DeleteSaved forgets a saved job with its runs and their items.
 func (c *Client) DeleteSaved(ctx context.Context, name string) error {
 	return c.do(ctx, http.MethodDelete, "/v1/saved/"+url.PathEscape(name), "", nil, nil)
 }
@@ -256,9 +255,9 @@ func (c *Client) CrawlDomains(ctx context.Context, list, file, pattern string, r
 	return out, c.do(ctx, http.MethodPost, "/v1/domains/"+url.PathEscape(list)+"/crawl?"+q.Encode(), HCL, strings.NewReader(pattern), &out)
 }
 
-// Revert goes back to an earlier revision of a saved job; 0 is the last but one.
-func (c *Client) Revert(ctx context.Context, name string, revision int64) (j model.SavedJob, err error) {
-	return j, c.do(ctx, http.MethodPost, "/v1/saved/"+url.PathEscape(name)+"/revert?revision="+strconv.FormatInt(revision, 10), "", nil, &j)
+// Revert undoes the last change of a saved job.
+func (c *Client) Revert(ctx context.Context, name string) (j model.SavedJob, err error) {
+	return j, c.do(ctx, http.MethodPost, "/v1/saved/"+url.PathEscape(name)+"/revert", "", nil, &j)
 }
 
 // Shared lists the pattern sets, selectors and extractors that jobs share.
@@ -289,15 +288,6 @@ func (c *Client) Compare(ctx context.Context, name, file, source string) (out mo
 	return out, c.do(ctx, http.MethodPost, "/v1/saved/"+url.PathEscape(name)+"/compare?file="+url.QueryEscape(file), HCL, strings.NewReader(source), &out)
 }
 
-// Search finds items by what they say. q has item, domain and limit.
-func (c *Client) Search(ctx context.Context, text string, q url.Values) (l []model.Hit, err error) {
-	if q == nil {
-		q = url.Values{}
-	}
-	q.Set("q", text)
-	return l, c.do(ctx, http.MethodGet, "/v1/search?"+q.Encode(), "", nil, &l)
-}
-
 // Sites lists sites; q has q, after and limit.
 func (c *Client) Sites(ctx context.Context, q url.Values) (l []model.Site, err error) {
 	return l, c.do(ctx, http.MethodGet, "/v1/sites?"+q.Encode(), "", nil, &l)
@@ -308,15 +298,10 @@ func (c *Client) Site(ctx context.Context, name string) (s model.Site, err error
 	return s, c.do(ctx, http.MethodGet, "/v1/sites/"+url.PathEscape(name), "", nil, &s)
 }
 
-// SiteDays returns the numbers of a site for each of the last days.
-func (c *Client) SiteDays(ctx context.Context, name string, days int) (l []model.SiteMetrics, err error) {
-	return l, c.do(ctx, http.MethodGet, "/v1/sites/"+url.PathEscape(name)+"/metrics?days="+strconv.Itoa(days), "", nil, &l)
-}
-
-// SiteTotals returns the numbers of sites over the last days, sorted by fetches,
-// bytes, items, errors, throttled or slow.
-func (c *Client) SiteTotals(ctx context.Context, days int, by string, limit int) (l []model.SiteMetrics, err error) {
-	q := url.Values{"days": {strconv.Itoa(days)}, "sort": {by}, "limit": {strconv.Itoa(limit)}}
+// SiteMetrics returns the numbers that sites had in their latest runs, sorted by
+// fetches, bytes, items, errors, throttled or slow.
+func (c *Client) SiteMetrics(ctx context.Context, by string, limit int) (l []model.SiteMetrics, err error) {
+	q := url.Values{"sort": {by}, "limit": {strconv.Itoa(limit)}}
 	return l, c.do(ctx, http.MethodGet, "/v1/site-metrics?"+q.Encode(), "", nil, &l)
 }
 
@@ -325,24 +310,24 @@ func (c *Client) URLPatterns(ctx context.Context, like string) (l []model.URLPat
 	return l, c.do(ctx, http.MethodGet, "/v1/url-patterns?url="+url.QueryEscape(like), "", nil, &l)
 }
 
-// ToReview lists items nobody has reviewed; q has job, domain, item, odd,
+// ToReview lists items to look at; q has job, domain, item, odd,
 // before and limit.
 func (c *Client) ToReview(ctx context.Context, q url.Values) (l []model.Hit, err error) {
 	return l, c.do(ctx, http.MethodGet, "/v1/review?"+q.Encode(), "", nil, &l)
 }
 
-// Item returns an item by its number, with its corrections.
-func (c *Client) Item(ctx context.Context, seq uint64) (i model.Reviewed, err error) {
-	return i, c.do(ctx, http.MethodGet, fmt.Sprintf("/v1/items/%d", seq), "", nil, &i)
+// Item returns an item by its number or its id, with its corrections.
+func (c *Client) Item(ctx context.Context, id string) (i model.Reviewed, err error) {
+	return i, c.do(ctx, http.MethodGet, "/v1/items/"+url.PathEscape(id), "", nil, &i)
 }
 
-// Review says whether an item is right and corrects it.
-func (c *Client) Review(ctx context.Context, seq uint64, in model.Review) (i model.Reviewed, err error) {
+// Review says what a page should have given, and its job is changed to find that.
+func (c *Client) Review(ctx context.Context, in model.Review) (out model.Fixed, err error) {
 	data, err := json.Marshal(in)
 	if err != nil {
-		return i, err
+		return out, err
 	}
-	return i, c.do(ctx, http.MethodPost, fmt.Sprintf("/v1/items/%d/review?by=%s", seq, url.QueryEscape(c.By)), "application/json", strings.NewReader(string(data)), &i)
+	return out, c.do(ctx, http.MethodPost, "/v1/review?by="+url.QueryEscape(c.By), "application/json", strings.NewReader(string(data)), &out)
 }
 
 // Types lists the kinds of item.
@@ -366,16 +351,6 @@ func (c *Client) Schema(ctx context.Context, name string) (s map[string]any, err
 func (c *Client) Topics(ctx context.Context, parent, search string, limit int) (l []model.Topic, err error) {
 	q := url.Values{"parent": {parent}, "q": {search}, "limit": {strconv.Itoa(limit)}}
 	return l, c.do(ctx, http.MethodGet, "/v1/topics?"+q.Encode(), "", nil, &l)
-}
-
-// TagSite says which topics a site is about, and which not. by is agent, or
-// empty for a person.
-func (c *Client) TagSite(ctx context.Context, site string, add, remove []string, by string) (s model.Site, err error) {
-	data, err := json.Marshal(map[string][]string{"add": add, "remove": remove})
-	if err != nil {
-		return s, err
-	}
-	return s, c.do(ctx, http.MethodPost, "/v1/sites/"+url.PathEscape(site)+"/topics?by="+url.QueryEscape(by), "application/json", bytes.NewReader(data), &s)
 }
 
 // Standards lists the metadata standards, such as schema.org.
@@ -407,44 +382,6 @@ func (c *Client) StandardType(ctx context.Context, name string, all bool) (t Sta
 		path += "?all=1"
 	}
 	return t, c.do(ctx, http.MethodGet, path, "", nil, &t)
-}
-
-// File returns a file and some of the items that have it.
-func (c *Client) File(ctx context.Context, id string) (f storeclient.FileOf, err error) {
-	return f, c.do(ctx, http.MethodGet, "/v1/files/"+url.PathEscape(id), "", nil, &f)
-}
-
-// Content writes what a file holds, or its thumbnail, to out.
-func (c *Client) Content(ctx context.Context, id string, thumbnail bool, out io.Writer) error {
-	path := "/v1/files/" + url.PathEscape(id) + "/content"
-	if thumbnail {
-		path += "?thumbnail=1"
-	}
-	return c.do(ctx, http.MethodGet, path, "", nil, out)
-}
-
-// Models lists the models that decisions are made by.
-func (c *Client) Models(ctx context.Context) (l []model.Statistical, err error) {
-	return l, c.do(ctx, http.MethodGet, "/v1/models", "", nil, &l)
-}
-
-// Model returns one model.
-func (c *Client) Model(ctx context.Context, name string) (m model.Statistical, err error) {
-	return m, c.do(ctx, http.MethodGet, "/v1/models/"+url.PathEscape(name), "", nil, &m)
-}
-
-// SaveModel changes a model and returns it as it is now.
-func (c *Client) SaveModel(ctx context.Context, m model.Statistical) (now model.Statistical, err error) {
-	data, err := json.Marshal(m)
-	if err != nil {
-		return now, err
-	}
-	return now, c.do(ctx, http.MethodPut, "/v1/models/"+url.PathEscape(m.Name), "application/json", bytes.NewReader(data), &now)
-}
-
-// ResetModel goes back to a model's built-in values.
-func (c *Client) ResetModel(ctx context.Context, name string) error {
-	return c.do(ctx, http.MethodDelete, "/v1/models/"+url.PathEscape(name), "", nil, nil)
 }
 
 // Draft makes a job that looks for items of some types, without saving it.

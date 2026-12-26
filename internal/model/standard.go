@@ -14,9 +14,8 @@ type Standard struct {
 
 // How a page has the data of a standard.
 const (
-	StandardData  = "data"
-	StandardMeta  = "meta"
-	StandardClass = "class"
+	StandardData = "data"
+	StandardMeta = "meta"
 )
 
 // StandardType is a kind of thing that a standard knows.

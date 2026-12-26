@@ -1,31 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="95cm" height="77cm" viewBox="-142 -961 1894 1522" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="95cm" height="79cm" viewBox="-142 -961 1894 1570" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <g id="Background">
     <g>
-      <rect style="fill: #e8f0fe; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="128" y="-940" width="1372" height="1500"/>
+      <rect style="fill: #e8f0fe; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="128" y="-940" width="1372" height="1548"/>
       <rect style="fill: #e8f0fe; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="128" y="-960" width="235" height="20"/>
       <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="130" y="-945.2">Web Crawler NATS Microservices</text>
     </g>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-888" width="1290" height="98"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-908" width="165.7" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-893.2">NATS Server (Cluster)</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-904" width="1290" height="114"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-924" width="165.7" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-909.2">NATS Server (Cluster)</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="180" y="-864">
-      <tspan x="180" y="-864">JetStream streams   SCRATCHY_WORK    pages, records and outcomes; each message goes to one worker; 5 tries, then SCRATCHY_DEAD</tspan>
-      <tspan xml:space="preserve" x="180" y="-851.6">                    SCRATCHY_EVENTS  what happened, for the analyzer, one day</tspan>
-      <tspan x="180" y="-839.2">key/value buckets   jobs, stats, reports, frontier, leases (10 s), registry, metrics, robots (1 h), samples (1 d), pace, domains, database</tspan>
-      <tspan x="180" y="-826.8">request/reply       scratchy.rpc.&lt;service&gt;.&lt;method&gt;, answered by one instance of the service. Built in, clustered, or a server of your own</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="180" y="-880">
+      <tspan x="180" y="-880">JetStream streams   SCRATCHY_WORK    pages, records and outcomes; each message goes to one worker; 5 tries, then SCRATCHY_DEAD</tspan>
+      <tspan xml:space="preserve" x="180" y="-867.6">                    SCRATCHY_EVENTS  what happened, for the reports, one day</tspan>
+      <tspan xml:space="preserve" x="180" y="-855.2">                    SCRATCHY_ITEMS   items, by job, run, type and site; 30 days or 4 GB</tspan>
+      <tspan x="180" y="-842.8">key/value buckets   jobs, stats, reports, frontier, leases (10 s), registry, metrics, robots (1 h), pace, domains, database</tspan>
+      <tspan x="180" y="-830.4">request/reply       scratchy.rpc.&lt;service&gt;.&lt;method&gt;, answered by one instance of the service. Built in, clustered, or a server of your own</tspan>
     </text>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="720" y="-788" width="190" height="1308" rx="0" ry="0"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="815" y="-130.1">
-        <tspan x="815" y="-130.1">NATS</tspan>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="720" y="-788" width="190" height="1356" rx="0" ry="0"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="815" y="-106.1">
+        <tspan x="815" y="-106.1">NATS</tspan>
       </text>
     </g>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-740" width="430" height="132"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-740" width="430" height="148"/>
       <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-760" width="181.1" height="20"/>
       <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-745.2">API Server Microservice</text>
     </g>
@@ -36,108 +37,111 @@
       <tspan xml:space="preserve" x="178" y="-682.8">  /v1/items/stream: items as they come</tspan>
       <tspan x="178" y="-670.4">reaches all others through their clients</tspan>
       <tspan x="178" y="-658">api middleware: before the token check</tspan>
-      <tspan x="178" y="-645.6">check: what is wrong with a job, and the fix</tspan>
+      <tspan x="178" y="-645.6">check, compare and try a job</tspan>
+      <tspan x="178" y="-633.2">review: right values become selectors</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-686 636,-686 636,-698 612,-674 636,-650 636,-662 684,-662 684,-650 708,-674 684,-698 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-678 636,-678 636,-690 612,-666 636,-642 636,-654 684,-654 684,-642 708,-666 684,-690 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-568" width="430" height="148"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-588" width="142.6" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-573.2">Store Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-552" width="430" height="148"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-572" width="142.6" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-557.2">Store Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-548">
-      <tspan x="178" y="-548">the only one that opens the database (GORM)</tspan>
-      <tspan x="178" y="-535.6">request/reply: one method per query</tspan>
-      <tspan x="178" y="-523.2">copies jobs, stats, reports from NATS KV</tspan>
-      <tspan x="178" y="-510.8">checks a job against its item types on save</tspan>
-      <tspan x="178" y="-498.4">SQLite: one instance, held by a lease</tspan>
-      <tspan x="178" y="-486">PostgreSQL: any number</tspan>
-      <tspan x="178" y="-473.6">IPTC topics, item types, schema.org and</tspan>
-      <tspan x="178" y="-461.2">other standards with shared extractors</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-532">
+      <tspan x="178" y="-532">the only one that opens the database (GORM)</tspan>
+      <tspan x="178" y="-519.6">request/reply: one method per query</tspan>
+      <tspan x="178" y="-507.2">copies jobs, stats, reports from NATS KV</tspan>
+      <tspan x="178" y="-494.8">checks a job against its item types on save</tspan>
+      <tspan x="178" y="-482.4">SQLite: one instance, held by a lease</tspan>
+      <tspan x="178" y="-470">PostgreSQL: any number</tspan>
+      <tspan x="178" y="-457.6">IPTC topics, item types, schema.org and</tspan>
+      <tspan x="178" y="-445.2">other standards with shared extractors</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-506 636,-506 636,-518 612,-494 636,-470 636,-482 684,-482 684,-470 708,-494 684,-518 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-490 636,-490 636,-502 612,-478 636,-454 636,-466 684,-466 684,-454 708,-478 684,-502 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-380" width="430" height="116"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-400" width="127.2" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-385.2">Job Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-364" width="430" height="148"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-384" width="127.2" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-369.2">Job Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-360">
-      <tspan x="178" y="-360">create, pause, resume, cancel, delete</tspan>
-      <tspan x="178" y="-347.6">state in KV scratchy_jobs, compare and swap</tspan>
-      <tspan x="178" y="-335.2">imports types.d, then jobs.d, on reload</tspan>
-      <tspan x="178" y="-322.8">domain lists; ranks selectors for each run</tspan>
-      <tspan x="178" y="-310.4">completes a run once its queues are empty</tspan>
-      <tspan x="178" y="-298">job middleware: limits</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-344">
+      <tspan x="178" y="-344">create, pause, resume, cancel, delete</tspan>
+      <tspan x="178" y="-331.6">state in KV scratchy_jobs, compare and swap</tspan>
+      <tspan x="178" y="-319.2">imports types.d, then jobs.d, on reload</tspan>
+      <tspan x="178" y="-306.8">domain lists</tspan>
+      <tspan x="178" y="-294.4">completes a run once its queues are empty</tspan>
+      <tspan x="178" y="-282">report: statuses, errors, props found</tspan>
+      <tspan x="178" y="-269.6">numbers of each site in its latest run</tspan>
+      <tspan x="178" y="-257.2">job middleware: limits</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-334 636,-334 636,-346 612,-322 636,-298 636,-310 684,-310 684,-298 708,-322 684,-346 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-302 636,-302 636,-314 612,-290 636,-266 636,-278 684,-278 684,-266 708,-290 684,-314 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-224" width="430" height="132"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-244" width="173.4" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-229.2">Scheduler Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-176" width="430" height="148"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-196" width="173.4" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-181.2">Scheduler Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-204">
-      <tspan x="178" y="-204">cron: claims jobs that are due</tspan>
-      <tspan x="178" y="-191.6">one owner per run, by a 10 s lease</tspan>
-      <tspan x="178" y="-179.2">frontier in memory and KV scratchy_frontier</tspan>
-      <tspan x="178" y="-166.8">hosts in heaps: ready, asleep, parked</tspan>
-      <tspan x="178" y="-154.4">stories before menus, by the address</tspan>
-      <tspan x="178" y="-142">queue: priority, fifo or lifo</tspan>
-      <tspan x="178" y="-129.6">middleware: url_length, strip_params, priority</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-156">
+      <tspan x="178" y="-156">cron: claims jobs that are due</tspan>
+      <tspan x="178" y="-143.6">one owner per run, by a 10 s lease</tspan>
+      <tspan x="178" y="-131.2">frontier in memory and KV scratchy_frontier</tspan>
+      <tspan x="178" y="-118.8">rules that take items share page_limit</tspan>
+      <tspan x="178" y="-106.4">hosts in heaps: ready, asleep, parked</tspan>
+      <tspan x="178" y="-94">stories before menus, by the address</tspan>
+      <tspan x="178" y="-81.6">queue: priority, fifo or lifo</tspan>
+      <tspan x="178" y="-69.2">middleware: url_length, strip_params, priority</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-170 636,-170 636,-182 612,-158 636,-134 636,-146 684,-146 684,-134 708,-158 684,-182 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,-114 636,-114 636,-126 612,-102 636,-78 636,-90 684,-90 684,-78 708,-102 684,-126 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-52" width="430" height="132"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-72" width="181.1" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="-57.2">Downloader Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="12" width="430" height="132"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="-8" width="181.1" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="6.8">Downloader Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="-32">
-      <tspan x="178" y="-32">16 workers on scratchy.work.fetch.*</tspan>
-      <tspan x="178" y="-19.6">robots.txt, then the cache, then the site</tspan>
-      <tspan x="178" y="-7.2">Downloader is pluggable: HttpDownloader</tspan>
-      <tspan x="178" y="5.2">middleware: throttle, headers,</tspan>
-      <tspan xml:space="preserve" x="178" y="17.6">  random_user_agent, http_auth</tspan>
-      <tspan x="178" y="30">try: one page; save: a file for an item</tspan>
-      <tspan x="178" y="42.4">byte_limit: one count per run, in KV</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="32">
+      <tspan x="178" y="32">16 workers on scratchy.work.fetch.*</tspan>
+      <tspan x="178" y="44.4">robots.txt, then the cache, then the site</tspan>
+      <tspan x="178" y="56.8">Downloader is pluggable: HttpDownloader</tspan>
+      <tspan x="178" y="69.2">middleware: throttle, headers,</tspan>
+      <tspan xml:space="preserve" x="178" y="81.6">  random_user_agent, http_auth</tspan>
+      <tspan x="178" y="94">try: one page, without storing anything</tspan>
+      <tspan x="178" y="106.4">byte_limit: one count per run, in KV</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,2 636,2 636,-10 612,14 636,38 636,26 684,26 684,38 708,14 684,-10 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,66 636,66 636,54 612,78 636,102 636,90 684,90 684,102 708,78 684,54 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="120" width="430" height="100"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="100" width="173.4" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="114.8">WebDriver Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="184" width="430" height="100"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="164" width="173.4" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="178.8">WebDriver Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="140">
-      <tspan x="178" y="140">4 browsers, one page each</tspan>
-      <tspan x="178" y="152.4">Chromium or Firefox, by the WebDriver protocol</tspan>
-      <tspan x="178" y="164.8">only for pages empty without their scripts</tspan>
-      <tspan x="178" y="177.2">its own proxy: no private addresses</tspan>
-      <tspan x="178" y="189.6">answers the downloader: render</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="204">
+      <tspan x="178" y="204">4 browsers, one page each</tspan>
+      <tspan x="178" y="216.4">Chromium or Firefox, by the WebDriver protocol</tspan>
+      <tspan x="178" y="228.8">only for pages empty without their scripts</tspan>
+      <tspan x="178" y="241.2">its own proxy: no private addresses</tspan>
+      <tspan x="178" y="253.6">answers the downloader: render</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,158 636,158 636,146 612,170 636,194 636,182 684,182 684,194 708,170 684,146 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,222 636,222 636,210 612,234 636,258 636,246 684,246 684,258 708,234 684,210 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="260" width="430" height="116"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="240" width="181.1" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="254.8">HTMLSpider Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="324" width="430" height="100"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="304" width="181.1" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="318.8">HTMLSpider Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="280">
-      <tspan x="178" y="280">a worker per CPU on scratchy.work.html.*</tspan>
-      <tspan x="178" y="292.4">LinkExtractor: rules' allow and deny</tspan>
-      <tspan x="178" y="304.8">PropExtractor: css, xpath, attr, regex,</tspan>
-      <tspan xml:space="preserve" x="178" y="317.2">  jsonld, microdata, then transforms</tspan>
-      <tspan x="178" y="329.6">sends records first, then links</tspan>
-      <tspan x="178" y="342">keeps sample pages for the analyzer</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="344">
+      <tspan x="178" y="344">a worker per CPU on scratchy.work.html.*</tspan>
+      <tspan x="178" y="356.4">LinkExtractor: rules' allow and deny</tspan>
+      <tspan x="178" y="368.8">PropExtractor: css, xpath, attr, regex,</tspan>
+      <tspan xml:space="preserve" x="178" y="381.2">  jsonld, microdata, then transforms</tspan>
+      <tspan x="178" y="393.6">sends records first, then links</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,306 636,306 636,294 612,318 636,342 636,330 684,330 684,342 708,318 684,294 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,362 636,362 636,350 612,374 636,398 636,386 684,386 684,398 708,374 684,350 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="416" width="430" height="84"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="396" width="173.4" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="410.8">XMLSpider Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="464" width="430" height="84"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="170" y="444" width="173.4" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="172" y="458.8">XMLSpider Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="436">
-      <tspan x="178" y="436">a worker per CPU on scratchy.work.xml.*</tspan>
-      <tspan x="178" y="448.4">LinkExtractor: feeds and sitemaps</tspan>
-      <tspan x="178" y="460.8">PropExtractor: xpath, regex</tspan>
-      <tspan x="178" y="473.2">shares internal/spider with HTMLSpider</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="178" y="484">
+      <tspan x="178" y="484">a worker per CPU on scratchy.work.xml.*</tspan>
+      <tspan x="178" y="496.4">LinkExtractor: feeds and sitemaps</tspan>
+      <tspan x="178" y="508.8">PropExtractor: xpath, regex</tspan>
+      <tspan x="178" y="521.2">shares internal/spider with HTMLSpider</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,446 636,446 636,434 612,458 636,482 636,470 684,470 684,482 708,458 684,434 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="684,494 636,494 636,482 612,506 636,530 636,518 684,518 684,530 708,506 684,482 "/>
     <g>
       <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-740" width="430" height="84"/>
       <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-760" width="165.7" height="20"/>
@@ -146,176 +150,127 @@
     <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-720">
       <tspan x="1038" y="-720">4 workers on scratchy.work.item.*</tspan>
       <tspan x="1038" y="-707.6">drops records without a required property</tspan>
-      <tspan x="1038" y="-695.2">stable id: run, extractor, unique or page</tspan>
+      <tspan x="1038" y="-695.2">key: run, extractor, unique props or page</tspan>
       <tspan x="1038" y="-682.8">item middleware</tspan>
     </text>
     <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-710 946,-710 946,-722 922,-698 946,-674 946,-686 994,-686 994,-674 1018,-698 994,-722 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-597.778" width="430" height="84"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-617.778" width="142.6" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-602.978">Files Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-548" width="430" height="116"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-568" width="165.7" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-553.2">Exporter Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-577.778">
-      <tspan x="1038" y="-577.778">4 workers on scratchy.work.file.*</tspan>
-      <tspan x="1038" y="-565.378">the downloader saves what items point to</tspan>
-      <tspan x="1038" y="-552.978">named by SHA-256: the same file is kept once</tspan>
-      <tspan x="1038" y="-540.578">links items to files, removes unused ones</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-528">
+      <tspan x="1038" y="-528">64 workers on scratchy.work.export.*</tspan>
+      <tspan x="1038" y="-515.6">type and problems of each item</tspan>
+      <tspan x="1038" y="-503.2">id: the CID of its content (IPLD)</tspan>
+      <tspan x="1038" y="-490.8">publishes to SCRATCHY_ITEMS, once per key</tspan>
+      <tspan x="1038" y="-478.4">writes exports/&lt;job&gt;.jsonl</tspan>
+      <tspan x="1038" y="-466">exporter middleware</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-567.778 946,-567.778 946,-579.778 922,-555.778 946,-531.778 946,-543.778 994,-543.778 994,-531.778 1018,-555.778 994,-579.778 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-502 946,-502 946,-514 922,-490 946,-466 946,-478 994,-478 994,-466 1018,-490 994,-514 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-455.556" width="430" height="68"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-475.556" width="150.3" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-460.756">Images Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-324" width="430" height="100"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-344" width="165.7" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-329.2">Embedder Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-435.556">
-      <tspan x="1038" y="-435.556">2 workers on scratchy.work.image.*</tspan>
-      <tspan x="1038" y="-423.156">width, height and a JPEG thumbnail</tspan>
-      <tspan x="1038" y="-410.756">refuses images that claim to be huge</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-304">
+      <tspan x="1038" y="-304">behind the crawl</tspan>
+      <tspan x="1038" y="-291.6">vectors of sites, URL patterns, item types</tspan>
+      <tspan x="1038" y="-279.2">and topics; sites and types from their</tspan>
+      <tspan x="1038" y="-266.8">latest 50 items</tspan>
+      <tspan x="1038" y="-254.4">model: builtin, ollama, openai or off</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-433.556 946,-433.556 946,-445.556 922,-421.556 946,-397.556 946,-409.556 994,-409.556 994,-397.556 1018,-421.556 994,-445.556 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-286 946,-286 946,-298 922,-274 946,-250 946,-262 994,-262 994,-250 1018,-274 994,-298 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-329.334" width="430" height="84"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-349.334" width="165.7" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-334.534">Exporter Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-116" width="430" height="68"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-136" width="219.6" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-121.2">Instrumentation Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-309.334">
-      <tspan x="1038" y="-309.334">64 workers on scratchy.work.export.*</tspan>
-      <tspan x="1038" y="-296.934">has the store save items in batches</tspan>
-      <tspan x="1038" y="-284.534">writes exports/&lt;job&gt;.jsonl</tspan>
-      <tspan x="1038" y="-272.134">exporter middleware</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-96">
+      <tspan x="1038" y="-96">each instance sends its metrics</tspan>
+      <tspan x="1038" y="-83.6">kept in KV for 15 s</tspan>
+      <tspan x="1038" y="-71.2">answers the API's /metrics</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-299.334 946,-299.334 946,-311.334 922,-287.334 946,-263.334 946,-275.334 994,-275.334 994,-263.334 1018,-287.334 994,-311.334 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-94 946,-94 946,-106 922,-82 946,-58 946,-70 994,-70 994,-58 1018,-82 994,-106 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-187.112" width="430" height="132"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-207.112" width="165.7" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-192.312">Analyzer Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="60" width="430" height="68"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="40" width="158" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="54.8">Manager Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="-167.112">
-      <tspan x="1038" y="-167.112">one owner per run, reads scratchy.event.*</tspan>
-      <tspan x="1038" y="-154.712">report: statuses, errors, props found</tspan>
-      <tspan x="1038" y="-142.312">learns: deny, allow, selectors, titles</tspan>
-      <tspan x="1038" y="-129.912">tags sites with the topics items name</tspan>
-      <tspan x="1038" y="-117.512">counts pages, errors and items per site a day</tspan>
-      <tspan x="1038" y="-105.112">undoes what loses an item or a value</tspan>
-      <tspan x="1038" y="-92.712">hidden Markov model: which selectors fit</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="80">
+      <tspan x="1038" y="80">heartbeats of every instance</tspan>
+      <tspan x="1038" y="92.4">lists services, and those missing</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,-133.112 946,-133.112 946,-145.112 922,-121.112 946,-97.112 946,-109.112 994,-109.112 994,-97.112 1018,-121.112 994,-145.112 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,82 946,82 946,70 922,94 946,118 946,106 994,106 994,118 1018,94 994,70 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="3.112" width="430" height="100"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="-16.888" width="165.7" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="-2.088">Embedder Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="236" width="430" height="68"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="216" width="165.7" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="230.8">Operator Microservice</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="23.112">
-      <tspan x="1038" y="23.112">behind the crawl, 64 at a time</tspan>
-      <tspan x="1038" y="35.512">waits while items are queued</tspan>
-      <tspan x="1038" y="47.912">gives items their type and problems</tspan>
-      <tspan x="1038" y="60.312">vectors of items, sites, URL patterns, types</tspan>
-      <tspan x="1038" y="72.712">model: builtin, ollama, openai or off</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="256">
+      <tspan x="1038" y="256">pauses runs whose pages mostly fail</tspan>
+      <tspan x="1038" y="268.4">lists and redrives SCRATCHY_DEAD</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,41.112 946,41.112 946,29.112 922,53.112 946,77.112 946,65.112 994,65.112 994,77.112 1018,53.112 994,29.112 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,258 946,258 946,246 922,270 946,294 946,282 994,282 994,294 1018,270 994,246 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="161.334" width="430" height="68"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="141.334" width="219.6" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="156.134">Instrumentation Microservice</text>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="412" width="430" height="68"/>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="392" width="134.9" height="20"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="406.8">Your own services</text>
     </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="181.334">
-      <tspan x="1038" y="181.334">each instance sends its metrics</tspan>
-      <tspan x="1038" y="193.734">kept in KV for 15 s</tspan>
-      <tspan x="1038" y="206.134">answers the API's /metrics</tspan>
+    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="432">
+      <tspan x="1038" y="432">RegisterService: in the same program</tspan>
+      <tspan x="1038" y="444.4">Join: in one of its own, anywhere</tspan>
+      <tspan x="1038" y="456.8">any language: NATS and JSON</tspan>
     </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,183.334 946,183.334 946,171.334 922,195.334 946,219.334 946,207.334 994,207.334 994,219.334 1018,195.334 994,171.334 "/>
+    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,434 946,434 946,422 922,446 946,470 946,458 994,458 994,470 1018,446 994,422 "/>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="287.556" width="430" height="68"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="267.556" width="158" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="282.356">Manager Microservice</text>
-    </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="307.556">
-      <tspan x="1038" y="307.556">heartbeats of every instance</tspan>
-      <tspan x="1038" y="319.956">lists services, and those missing</tspan>
-    </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,309.556 946,309.556 946,297.556 922,321.556 946,345.556 946,333.556 994,333.556 994,345.556 1018,321.556 994,297.556 "/>
-    <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="413.778" width="430" height="68"/>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x="1030" y="393.778" width="165.7" height="20"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1032" y="408.578">Operator Microservice</text>
-    </g>
-    <text font-size="9.92" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:start;font-family:monospace;font-style:normal;font-weight:normal" x="1038" y="433.778">
-      <tspan x="1038" y="433.778">pauses runs whose pages mostly fail</tspan>
-      <tspan x="1038" y="446.178">lists and redrives SCRATCHY_DEAD</tspan>
-    </text>
-    <polygon style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="994,435.778 946,435.778 946,423.778 922,447.778 946,471.778 946,459.778 994,459.778 994,471.778 1018,447.778 994,423.778 "/>
-    <g>
-      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M -140 -513.333 C -102,-520.583 -83,-523 -45,-523 C -7,-523 12,-520.583 50,-513.333 L 50,-474.667 C 12,-467.417 -7,-465 -45,-465 C -83,-465 -102,-467.417 -140,-474.667 L -140,-513.333z"/>
-      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M -140 -513.333 C -102,-506.083 -83,-503.667 -45,-503.667 C -7,-503.667 12,-506.083 50,-513.333"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="-45" y="-485.167">
-        <tspan x="-45" y="-485.167">SQLite/PostgreSQL</tspan>
+      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M -140 -497.333 C -102,-504.583 -83,-507 -45,-507 C -7,-507 12,-504.583 50,-497.333 L 50,-458.667 C 12,-451.417 -7,-449 -45,-449 C -83,-449 -102,-451.417 -140,-458.667 L -140,-497.333z"/>
+      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M -140 -497.333 C -102,-490.083 -83,-487.667 -45,-487.667 C -7,-487.667 12,-490.083 50,-497.333"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="-45" y="-469.167">
+        <tspan x="-45" y="-469.167">SQLite/PostgreSQL</tspan>
       </text>
     </g>
     <g>
-      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="61.7361" y1="-494" x2="159.264" y2="-494"/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="54.2361,-494 64.2361,-499 61.7361,-494 64.2361,-489 "/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="166.764,-494 156.764,-489 159.264,-494 156.764,-499 "/>
+      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="61.7361" y1="-478" x2="159.264" y2="-478"/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="54.2361,-478 64.2361,-483 61.7361,-478 64.2361,-473 "/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="166.764,-478 156.764,-473 159.264,-478 156.764,-483 "/>
     </g>
     <g>
-      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M -140 -11.3333 C -102,-20.8333 -83,-24 -45,-24 C -7,-24 12,-20.8333 50,-11.3333 L 50,39.3333 C 12,48.8333 -7,52 -45,52 C -83,52 -102,48.8333 -140,39.3333 L -140,-11.3333z"/>
-      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M -140 -11.3333 C -102,-1.83333 -83,1.33333 -45,1.33333 C -7,1.33333 12,-1.83333 50,-11.3333"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="-45" y="16.3333">
-        <tspan x="-45" y="16.3333">FileStore (Cache)</tspan>
-        <tspan x="-45" y="32.3333">local, S3, GCS, Azure</tspan>
+      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M -140 52.6667 C -102,43.1667 -83,40 -45,40 C -7,40 12,43.1667 50,52.6667 L 50,103.333 C 12,112.833 -7,116 -45,116 C -83,116 -102,112.833 -140,103.333 L -140,52.6667z"/>
+      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M -140 52.6667 C -102,62.1667 -83,65.3333 -45,65.3333 C -7,65.3333 12,62.1667 50,52.6667"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="-45" y="80.3333">
+        <tspan x="-45" y="80.3333">FileStore (Cache)</tspan>
+        <tspan x="-45" y="96.3333">local, S3, GCS, Azure</tspan>
       </text>
     </g>
     <g>
-      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="61.7361" y1="14" x2="159.264" y2="14"/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="54.2361,14 64.2361,9 61.7361,14 64.2361,19 "/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="166.764,14 156.764,19 159.264,14 156.764,9 "/>
+      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="61.7361" y1="78" x2="159.264" y2="78"/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="54.2361,78 64.2361,73 61.7361,78 64.2361,83 "/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="166.764,78 156.764,83 159.264,78 156.764,73 "/>
     </g>
     <g>
-      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 1.6; stroke: #000000" x="-140" y="-703" width="190" height="58" rx="0" ry="0"/>
-      <text font-size="11.2" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="-45" y="-670.6">
-        <tspan x="-45" y="-670.6">CLI and AI agents</tspan>
+      <rect style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 1.6; stroke: #000000" x="-140" y="-695" width="190" height="58" rx="0" ry="0"/>
+      <text font-size="11.2" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="-45" y="-662.6">
+        <tspan x="-45" y="-662.6">CLI and AI agents</tspan>
       </text>
     </g>
     <g>
-      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="61.7361" y1="-674" x2="159.264" y2="-674"/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="54.2361,-674 64.2361,-679 61.7361,-674 64.2361,-669 "/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="166.764,-674 156.764,-669 159.264,-674 156.764,-679 "/>
+      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="61.7361" y1="-666" x2="159.264" y2="-666"/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="54.2361,-666 64.2361,-671 61.7361,-666 64.2361,-661 "/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="166.764,-666 156.764,-661 159.264,-666 156.764,-671 "/>
     </g>
     <g>
-      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M 1560 -581.111 C 1598,-590.611 1617,-593.778 1655,-593.778 C 1693,-593.778 1712,-590.611 1750,-581.111 L 1750,-530.445 C 1712,-520.945 1693,-517.778 1655,-517.778 C 1617,-517.778 1598,-520.945 1560,-530.445 L 1560,-581.111z"/>
-      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M 1560 -581.111 C 1598,-571.611 1617,-568.445 1655,-568.445 C 1693,-568.445 1712,-571.611 1750,-581.111"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="1655" y="-553.445">
-        <tspan x="1655" y="-553.445">FileStore</tspan>
-        <tspan x="1655" y="-537.445">local, S3, GCS, Azure</tspan>
+      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M 1560 -515.333 C 1598,-524.833 1617,-528 1655,-528 C 1693,-528 1712,-524.833 1750,-515.333 L 1750,-464.667 C 1712,-455.167 1693,-452 1655,-452 C 1617,-452 1598,-455.167 1560,-464.667 L 1560,-515.333z"/>
+      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M 1560 -515.333 C 1598,-505.833 1617,-502.667 1655,-502.667 C 1693,-502.667 1712,-505.833 1750,-515.333"/>
+      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="1655" y="-487.667">
+        <tspan x="1655" y="-487.667">FileStore</tspan>
+        <tspan x="1655" y="-471.667">local, S3, GCS, Azure</tspan>
       </text>
     </g>
     <g>
-      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="1470.74" y1="-555.778" x2="1548.26" y2="-555.778"/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1463.24,-555.778 1473.24,-560.778 1470.74,-555.778 1473.24,-550.778 "/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1555.76,-555.778 1545.76,-550.778 1548.26,-555.778 1545.76,-560.778 "/>
-    </g>
-    <g>
-      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M 1560 -440.889 C 1598,-448.139 1617,-450.556 1655,-450.556 C 1693,-450.556 1712,-448.139 1750,-440.889 L 1750,-402.223 C 1712,-394.973 1693,-392.556 1655,-392.556 C 1617,-392.556 1598,-394.973 1560,-402.223 L 1560,-440.889z"/>
-      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M 1560 -440.889 C 1598,-433.639 1617,-431.223 1655,-431.223 C 1693,-431.223 1712,-433.639 1750,-440.889"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="1655" y="-412.723">
-        <tspan x="1655" y="-412.723">FileStore</tspan>
-      </text>
-    </g>
-    <g>
-      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="1470.74" y1="-421.556" x2="1548.26" y2="-421.556"/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1463.24,-421.556 1473.24,-426.556 1470.74,-421.556 1473.24,-416.556 "/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1555.76,-421.556 1545.76,-416.556 1548.26,-421.556 1545.76,-426.556 "/>
-    </g>
-    <g>
-      <path style="fill: #ffffff; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" d="M 1560 -306.667 C 1598,-313.917 1617,-316.334 1655,-316.334 C 1693,-316.334 1712,-313.917 1750,-306.667 L 1750,-268.001 C 1712,-260.751 1693,-258.334 1655,-258.334 C 1617,-258.334 1598,-260.751 1560,-268.001 L 1560,-306.667z"/>
-      <path style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" d="M 1560 -306.667 C 1598,-299.417 1617,-297.001 1655,-297.001 C 1693,-297.001 1712,-299.417 1750,-306.667"/>
-      <text font-size="12.8" style="fill: #000000; fill-opacity: 1; stroke: none;text-anchor:middle;font-family:sans-serif;font-style:normal;font-weight:normal" x="1655" y="-278.501">
-        <tspan x="1655" y="-278.501">FileStore</tspan>
-      </text>
-    </g>
-    <g>
-      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="1470.74" y1="-287.334" x2="1548.26" y2="-287.334"/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1463.24,-287.334 1473.24,-292.334 1470.74,-287.334 1473.24,-282.334 "/>
-      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1555.76,-287.334 1545.76,-282.334 1548.26,-287.334 1545.76,-292.334 "/>
+      <line style="fill: none; stroke-opacity: 1; stroke-width: 2; stroke: #000000" x1="1470.74" y1="-490" x2="1548.26" y2="-490"/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1463.24,-490 1473.24,-495 1470.74,-490 1473.24,-485 "/>
+      <polygon style="fill: #000000; fill-opacity: 1; stroke-opacity: 1; stroke-width: 2; stroke: #000000" fill-rule="evenodd" points="1555.76,-490 1545.76,-485 1548.26,-490 1545.76,-495 "/>
     </g>
   </g>
 </svg>

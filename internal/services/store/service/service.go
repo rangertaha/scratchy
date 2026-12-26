@@ -11,6 +11,7 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/rangertaha/scratchy/internal/bus"
+	"github.com/rangertaha/scratchy/internal/items"
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/model"
 )
@@ -32,6 +33,7 @@ func (k keeper) run(ctx context.Context, ready func()) error {
 	if err := Serve(ctx, k.Bus, k.Meter, k.Store); err != nil {
 		return err
 	}
+	r := runs{k.Bus, k.Store, items.New(k.Bus)}
 	errs := make(chan error, 3)
 	for bucket, save := range map[string]func(context.Context, []byte, uint64) error{
 		bus.JobsBucket: func(ctx context.Context, data []byte, rev uint64) error {
@@ -47,14 +49,14 @@ func (k keeper) run(ctx context.Context, ready func()) error {
 			if err := json.Unmarshal(data, &s); err != nil {
 				return err
 			}
-			return k.Store.PutStats(ctx, s, rev)
+			return r.known(ctx, s.Job, func() error { return k.Store.PutStats(ctx, s, rev) })
 		},
 		bus.ReportsBucket: func(ctx context.Context, data []byte, rev uint64) error {
-			var r model.Report
-			if err := json.Unmarshal(data, &r); err != nil {
+			var p model.Report
+			if err := json.Unmarshal(data, &p); err != nil {
 				return err
 			}
-			return k.Store.PutReport(ctx, r, rev)
+			return r.known(ctx, p.Job, func() error { return k.Store.PutReport(ctx, p, rev) })
 		},
 	} {
 		go func() { errs <- k.mirror(ctx, bucket, save) }()

@@ -21,6 +21,7 @@ import (
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/config"
 	"github.com/rangertaha/scratchy/internal/extract"
+	"github.com/rangertaha/scratchy/internal/items"
 	"github.com/rangertaha/scratchy/internal/mcpserver"
 	"github.com/rangertaha/scratchy/internal/metrics"
 	"github.com/rangertaha/scratchy/internal/micro"
@@ -49,11 +50,12 @@ type api struct {
 	operator *operatorclient.Client
 	pages    *downloaderclient.Client
 	db       *storeclient.Client
+	items    *items.Items
 }
 
 // Run runs the service.
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
-	a := &api{ctx.Done(), env, jobclient.New(env.Bus), managerclient.New(env.Bus), instrumentationclient.New(env.Bus), operatorclient.New(env.Bus), downloaderclient.New(env.Bus), storeclient.New(env.Bus)}
+	a := &api{ctx.Done(), env, jobclient.New(env.Bus), managerclient.New(env.Bus), instrumentationclient.New(env.Bus), operatorclient.New(env.Bus), downloaderclient.New(env.Bus), storeclient.New(env.Bus), items.New(env.Bus)}
 	ln, err := net.Listen("tcp", env.Config.API.Listen)
 	if err != nil {
 		return err
@@ -108,16 +110,10 @@ func (a *api) handler(addr net.Addr) http.Handler {
 			list := r.PathValue("list")
 			return map[string]string{"deleted": list}, a.jobs.Forget(r.Context(), list)
 		},
-		"GET /v1/search":        a.search,
-		"GET /v1/review":        a.toReview,
-		"GET /v1/types":         func(r *http.Request) (any, error) { return a.db.Types(r.Context()) },
-		"POST /v1/types":        a.saveTypes,
-		"GET /v1/models":        func(r *http.Request) (any, error) { return a.db.Models(r.Context()) },
-		"GET /v1/models/{name}": func(r *http.Request) (any, error) { return a.db.Model(r.Context(), r.PathValue("name")) },
-		"PUT /v1/models/{name}": a.saveModel,
-		"DELETE /v1/models/{name}": func(r *http.Request) (any, error) {
-			return nil, a.db.ResetModel(r.Context(), r.PathValue("name"))
-		},
+		"GET /v1/review":  a.toReview,
+		"POST /v1/review": a.review,
+		"GET /v1/types":   a.types,
+		"POST /v1/types":  a.saveTypes,
 		"GET /v1/types/{name}/schema": func(r *http.Request) (any, error) {
 			t, err := a.db.Type(r.Context(), r.PathValue("name"))
 			return t.Schema(), err
@@ -136,9 +132,7 @@ func (a *api) handler(addr net.Addr) http.Handler {
 			name := r.PathValue("name")
 			return map[string]string{"deleted": name}, a.db.DeleteType(r.Context(), name)
 		},
-		"GET /v1/items/{seq}":         a.item,
-		"GET /v1/files/{id}":          func(r *http.Request) (any, error) { return a.db.File(r.Context(), r.PathValue("id")) },
-		"POST /v1/items/{seq}/review": a.review,
+		"GET /v1/items/{id}": a.item,
 		"GET /v1/sites": func(r *http.Request) (any, error) {
 			limit, err := number(r, "limit", 100, 1000)
 			if err != nil {
@@ -146,24 +140,12 @@ func (a *api) handler(addr net.Addr) http.Handler {
 			}
 			return a.db.Sites(r.Context(), r.URL.Query().Get("q"), r.URL.Query().Get("after"), r.URL.Query().Get("topic"), int(limit))
 		},
-		"POST /v1/sites/{name}/topics": a.tagSite,
-		"GET /v1/sites/{name}/metrics": func(r *http.Request) (any, error) {
-			days, err := number(r, "days", 7, 90)
-			if err != nil {
-				return nil, err
-			}
-			return a.db.SiteDays(r.Context(), weburl.Site(strings.ToLower(r.PathValue("name"))), int(days))
-		},
 		"GET /v1/site-metrics": func(r *http.Request) (any, error) {
-			days, err := number(r, "days", 7, 90)
-			if err != nil {
-				return nil, err
-			}
 			limit, err := number(r, "limit", 20, 1000)
 			if err != nil {
 				return nil, err
 			}
-			return a.db.SiteTotals(r.Context(), int(days), cmp.Or(r.URL.Query().Get("sort"), "fetches"), int(limit))
+			return a.db.SiteMetrics(r.Context(), cmp.Or(r.URL.Query().Get("sort"), "fetches"), int(limit))
 		},
 		"GET /v1/topics": func(r *http.Request) (any, error) {
 			limit, err := number(r, "limit", 100, 1000)
@@ -180,7 +162,7 @@ func (a *api) handler(addr net.Addr) http.Handler {
 		"GET /v1/jobs":                  a.list,
 		"GET /v1/jobs/{id}":             a.get,
 		"DELETE /v1/jobs/{id}":          a.remove,
-		"GET /v1/jobs/{id}/items":       a.items,
+		"GET /v1/jobs/{id}/items":       a.found,
 		"POST /v1/jobs/{id}/pause":      a.control(jobclient.Pause),
 		"POST /v1/jobs/{id}/resume":     a.control(jobclient.Resume),
 		"POST /v1/jobs/{id}/cancel":     a.control(jobclient.Cancel),
@@ -239,7 +221,6 @@ func (a *api) handler(addr net.Addr) http.Handler {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		_, _ = io.WriteString(w, text)
 	})
-	mux.HandleFunc("GET /v1/files/{id}/content", a.content)
 	mux.HandleFunc("GET /v1/items/stream", a.stream)
 	// Agents can also reach the MCP server here, without a process of their own.
 	self := apiclient.New("http://"+local(addr), a.Config.API.Token)
@@ -247,6 +228,10 @@ func (a *api) handler(addr net.Addr) http.Handler {
 	mux.Handle("/mcp", mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return agents }, &mcp.StreamableHTTPOptions{Stateless: true}))
 	// The rest needs the token; a health check does not.
 	outer := http.NewServeMux()
+	// This instance alone: restarting it would not bring back what others lack.
+	outer.HandleFunc("GET /livez", func(w http.ResponseWriter, _ *http.Request) {
+		reply(w, http.StatusOK, map[string]any{"status": "ok"})
+	})
 	outer.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		o, err := a.manager.Services(r.Context())
 		switch {
@@ -458,7 +443,7 @@ func (a *api) list(r *http.Request) (any, error) {
 	return a.db.Jobs(r.Context(), r.URL.Query().Get("before"), int(limit))
 }
 
-func (a *api) items(r *http.Request) (any, error) {
+func (a *api) found(r *http.Request) (any, error) {
 	limit, err := number(r, "limit", 100, 1000)
 	if err != nil {
 		return nil, err
@@ -468,11 +453,11 @@ func (a *api) items(r *http.Request) (any, error) {
 		return nil, err
 	}
 	id := r.PathValue("id")
-	items, err := a.db.Items(r.Context(), id, r.URL.Query().Get("item"), after, int(limit))
-	if err == nil && len(items) == 0 {
+	l, err := a.items.List(r.Context(), items.Filter{Run: id, Extractor: r.URL.Query().Get("item")}, after, max(int(limit), 1))
+	if err == nil && len(l) == 0 {
 		_, err = a.get(r) // tell an unknown job from an empty one
 	}
-	return items, err
+	return l, err
 }
 
 func (a *api) remove(r *http.Request) (any, error) {

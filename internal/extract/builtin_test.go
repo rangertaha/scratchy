@@ -1,6 +1,7 @@
 package extract
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -133,4 +134,48 @@ func TestJobFiles(t *testing.T) {
 		}
 	}
 	t.Log(n, "job files")
+}
+
+// Many sites have no metadata about an author, or about parts of a story.
+func TestBuiltinFallbacks(t *testing.T) {
+	s, err := model.ParseSpec("t", []byte(`job "news" {
+  start_urls = ["https://a.test/"]
+  rule {
+    allow     = ["^/author/"]
+    extractor = "person"
+  }
+  rule {
+    allow     = ["^/news/"]
+    extractor = "article"
+  }
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Compile(&s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range []struct{ name, url, body, prop, want string }{
+		{"the address says author", "/author/ann", `<link rel="canonical" href="https://a.test/author/ann"><h1> Ann Lee </h1>`, "name", "Ann Lee"},
+		{"og:type says profile", "/author/7", `<meta property="og:type" content="profile"><h1>Articles by Ann Lee</h1>`, "name", "Ann Lee"},
+		{"no heading", "/author/7", `<meta property="og:type" content="profile"><meta property="og:title" content="Ann Lee, Author at A Test">`, "name", "Ann Lee"},
+		{"the title of a page about something else", "/author/list", `<link rel="canonical" href="https://a.test/staff-picks"><h1>Our picks</h1>`, "name", "<nil>"},
+		{"parsely's author", "/news/1", `<meta name="parsely-author" content="Ann Lee">`, "authors", "[Ann Lee]"},
+		{"a link to the author", "/news/1", `<a rel="author" href="/author/ann">Ann Lee</a>`, "authors", "[Ann Lee]"},
+		{"parsely's date", "/news/1", `<meta name="parsely-pub-date" content="2026-12-17T14:02:00Z">`, "published", "2026-12-17T14:02:00Z"},
+		{"a body outside of article", "/news/1", `<div class="entry-content"><p>One.</p><p>Two.</p></div>`, "body", "[One. Two.]"},
+	} {
+		p, err := r.HTML("https://a.test"+x.url, "text/html; charset=utf-8", []byte("<html><body>"+x.body+"</body></html>"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := any(nil)
+		if len(p.Records) > 0 {
+			got = p.Records[0].Values[x.prop]
+		}
+		if fmt.Sprint(got) != x.want {
+			t.Errorf("%s: %s is %v, want %s", x.name, x.prop, got, x.want)
+		}
+	}
 }

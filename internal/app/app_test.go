@@ -29,7 +29,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/metrics"
 	"github.com/rangertaha/scratchy/internal/model"
 	"github.com/rangertaha/scratchy/internal/natsctl"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
 	"github.com/rangertaha/scratchy/internal/store"
@@ -258,6 +257,8 @@ func start(t *testing.T, cfg *config.Config) *daemonProc {
 	t.Cleanup(func() {
 		d.stop()
 		if t.Failed() {
+			out.mu.Lock()
+			defer out.mu.Unlock()
 			t.Log(out.b.String())
 		}
 	})
@@ -813,7 +814,7 @@ func TestAgentOverMCP(t *testing.T) {
 		t.Fatal(msg)
 	}
 	d.until(t, job.ID, model.Completed)
-	// The agent improves the job as the analyzer would.
+	// The agent improves the job.
 	var proof model.Evidence
 	eventually(t, "the shapes of the run", func() bool {
 		msg := call("get_job_evidence", map[string]any{"name": "agent"}, &proof)
@@ -834,8 +835,8 @@ func TestAgentOverMCP(t *testing.T) {
 	if msg := call("save_job", map[string]any{"spec": changed, "revision": proof.Revision}, &saved); msg != "" || saved.Revision != proof.Revision+1 {
 		t.Errorf("save_job = %+v %s", saved, msg)
 	}
-	if j, err := d.SavedJob(t.Context(), "agent"); err != nil || len(j.Revisions) == 0 || j.Revisions[0].By != "agent" {
-		t.Errorf("revisions = %+v, %v", j.Revisions, err)
+	if j, err := d.SavedJob(t.Context(), "agent"); err != nil || len(j.Corrections) == 0 || j.Corrections[0].By != "agent" {
+		t.Errorf("corrections = %+v, %v", j.Corrections, err)
 	}
 	var items struct{ Items []model.Record }
 	if call("get_items", map[string]any{"job": job.ID, "limit": 5}, &items); len(items.Items) != 5 {
@@ -965,12 +966,12 @@ func TestManageNATS(t *testing.T) {
 	id := d.submit(t, s.spec("watched", `delay = "50ms"`))
 	fetched, accepted := 0, 0
 	var last model.JobView
-	err = jobclient.Follow(ctx, a, id, func(j model.JobView, e *analyzerclient.Event) error {
+	err = jobclient.Follow(ctx, a, id, func(j model.JobView, e *jobclient.Event) error {
 		last = j
-		if e != nil && e.Kind == analyzerclient.Fetched {
+		if e != nil && e.Kind == jobclient.Fetched {
 			fetched++
 		}
-		if e != nil && e.Kind == analyzerclient.Accepted {
+		if e != nil && e.Kind == jobclient.Accepted {
 			accepted++
 		}
 		return nil
@@ -1036,7 +1037,7 @@ func TestMetrics(t *testing.T) {
 		return value(all, "exporter_items_stored_total") == stored && value(all, "job_finished_total", "state", "completed") == 1 &&
 			value(all, "htmlspider_pages_total", "result", "ok") > 0 && value(all, "downloader_responses_total", "class", "2xx") > 0 &&
 			value(all, "scheduler_pages_sent_total") > 0 && value(all, "pipeline_items_total", "result", "accepted") >= stored &&
-			value(all, "analyzer_events_total", "kind", "fetched") > 0 && value(all, "api_requests_total", "class", "2xx") > 0 &&
+			value(all, "job_events_total", "kind", "fetched") > 0 && value(all, "api_requests_total", "class", "2xx") > 0 &&
 			value(all, "manager_heartbeats_total") > 0 && value(all, "instrumentation_samples_total") > 0
 	})
 	for _, name := range config.Services {

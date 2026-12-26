@@ -1,0 +1,13 @@
+apiVersion: v2
+name: scratchy
+description: A web crawler made of microservices that talk over NATS
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.25.0-0"
+home: https://github.com/rangertaha/scratchy
+sources:
+  - https://github.com/rangertaha/scratchy
+keywords: [crawler, scraper, nats, mcp]
+annotations:
+  artifacthub.io/license: GPL-3.0-or-later

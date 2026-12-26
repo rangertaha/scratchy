@@ -3,7 +3,6 @@ package cli
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -19,26 +18,8 @@ import (
 )
 
 func review(out io.Writer) *cli.Command {
-	say := func(status string) cli.ActionFunc {
-		return func(ctx context.Context, c *cli.Command) error {
-			if c.Args().Len() == 0 {
-				return errors.New("give the numbers of items")
-			}
-			for _, a := range c.Args().Slice() {
-				n, err := strconv.ParseUint(a, 10, 64)
-				if err != nil {
-					return fmt.Errorf("%q is not an item's number", a)
-				}
-				if _, err := client(c).Review(ctx, n, model.Review{Status: status}); err != nil {
-					return err
-				}
-				fmt.Fprintf(out, "%d is %s\n", n, status)
-			}
-			return nil
-		}
-	}
 	return &cli.Command{
-		Name: "review", Usage: "list items to check, say which are right and correct the others",
+		Name: "review", Usage: "list items to check, and correct the jobs that found them",
 		Flags: []cli.Flag{
 			&cli.StringFlag{Name: "job", Aliases: []string{"j"}, Usage: "only of this saved job"},
 			&cli.StringFlag{Name: "domain", Aliases: []string{"d"}, Usage: "only from this site"},
@@ -60,69 +41,56 @@ func review(out io.Writer) *cli.Command {
 			}
 			w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
 			for _, h := range l {
-				fmt.Fprintf(w, "%d\t%s\t%s\t%s\t%s\n", h.Seq, cmp.Or(h.Type, h.Item), label(h.Data), h.URL, h.Problems)
+				fmt.Fprintf(w, "%d\t%s\t%s\t%s\t%s\t%s\n", h.Seq, h.JobName, cmp.Or(h.Type, h.Item), label(h.Data), h.URL, h.Problems)
 			}
 			return w.Flush()
 		},
 		Commands: []*cli.Command{
 			{
-				Name: "show", Usage: "show an item with the types of its props and its corrections, in JSON", ArgsUsage: "<item>",
+				Name: "show", Usage: "show an item with the types of its props and what was corrected in its extractor, in JSON", ArgsUsage: "<item>",
 				Action: func(ctx context.Context, c *cli.Command) error {
-					n, err := strconv.ParseUint(c.Args().First(), 10, 64)
-					if err != nil {
-						return errors.New("give an item's number")
+					if c.Args().Len() != 1 {
+						return errors.New("give an item's number or id")
 					}
-					i, err := client(c).Item(ctx, n)
+					i, err := client(c).Item(ctx, c.Args().First())
 					if err != nil {
 						return err
 					}
 					return printJSON(out, i)
 				},
 			},
-			{Name: "ok", Usage: "say that items are right", ArgsUsage: "<item>...", Action: say(model.Valid)},
-			{Name: "bad", Usage: "say that items are wrong as a whole", ArgsUsage: "<item>...", Action: say(model.Bad)},
 			{
-				Name: "set", Usage: "correct props of an item; lists are JSON, and nothing after = takes a prop away", ArgsUsage: "<item> <prop=value>...",
+				Name: "set", Usage: "give the right values of a page, as they stand on it, and the job is changed to find them", ArgsUsage: "<job> <url> <prop=value>...",
+				Flags: []cli.Flag{&cli.StringFlag{Name: "extractor", Aliases: []string{"e"}, Usage: "which one, if the job has several"}},
 				Action: func(ctx context.Context, c *cli.Command) error {
-					return correct(ctx, out, client(c), c.Args().Slice())
+					return correct(ctx, out, client(c), c.String("extractor"), c.Args().Slice())
 				},
 			},
 		},
 	}
 }
 
-func correct(ctx context.Context, out io.Writer, api *apiclient.Client, args []string) error {
-	if len(args) < 2 {
-		return errors.New("give an item's number and prop=value")
+func correct(ctx context.Context, out io.Writer, api *apiclient.Client, extractor string, args []string) error {
+	if len(args) < 3 {
+		return errors.New("give a job, the URL of a page and prop=value")
 	}
-	n, err := strconv.ParseUint(args[0], 10, 64)
-	if err != nil {
-		return fmt.Errorf("%q is not an item's number", args[0])
-	}
-	values := map[string]any{}
-	for _, a := range args[1:] {
+	in := model.Review{Job: args[0], URL: args[1], Item: extractor, Values: map[string]any{}}
+	for _, a := range args[2:] {
 		prop, text, ok := strings.Cut(a, "=")
 		if !ok {
 			return fmt.Errorf("%q is not prop=value", a)
 		}
-		values[prop] = text
-		if text == "" {
-			values[prop] = nil
-		} else if text[0] == '[' || text[0] == '{' {
-			var v any
-			if json.Unmarshal([]byte(text), &v) == nil {
-				values[prop] = v
-			}
-		}
+		in.Values[prop] = text
 	}
-	i, err := api.Review(ctx, n, model.Review{Values: values})
+	fixed, err := api.Review(ctx, in)
 	if err != nil {
 		return err
 	}
-	for _, c := range i.Corrections {
-		was, _ := json.Marshal(c.Was)
-		now, _ := json.Marshal(c.Now)
-		fmt.Fprintf(out, "%s: %s, was %s\n", c.Prop, now, was)
+	if len(fixed.Changes) == 0 {
+		fmt.Fprintf(out, "%s finds these values already\n", fixed.Job)
+	}
+	for _, c := range fixed.Changes {
+		fmt.Fprintf(out, "%s: %s\n", fixed.Job, c)
 	}
 	return nil
 }
@@ -140,9 +108,9 @@ func itemTypes(out io.Writer) *cli.Command {
 				return printJSON(out, l)
 			}
 			w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
-			fmt.Fprintln(w, "TYPE\tITEMS\tPROBLEMS\tDESCRIPTION")
+			fmt.Fprintln(w, "TYPE\tITEMS\tDESCRIPTION")
 			for _, t := range l {
-				fmt.Fprintf(w, "%s\t%d\t%d\t%s\n", t.Name, t.Items, t.Problems, t.Description)
+				fmt.Fprintf(w, "%s\t%d\t%s\n", t.Name, t.Items, t.Description)
 			}
 			return w.Flush()
 		},

@@ -8,13 +8,16 @@ GODIRS   := $(wildcard *.go) cmd docs internal
 STATICCHECK ?= go run honnef.co/go/tools/cmd/staticcheck@latest
 PREFIX   ?= /usr
 DESTDIR  ?=
+IMAGE    ?= scratchy
+DOCKER   ?= docker
+HELM     ?= go run helm.sh/helm/v3/cmd/helm@latest
 
 .DEFAULT_GOAL := help
-.PHONY: help all check build test race vet lint fmt fmt-check tidy clean serve install uninstall
+.PHONY: help all check build test race vet lint fmt fmt-check tidy clean serve install uninstall image image-browser chart
 
 ## help: show this list of targets
 help:
-	@awk '/^## / {sub(/^## /, ""); split($$0, a, ": "); printf "  %-12s %s\n", a[1], a[2]}' $(MAKEFILE_LIST)
+	@awk '/^## / {sub(/^## /, ""); split($$0, a, ": "); printf "  %-14s %s\n", a[1], a[2]}' $(MAKEFILE_LIST)
 
 ## all: run the checks, then build
 all: check build
@@ -62,6 +65,19 @@ clean:
 ## serve: build, then run every service in the foreground
 serve: build
 	./bin/scratchy serve
+
+## image: build the container image
+image:
+	$(DOCKER) build --target scratchy --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) -t $(IMAGE):$(VERSION) .
+
+## image-browser: build the container image with Chromium
+image-browser:
+	$(DOCKER) build --target browser --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) -t $(IMAGE):$(VERSION)-browser .
+
+## chart: check the Helm chart
+chart:
+	$(HELM) lint --strict charts/scratchy
+	$(HELM) template test charts/scratchy --kube-version 1.31 >/dev/null
 
 ## install: install the binary, settings and systemd units (run make build first)
 install:

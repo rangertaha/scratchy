@@ -229,7 +229,7 @@ func TestRedrivePage(t *testing.T) {
 	redrive(operatorclient.Redriven{Redriven: 1})
 	eventually(t, "the late page's item", func() bool { return len(d.items(t, id, "")) == 3 && none() })
 
-	id = d.submit(t, spec("stopped", fmt.Sprintf("%q", srv.URL+"/"), ""))
+	id = d.submit(t, strings.Replace(spec("stopped", fmt.Sprintf("%q", srv.URL+"/"), "cache_ttl = \"0s\""), `delay = "0s"`, `delay = "10s"`, 1)) // slow enough to be cancelled
 	if _, err := d.Control(t.Context(), id, "cancel"); err != nil {
 		t.Fatal(err)
 	}

@@ -203,11 +203,10 @@ func saved(out, errOut io.Writer) *cli.Command {
 				},
 			},
 			{
-				Name: "revert", Usage: "go back to an earlier revision, as from what the analyzer changed", ArgsUsage: "<name>",
-				Flags: []cli.Flag{&cli.Int64Flag{Name: "revision", Usage: "the revision; the last but one by default"}},
+				Name: "revert", Usage: "undo the last change", ArgsUsage: "<name>",
 				Action: func(ctx context.Context, c *cli.Command) error {
 					return named(func(ctx context.Context, api *apiclient.Client, name string) error {
-						j, err := api.Revert(ctx, name, c.Int64("revision"))
+						j, err := api.Revert(ctx, name)
 						if err == nil {
 							fmt.Fprintf(out, "%s is at revision %d\n", name, j.Revision)
 						}

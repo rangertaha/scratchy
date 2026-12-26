@@ -9,8 +9,8 @@ import (
 
 	"github.com/rangertaha/scratchy/internal/bus"
 	"github.com/rangertaha/scratchy/internal/files"
-	"github.com/rangertaha/scratchy/internal/learn"
 	"github.com/rangertaha/scratchy/internal/model"
+	"github.com/rangertaha/scratchy/internal/tune"
 	"github.com/rangertaha/scratchy/internal/weburl"
 )
 
@@ -62,17 +62,6 @@ type Tried struct {
 	Links       []string `json:"links,omitempty"`
 }
 
-// MethodSave downloads a file.
-const MethodSave = "save"
-
-// Save asks for a file by the rules of a job.
-type Save struct {
-	Job string `json:"job"`
-	URL string `json:"url"`
-	// Most is how many bytes it may have.
-	Most int64 `json:"most"`
-}
-
 // ID names one attempt at one page.
 func (f Fetch) ID() string {
 	if f.Redrive != 0 {
@@ -97,12 +86,6 @@ func (c *Client) Try(ctx context.Context, t Try) (Tried, error) {
 	return bus.CallSlow[Try, Tried](ctx, c.b, Service, MethodTry, t)
 }
 
-// Save downloads a file into the file store. An error of kind invalid or not
-// found means that trying again will not help.
-func (c *Client) Save(ctx context.Context, s Save) (model.File, error) {
-	return bus.CallSlow[Save, model.File](ctx, c.b, Service, MethodSave, s)
-}
-
 // Fetch queues a page for download.
 func (c *Client) Fetch(ctx context.Context, f Fetch) error {
 	return c.b.Send(ctx, KindFetch, f.Job, f.ID(), f)
@@ -122,7 +105,7 @@ func CacheKey(fp string) string { return fp[:2] + "/" + fp + ".json" }
 
 // AddCached adds up to most pages that the cache still has to samples. One that
 // expired, or that another server keeps, is left out.
-func AddCached(ctx context.Context, cache *files.Store, samples []learn.Sample, urls []string, most int) []learn.Sample {
+func AddCached(ctx context.Context, cache *files.Store, samples []tune.Sample, urls []string, most int) []tune.Sample {
 	have := map[string]bool{}
 	for _, s := range samples {
 		have[weburl.Fingerprint(s.URL)] = true
@@ -144,7 +127,7 @@ func AddCached(ctx context.Context, cache *files.Store, samples []learn.Sample, 
 		if json.Unmarshal(data, &p) != nil {
 			continue
 		}
-		if s := (learn.Sample{URL: u, ContentType: p.ContentType, Body: p.Body}); s.Unpack() {
+		if s := (tune.Sample{URL: u, ContentType: p.ContentType, Body: p.Body}); s.Unpack() {
 			samples = append(samples, s)
 			most--
 		}

@@ -2,6 +2,7 @@ package model
 
 import (
 	_ "embed"
+	"encoding/json"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -11,6 +12,8 @@ import (
 
 	"github.com/hashicorp/hcl/v2/hclsimple"
 	"github.com/hashicorp/hcl/v2/hclwrite"
+
+	"github.com/rangertaha/scratchy/internal/weburl"
 )
 
 // ItemType is a kind of item, such as an article, whichever site and extractor
@@ -39,6 +42,9 @@ type TypeProp struct {
 	// those of others, such as og:title or html:author.
 	Keys     []string `json:"keys,omitempty" hcl:"keys,optional"`
 	Required bool     `json:"required,omitempty" hcl:"required,optional"`
+	// Unique props tell the items of the type apart, all of them together: a run keeps
+	// the first of those that agree on them.
+	Unique bool `json:"unique,omitempty" hcl:"unique,optional"`
 	// Values are the only ones a text can have, when there are any.
 	Values []string `json:"values,omitempty" hcl:"values,optional"`
 	// Merge weighs what all selectors give, as Prop.Merge.
@@ -51,10 +57,8 @@ type TypeProp struct {
 type SavedType struct {
 	ItemType
 	Revision int64 `json:"revision"`
-	// Items and Problems count the items of the type, and those of them that
-	// lack something or have it wrong.
-	Items    int64 `json:"items"`
-	Problems int64 `json:"problems"`
+	// Items is how many there are of the type.
+	Items int64 `json:"items"`
 }
 
 //go:embed types.hcl
@@ -172,6 +176,27 @@ func (t ItemType) Schema() map[string]any {
 		"$schema": "https://json-schema.org/draft/2020-12/schema", "title": titled(t.Title, t.Name), "description": t.Description,
 		"type": "object", "properties": props, "required": required, "additionalProperties": true,
 	}
+}
+
+// Key is the same for items that agree on the unique props. It is empty when the type has
+// none, or the item lacks one.
+func (t ItemType) Key(data map[string]any) string {
+	parts := []any{t.Name}
+	for _, p := range t.Props {
+		if !p.Unique {
+			continue
+		}
+		v, ok := data[p.Name]
+		if !ok || v == nil || v == "" {
+			return ""
+		}
+		parts = append(parts, v)
+	}
+	key, err := json.Marshal(parts)
+	if err != nil || len(parts) == 1 {
+		return ""
+	}
+	return weburl.Fingerprint(string(key))
 }
 
 func titled(title, name string) string {

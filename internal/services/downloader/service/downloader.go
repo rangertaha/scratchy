@@ -23,7 +23,6 @@ import (
 	"github.com/rangertaha/scratchy/internal/micro"
 	"github.com/rangertaha/scratchy/internal/middleware"
 	"github.com/rangertaha/scratchy/internal/model"
-	analyzerclient "github.com/rangertaha/scratchy/internal/services/analyzer/client"
 	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
 	htmlclient "github.com/rangertaha/scratchy/internal/services/htmlspider/client"
 	jobclient "github.com/rangertaha/scratchy/internal/services/job/client"
@@ -45,7 +44,7 @@ type downloader struct {
 	html      *htmlclient.Client
 	xml       *xmlclient.Client
 	scheduler *schedulerclient.Client
-	events    *analyzerclient.Client
+	events    *jobclient.Client
 	browsers  *webdriverclient.Client
 	// noBrowser is until when none is asked for, in Unix nanoseconds.
 	noBrowser atomic.Int64
@@ -67,7 +66,7 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	s := &downloader{
 		Env: env, d: d, robots: newRobots(env.Bus, d, env.Config.Downloader.UserAgent),
 		cache: cache{env.Cache}, jobs: jobs,
-		html: htmlclient.New(env.Bus), xml: xmlclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus), events: analyzerclient.New(env.Bus), browsers: webdriverclient.New(env.Bus),
+		html: htmlclient.New(env.Bus), xml: xmlclient.New(env.Bus), scheduler: schedulerclient.New(env.Bus), events: jobclient.New(env.Bus), browsers: webdriverclient.New(env.Bus),
 		responses: env.Metrics.Counter("responses_total", "Responses by class of HTTP status.", "class"),
 		bytes:     env.Metrics.Counter("response_bytes_total", "Bytes downloaded."),
 		lookups:   env.Metrics.Counter("cache_total", "Pages looked for in the cache.", "result"),
@@ -84,9 +83,6 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		return err
 	}
 	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodTry, s.try); err != nil {
-		return err
-	}
-	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodSave, s.save); err != nil {
 		return err
 	}
 	swept := make(chan struct{})
@@ -310,7 +306,7 @@ func (s *downloader) cached(ctx context.Context, r *Request, key string, ttl tim
 	}
 	f := r.fetch
 	s.lookups.WithLabelValues("hit").Inc()
-	event := analyzerclient.Event{Kind: analyzerclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth, Cached: true, Status: 200, Bytes: p.Size}
+	event := jobclient.Event{Kind: jobclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth, Cached: true, Status: 200, Bytes: p.Size}
 	if err := s.events.Record(ctx, f.Job, f.ID(), event); err != nil {
 		return res, false, ownError{err}
 	}
@@ -346,8 +342,8 @@ func (s *downloader) plain(ctx context.Context, r *Request) (Response, error) {
 		return res, err
 	}
 	res.crawlDelay, res.fetched = r.crawlDelay, time.Now().UTC()
-	event := analyzerclient.Event{
-		Kind: analyzerclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth, Status: res.Status, Bytes: len(res.Body), Millis: res.Took.Milliseconds(),
+	event := jobclient.Event{
+		Kind: jobclient.Fetched, Host: weburl.Host(r.URL), Depth: f.Depth, Status: res.Status, Bytes: len(res.Body), Millis: res.Took.Milliseconds(),
 	}
 	s.responses.WithLabelValues(metrics.Class(res.Status)).Inc()
 	s.bytes.WithLabelValues().Add(float64(len(res.Body)))

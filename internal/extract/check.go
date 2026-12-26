@@ -83,7 +83,7 @@ func CheckLibrary(l model.Library, shared func(*model.Spec) (model.Library, erro
 		// Below a root, as there any selector is allowed.
 		e := model.Extractor{
 			Name: "selectors " + x.Name,
-			Root: &model.Root{Selectors: []model.Selector{{Kind: css, Value: "html"}}},
+			Root: &model.Root{Selectors: []model.Step{{Kind: css, Value: "html"}}},
 		}
 		for _, one := range x.Selectors {
 			name := cmp.Or(one.Prop, "value")

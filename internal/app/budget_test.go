@@ -45,7 +45,7 @@ func TestByteLimit(t *testing.T) {
 		t.Errorf("%d pages asked for, %+v", asked.Load(), v.Stats)
 	}
 	eventually(t, "the numbers of the site", func() bool {
-		l, err := d.SiteTotals(t.Context(), 1, "bytes", 5)
+		l, err := d.SiteMetrics(t.Context(), "bytes", 5)
 		return err == nil && len(l) == 1 && l[0].Bytes == int64(size)*l[0].OK && l[0].OK >= 10 && l[0].Fetches == l[0].OK && l[0].OK+l[0].Skipped == 51 && l[0].Items == l[0].OK
 	})
 	if v := run(""); asked.Load() != 51 || v.Stats.Done != 51 {

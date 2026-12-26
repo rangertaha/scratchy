@@ -51,7 +51,7 @@ func (s *Set) For(t model.ItemType) (model.Extractor, bool, error) {
 		if slices.ContainsFunc(known[e.Extends].Props, func(b model.Prop) bool { return b.Name == p.Name }) {
 			continue
 		}
-		var found []model.Selector
+		var found []model.Step
 		for _, key := range p.Keys {
 			at, err := s.at1(t.Standard, key, p)
 			if err != nil {
@@ -78,7 +78,7 @@ func (s *Set) For(t model.ItemType) (model.Extractor, bool, error) {
 // where offers.price is the price within the offers; a name that only one of the
 // others has, such as og:title; or one with its standard before it, such as
 // html:author, schema:Product.name or microformats:h-recipe.p-name.
-func (s *Set) at1(standard, key string, p model.TypeProp) ([]model.Selector, error) {
+func (s *Set) at1(standard, key string, p model.TypeProp) ([]model.Step, error) {
 	own, _, _ := strings.Cut(standard, ":")
 	if own != "" && s.has(own, key) {
 		return s.selectors(standard, key, p), nil
@@ -120,8 +120,8 @@ func (s *Set) has(standard, key string) bool {
 
 // selectors finds a property where a standard says that pages have it, the best
 // place first.
-func (s *Set) selectors(standard, key string, p model.TypeProp) (out []model.Selector) {
-	add := func(kind, value string) { out = append(out, model.Selector{Kind: kind, Value: value}) }
+func (s *Set) selectors(standard, key string, p model.TypeProp) (out []model.Step) {
+	add := func(kind, value string) { out = append(out, model.Step{Kind: kind, Value: value}) }
 	std, name, _ := strings.Cut(standard, ":")
 	switch std {
 	case "schema":
@@ -172,7 +172,7 @@ func (s *Set) selectors(standard, key string, p model.TypeProp) (out []model.Sel
 
 // guesses looks for a property under its own name: in a class, and for one that
 // no standard is known for, in the data for search engines.
-func guesses(p model.TypeProp) (out []model.Selector) {
+func guesses(p model.TypeProp) (out []model.Step) {
 	words := strings.FieldsFunc(p.Name, func(r rune) bool { return r == '_' || r == '-' })
 	camel := words[0]
 	for _, w := range words[1:] {
@@ -180,13 +180,13 @@ func guesses(p model.TypeProp) (out []model.Selector) {
 	}
 	simple := !strings.Contains(p.Type, "object") && !strings.Contains(p.Type, "dict")
 	if len(p.Keys) == 0 {
-		out = append(out, model.Selector{Kind: "jsonld", Value: "$.." + camel})
+		out = append(out, model.Step{Kind: "jsonld", Value: "$.." + camel})
 		if simple {
-			out = append(out, model.Selector{Kind: "css", Value: "[itemprop='" + camel + "']"})
+			out = append(out, model.Step{Kind: "css", Value: "[itemprop='" + camel + "']"})
 		}
 	}
 	if simple {
-		out = append(out, model.Selector{Kind: "css", Value: "." + strings.Join(words, "-")})
+		out = append(out, model.Step{Kind: "css", Value: "." + strings.Join(words, "-")})
 	}
 	return out
 }

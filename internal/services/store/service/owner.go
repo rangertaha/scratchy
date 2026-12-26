@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"sync"
 
 	"github.com/rangertaha/scratchy/internal/bus"
@@ -41,7 +42,7 @@ func alone(ctx context.Context, env *micro.Env, fn func(context.Context) error) 
 		if _, err := env.Bus.GetJSON(ctx, bus.DatabaseBucket, sqliteKey, &h); err != nil {
 			return err
 		}
-		if h.ID != id {
+		if !strings.HasSuffix(h.ID, id) { // it was longer before
 			env.Log.Warn("the store service does not run here: the cluster uses the SQLite database of another instance. "+
 				"Use PostgreSQL to run several, or delete the key \""+sqliteKey+"\" of the bucket "+bus.DatabaseBucket+" to change to this one",
 				"holder", h.Instance)

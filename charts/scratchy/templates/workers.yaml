@@ -1,0 +1,80 @@
+{{- $name := include "scratchy.name" . }}
+{{- $tag := .Values.image.tag | default .Chart.AppVersion }}
+{{- $all := deepCopy .Values.workers }}
+{{- range $w, $v := $all }}{{ $_ := set $all $w ($v | default dict) }}{{ end }}
+{{- if .Values.browser.enabled }}
+{{- $_ := set $all "browser" (dict "services" (list "webdriver") "replicas" .Values.browser.replicas "resources" .Values.browser.resources "seccompProfile" .Values.browser.seccompProfile "tag" (.Values.browser.tag | default (printf "%s-browser" $tag))) }}
+{{- end }}
+{{- range $worker, $v := $all }}
+{{- $services := $v.services | default (list $worker) }}
+{{- if has "store" $services }}{{ fail (printf "workers.%s: the store runs in the pods of the StatefulSet" $worker) }}{{ end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-{{ $worker }}
+  labels:
+    {{- include "scratchy.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ if hasKey $v "replicas" }}{{ $v.replicas }}{{ else }}1{{ end }}
+  selector:
+    matchLabels:
+      {{- include "scratchy.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $worker }}
+  template:
+    metadata:
+      labels:
+        {{- include "scratchy.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $worker }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") $ | sha256sum }}
+        {{- with $.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "scratchy.pod" $ | nindent 6 }}
+      {{- with $.Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          {{- toYaml ($v.seccompProfile | default (dict "type" "RuntimeDefault")) | nindent 10 }}
+      containers:
+        - name: scratchy
+          image: "{{ $.Values.image.repository }}:{{ $v.tag | default $tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args:
+            - serve
+            {{- range $services }}
+            - --service={{ . }}
+            {{- end }}
+          env:
+            {{- include "scratchy.env" $ | nindent 12 }}
+          {{- with $.Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- include "scratchy.security" $ | nindent 12 }}
+          {{- with $v.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/scratchy}
+            - {name: tmp, mountPath: /tmp}
+            - {name: config, mountPath: /etc/scratchy/scratchy.hcl, subPath: worker.hcl, readOnly: true}
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: {{ $name }}
+{{- end }}

@@ -42,6 +42,34 @@ func TestRefused(t *testing.T) {
 	}
 }
 
+func TestEnvironment(t *testing.T) {
+	t.Setenv("SCRATCHY_TEST_NAME", "node-1")
+	c, err := load(t, "nats {\nserver_name = env.SCRATCHY_TEST_NAME\n}\ndatabase \"sqlite\" {\npath = \"/data/${env.SCRATCHY_TEST_NAME}.db\"\n}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var db struct {
+		Path string `hcl:"path"`
+	}
+	if err := c.Database.Decode(&db); err != nil || db.Path != "/data/node-1.db" || c.NATS.ServerName != "node-1" {
+		t.Errorf("name %q, path %q, %v", c.NATS.ServerName, db.Path, err)
+	}
+	if _, err := load(t, "data_dir = env.SCRATCHY_TEST_UNSET"); err == nil || !strings.Contains(err.Error(), "SCRATCHY_TEST_UNSET") {
+		t.Errorf("a variable that is not set: %v", err)
+	}
+}
+
+func TestContainerSettings(t *testing.T) {
+	const file = "../../configs/container.hcl"
+	if _, err := Load(file, "ua/1"); err == nil || !strings.Contains(err.Error(), "SCRATCHY_TOKEN") {
+		t.Errorf("without a token: %v", err)
+	}
+	t.Setenv("SCRATCHY_TOKEN", "t")
+	if c, err := Load(file, "ua/1"); err != nil || c.API.Listen != "0.0.0.0:7410" || c.NATS.Listen != "127.0.0.1:7411" {
+		t.Errorf("%+v, %v", c, err)
+	}
+}
+
 func TestNATSDefaults(t *testing.T) {
 	const cluster = "nats {\nserver_name = \"a\"\ncluster {\nname = \"a\"\nlisten = \"127.0.0.1:1\"\nroutes = []\n}\n}\n"
 	for src, want := range map[string][2]string{

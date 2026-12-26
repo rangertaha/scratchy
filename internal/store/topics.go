@@ -4,10 +4,9 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
-	"errors"
+	"maps"
 	"slices"
 	"strings"
-	"time"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -16,47 +15,61 @@ import (
 	"github.com/rangertaha/scratchy/internal/topics"
 )
 
-func (r topicRow) topic() (model.Topic, error) {
-	t := model.Topic{Code: r.Code, Name: r.Name, Definition: r.Definition, Level: r.Level, Retired: r.Retired}
-	if r.Parent != nil {
-		t.Parent = *r.Parent
-	}
-	return t, json.Unmarshal([]byte(r.Labels), &t.Labels)
+func (r Topic) topic() model.Topic {
+	return model.Topic{Code: r.Code, Name: r.Name, Definition: r.Definition, Level: r.Level, Retired: r.Retired, Labels: r.Labels}
 }
 
-const jobSource = "job:"
-
-// firstTopics fills the table of topics, and again when there is a newer
-// release. The first time it tags the sites of the jobs there are.
-func firstTopics(db *gorm.DB) error {
-	const name = "iptc"
-	l := topics.IPTC()
-	var have settingRow
-	if err := db.Where("name = ?", name).Limit(1).Find(&have).Error; err != nil || have.Value >= l.Released {
-		return err
+// topicsWhere reads topics with their parents, those above first.
+func topicsWhere(db *gorm.DB, where string, args ...any) ([]model.Topic, error) {
+	var rows []Topic
+	if err := db.Omit("vector").Where(where, args...).Order("level, code").Find(&rows).Error; err != nil {
+		return nil, err
 	}
+	var ids []uint64
+	for _, r := range rows {
+		if r.ParentID != nil {
+			ids = append(ids, *r.ParentID)
+		}
+	}
+	slices.Sort(ids)
+	parents := map[uint64]string{}
+	for part := range slices.Chunk(slices.Compact(ids), 500) {
+		var l []Topic
+		if err := db.Select("id", "code").Where("id IN ?", part).Find(&l).Error; err != nil {
+			return nil, err
+		}
+		for _, r := range l {
+			parents[r.ID] = r.Code
+		}
+	}
+	out := make([]model.Topic, len(rows))
+	for i, r := range rows {
+		out[i] = r.topic()
+		if r.ParentID != nil {
+			out[i].Parent = parents[*r.ParentID]
+		}
+	}
+	return out, nil
+}
+
+// firstTopics brings the IPTC topics in the table up to those in the program.
+func firstTopics(db *gorm.DB) error {
 	return db.Transaction(func(tx *gorm.DB) error {
-		if err := putTopics(tx, l.Topics); err != nil {
+		rows, err := topicsWhere(tx, "code NOT LIKE ?", model.OwnTopic+"%")
+		if err != nil {
 			return err
 		}
-		if have.Value == "" {
-			var jobs []jobRow
-			if err := tx.Select("id", "spec").FindInBatches(&jobs, 200, func(*gorm.DB, int) error {
-				for _, j := range jobs {
-					var spec model.Spec
-					if err := json.Unmarshal([]byte(j.Spec), &spec); err != nil {
-						return err
-					}
-					if err := tagByJob(tx, j.ID, &spec, sitesOf(&spec)); err != nil {
-						return err
-					}
-				}
-				return nil
-			}).Error; err != nil {
-				return err
+		have := map[string]string{}
+		for _, t := range rows {
+			have[t.Code] = written(t)
+		}
+		var add []model.Topic
+		for _, t := range topics.IPTC().Topics {
+			if have[t.Code] != written(t) {
+				add = append(add, t)
 			}
 		}
-		return tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&settingRow{name, l.Released}).Error
+		return putTopics(tx, add)
 	})
 }
 
@@ -76,24 +89,9 @@ func (s *Store) AddTopics(ctx context.Context, dir string) error {
 	})
 }
 
-// OwnTopics lists the topics that are not from IPTC, parents first.
-func (s *Store) OwnTopics(ctx context.Context) ([]model.Topic, error) {
-	return ownTopics(s.db.WithContext(ctx))
-}
-
+// ownTopics lists the topics that are not from IPTC, parents first.
 func ownTopics(db *gorm.DB) ([]model.Topic, error) {
-	var rows []topicRow
-	if err := db.Where("code LIKE ?", model.OwnTopic+"%").Order("level, code").Find(&rows).Error; err != nil {
-		return nil, err
-	}
-	out := make([]model.Topic, len(rows))
-	for i, r := range rows {
-		var err error
-		if out[i], err = r.topic(); err != nil {
-			return nil, err
-		}
-	}
-	return out, nil
+	return topicsWhere(db, "code LIKE ?", model.OwnTopic+"%")
 }
 
 func allTopics(db *gorm.DB) (*topics.List, error) {
@@ -101,19 +99,39 @@ func allTopics(db *gorm.DB) (*topics.List, error) {
 	return topics.With(own), err
 }
 
+// putTopics adds topics or changes them, a level at a time, as each points to its parent.
 func putTopics(tx *gorm.DB, l []model.Topic) error {
-	rows := make([]topicRow, len(l))
-	for i, t := range l {
-		if t.Labels == nil {
-			t.Labels = map[string]string{}
+	l = slices.SortedStableFunc(slices.Values(l), func(a, b model.Topic) int { return cmp.Compare(a.Level, b.Level) })
+	for len(l) > 0 {
+		n := slices.IndexFunc(l, func(t model.Topic) bool { return t.Level != l[0].Level })
+		if n < 0 {
+			n = len(l)
 		}
-		labels, err := json.Marshal(t.Labels)
-		if err != nil {
+		var codes []string
+		for _, t := range l[:n] {
+			codes = append(codes, t.Parent)
+		}
+		var above []Topic
+		if err := tx.Select("id", "code").Where("code IN ?", sorted(codes)).Find(&above).Error; err != nil {
 			return err
 		}
-		rows[i] = topicRow{Code: t.Code, Name: t.Name, Definition: t.Definition, Parent: opt(t.Parent), Level: t.Level, Retired: t.Retired, Labels: string(labels)}
+		rows := make([]Topic, n)
+		for i, t := range l[:n] {
+			rows[i] = Topic{Code: t.Code, Name: t.Name, Definition: t.Definition, Level: t.Level, Retired: t.Retired, Labels: t.Labels}
+			for _, p := range above {
+				if p.Code == t.Parent {
+					rows[i].ParentID = new(p.ID)
+				}
+			}
+		}
+		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "code"}},
+			DoUpdates: clause.AssignmentColumns([]string{"parent_id", "name", "definition", "level", "retired", "labels", "vector", "vector_model"})}).
+			CreateInBatches(rows, 200).Error; err != nil {
+			return err
+		}
+		l = l[n:]
 	}
-	return tx.Clauses(clause.OnConflict{UpdateAll: true}).CreateInBatches(rows, 200).Error
+	return nil
 }
 
 // knownTopics refuses topics that there are not. A job keeps those it had from
@@ -127,180 +145,83 @@ func knownTopics(l *topics.List, names, had []string) error {
 	return nil
 }
 
-// tagByJob gives a job's sites the topics that the job names.
-func tagByJob(tx *gorm.DB, job string, spec *model.Spec, sites []string) error {
-	if err := tx.Where("source = ?", jobSource+job).Delete(&domainTopicRow{}).Error; err != nil {
-		return err
-	}
-	l, err := allTopics(tx)
+// tagged reads sites, by name, with the topics that their jobs name.
+func tagged(db *gorm.DB, each func(site string, topics []string) (more bool)) error {
+	rows, err := db.Model(&Domain{}).Select("domain.name, job.topics").Joins("JOIN domains ON domains.domain_id = domain.id").
+		Joins("JOIN job ON job.id = domains.job_id").Where("job.topics IS NOT NULL").Order("domain.name").Rows()
 	if err != nil {
 		return err
 	}
-	now := time.Now().UnixMicro()
-	var codes []string
-	for _, name := range spec.Topics {
-		if t, ok := l.Find(name); ok && !slices.Contains(codes, t.Code) {
-			codes = append(codes, t.Code)
-		}
-	}
-	var rows []domainTopicRow
-	for _, d := range sites {
-		for _, c := range codes {
-			rows = append(rows, domainTopicRow{Domain: d, Topic: c, Source: jobSource + job, Updated: now})
-		}
-	}
-	if len(rows) == 0 {
-		return nil
-	}
-	return tx.CreateInBatches(rows, 500).Error
-}
-
-// TagByItems replaces the topics that sites have because their items name them.
-func (s *Store) TagByItems(ctx context.Context, sites map[string][]model.SiteTopic) error {
-	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		now := time.Now().UnixMicro()
-		names := make([]string, 0, len(sites))
-		for d := range sites {
-			names = append(names, d)
-		}
-		slices.Sort(names)
-		for _, d := range names {
-			if err := tx.Where("domain = ? AND source = ?", d, model.TopicByItems).Delete(&domainTopicRow{}).Error; err != nil {
-				return err
-			}
-			for _, t := range sites[d] {
-				if err := tx.Create(&domainTopicRow{Domain: d, Topic: t.Code, Source: model.TopicByItems, Share: t.Share, Updated: now}).Error; err != nil {
-					return err
-				}
-			}
-		}
-		return nil
-	})
-}
-
-// TagSite says which topics a site is about, and which not, by code or name. by
-// is agent, or empty for a person, whose word is final.
-func (s *Store) TagSite(ctx context.Context, name string, add, remove []string, by string) error {
-	source := cmp.Or(by, model.TopicByPerson)
-	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		l, err := allTopics(tx)
-		if err != nil {
+	defer func() { _ = rows.Close() }()
+	last, codes := "", map[string]float64{}
+	for rows.Next() {
+		var name string
+		var about []byte
+		if err := rows.Scan(&name, &about); err != nil {
 			return err
 		}
-		var n int64
-		if err := tx.Model(&domainRow{}).Where("name = ?", name).Count(&n).Error; err != nil {
+		if name != last {
+			if last != "" && !each(last, slices.Sorted(maps.Keys(codes))) {
+				return nil
+			}
+			last, codes = name, map[string]float64{}
+		}
+		if err := json.Unmarshal(about, &codes); err != nil {
 			return err
 		}
-		if n == 0 {
-			return model.Errorf(model.KindNotFound, "no site %q", name)
-		}
-		for not, list := range map[bool][]string{false: add, true: remove} {
-			for _, text := range list {
-				t, ok := l.Find(text)
-				if !ok {
-					return model.Invalid("no topic %q; list_topics or scratchy topics finds them", text)
-				}
-				if t.Retired != "" && !not {
-					return model.Invalid("topic %q was retired", text)
-				}
-				if by != "" {
-					var said domainTopicRow
-					if err := tx.Where("domain = ? AND topic = ? AND source = ?", name, t.Code, model.TopicByPerson).Limit(1).Find(&said).Error; err != nil {
-						return err
-					}
-					if said.Domain != "" && said.Not != not {
-						return model.Errorf(model.KindConflict, "a person has decided about topic %q of %s", t.Name, name)
-					}
-				}
-				row := domainTopicRow{Domain: name, Topic: t.Code, Source: source, Not: not, Updated: time.Now().UnixMicro()}
-				if err := tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&row).Error; err != nil {
-					return err
-				}
-			}
-		}
-		return nil
-	})
+	}
+	if last != "" {
+		each(last, slices.Sorted(maps.Keys(codes)))
+	}
+	return rows.Err()
 }
 
-// topicsOf returns what some sites are about, by site.
-func topicsOf(db *gorm.DB, sites []string) (map[string][]model.SiteTopic, error) {
-	out := map[string][]model.SiteTopic{}
+func topicsOf(l *topics.List, codes []string) (out []model.SiteTopic) {
+	for _, code := range codes {
+		if t, ok := l.Get(code); ok {
+			out = append(out, model.SiteTopic{Code: t.Code, Name: t.Name, Levels: l.Path(t.Code)})
+		}
+	}
+	return out
+}
+
+// TopicsToEmbed lists topics without a vector.
+func (s *Store) TopicsToEmbed(ctx context.Context, limit int) ([]model.Unembedded, error) {
+	db := s.db.WithContext(ctx)
+	var rows []Topic
+	if err := db.Where("vector_model = '' AND retired = ''").Limit(limit).Find(&rows).Error; err != nil || len(rows) == 0 {
+		return nil, err
+	}
 	l, err := allTopics(db)
 	if err != nil {
 		return nil, err
 	}
-	for part := range slices.Chunk(sites, 500) {
-		var rows []domainTopicRow
-		if err := db.Where("domain IN ?", part).Order("domain, topic, source").Find(&rows).Error; err != nil {
-			return nil, err
-		}
-		for len(rows) > 0 {
-			n := 1
-			for n < len(rows) && rows[n].Domain == rows[0].Domain && rows[n].Topic == rows[0].Topic {
-				n++
-			}
-			if t, ok := merge(l, rows[:n]); ok {
-				out[rows[0].Domain] = append(out[rows[0].Domain], t)
-			}
-			rows = rows[n:]
-		}
+	out := make([]model.Unembedded, len(rows))
+	for i, r := range rows {
+		out[i] = model.Unembedded{Seq: r.ID, Text: l.Text(model.Topic{Code: r.Code, Definition: r.Definition})}
 	}
 	return out, nil
 }
 
-// merge settles what is said of one topic of a site. A person overrules an
-// agent, and an agent the rest.
-func merge(l *topics.List, rows []domainTopicRow) (t model.SiteTopic, ok bool) {
-	x, known := l.Get(rows[0].Topic)
-	if !known {
-		return t, false
-	}
-	t = model.SiteTopic{Code: x.Code, Name: x.Name, Levels: l.Path(x.Code)}
-	for _, who := range []string{model.TopicByAgent, model.TopicByPerson} {
-		for _, r := range rows {
-			if r.Source == who {
-				ok = r.Not
-			}
-		}
-	}
-	if ok {
-		return t, false // the last of the two that spoke said no
-	}
-	for _, r := range rows {
-		by := r.Source
-		if strings.HasPrefix(by, jobSource) {
-			by = model.TopicByJob
-		}
-		if !r.Not && !slices.Contains(t.By, by) {
-			t.By = append(t.By, by)
-		}
-		t.Share = max(t.Share, r.Share)
-	}
-	return t, len(t.By) > 0
-}
-
-// tagged selects the sites that are about a topic or one below it.
-func tagged(db *gorm.DB, l *topics.List, code string) *gorm.DB {
-	overruled := db.Table("domain_topic AS o").Select("1").Where("o.domain = domain_topic.domain AND o.topic = domain_topic.topic AND o.denied = ?", true).
-		Where("o.source = ? OR (o.source = ? AND NOT EXISTS (?))", model.TopicByPerson, model.TopicByAgent,
-			db.Table("domain_topic AS p").Select("1").Where("p.domain = o.domain AND p.topic = o.topic AND p.source = ? AND p.denied = ?", model.TopicByPerson, false))
-	return db.Model(&domainTopicRow{}).Select("domain").Where("topic IN ? AND domain_topic.denied = ? AND NOT EXISTS (?)", l.Under(code), false, overruled)
+// SetTopicVectors stores the vectors of topics.
+func (s *Store) SetTopicVectors(ctx context.Context, name string, rows []model.Unembedded, vectors [][]float32) error {
+	return s.setVectors(ctx, &Topic{}, name, rows, vectors)
 }
 
 // Topics lists the topics under one, or at the top, or everywhere those whose
 // name has a text in it.
 func (s *Store) Topics(ctx context.Context, parent, search string, limit int) ([]model.Topic, error) {
 	db := s.db.WithContext(ctx)
-	q := db.Where("retired = ''").Order("level, name").Limit(limit)
+	q := db.Omit("vector").Where("retired = ''").Order("level, name").Limit(limit)
 	switch {
 	case search != "":
-		q = q.Where("LOWER(name) LIKE ? ESCAPE '!'", "%"+strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(search))+"%")
+		q = q.Where("LOWER(name) LIKE ? ESCAPE '!'", "%"+like(strings.ToLower(search))+"%")
 	case parent != "":
-		q = q.Where("parent = ?", parent)
+		q = q.Where("parent_id IN (?)", db.Model(&Topic{}).Select("id").Where("code = ?", parent))
 	default:
-		q = q.Where("parent IS NULL")
+		q = q.Where("parent_id IS NULL")
 	}
-	var rows []topicRow
+	var rows []Topic
 	if err := q.Find(&rows).Error; err != nil {
 		return nil, err
 	}
@@ -308,17 +229,32 @@ func (s *Store) Topics(ctx context.Context, parent, search string, limit int) ([
 	if err != nil {
 		return nil, err
 	}
+	sites := map[string]int64{}
+	if err := tagged(db, func(_ string, codes []string) bool {
+		seen := map[string]bool{}
+		for _, code := range codes {
+			for _, p := range l.Path(code) {
+				if !seen[p.Code] {
+					seen[p.Code] = true
+					sites[p.Code]++
+				}
+			}
+		}
+		return true
+	}); err != nil {
+		return nil, err
+	}
 	out := make([]model.Topic, len(rows))
 	for i, r := range rows {
-		t, err := r.topic()
-		if err != nil {
-			return nil, err
+		t := r.topic()
+		if r.ParentID != nil {
+			if err := db.Model(&Topic{}).Where("id = ?", *r.ParentID).Select("code").Scan(&t.Parent).Error; err != nil {
+				return nil, err
+			}
 		}
 		t.Labels = nil // twelve languages make a long list
-		if err := errors.Join(
-			db.Model(&domainRow{}).Where("name IN (?)", tagged(db, l, r.Code)).Count(&t.Sites).Error,
-			db.Model(&topicRow{}).Where("parent = ? AND retired = ''", r.Code).Count(&t.Below).Error,
-		); err != nil {
+		t.Sites = sites[r.Code]
+		if err := db.Model(&Topic{}).Where("parent_id = ? AND retired = ''", r.ID).Count(&t.Below).Error; err != nil {
 			return nil, err
 		}
 		out[i] = t

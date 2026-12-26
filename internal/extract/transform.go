@@ -36,26 +36,6 @@ func always(fn func(string) string) transform {
 	return each(func(s string) (string, bool) { return fn(s), true })
 }
 
-// Transformed runs a prop's transforms on a text that was found on a page.
-func Transformed(in []model.Transform, pageURL, text string) (string, bool) {
-	ts, err := compileTransforms("", in)
-	if err != nil {
-		return "", false
-	}
-	base, err := url.Parse(pageURL)
-	if err != nil {
-		return "", false
-	}
-	texts := []string{text}
-	for _, t := range ts {
-		texts = t(base, texts)
-	}
-	if len(texts) == 0 {
-		return "", false
-	}
-	return texts[0], true
-}
-
 func compileTransform(t model.Transform) (transform, error) {
 	switch t.Name {
 	case "trim":

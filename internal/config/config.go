@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -16,12 +17,72 @@ import (
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/gohcl"
 	"github.com/hashicorp/hcl/v2/hclsimple"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
+	"github.com/zclconf/go-cty/cty"
+
+	"github.com/rangertaha/scratchy/internal/model"
 )
 
 // Services are the microservices, in the order they start.
 var Services = []string{
-	"manager", "instrumentation", "store", "job", "analyzer", "operator", "exporter",
-	"pipeline", "files", "images", "htmlspider", "xmlspider", "webdriver", "downloader", "scheduler", "embedder", "api",
+	"manager", "instrumentation", "store", "job", "operator", "exporter",
+	"pipeline", "htmlspider", "xmlspider", "webdriver", "downloader", "scheduler", "embedder", "api",
+}
+
+// added are the services that a program of someone else brought.
+var added []string
+
+// AddService makes the name of a service known, before Load.
+func AddService(name string) error {
+	if err := free(name); err != nil {
+		return err
+	}
+	Services, added = append(Services, name), append(added, name)
+	return nil
+}
+
+// free reports whether a new service can have the name.
+func free(name string) error {
+	if !regexp.MustCompile(`^[a-z][a-z0-9_-]*$`).MatchString(name) {
+		return fmt.Errorf("service %q: use lower-case letters, digits, - and _", name)
+	}
+	if slices.Contains(Services, name) {
+		return fmt.Errorf("there already is a service %q", name)
+	}
+	return nil
+}
+
+// Joining are the settings of a program that runs one service of its own beside a
+// scratchy that runs elsewhere.
+func Joining(url, token, name string) (*Config, error) {
+	if err := free(name); err != nil {
+		return nil, err
+	}
+	if url == "" {
+		return nil, errors.New("give the URL of scratchy's NATS server, such as nats://127.0.0.1:7411")
+	}
+	c := &Config{NATS: &NATS{URL: url, Token: token}, Services: []string{name}, joined: name}
+	return c, c.Finish("")
+}
+
+// Own returns those services of c that were added.
+func (c *Config) Own() (names []string) {
+	for _, s := range c.Services {
+		if s == c.joined || slices.Contains(added, s) {
+			names = append(names, s)
+		}
+	}
+	return names
+}
+
+// Service returns the settings of an added service, which are empty without a block.
+func (c *Config) Service(name string) *Backend {
+	for _, b := range c.Blocks {
+		if b.Type == name {
+			return b
+		}
+	}
+	return &Backend{Type: name}
 }
 
 // Config is the daemon's settings.
@@ -44,16 +105,17 @@ type Config struct {
 	Embedding *Backend `hcl:"embedding,block"`
 	// Cache is where downloaded pages are kept for the next run.
 	Cache      *Backend    `hcl:"cache,block"`
-	Files      *Files      `hcl:"files,block"`
-	Images     *Images     `hcl:"images,block"`
 	WebDriver  *WebDriver  `hcl:"webdriver,block"`
 	Downloader *Downloader `hcl:"downloader,block"`
 	Scheduler  *Scheduler  `hcl:"scheduler,block"`
-	Analyzer   *Analyzer   `hcl:"analyzer,block"`
 	Workers    *Workers    `hcl:"workers,block"`
 	Operator   *Operator   `hcl:"operator,block"`
+	// Blocks are the settings of services that were added.
+	Blocks []*Backend `hcl:"service,block"`
 	// Middleware is the code that runs around what the services do.
 	Middleware []*Middleware `hcl:"middleware,block"`
+
+	joined string // the service of Joining
 }
 
 // API is the HTTP server.
@@ -74,6 +136,29 @@ type NATS struct {
 	ServerName string   `hcl:"server_name,optional"`
 	Replicas   int      `hcl:"replicas,optional"`
 	Cluster    *Cluster `hcl:"cluster,block"`
+	// Items says how many of them are kept.
+	Items *Items `hcl:"items,block"`
+	// Join is set when all services here are added ones: they use the streams and
+	// buckets of scratchy as they are.
+	Join bool
+}
+
+// Items limits what is kept of what jobs extract. The oldest go first.
+type Items struct {
+	Age  string `hcl:"age,optional"`
+	Size string `hcl:"size,optional"`
+	// Unset is without a block. A stream that is there keeps its limits then.
+	Unset bool
+}
+
+// Limits are Age and Size parsed, 0 for none; Finish has checked them.
+func (i *Items) Limits() (age time.Duration, size int64) {
+	if i == nil {
+		return 0, 0
+	}
+	age, _ = time.ParseDuration(i.Age)
+	size, _ = model.ParseSize(i.Size)
+	return age, size
 }
 
 // Off as an address to listen on means none.
@@ -84,19 +169,6 @@ type Cluster struct {
 	Name   string   `hcl:"name"`
 	Listen string   `hcl:"listen"`
 	Routes []string `hcl:"routes"`
-}
-
-// Files are the settings of the files service.
-type Files struct {
-	// MaxSize is the largest file that is downloaded, in bytes.
-	MaxSize int64 `hcl:"max_size,optional"`
-}
-
-// Images are the settings of the images service.
-type Images struct {
-	// Thumbnail is the longer side of the small version of an image, in
-	// pixels; 0 makes none.
-	Thumbnail int `hcl:"thumbnail"`
 }
 
 // WebDriver are the settings of the webdriver service.
@@ -132,7 +204,7 @@ func (b *Backend) Decode(v any) error {
 	if body == nil {
 		body = hcl.EmptyBody()
 	}
-	if d := gohcl.DecodeBody(body, nil, v); d.HasErrors() {
+	if d := gohcl.DecodeBody(body, environ(), v); d.HasErrors() {
 		return d
 	}
 	return nil
@@ -183,21 +255,12 @@ type Scheduler struct {
 	ConcurrentJobs int `hcl:"concurrent_jobs,optional"`
 }
 
-// Analyzer is about improving jobs.
-type Analyzer struct {
-	// Learn lets a job's rules be improved after each run, unless the job says
-	// otherwise. It is on unless set.
-	Learn *bool `hcl:"learn,optional"`
-}
-
 // Workers is how many messages one instance of a service handles at once.
 type Workers struct {
 	Downloader int `hcl:"downloader,optional"`
 	Spider     int `hcl:"spider,optional"`
 	Pipeline   int `hcl:"pipeline,optional"`
 	Exporter   int `hcl:"exporter,optional"`
-	Files      int `hcl:"files,optional"`
-	Images     int `hcl:"images,optional"`
 }
 
 // Operator is when a job is paused for failing.
@@ -218,6 +281,17 @@ func Dirs() []string {
 	return append(dirs, "/etc/scratchy")
 }
 
+// environ lets settings use environment variables, as in env.HOSTNAME.
+func environ() *hcl.EvalContext {
+	vars := map[string]cty.Value{}
+	for _, e := range os.Environ() {
+		if name, value, _ := strings.Cut(e, "="); hclsyntax.ValidIdentifier(name) {
+			vars[name] = cty.StringVal(value)
+		}
+	}
+	return &hcl.EvalContext{Variables: map[string]cty.Value{"env": cty.ObjectVal(vars)}}
+}
+
 // Load reads the settings from path. SCRATCHY_TOKEN
 // and SCRATCHY_NATS_TOKEN override the file, so secrets can stay out of it.
 //
@@ -234,7 +308,7 @@ func Load(path, userAgent string, services ...string) (*Config, error) {
 		}
 	}
 	if path != "" {
-		if err := hclsimple.DecodeFile(path, nil, c); err != nil {
+		if err := hclsimple.DecodeFile(path, environ(), c); err != nil {
 			return nil, err
 		}
 	}
@@ -273,8 +347,16 @@ func (c *Config) Finish(userAgent string) error {
 		c.Services = Services
 	}
 	for _, s := range c.Services {
-		if !slices.Contains(Services, s) {
+		if s != c.joined && !slices.Contains(Services, s) {
 			return fmt.Errorf("unknown service %q; the services are %s", s, strings.Join(Services, ", "))
+		}
+	}
+	for i, b := range c.Blocks {
+		if !slices.Contains(added, b.Type) {
+			return fmt.Errorf("service %q: the program has no such service of its own", b.Type)
+		}
+		if slices.ContainsFunc(c.Blocks[:i], func(o *Backend) bool { return o.Type == b.Type }) {
+			return fmt.Errorf("service %q has two blocks", b.Type)
 		}
 	}
 	for _, m := range c.Middleware {
@@ -294,10 +376,11 @@ func (c *Config) Finish(userAgent string) error {
 	if c.Embedding == nil {
 		c.Embedding = &Backend{Type: "builtin"}
 	}
-	if c.Storage == nil {
+	c.NATS.Join = len(c.Own()) == len(c.Services)
+	if c.Storage == nil && !c.NATS.Join {
 		c.Storage = &Backend{Type: "local"}
 	}
-	if c.Cache == nil {
+	if c.Cache == nil && !c.NATS.Join {
 		c.Cache = &Backend{Type: "local"}
 	}
 	if c.Downloader == nil {
@@ -305,12 +388,6 @@ func (c *Config) Finish(userAgent string) error {
 	}
 	if c.Scheduler == nil {
 		c.Scheduler = &Scheduler{}
-	}
-	if c.Analyzer == nil {
-		c.Analyzer = &Analyzer{}
-	}
-	if c.Analyzer.Learn == nil {
-		c.Analyzer.Learn = new(true)
 	}
 	if c.Workers == nil {
 		c.Workers = &Workers{}
@@ -334,24 +411,9 @@ func (c *Config) Finish(userAgent string) error {
 	def(&c.Scheduler.Queue, "priority")
 	def(&c.Scheduler.ConcurrentJobs, 100)
 	def(&c.Workers.Downloader, 16)
-	def(&c.Workers.Spider, runtime.NumCPU())
+	def(&c.Workers.Spider, runtime.GOMAXPROCS(0)) // a container may have fewer than NumCPU
 	def(&c.Workers.Pipeline, 4)
 	def(&c.Workers.Exporter, 64)
-	def(&c.Workers.Files, 4)
-	def(&c.Workers.Images, 2)
-	if c.Files == nil {
-		c.Files = &Files{}
-	}
-	def(&c.Files.MaxSize, 50<<20)
-	if c.Files.MaxSize < 0 {
-		return errors.New("files: max_size must not be negative")
-	}
-	if c.Images == nil {
-		c.Images = &Images{Thumbnail: -1}
-	}
-	if c.Images.Thumbnail < 0 {
-		c.Images.Thumbnail = 320
-	}
 	if c.WebDriver == nil {
 		c.WebDriver = &WebDriver{}
 	}
@@ -387,6 +449,17 @@ func (c *Config) Finish(userAgent string) error {
 		}
 	}
 	n := c.NATS
+	if n.Items == nil {
+		n.Items = &Items{Unset: true}
+	}
+	def(&n.Items.Age, "720h")
+	def(&n.Items.Size, "4GB")
+	if d, err := time.ParseDuration(n.Items.Age); err != nil || d < 0 {
+		return errors.New("nats: the age of items must be a duration such as 720h, or 0 for any")
+	}
+	if _, err := model.ParseSize(n.Items.Size); err != nil {
+		return fmt.Errorf("nats: size of items: %s", model.AsError(err).Message)
+	}
 	if n.URL != "" && (n.Listen != "" || n.Cluster != nil) {
 		return errors.New("nats: url uses an external server; remove listen and cluster")
 	}

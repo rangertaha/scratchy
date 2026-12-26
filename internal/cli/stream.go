@@ -34,7 +34,7 @@ func stream(out io.Writer) *cli.Command {
 			}
 			for wait := time.Second; ; {
 				got := false
-				err := client(c).Stream(ctx, &s, func(i model.FeedItem) error {
+				err := client(c).Stream(ctx, &s, func(i model.Record) error {
 					got = true
 					if c.Bool("data") {
 						return enc.Encode(i.Data)

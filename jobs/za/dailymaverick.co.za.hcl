@@ -7,7 +7,7 @@ job "dailymaverick.co.za" {
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/author/[^/?#]+/?(\\?|$)",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,7 +16,7 @@ job "dailymaverick.co.za" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/author/[^/?#]+/?(\\?|$)",
     ]
     content_types = ["html"]
     follow        = false

@@ -19,14 +19,11 @@ import (
 	"github.com/rangertaha/scratchy/internal/files"
 	"github.com/rangertaha/scratchy/internal/metrics"
 	"github.com/rangertaha/scratchy/internal/micro"
-	analyzer "github.com/rangertaha/scratchy/internal/services/analyzer/service"
 	api "github.com/rangertaha/scratchy/internal/services/api/service"
 	downloader "github.com/rangertaha/scratchy/internal/services/downloader/service"
 	embedder "github.com/rangertaha/scratchy/internal/services/embedder/service"
 	exporter "github.com/rangertaha/scratchy/internal/services/exporter/service"
-	filesservice "github.com/rangertaha/scratchy/internal/services/files/service"
 	htmlspider "github.com/rangertaha/scratchy/internal/services/htmlspider/service"
-	images "github.com/rangertaha/scratchy/internal/services/images/service"
 	instrumentationclient "github.com/rangertaha/scratchy/internal/services/instrumentation/client"
 	instrumentation "github.com/rangertaha/scratchy/internal/services/instrumentation/service"
 	job "github.com/rangertaha/scratchy/internal/services/job/service"
@@ -43,8 +40,17 @@ import (
 
 var services = map[string]micro.Run{
 	"store": storeservice.Run, "api": api.Run, "job": job.Run, "scheduler": scheduler.Run, "downloader": downloader.Run,
-	"htmlspider": htmlspider.Run, "xmlspider": xmlspider.Run, "pipeline": pipeline.Run, "files": filesservice.Run, "images": images.Run, "webdriver": webdriver.Run, "exporter": exporter.Run,
-	"analyzer": analyzer.Run, "instrumentation": instrumentation.Run, "manager": manager.Run, "operator": operator.Run, "embedder": embedder.Run,
+	"htmlspider": htmlspider.Run, "xmlspider": xmlspider.Run, "pipeline": pipeline.Run, "webdriver": webdriver.Run, "exporter": exporter.Run,
+	"instrumentation": instrumentation.Run, "manager": manager.Run, "operator": operator.Run, "embedder": embedder.Run,
+}
+
+// Register adds a service, before Run. All instances of it have its name.
+func Register(name string, run micro.Run) error {
+	if err := config.AddService(name); err != nil {
+		return err
+	}
+	services[name] = run
+	return nil
 }
 
 const beat = 3 * time.Second
@@ -52,8 +58,23 @@ const beat = 3 * time.Second
 // Run runs the services in cfg until ctx ends or one of them fails. reload is
 // sent on to read the job files again.
 func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logger, reload <-chan struct{}) error {
-	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
+	return run(ctx, cfg, version, log, reload, services)
+}
+
+// Join runs one service with the scratchy whose NATS server is at the URL.
+func Join(ctx context.Context, url, token, name string, service micro.Run, version string, log *slog.Logger) error {
+	cfg, err := config.Joining(url, token, name)
+	if err != nil {
 		return err
+	}
+	return run(ctx, cfg, version, log, nil, map[string]micro.Run{name: service})
+}
+
+func run(ctx context.Context, cfg *config.Config, version string, log *slog.Logger, reload <-chan struct{}, services map[string]micro.Run) error {
+	if !cfg.NATS.Join {
+		if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
+			return err
+		}
 	}
 	b, err := bus.Open(ctx, cfg.NATS, cfg.DataDir, log)
 	if err != nil {
@@ -78,13 +99,14 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 		return err
 	}
 	var fs, cache *files.Store
-	if runs("exporter", "downloader", "files", "images", "api") {
+	own := len(cfg.Own()) > 0
+	if cfg.Storage != nil && (own || runs("exporter")) {
 		if fs, err = files.Open(ctx, cfg.Storage, filepath.Join(cfg.DataDir, "files")); err != nil {
 			return err
 		}
 		defer func() { _ = fs.Close() }()
 	}
-	if runs("downloader", "analyzer", "api") {
+	if cfg.Cache != nil && (own || runs("downloader", "api")) {
 		if cache, err = files.Open(ctx, cfg.Cache, filepath.Join(cfg.DataDir, "cache")); err != nil {
 			return fmt.Errorf("cache: %w", err)
 		}
@@ -98,7 +120,7 @@ func Run(ctx context.Context, cfg *config.Config, version string, log *slog.Logg
 	for _, name := range cfg.Services {
 		env := &micro.Env{
 			Bus: b, Config: cfg, Log: log.With("service", name), Meter: &bus.Meter{}, Metrics: metrics.New(name), Version: version,
-			Store: db, Files: fs, Cache: cache, Embed: embedding, Reload: reload,
+			Store: db, Files: fs, Cache: cache, Embed: embedding, Reload: reload, Settings: cfg.Service(name),
 		}
 		up.Add(1)
 		started := sync.OnceFunc(up.Done)

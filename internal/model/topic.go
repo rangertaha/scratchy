@@ -24,22 +24,10 @@ type TopicLevel struct {
 	Name  string `json:"name"`
 }
 
-// SiteTopic is a topic that a site is about.
+// SiteTopic is a topic that the jobs of a site name.
 type SiteTopic struct {
 	Code string `json:"code"`
 	Name string `json:"name"`
 	// Levels are the topics from the top of the tree down to this one.
 	Levels []TopicLevel `json:"levels"`
-	// By says where it comes from: job, items, agent or person.
-	By []string `json:"by"`
-	// Share is the part of the site's items that named it.
-	Share float64 `json:"share,omitempty"`
 }
-
-// Who a topic of a site can come from.
-const (
-	TopicByJob    = "job"
-	TopicByItems  = "items"
-	TopicByAgent  = "agent"
-	TopicByPerson = "person"
-)

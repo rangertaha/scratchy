@@ -1,4 +1,6 @@
 job "leaderlandnews.com" {
+  # It has spam pages now.
+  enabled    = false
   title      = "St. Joseph Leader"
   domains    = ["leaderlandnews.com"]
   start_urls = ["https://leaderlandnews.com/"]

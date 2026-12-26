@@ -1,4 +1,6 @@
 job "vzcountyline.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Van Zandt County Line"
   domains    = ["vzcountyline.com"]
   start_urls = ["https://vzcountyline.com/"]

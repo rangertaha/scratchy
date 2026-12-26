@@ -1,4 +1,6 @@
 job "twptimes.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Saginaw Township Times"
   domains    = ["twptimes.com"]
   start_urls = ["https://twptimes.com/"]

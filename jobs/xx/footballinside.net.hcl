@@ -1,4 +1,6 @@
 job "footballinside.net" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["footballinside.net"]
   start_urls = ["https://footballinside.net/"]
 

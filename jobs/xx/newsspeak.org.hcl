@@ -1,4 +1,6 @@
 job "newsspeak.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["newsspeak.org"]
   start_urls = ["https://newsspeak.org/"]
 

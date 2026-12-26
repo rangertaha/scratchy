@@ -1,4 +1,6 @@
 job "ktgf.com" {
+  # Its domain is parked.
+  enabled    = false
   title      = "KTGF"
   domains    = ["ktgf.com"]
   start_urls = ["https://ktgf.com/"]

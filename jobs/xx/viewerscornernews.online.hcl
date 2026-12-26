@@ -1,4 +1,6 @@
 job "viewerscornernews.online" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["viewerscornernews.online"]
   start_urls = ["https://viewerscornernews.online/"]
 

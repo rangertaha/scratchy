@@ -1,4 +1,6 @@
 job "laeaqui.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["laeaqui.com"]
   start_urls = ["https://laeaqui.com/"]
 

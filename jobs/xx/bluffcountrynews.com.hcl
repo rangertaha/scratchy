@@ -1,4 +1,6 @@
 job "bluffcountrynews.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Chatfield News"
   domains    = ["bluffcountrynews.com"]
   start_urls = ["https://bluffcountrynews.com/"]

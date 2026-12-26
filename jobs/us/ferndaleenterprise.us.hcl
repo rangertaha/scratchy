@@ -1,4 +1,6 @@
 job "ferndaleenterprise.us" {
+  # Its domain is parked.
+  enabled    = false
   title      = "Ferndale Enterprise"
   domains    = ["ferndaleenterprise.us"]
   start_urls = ["https://ferndaleenterprise.us/"]

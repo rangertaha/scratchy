@@ -1,4 +1,6 @@
 job "dainikonline.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Danik Online"
   lang       = "ne"
   domains    = ["dainikonline.com"]

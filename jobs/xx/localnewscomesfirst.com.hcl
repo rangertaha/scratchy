@@ -1,4 +1,6 @@
 job "localnewscomesfirst.com" {
+  # It belongs to a detective agency now.
+  enabled    = false
   title      = "KOTI"
   domains    = ["localnewscomesfirst.com"]
   start_urls = ["https://localnewscomesfirst.com/"]

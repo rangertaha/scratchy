@@ -1,4 +1,6 @@
 job "courierstandardenterprise.com" {
+  # Its domain has expired.
+  enabled    = false
   title      = "Courier Standard Enterprise"
   domains    = ["courierstandardenterprise.com"]
   start_urls = ["https://courierstandardenterprise.com/"]

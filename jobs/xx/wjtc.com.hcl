@@ -1,4 +1,6 @@
 job "wjtc.com" {
+  # Its domain is parked.
+  enabled    = false
   title      = "WJTC"
   domains    = ["wjtc.com"]
   start_urls = ["https://wjtc.com/"]

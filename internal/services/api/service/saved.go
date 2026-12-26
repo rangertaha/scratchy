@@ -338,6 +338,15 @@ func (a *api) check(r *http.Request) (any, error) {
 		return nil, err
 	}
 	out.Findings = append(out.Findings, found...)
+	var urls []string
+	for _, x := range l {
+		urls = append(urls, x.URL)
+	}
+	votes, err := tune.Votes(j.Spec, a.shared(r), downloaderclient.FromCache(ctx, a.Cache, renderOf(j.Spec), urls, cachedPages))
+	if err != nil {
+		return nil, err
+	}
+	out.Findings = append(out.Findings, votes...)
 	out.OK = out.Items > 0 && !slices.ContainsFunc(found, func(f model.Finding) bool { return f.Severity == model.Broken })
 	for i := 0; i < len(l) && len(out.Sample) < 3; i += max(1, len(l)/3) {
 		l[i].Data, _ = tune.Short(l[i].Data).(map[string]any)

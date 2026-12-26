@@ -1,4 +1,6 @@
 job "kiosque01.fr" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["kiosque01.fr"]
   start_urls = ["https://kiosque01.fr/"]
 

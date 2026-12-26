@@ -1,4 +1,6 @@
 job "incomeloopholes.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["incomeloopholes.com"]
   start_urls = ["https://incomeloopholes.com/"]
 

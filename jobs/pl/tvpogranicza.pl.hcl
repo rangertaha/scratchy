@@ -1,4 +1,6 @@
 job "tvpogranicza.pl" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["tvpogranicza.pl"]
   start_urls = ["https://tvpogranicza.pl/"]
 

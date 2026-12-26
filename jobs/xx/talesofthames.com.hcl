@@ -1,4 +1,6 @@
 job "talesofthames.com" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["talesofthames.com"]
   start_urls = ["https://talesofthames.com/"]
 

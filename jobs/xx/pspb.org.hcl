@@ -1,4 +1,6 @@
 job "pspb.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "WPSX"
   domains    = ["pspb.org"]
   start_urls = ["https://pspb.org/"]

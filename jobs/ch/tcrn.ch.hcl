@@ -1,4 +1,6 @@
 job "tcrn.ch" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "TechCrunch"
   domains    = ["tcrn.ch"]
   start_urls = ["https://tcrn.ch/"]

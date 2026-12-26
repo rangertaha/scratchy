@@ -1,4 +1,6 @@
 job "pikicast.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["pikicast.com"]
   start_urls = ["https://pikicast.com/"]
 

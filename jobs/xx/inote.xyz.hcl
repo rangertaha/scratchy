@@ -1,4 +1,6 @@
 job "inote.xyz" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["inote.xyz"]
   start_urls = ["https://inote.xyz/"]
 

@@ -3,7 +3,7 @@ job "abqjournal.com" {
   description = "Albuquerque Journal, from Wikidata Q4712813"
   lang        = "en"
   domains     = ["abqjournal.com"]
-  start_urls  = ["http://ejournal.abqjournal.com/"]
+  start_urls  = ["https://www.abqjournal.com/"]
 
   rule {
     id = "articles"

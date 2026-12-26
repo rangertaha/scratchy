@@ -1,4 +1,6 @@
 job "cw30.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "KUCW"
   domains    = ["cw30.com"]
   start_urls = ["https://cw30.com/"]

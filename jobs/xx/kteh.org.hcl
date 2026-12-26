@@ -1,4 +1,6 @@
 job "kteh.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "KTEH"
   domains    = ["kteh.org"]
   start_urls = ["https://kteh.org/"]

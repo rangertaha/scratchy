@@ -1,4 +1,6 @@
 job "thecompassnews.org" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["thecompassnews.org"]
   start_urls = ["https://thecompassnews.org/"]
 

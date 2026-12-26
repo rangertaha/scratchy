@@ -1,4 +1,6 @@
 job "aiomag.de" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["aiomag.de"]
   start_urls = ["https://aiomag.de/"]
 

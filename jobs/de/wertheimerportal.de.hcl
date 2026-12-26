@@ -1,4 +1,6 @@
 job "wertheimerportal.de" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["wertheimerportal.de"]
   start_urls = ["https://wertheimerportal.de/"]
 

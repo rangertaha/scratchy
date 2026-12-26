@@ -1,4 +1,6 @@
 job "news.sl" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Awareness Times"
   lang       = "en"
   domains    = ["news.sl"]

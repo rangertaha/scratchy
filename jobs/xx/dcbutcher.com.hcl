@@ -1,4 +1,6 @@
 job "dcbutcher.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["dcbutcher.com"]
   start_urls = ["https://dcbutcher.com/"]
 

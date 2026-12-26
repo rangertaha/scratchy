@@ -1,12 +1,40 @@
 # The extractors every job can name or extend without defining them.
 
+# The chance that a page holds an item, by its address, for pages of which no rule of the job
+# says it. The first rule that applies counts. The others have an even chance.
+
+rule {
+  id     = "title"
+  chance = 0.9
+  # Four words or more, as in /news/mayor-opens-new-bridge.html.
+  allow = ["(?i)^[^?]*/([^/?_+,-]{2,}[_+,-]+([^/?_+,-][_+,-]+)*){3,}[^/?_+,-]{2,}([_+,-]+[^/?]*)?(/index\\.\\w+|/amp)?/?([?]|$)"]
+}
+
+rule {
+  id     = "list"
+  chance = 0.1
+  # Pages that list others or are about the site.
+  allow = [
+    "(?i)^[^?]*/(about|account|advertise|archive|archives|author|authors|calendar|careers|cart|categories|category|contact|cookies|donate|events|faq|feed|galleries|gallery|help|impressum|imprint|jobs|legal|login|newsletter|newsletters|page|people|podcast|podcasts|privacy|profile|register|rss|search|section|sections|shop|signin|sitemap|staff|store|subscribe|subscription|tag|tags|terms|topic|topics|user|users|video|videos|wp-login)(\\.\\w{1,5})?(/|[?]|$)",
+    "^/[?]([^p]|p[^=]|p=[^0-9])",
+  ]
+}
+
+rule {
+  id     = "number"
+  chance = 0.9
+  # A long number or a date, as in /a/1234567 and /2026/12/bridge.
+  allow = ["^[^?]*[0-9]{5}", "^[^?]*/(19|20)[0-9]{2}/[0-9]{1,2}(/|[?]|$)", "^/[?]p=[0-9]"]
+}
+
 # A news article or a blog post.
 extractor "article" {
-  # A front page is no article, though many programs call it one.
+  # A front page is no article, though many programs call it one. Some sites mark every
+  # page as the front page, but a longer address in og:url or canonical is right then.
   root {
     selector {
       kind  = "xpath"
-      value = "/html[not(body[contains(concat(' ', normalize-space(@class), ' '), ' home ') and (contains(@class, 'wp-') or contains(@class, 'page-id-'))]) and not(//link[@rel='canonical'][@href='/']) and not(//link[@rel='canonical'][string-length(translate(substring-after(@href, '//'), '/', '')) > 0][substring-after(substring-after(@href, '//'), '/') = ''])]"
+      value = "/html[//meta[@property='og:url'][string-length(substring-after(substring-after(@content, '//'), '/')) > 12] or //link[@rel='canonical'][string-length(substring-after(substring-after(@href, '//'), '/')) > 12] or (not(body[contains(concat(' ', normalize-space(@class), ' '), ' home ') and (contains(@class, 'wp-') or contains(@class, 'page-id-'))]) and not(//link[@rel='canonical'][@href='/']) and not(//link[@rel='canonical'][string-length(translate(substring-after(@href, '//'), '/', '')) > 0][substring-after(substring-after(@href, '//'), '/') = '']))]"
     }
   }
 
@@ -62,6 +90,53 @@ extractor "article" {
       kind  = "attr"
       value = "meta[property='og:type'][content='article']@content"
     }
+    selector {
+      kind  = "attr"
+      value = "meta[name='og:type'][content='article' i], meta[property='og:type'][content='article' i]@content"
+      transform "replace" {
+        pattern = "^.*$"
+        with    = "article"
+      }
+    }
+    # What follows are signs of an article on pages that state no type.
+    selector {
+      kind     = "attr"
+      value    = "meta[property='article:published_time'], meta[name='article:published_time']@content"
+      priority = -1
+      transform "replace" {
+        pattern = "(?s)^.*$"
+        with    = "Article"
+      }
+    }
+    # WordPress, Blogger and Drupal tell what a page is in the classes of its body.
+    selector {
+      kind     = "attr"
+      value    = "body.single-post, body.item-view, body.node-type-article, body.node-type-story, body.node-type-news, body.node-type-blog, body.page-node-type-article, body.page-node-type-story, body.page-node-type-news, body.page-node-type-blog@class"
+      priority = -1
+      transform "replace" {
+        pattern = "(?s)^.*$"
+        with    = "Article"
+      }
+    }
+    selector {
+      kind     = "css"
+      value    = "[itemprop='articleBody']"
+      priority = -1
+      transform "replace" {
+        pattern = "(?s)^.*$"
+        with    = "Article"
+      }
+    }
+    # The only article on the page, with a title and a date.
+    selector {
+      kind     = "xpath"
+      value    = "//article[count(//article) = 1][.//h1][.//time]"
+      priority = -1
+      transform "replace" {
+        pattern = "(?s)^.*$"
+        with    = "Article"
+      }
+    }
   }
 
   prop "title" {
@@ -93,6 +168,12 @@ extractor "article" {
     selector {
       kind  = "css"
       value = "h1"
+    }
+    selector {
+      kind     = "css"
+      value    = "head title"
+      priority = -9
+      transform "trim" {}
     }
   }
 
@@ -134,6 +215,18 @@ extractor "article" {
       value    = "[itemprop='articleBody'] p, .entry-content p, .article-body p, .article__body p, .article-content p, .post-content p, .story-body p"
       priority = -1
     }
+    # Paragraphs with a sentence in them or next to them, wherever they are.
+    selector {
+      kind     = "xpath"
+      value    = "//p[../p[string-length(normalize-space(.)) >= 60]][not(ancestor::*[self::nav or self::footer or self::aside or self::form or self::figure or (not(self::html or self::body or self::main or self::article) and not(.//h1) and (contains(@class, 'comment') or contains(@class, 'footer') or contains(@class, 'cookie') or contains(@class, 'consent') or contains(@class, 'newsletter') or contains(@class, 'related') or contains(@class, 'sidebar') or contains(@class, 'modal') or @role='dialog'))])]"
+      priority = -2
+    }
+    # Text that is parted by line breaks.
+    selector {
+      kind     = "xpath"
+      value    = "//*[self::div or self::td or self::section or self::article][count(br) >= 2][string-length(normalize-space(.)) >= 200][not(.//div or .//table or .//p)][not(ancestor-or-self::*[self::nav or self::footer or self::aside or self::form or self::figure or (not(self::html or self::body or self::main or self::article) and not(.//h1) and (contains(@class, 'comment') or contains(@class, 'footer') or contains(@class, 'cookie') or contains(@class, 'consent') or contains(@class, 'newsletter') or contains(@class, 'related') or contains(@class, 'sidebar') or contains(@class, 'modal') or @role='dialog'))])]"
+      priority = -3
+    }
   }
 
   prop "published" {
@@ -165,6 +258,12 @@ extractor "article" {
     selector {
       kind  = "attr"
       value = "time[datetime]@datetime"
+    }
+    # A date just below the title.
+    selector {
+      kind     = "xpath"
+      value    = "(//h1)[1]/following::*[position() <= 25][self::time or contains(translate(@class, 'DATEPUBLISHOMSRN', 'datepublishomsrn'), 'date') or contains(translate(@class, 'DATEPUBLISHOMSRN', 'datepublishomsrn'), 'publish') or contains(translate(@class, 'DATEPUBLISHOMSRN', 'datepublishomsrn'), 'posted') or contains(translate(@class, 'DATEPUBLISHOMSRN', 'datepublishomsrn'), 'timestamp')][not(self::script or self::style or self::meta) and string-length(normalize-space(.)) < 60 and not(contains(translate(@class, 'DATEPUBLISHOMSRN', 'datepublishomsrn'), 'update') or contains(translate(@class, 'DATEPUBLISHOMSRN', 'datepublishomsrn'), 'modif')) and not(ancestor-or-self::*[self::nav or self::footer or self::aside or contains(@class, 'comment') or contains(@class, 'related') or contains(@class, 'sidebar') or contains(@class, 'recent')])][position() <= 2]"
+      priority = -1
     }
   }
 

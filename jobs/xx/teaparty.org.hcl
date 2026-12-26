@@ -1,4 +1,6 @@
 job "teaparty.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Tea Party"
   domains    = ["teaparty.org"]
   start_urls = ["https://teaparty.org/"]

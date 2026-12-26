@@ -1,4 +1,6 @@
 job "tv52.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "WTGL"
   domains    = ["tv52.org"]
   start_urls = ["https://tv52.org/"]

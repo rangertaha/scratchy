@@ -1,4 +1,6 @@
 job "vesti.ua" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["vesti.ua"]
   start_urls = ["https://vesti.ua/"]
 

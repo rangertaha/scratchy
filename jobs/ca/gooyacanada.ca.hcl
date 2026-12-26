@@ -1,4 +1,6 @@
 job "gooyacanada.ca" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["gooyacanada.ca"]
   start_urls = ["https://gooyacanada.ca/"]
 

@@ -1,4 +1,6 @@
 job "coloradostatesman.com" {
+  # Its domain has no address anymore.
+  enabled     = false
   title       = "The Colorado Statesman"
   description = "The Colorado Statesman, from Wikidata Q25349938"
   domains     = ["coloradostatesman.com"]

@@ -237,8 +237,10 @@ way to the network.
 
 ## Which pages go first
 
-`promise.go` in the scheduler guesses from an address whether it is a story: a title of four
-words, a long number or a date. Menus, tags and pages about the site come last. When a run
+Those with the best chance of an item. `chance.go` in the scheduler takes it from the first
+rule that has one: of the job, or else of `builtin.hcl`, which goes by the address. The
+spider reports how many whole records a page gave, and after 10, 20, 40 pages of a rule and
+so on the queue is ordered by what was learned. When a run
 is at its `page_limit`, a better link takes the place of the worst page still waiting. On
 116 news sites, with 12 pages each, this doubled the articles found.
 

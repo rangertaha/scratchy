@@ -1,4 +1,6 @@
 job "getgapfunding.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["getgapfunding.net"]
   start_urls = ["https://getgapfunding.net/"]
 

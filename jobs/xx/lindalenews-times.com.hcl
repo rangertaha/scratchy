@@ -1,4 +1,6 @@
 job "lindalenews-times.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Lindale News & Times"
   domains    = ["lindalenews-times.com"]
   start_urls = ["https://lindalenews-times.com/"]

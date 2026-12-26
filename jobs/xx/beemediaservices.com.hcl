@@ -1,4 +1,6 @@
 job "beemediaservices.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["beemediaservices.com"]
   start_urls = ["https://beemediaservices.com/"]
 

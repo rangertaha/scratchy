@@ -1,4 +1,6 @@
 job "head2head.studio" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["head2head.studio"]
   start_urls = ["https://head2head.studio/"]
 

@@ -1,4 +1,6 @@
 job "guilfordgazette.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Guilford Gazette"
   domains    = ["guilfordgazette.com"]
   start_urls = ["https://guilfordgazette.com/"]

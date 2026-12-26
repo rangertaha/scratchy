@@ -62,6 +62,8 @@ func encodeValue(v reflect.Value) cty.Value {
 		return cty.BoolVal(v.Bool())
 	case reflect.Int:
 		return cty.NumberIntVal(v.Int())
+	case reflect.Float64:
+		return cty.NumberFloatVal(v.Float())
 	case reflect.Slice:
 		if v.Len() == 0 {
 			return cty.EmptyTupleVal

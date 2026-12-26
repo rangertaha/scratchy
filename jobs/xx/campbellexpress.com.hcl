@@ -1,4 +1,6 @@
 job "campbellexpress.com" {
+  # The paper is gone, and its address has advertising pages now.
+  enabled    = false
   title      = "Campbell Express"
   domains    = ["campbellexpress.com"]
   start_urls = ["https://campbellexpress.com/"]

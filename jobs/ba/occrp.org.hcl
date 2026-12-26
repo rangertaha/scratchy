@@ -1,7 +1,7 @@
 job "occrp.org" {
-  title      = "Organized Crime and Corruption Reporting Project"
-  lang       = "en"
-  domains    = ["occrp.org"]
+  title   = "Organized Crime and Corruption Reporting Project"
+  lang    = "en"
+  domains = ["occrp.org"]
   start_urls = [
     "https://occrp.org/",
     "https://www.occrp.org/en/feed",
@@ -10,12 +10,18 @@ job "occrp.org" {
   ]
 
   rule {
-    id = "articles"
+    id     = "articles"
+    chance = 0.9
+    allow  = ["^/[^?]+/[^/?]*-[^/?]*-[^/?]*-[^/?]*/?([?]|$)"]
     deny = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractors    = ["article", "comment"]
+  }
+
+  rule {
+    id = "links"
   }
 
   rule {
@@ -34,11 +40,11 @@ job "occrp.org" {
     content_types = ["xml"]
   }
 
-  # Any page is read, so only what states that it is an article is kept.
+  # The site does not state what its pages are, so its articles are told by their address.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "body" {
       required = true
     }
   }

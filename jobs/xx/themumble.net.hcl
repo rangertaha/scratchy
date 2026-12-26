@@ -1,4 +1,6 @@
 job "themumble.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["themumble.net"]
   start_urls = ["https://themumble.net/"]
 

@@ -1,4 +1,6 @@
 job "elcolombiano.net" {
+  # The site is empty.
+  enabled    = false
   title      = "El Colombiano Newspaper"
   domains    = ["elcolombiano.net"]
   start_urls = ["https://elcolombiano.net/"]

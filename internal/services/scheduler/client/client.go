@@ -39,6 +39,8 @@ type Outcome struct {
 	Error    string   `json:"error,omitempty"`
 	Links    []string `json:"links,omitempty"`
 	Redirect bool     `json:"redirect,omitempty"`
+	// Items is how many records with all that is required the page gave.
+	Items int `json:"items,omitempty"`
 	// Cached says the site was not asked, so its delay need not pass.
 	Cached     bool          `json:"cached,omitempty"`
 	RetryAfter time.Duration `json:"retry_after,omitempty"`

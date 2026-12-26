@@ -1,4 +1,6 @@
 job "niezalezne.media" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["niezalezne.media"]
   start_urls = ["https://niezalezne.media/"]
 

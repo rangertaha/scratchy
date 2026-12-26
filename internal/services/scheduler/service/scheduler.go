@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
@@ -257,7 +258,7 @@ func (s scheduler) crawl(ctx context.Context, f *frontier) error {
 			}
 		}
 		stats := f.stats()
-		if stats != last && now.Sub(published) > statsWait {
+		if !reflect.DeepEqual(stats, last) && now.Sub(published) > statsWait {
 			if err := s.publish(ctx, stats); err != nil {
 				return err
 			}
@@ -314,7 +315,7 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	event := jobclient.Event{Host: e.host, Error: o.Error}
 	switch o.Result {
 	case schedulerclient.Done:
-		next.State, next.Moved = done, o.Redirect
+		next.State, next.Moved, next.Gave = done, o.Redirect, o.Items > 0
 		if o.Redirect && len(o.Links) == 1 && !f.domains.HasURL(o.Links[0]) {
 			next.State, next.Moved = skipped, false
 			event.Kind, event.Error = jobclient.PageSkipped, "redirects to "+weburl.Host(o.Links[0])

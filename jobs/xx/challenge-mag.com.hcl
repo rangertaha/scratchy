@@ -1,4 +1,6 @@
 job "challenge-mag.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["challenge-mag.com"]
   start_urls = ["https://challenge-mag.com/"]
 

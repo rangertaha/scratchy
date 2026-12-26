@@ -1,4 +1,6 @@
 job "history101.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["history101.com"]
   start_urls = ["https://history101.com/"]
 

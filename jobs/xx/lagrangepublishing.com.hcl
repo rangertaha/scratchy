@@ -1,4 +1,6 @@
 job "lagrangepublishing.com" {
+  # Its domain has expired.
+  enabled    = false
   title      = "LaGrange Standard"
   domains    = ["lagrangepublishing.com"]
   start_urls = ["https://lagrangepublishing.com/"]

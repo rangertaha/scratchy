@@ -67,7 +67,9 @@ type prop struct {
 
 type selector struct {
 	weight     float64 // when values are merged
+	chance     float64 // to be right
 	kind       string
+	value      string
 	css        cascadia.Selector
 	xpath      *xpath.Expr
 	attr       string
@@ -152,7 +154,7 @@ func compileExtractor(e model.Extractor) (*extractor, error) {
 	return out, nil
 }
 
-// compileSelectors compiles alternatives and orders them by priority.
+// compileSelectors compiles alternatives and orders them by priority and chance.
 func compileSelectors(where string, in []model.Step, page bool) ([]selector, error) {
 	out := make([]selector, 0, len(in))
 	for i, s := range in {
@@ -162,12 +164,20 @@ func compileSelectors(where string, in []model.Step, page bool) ([]selector, err
 		}
 		out = append(out, c)
 	}
-	slices.SortStableFunc(out, func(a, b selector) int { return cmp.Compare(b.priority, a.priority) })
+	slices.SortStableFunc(out, func(a, b selector) int {
+		return cmp.Or(cmp.Compare(b.priority, a.priority), cmp.Compare(b.chance, a.chance))
+	})
 	return out, nil
 }
 
 func compileSelector(where string, s model.Step, page bool) (selector, error) {
-	c := selector{kind: s.Kind, priority: s.Priority, weight: 1}
+	c := selector{kind: s.Kind, value: s.Value, priority: s.Priority, chance: 0.5, weight: 1}
+	if s.Chance != nil {
+		if c.chance = *s.Chance; c.chance < 0 || c.chance > 1 {
+			return c, model.Invalid("%s: chance %v should be from 0 to 1", where, c.chance)
+		}
+		c.weight = 2 * c.chance // as much as one without a chance at 0.5
+	}
 	if s.Weight != nil {
 		if c.weight = *s.Weight; c.weight <= 0 {
 			return c, model.Invalid("%s: weight should be above 0", where)

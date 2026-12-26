@@ -1,4 +1,6 @@
 job "belmondnews.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Independent"
   domains    = ["belmondnews.com"]
   start_urls = ["https://belmondnews.com/"]

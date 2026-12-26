@@ -1,4 +1,6 @@
 job "kmbh.org" {
+  # Its domain is parked.
+  enabled    = false
   title      = "KMBH"
   domains    = ["kmbh.org"]
   start_urls = ["https://kmbh.org/"]

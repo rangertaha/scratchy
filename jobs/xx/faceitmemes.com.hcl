@@ -1,4 +1,6 @@
 job "faceitmemes.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["faceitmemes.com"]
   start_urls = ["https://faceitmemes.com/"]
 

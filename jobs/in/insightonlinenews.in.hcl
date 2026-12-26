@@ -1,4 +1,6 @@
 job "insightonlinenews.in" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["insightonlinenews.in"]
   start_urls = ["https://insightonlinenews.in/"]
 

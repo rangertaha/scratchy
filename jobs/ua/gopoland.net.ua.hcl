@@ -1,4 +1,6 @@
 job "gopoland.net.ua" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["gopoland.net.ua"]
   start_urls = ["https://gopoland.net.ua/"]
 

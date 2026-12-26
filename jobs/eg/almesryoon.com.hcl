@@ -1,4 +1,6 @@
 job "almesryoon.com" {
+  # Its domain has no address anymore.
+  enabled     = false
   title       = "Al Misreyoun"
   description = "Al Misreyoun, from Wikidata Q124414980"
   lang        = "ar"

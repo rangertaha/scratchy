@@ -1,4 +1,6 @@
 job "yaleherald.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Herald"
   domains    = ["yaleherald.com"]
   start_urls = ["https://yaleherald.com/"]

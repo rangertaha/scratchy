@@ -1,4 +1,6 @@
 job "wvnewsviews.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Wimberley Valley News & Views"
   domains    = ["wvnewsviews.com"]
   start_urls = ["https://wvnewsviews.com/"]

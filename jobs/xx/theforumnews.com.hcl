@@ -1,4 +1,6 @@
 job "theforumnews.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "The Forum Shreveport"
   domains    = ["theforumnews.com"]
   start_urls = ["https://theforumnews.com/"]

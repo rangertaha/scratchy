@@ -1,4 +1,6 @@
 job "brooklynsustainability.com" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["brooklynsustainability.com"]
   start_urls = ["https://brooklynsustainability.com/"]
 

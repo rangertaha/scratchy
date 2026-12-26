@@ -1,4 +1,6 @@
 job "urbansocialtv.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["urbansocialtv.com"]
   start_urls = ["https://urbansocialtv.com/"]
 

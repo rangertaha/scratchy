@@ -1,4 +1,6 @@
 job "mymetmedia.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Metropolitan"
   domains    = ["mymetmedia.com"]
   start_urls = ["https://mymetmedia.com/"]

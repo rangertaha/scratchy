@@ -4,12 +4,18 @@ job "thecantoncitizen.com" {
   start_urls = ["https://thecantoncitizen.com/", "https://www.thecantoncitizen.com/feed/atom/"]
 
   rule {
-    id = "articles"
+    id     = "articles"
+    chance = 0.9
+    allow  = ["/20\\d\\d/\\d{1,2}/\\d{1,2}/[^/?]"]
     deny = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractors    = ["article", "comment"]
+  }
+
+  rule {
+    id = "links"
   }
 
   rule {
@@ -28,11 +34,11 @@ job "thecantoncitizen.com" {
     content_types = ["xml"]
   }
 
-  # Any page is read, so only what states that it is an article is kept.
+  # The site does not state what its pages are, so its articles are told by their address.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "body" {
       required = true
     }
   }

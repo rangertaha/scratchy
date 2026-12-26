@@ -1,4 +1,6 @@
 job "stackoverflow.wiki" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["stackoverflow.wiki"]
   start_urls = ["https://stackoverflow.wiki/"]
 

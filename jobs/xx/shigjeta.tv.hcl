@@ -1,4 +1,6 @@
 job "shigjeta.tv" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["shigjeta.tv"]
   start_urls = ["https://shigjeta.tv/"]
 

@@ -1,4 +1,6 @@
 job "montynews.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Montgomery News"
   domains    = ["montynews.com"]
   start_urls = ["https://montynews.com/"]

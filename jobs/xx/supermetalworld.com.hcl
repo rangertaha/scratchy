@@ -1,4 +1,6 @@
 job "supermetalworld.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["supermetalworld.com"]
   start_urls = ["https://supermetalworld.com/"]
 

@@ -1,4 +1,6 @@
 job "dailydigitalreport.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["dailydigitalreport.com"]
   start_urls = ["https://dailydigitalreport.com/"]
 

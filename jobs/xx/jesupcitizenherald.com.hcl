@@ -1,4 +1,6 @@
 job "jesupcitizenherald.com" {
+  # The site is empty.
+  enabled    = false
   title      = "Jesup Citizen Herald Online"
   domains    = ["jesupcitizenherald.com"]
   start_urls = ["https://jesupcitizenherald.com/"]

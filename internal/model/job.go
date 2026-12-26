@@ -110,6 +110,17 @@ type Stats struct {
 	InFlight int `json:"in_flight"`
 	// Moved is how many of those done only redirect to another page.
 	Moved int `json:"moved,omitempty"`
+	// Rules are those with a chance, and what became of it.
+	Rules []RuleStats `json:"rules,omitempty"`
+}
+
+// RuleStats are what the pages of a rule gave.
+type RuleStats struct {
+	Rule   int     `json:"rule"`
+	ID     string  `json:"id,omitempty"`
+	Pages  int     `json:"pages"`
+	Gave   int     `json:"gave"`
+	Chance float64 `json:"chance"`
 }
 
 // Report is what a run's events add up to.

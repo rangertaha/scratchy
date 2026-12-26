@@ -1,4 +1,6 @@
 job "springfield-il.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Welcome Springfield"
   domains    = ["springfield-il.com"]
   start_urls = ["https://springfield-il.com/"]

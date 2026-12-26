@@ -1,4 +1,6 @@
 job "butlercountytribune.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Butler County Tribune-Journal"
   domains    = ["butlercountytribune.com"]
   start_urls = ["https://butlercountytribune.com/"]

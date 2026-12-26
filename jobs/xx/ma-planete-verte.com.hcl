@@ -1,4 +1,6 @@
 job "ma-planete-verte.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["ma-planete-verte.com"]
   start_urls = ["https://ma-planete-verte.com/"]
 

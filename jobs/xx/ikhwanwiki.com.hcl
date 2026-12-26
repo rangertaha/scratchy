@@ -1,4 +1,6 @@
 job "ikhwanwiki.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["ikhwanwiki.com"]
   start_urls = ["https://ikhwanwiki.com/"]
 

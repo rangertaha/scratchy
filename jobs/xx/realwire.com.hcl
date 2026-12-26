@@ -1,4 +1,6 @@
 job "realwire.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["realwire.com"]
   start_urls = ["https://realwire.com/"]
 

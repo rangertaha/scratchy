@@ -1,4 +1,6 @@
 job "koanfm.com" {
+  # Its domain has expired.
+  enabled    = false
   domains    = ["koanfm.com"]
   start_urls = ["https://koanfm.com/"]
 

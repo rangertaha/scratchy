@@ -1,4 +1,6 @@
 job "89.165.118.117" {
+  # Its domain has no address anymore.
+  enabled     = false
   title       = "Asrar"
   description = "Asrar, from Wikidata Q17004255"
   lang        = "fa"

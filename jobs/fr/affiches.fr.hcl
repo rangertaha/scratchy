@@ -3,18 +3,24 @@ job "affiches.fr" {
   description = "Q3230394, from Wikidata Q3230394"
   lang        = "fr"
   domains     = ["affiches.fr"]
-  start_urls  = [
+  start_urls = [
     "https://www.affiches.fr/",
     "https://www.affiches.fr/feed/",
   ]
 
   rule {
-    id = "articles"
+    id     = "articles"
+    chance = 0.9
+    allow  = ["/20\\d\\d/\\d\\d/[^/?]"]
     deny = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractors    = ["article", "comment"]
+  }
+
+  rule {
+    id = "links"
   }
 
   rule {
@@ -33,11 +39,19 @@ job "affiches.fr" {
     content_types = ["xml"]
   }
 
-  # Any page is read, so only what states that it is an article is kept.
+  # The site does not state what its pages are, so its articles are told by their address.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    # Every page of the site says it is the front page.
+    root {
+      selector {
+        kind  = "css"
+        value = "html"
+      }
+    }
+
+    prop "body" {
       required = true
     }
   }

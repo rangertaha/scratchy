@@ -1,4 +1,6 @@
 job "hhcourier.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Huber Heights Courier"
   domains    = ["hhcourier.com"]
   start_urls = ["https://hhcourier.com/"]

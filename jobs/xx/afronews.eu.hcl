@@ -1,4 +1,6 @@
 job "afronews.eu" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["afronews.eu"]
   start_urls = ["https://afronews.eu/"]
 

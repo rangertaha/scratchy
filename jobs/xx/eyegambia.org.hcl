@@ -1,4 +1,6 @@
 job "eyegambia.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["eyegambia.org"]
   start_urls = ["https://eyegambia.org/"]
 

@@ -1,4 +1,6 @@
 job "omnibusonline.com" {
+  # Its domain is parked.
+  enabled    = false
   title      = "Omnibus Online"
   domains    = ["omnibusonline.com"]
   start_urls = ["https://omnibusonline.com/"]

@@ -1,4 +1,6 @@
 job "palmbeachcartoons.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["palmbeachcartoons.com"]
   start_urls = ["https://palmbeachcartoons.com/"]
 

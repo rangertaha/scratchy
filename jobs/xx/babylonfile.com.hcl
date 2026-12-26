@@ -1,4 +1,6 @@
 job "babylonfile.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["babylonfile.com"]
   start_urls = ["https://babylonfile.com/"]
 

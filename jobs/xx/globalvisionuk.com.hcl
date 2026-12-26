@@ -1,4 +1,6 @@
 job "globalvisionuk.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["globalvisionuk.com"]
   start_urls = ["https://globalvisionuk.com/"]
 

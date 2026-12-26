@@ -1,4 +1,6 @@
 job "kchf.com" {
+  # The site is empty.
+  enabled    = false
   title      = "KCHF"
   domains    = ["kchf.com"]
   start_urls = ["https://kchf.com/"]

@@ -1,4 +1,6 @@
 job "daretoknow.ca" {
+  # It is about casinos now.
+  enabled    = false
   domains    = ["daretoknow.ca"]
   start_urls = ["https://daretoknow.ca/"]
 

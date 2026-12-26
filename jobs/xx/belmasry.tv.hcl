@@ -1,4 +1,6 @@
 job "belmasry.tv" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["belmasry.tv"]
   start_urls = ["https://belmasry.tv/"]
 

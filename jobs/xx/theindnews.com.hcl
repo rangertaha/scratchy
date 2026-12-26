@@ -1,4 +1,6 @@
 job "theindnews.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Eagle Independent News"
   domains    = ["theindnews.com"]
   start_urls = ["https://theindnews.com/"]

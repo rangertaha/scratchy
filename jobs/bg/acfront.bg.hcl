@@ -1,4 +1,6 @@
 job "acfront.bg" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["acfront.bg"]
   start_urls = ["https://acfront.bg/"]
 

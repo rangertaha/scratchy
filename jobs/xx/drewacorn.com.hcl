@@ -1,4 +1,6 @@
 job "drewacorn.com" {
+  # The paper is gone, and its address has advertising pages now.
+  enabled    = false
   title      = "The Acorn"
   domains    = ["drewacorn.com"]
   start_urls = ["https://drewacorn.com/"]

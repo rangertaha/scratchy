@@ -1,4 +1,6 @@
 job "beniciaheraldonline.com" {
+  # Its domain has no address anymore.
+  enabled     = false
   title       = "Benicia Herald"
   description = "Benicia Herald, from Wikidata Q55665464"
   domains     = ["beniciaheraldonline.com"]

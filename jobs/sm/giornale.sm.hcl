@@ -1,4 +1,6 @@
 job "giornale.sm" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Giornale.sm"
   lang       = "it"
   domains    = ["giornale.sm"]

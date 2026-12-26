@@ -1,4 +1,6 @@
 job "bigskypress.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Missoula Independent"
   domains    = ["bigskypress.com"]
   start_urls = ["https://bigskypress.com/"]

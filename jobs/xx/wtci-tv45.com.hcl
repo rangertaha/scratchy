@@ -1,4 +1,6 @@
 job "wtci-tv45.com" {
+  # The paper is gone, and its address has advertising pages now.
+  enabled    = false
   title      = "WTCI"
   domains    = ["wtci-tv45.com"]
   start_urls = ["https://wtci-tv45.com/"]

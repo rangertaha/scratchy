@@ -1,4 +1,6 @@
 job "ccchronicle.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Cass City Chronicle"
   domains    = ["ccchronicle.net"]
   start_urls = ["https://ccchronicle.net/"]

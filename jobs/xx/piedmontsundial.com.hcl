@@ -1,4 +1,6 @@
 job "piedmontsundial.com" {
+  # Its domain has expired.
+  enabled    = false
   domains    = ["piedmontsundial.com"]
   start_urls = ["https://piedmontsundial.com/"]
 

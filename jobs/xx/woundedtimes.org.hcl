@@ -1,4 +1,6 @@
 job "woundedtimes.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["woundedtimes.org"]
   start_urls = ["https://woundedtimes.org/"]
 

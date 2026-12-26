@@ -1,4 +1,6 @@
 job "publicrecycling.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["publicrecycling.com"]
   start_urls = ["https://publicrecycling.com/"]
 

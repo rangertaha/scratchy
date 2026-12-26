@@ -1,4 +1,6 @@
 job "thealmatimes.com" {
+  # The site is empty.
+  enabled    = false
   title      = "Alma Times"
   domains    = ["thealmatimes.com"]
   start_urls = ["https://thealmatimes.com/"]

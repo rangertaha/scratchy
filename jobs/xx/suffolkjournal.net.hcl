@@ -1,4 +1,6 @@
 job "suffolkjournal.net" {
+  # Its domain is parked.
+  enabled    = false
   title      = "Suffolk Journal"
   domains    = ["suffolkjournal.net"]
   start_urls = ["https://suffolkjournal.net/"]

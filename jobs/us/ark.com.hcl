@@ -1,4 +1,6 @@
 job "ark.com" {
+  # Its domain has no address anymore.
+  enabled     = false
   title       = "Ark"
   description = "Ark, from Wikidata Q56119276"
   domains     = ["ark.com"]

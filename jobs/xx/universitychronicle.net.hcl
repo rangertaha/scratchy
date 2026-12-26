@@ -1,4 +1,6 @@
 job "universitychronicle.net" {
+  # The paper is gone, and its address has advertising pages now.
+  enabled    = false
   title      = "University Chronicle"
   domains    = ["universitychronicle.net"]
   start_urls = ["https://universitychronicle.net/"]

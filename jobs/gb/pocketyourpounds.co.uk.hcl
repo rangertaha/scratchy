@@ -1,4 +1,6 @@
 job "pocketyourpounds.co.uk" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["pocketyourpounds.co.uk"]
   start_urls = ["https://pocketyourpounds.co.uk/"]
 

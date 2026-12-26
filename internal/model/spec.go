@@ -85,6 +85,9 @@ type Rule struct {
 	Extractor string `json:"extractor,omitempty" hcl:"extractor,optional"`
 	// Extractors are more of them. Each takes its own records from the page.
 	Extractors []string `json:"extractors,omitempty" hcl:"extractors,optional"`
+	// Chance is how likely a page of the rule is to hold an item, from 0 to 1. The best
+	// are crawled first. It is where a run starts from; what its pages give changes it.
+	Chance *float64 `json:"chance,omitempty" hcl:"chance,optional"`
 	// Status is "active", or "proposed" or "rejected" for a rule that is kept
 	// but not used.
 	Status string `json:"status,omitempty" hcl:"status,optional"`
@@ -166,6 +169,10 @@ type Step struct {
 	Field string `json:"field,omitempty" hcl:"field,optional"`
 	Kind  string `json:"kind" hcl:"kind"`
 	Value string `json:"value" hcl:"value"`
+	// Chance is how likely the selector is to be right, from 0 to 1, and 0.5 unless set.
+	// Of those with one priority the best is tried first. It is also what it counts when
+	// values are merged, unless there is a weight.
+	Chance *float64 `json:"chance,omitempty" hcl:"chance,optional"`
 	// Weight is how much the selector counts when values are merged; 1 unless
 	// set. Each also counts less than the one before it.
 	Weight     *float64    `json:"weight,omitempty" hcl:"weight,optional"`
@@ -451,6 +458,9 @@ func (s *Spec) Normalize() error {
 		}
 		if r.Follow == nil {
 			r.Follow = new(true)
+		}
+		if r.Chance != nil && (*r.Chance < 0 || *r.Chance > 1) {
+			return Invalid("%s: chance %v should be from 0 to 1", where, *r.Chance)
 		}
 		takes := r.Takes()
 		if !*r.Follow && len(takes) == 0 {

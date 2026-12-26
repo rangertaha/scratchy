@@ -1,4 +1,6 @@
 job "lmgraphic.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Lake Mills Graphic"
   domains    = ["lmgraphic.com"]
   start_urls = ["https://lmgraphic.com/"]

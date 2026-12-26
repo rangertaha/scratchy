@@ -1,4 +1,6 @@
 job "oneillinois.com" {
+  # It sells training courses now.
+  enabled    = false
   domains    = ["oneillinois.com"]
   start_urls = ["http://oneillinois.com/"]
 

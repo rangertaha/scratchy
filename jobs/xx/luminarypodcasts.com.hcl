@@ -1,4 +1,6 @@
 job "luminarypodcasts.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["luminarypodcasts.com"]
   start_urls = ["https://luminarypodcasts.com/"]
 

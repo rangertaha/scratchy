@@ -1,4 +1,6 @@
 job "theanchoronline.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "The Anchor"
   domains    = ["theanchoronline.org"]
   start_urls = ["https://theanchoronline.org/"]

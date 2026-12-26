@@ -15,12 +15,26 @@ var builtinSource []byte
 // BuiltinSource is the built-in extractors as they are written.
 func BuiltinSource() string { return string(builtinSource) }
 
+type builtinFile struct {
+	Rules      []Rule      `hcl:"rule,block"`
+	Extractors []Extractor `hcl:"extractor,block"`
+}
+
+var builtin = sync.OnceValues(func() (f builtinFile, err error) {
+	return f, hclsimple.Decode("builtin.hcl", builtinSource, nil, &f)
+})
+
+// Chances are the rules that say how likely a page is to hold an item when the job's own
+// do not. They are only to look at.
+func Chances() ([]Rule, error) {
+	f, err := builtin()
+	return f.Rules, err
+}
+
 // builtinJSON is the built-in extractors by name, read once.
 var builtinJSON = sync.OnceValues(func() ([]byte, error) {
-	var f struct {
-		Extractors []Extractor `hcl:"extractor,block"`
-	}
-	if err := hclsimple.Decode("builtin.hcl", builtinSource, nil, &f); err != nil {
+	f, err := builtin()
+	if err != nil {
 		return nil, err
 	}
 	out := map[string]Extractor{}

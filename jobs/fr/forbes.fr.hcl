@@ -1,4 +1,6 @@
 job "forbes.fr" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["forbes.fr"]
   start_urls = ["https://forbes.fr/"]
 

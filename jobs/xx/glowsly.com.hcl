@@ -1,4 +1,6 @@
 job "glowsly.com" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["glowsly.com"]
   start_urls = ["https://glowsly.com/"]
 

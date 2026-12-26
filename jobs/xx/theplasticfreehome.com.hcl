@@ -1,4 +1,6 @@
 job "theplasticfreehome.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["theplasticfreehome.com"]
   start_urls = ["https://theplasticfreehome.com/"]
 

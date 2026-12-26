@@ -1,4 +1,6 @@
 job "btimes.com.my" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Business Times"
   domains    = ["btimes.com.my"]
   start_urls = ["https://btimes.com.my/"]

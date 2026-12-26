@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 
@@ -29,6 +30,7 @@ func Diagnose(spec model.Spec, shared func(*model.Spec) (model.Library, error), 
 	d := diagnosis{full: full, report: cmp.Or(run.Report, &model.Report{}), items: items}
 	d.run(run)
 	d.site()
+	d.chances(run.Stats)
 	for _, name := range d.used() {
 		d.extractor(name, &spec, types)
 	}
@@ -49,6 +51,25 @@ func (d *diagnosis) add(f model.Finding) { d.found = append(d.found, f) }
 func (d *diagnosis) run(v model.JobView) {
 	if v.State == model.Failed || v.State == model.Paused || v.State == model.Cancelled {
 		d.add(model.Finding{Severity: model.Broken, Problem: strings.TrimSuffix(fmt.Sprintf("the run is %s: %s", v.State, v.Reason), ": "), Fix: "See the other findings for the cause."})
+	}
+}
+
+// chances is about rules whose pages give items more or less often than they say.
+func (d *diagnosis) chances(s *model.Stats) {
+	if s == nil {
+		return
+	}
+	for _, r := range s.Rules {
+		if r.Rule >= len(d.full.Rules) || d.full.Rules[r.Rule].Chance == nil || r.Pages < 2*toJudge {
+			continue
+		}
+		said, got := *d.full.Rules[r.Rule].Chance, float64(r.Gave)/float64(r.Pages)
+		if math.Abs(said-got) < 0.25 {
+			continue
+		}
+		name := cmp.Or(r.ID, fmt.Sprintf("rule[%d]", r.Rule))
+		d.add(model.Finding{Severity: model.Warning, Problem: fmt.Sprintf("%d of %d pages of rule %s gave an item, and its chance is %v", r.Gave, r.Pages, name, said),
+			Fix: fmt.Sprintf("Set chance = %v in the rule, so that the next run starts from there.", r.Chance)})
 	}
 }
 

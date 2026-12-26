@@ -1,4 +1,6 @@
 job "bacone.edu" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "The Baconian"
   domains    = ["bacone.edu"]
   start_urls = ["https://bacone.edu/"]

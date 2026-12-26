@@ -1,4 +1,6 @@
 job "deepnews.ai" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["deepnews.ai"]
   start_urls = ["https://deepnews.ai/"]
 

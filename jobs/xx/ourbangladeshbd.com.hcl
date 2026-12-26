@@ -1,4 +1,6 @@
 job "ourbangladeshbd.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["ourbangladeshbd.com"]
   start_urls = ["https://ourbangladeshbd.com/"]
 

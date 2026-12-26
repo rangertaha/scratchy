@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cmp"
 	"container/heap"
 	"math/rand/v2"
 	"net/url"
@@ -35,14 +36,18 @@ type entry struct {
 	State    string `json:"state"`
 	// Moved is set when all that the page gave was the address of another.
 	Moved bool `json:"moved,omitempty"`
+	// Gave is set when the page was read and gave an item.
+	Gave bool `json:"gave,omitempty"`
 
 	// Seq is the page's place in the order in which pages joined the queue.
 	Seq int `json:"seq,omitempty"`
 	// NotBefore holds a retry back.
 	NotBefore time.Time `json:"not_before,omitzero"`
 
-	host    string
-	promise int
+	host   string
+	chance float64
+	// odds is where the chance is from, or -1.
+	odds int
 	// lane is the rule that takes items from the page, or -1.
 	lane int
 	// sent is when the page was handed out; zero while it waits.
@@ -50,7 +55,7 @@ type entry struct {
 }
 
 func (e *entry) waiting() Waiting {
-	return Waiting{URL: e.URL, Depth: e.Depth, Priority: e.Priority, Promise: e.promise, Seq: e.Seq}
+	return Waiting{URL: e.URL, Depth: e.Depth, Priority: e.Priority, Chance: e.chance, Seq: e.Seq}
 }
 
 // frontier is every page of one job. It is not safe for concurrent use.
@@ -68,9 +73,10 @@ type frontier struct {
 	// pages counts what page_limit limits: a page and those it redirects to
 	// are one.
 	pages int
-	// weak are waiting pages that a more promising one may take the place of once
-	// page_limit is reached, by their promise. Some have been crawled since.
-	weak [2][]*entry
+	// weak are waiting pages that a better one may take the place of once page_limit is
+	// reached, by their chance in tenths. Some have been crawled since.
+	weak    [tenths][]*entry
+	chances *chances
 	// lanes share page_limit out between the rules that take items.
 	lanes *lanes
 	// gone are the keys of those that lost their place, until they are deleted.
@@ -87,10 +93,14 @@ type frontier struct {
 	seq      int
 }
 
+// tenths are from 0 to 10.
+const tenths = 11
+
 func newFrontier(j model.Job, before Before, across bool) *frontier {
 	f := &frontier{
 		job: j, before: before, across: across, domains: weburl.NewDomains(j.Spec.Domains),
-		seen: map[string]*entry{}, hosts: map[string]*host{}, sites: map[string]*domain{}, away: map[string]*entry{},
+		chances: newChances(&j.Spec),
+		seen:    map[string]*entry{}, hosts: map[string]*host{}, sites: map[string]*domain{}, away: map[string]*entry{},
 	}
 	if across && *j.Spec.Settings.PageLimit > 0 {
 		f.lanes = newLanes(&j.Spec)
@@ -134,15 +144,16 @@ func (f *frontier) admit(link string, depth, hops int) *entry {
 // look sets what follows from the address.
 func (f *frontier) look(e *entry) {
 	e.host = weburl.Host(e.URL)
-	e.promise = 3
+	e.chance, e.odds = certain, -1
 	if e.Depth > 0 && e.Hops == 0 {
-		e.promise = promise(e.URL)
+		e.odds = f.chances.of(e.URL)
+		e.chance = f.chances.odds[e.odds].chance()
 	}
 	e.lane = f.lanes.of(e.URL)
 }
 
 // makeRoom drops a waiting page for a new one: one of the rule with the most pages, if
-// the new one's rule has less than it is owed, or else one that promises less. The last
+// the new one's rule has less than it is owed, or else one with a lower chance. The last
 // that was found goes first.
 func (f *frontier) makeRoom(e *entry) bool {
 	if !f.across {
@@ -151,7 +162,7 @@ func (f *frontier) makeRoom(e *entry) bool {
 	if from := f.lanes.owing(e.lane); from >= 0 && f.drop(&f.lanes.waiting[from], nil) {
 		return true
 	}
-	for p := range min(e.promise, len(f.weak)) {
+	for p := range tenth(e.chance) {
 		if f.drop(&f.weak[p], func(old *entry) bool { return f.lanes.spare(old.lane) || old.lane == e.lane }) {
 			return true
 		}
@@ -186,17 +197,53 @@ func (f *frontier) drop(list *[]*entry, may func(*entry) bool) bool {
 	return false
 }
 
-// order puts a page's most promising links first, as page_limit may leave the
+// order puts the links of a page with the best chance first, as page_limit may leave the
 // others out.
 func (f *frontier) order(links []string) []string {
 	if !f.across || *f.job.Spec.Settings.PageLimit == 0 {
 		return links
 	}
-	of := make(map[string]int, len(links))
+	of := make(map[string]float64, len(links))
 	for _, l := range links {
-		of[l] = promise(l)
+		of[l] = f.chances.odds[f.chances.of(l)].chance()
 	}
-	return slices.SortedStableFunc(slices.Values(links), func(a, b string) int { return of[b] - of[a] })
+	return slices.SortedStableFunc(slices.Values(links), func(a, b string) int { return cmp.Compare(of[b], of[a]) })
+}
+
+// learn notes what a page gave, and orders what waits again when that changes much.
+func (f *frontier) learn(e *entry) {
+	if e.odds < 0 || e.Moved || !f.chances.saw(e.odds, e.Gave) || !f.across {
+		return
+	}
+	for i, l := range f.weak {
+		clear(l)
+		f.weak[i] = l[:0]
+	}
+	for _, h := range f.hosts {
+		for _, e := range h.queue.pages {
+			if e.odds >= 0 {
+				e.chance = f.chances.odds[e.odds].chance()
+			}
+		}
+		heap.Init(&h.queue)
+	}
+	if *f.job.Spec.Settings.PageLimit > 0 {
+		var all []*entry
+		for _, h := range f.hosts {
+			all = append(all, h.queue.pages...)
+		}
+		slices.SortFunc(all, func(a, b *entry) int { return a.Seq - b.Seq })
+		for _, e := range all {
+			f.weaken(e)
+		}
+	}
+}
+
+// weaken lists a page as one that may lose its place.
+func (f *frontier) weaken(e *entry) {
+	if e.odds >= 0 && e.Priority <= 0 && e.Attempt == 0 {
+		f.weak[tenth(e.chance)] = append(f.weak[tenth(e.chance)], e)
+	}
 }
 
 func (f *frontier) turn() int { f.seq++; return f.seq }
@@ -242,6 +289,7 @@ func (f *frontier) count(e *entry) {
 		if e.Moved {
 			f.moved++
 		}
+		f.learn(e)
 		f.finished.Done++
 	case failed:
 		f.finished.Failed++
@@ -269,8 +317,8 @@ func (f *frontier) hostOf(name string) *host {
 func (f *frontier) push(e *entry) {
 	h := f.hostOf(e.host)
 	heap.Push(&h.queue, e)
-	if f.across && *f.job.Spec.Settings.PageLimit > 0 && e.promise < len(f.weak) && e.Priority <= 0 && e.Attempt == 0 {
-		f.weak[e.promise] = append(f.weak[e.promise], e)
+	if f.across && *f.job.Spec.Settings.PageLimit > 0 {
+		f.weaken(e)
 	}
 	if e.Depth > 0 && e.Hops == 0 && e.Priority <= 0 && e.Attempt == 0 {
 		f.lanes.push(e)
@@ -356,7 +404,7 @@ func (f *frontier) lost(now time.Time) (out []*entry) {
 }
 
 func (f *frontier) stats() model.Stats {
-	return model.Stats{Job: f.job.ID, Counts: f.finished, Moved: f.moved, Queued: f.waiting, InFlight: len(f.away)}
+	return model.Stats{Job: f.job.ID, Counts: f.finished, Moved: f.moved, Rules: f.chances.stats(), Queued: f.waiting, InFlight: len(f.away)}
 }
 
 // pause is how long to leave the host alone after a request. It varies, as

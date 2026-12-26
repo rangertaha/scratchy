@@ -1,4 +1,6 @@
 job "aamazonia.com.br" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Agência Amazônia"
   lang       = "pt"
   domains    = ["aamazonia.com.br"]

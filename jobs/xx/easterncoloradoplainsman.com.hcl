@@ -1,4 +1,6 @@
 job "easterncoloradoplainsman.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Limon Leader"
   domains    = ["easterncoloradoplainsman.com"]
   start_urls = ["https://easterncoloradoplainsman.com/"]

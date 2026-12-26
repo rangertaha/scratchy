@@ -1,4 +1,6 @@
 job "mytv4albany.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "WNYA"
   domains    = ["mytv4albany.com"]
   start_urls = ["https://mytv4albany.com/"]

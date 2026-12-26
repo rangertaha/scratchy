@@ -1,4 +1,6 @@
 job "feedsearch.dev" {
+  # It is an API that finds feeds, not a news site.
+  enabled    = false
   domains    = ["feedsearch.dev"]
   start_urls = ["https://feedsearch.dev/"]
 

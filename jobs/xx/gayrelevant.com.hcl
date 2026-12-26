@@ -1,4 +1,6 @@
 job "gayrelevant.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["gayrelevant.com"]
   start_urls = ["https://gayrelevant.com/"]
 

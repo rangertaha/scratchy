@@ -1,4 +1,6 @@
 job "carrizospringsjavelin.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Javelin"
   domains    = ["carrizospringsjavelin.com"]
   start_urls = ["https://carrizospringsjavelin.com/"]

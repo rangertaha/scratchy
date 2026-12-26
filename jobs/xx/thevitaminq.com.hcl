@@ -1,4 +1,6 @@
 job "thevitaminq.com" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["thevitaminq.com"]
   start_urls = ["https://thevitaminq.com/"]
 

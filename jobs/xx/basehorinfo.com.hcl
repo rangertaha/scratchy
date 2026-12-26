@@ -1,4 +1,6 @@
 job "basehorinfo.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Lansing Current"
   domains    = ["basehorinfo.com"]
   start_urls = ["https://basehorinfo.com/"]

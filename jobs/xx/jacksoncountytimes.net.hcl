@@ -1,4 +1,6 @@
 job "jacksoncountytimes.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Jackson County Times"
   domains    = ["jacksoncountytimes.net"]
   start_urls = ["https://jacksoncountytimes.net/"]

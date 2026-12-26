@@ -1,4 +1,6 @@
 job "independentappeal.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Independent Appeal"
   domains    = ["independentappeal.com"]
   start_urls = ["https://independentappeal.com/"]

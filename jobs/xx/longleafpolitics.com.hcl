@@ -1,4 +1,6 @@
 job "longleafpolitics.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["longleafpolitics.com"]
   start_urls = ["https://longleafpolitics.com/"]
 

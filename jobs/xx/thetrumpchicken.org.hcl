@@ -1,4 +1,6 @@
 job "thetrumpchicken.org" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["thetrumpchicken.org"]
   start_urls = ["https://thetrumpchicken.org/"]
 

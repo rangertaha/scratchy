@@ -1,4 +1,6 @@
 job "grafiti.io" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["grafiti.io"]
   start_urls = ["https://grafiti.io/"]
 

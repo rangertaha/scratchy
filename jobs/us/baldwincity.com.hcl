@@ -1,4 +1,6 @@
 job "baldwincity.com" {
+  # Its domain has no address anymore.
+  enabled     = false
   title       = "Baldwin City Signal"
   description = "Baldwin City Signal, from Wikidata Q4850531"
   domains     = ["baldwincity.com"]

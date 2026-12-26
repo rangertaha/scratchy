@@ -1,4 +1,6 @@
 job "whats-on.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "What's On in LV"
   domains    = ["whats-on.com"]
   start_urls = ["https://whats-on.com/"]

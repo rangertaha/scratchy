@@ -1,4 +1,6 @@
 job "ucaecho.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Echo"
   domains    = ["ucaecho.net"]
   start_urls = ["https://ucaecho.net/"]

@@ -229,7 +229,11 @@ func TestMerge(t *testing.T) {
 	if got, err := read(heavy); err != nil || got["title"] != "Our best offers" {
 		t.Errorf("a heavy selector: %v, %v", got, err)
 	}
-	for _, bad := range []string{strings.Replace(heavy, "weight = 3", "weight = 0", 1), sel("o", "type = \"object\"\nmerge = true", ".x")} {
+	likely := strings.Replace(sel("title", "", titles...), "value = \"h1\"", "value = \"h1\"\nchance = 0.9", 1)
+	if got, err := read(likely); err != nil || got["title"] != "Our best offers" {
+		t.Errorf("the likeliest selector: %v, %v", got, err)
+	}
+	for _, bad := range []string{strings.Replace(likely, "chance = 0.9", "chance = 2", 1), strings.Replace(heavy, "weight = 3", "weight = 0", 1), sel("o", "type = \"object\"\nmerge = true", ".x")} {
 		if _, err := read(bad); err == nil {
 			t.Errorf("no error for %s", bad)
 		}

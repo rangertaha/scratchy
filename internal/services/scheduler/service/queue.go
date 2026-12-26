@@ -13,9 +13,9 @@ type Waiting struct {
 	URL      string
 	Depth    int
 	Priority int
-	// Promise is how likely the page is to hold an item, by its address: from 0 to 2,
-	// and 3 for start URLs and what they redirect to.
-	Promise int
+	// Chance is how likely the page is to hold an item, from 0 to 1. It is 1 for start
+	// URLs and what they redirect to.
+	Chance float64
 	// Seq grows with each page that joins the job's queue.
 	Seq int
 }
@@ -23,8 +23,8 @@ type Waiting struct {
 // Before says whether a goes before b.
 type Before func(a, b Waiting) bool
 
-// ByPriority is the default: the highest priority first, then the pages that promise
-// the most, those nearest to a start URL, then the oldest.
+// ByPriority is the default: the highest priority first, then the pages with
+// the best chance, those nearest to a start URL, then the oldest.
 const ByPriority = "priority"
 
 var queues = map[string]Before{
@@ -32,8 +32,8 @@ var queues = map[string]Before{
 		if a.Priority != b.Priority {
 			return a.Priority > b.Priority
 		}
-		if a.Promise != b.Promise {
-			return a.Promise > b.Promise
+		if a.Chance != b.Chance {
+			return a.Chance > b.Chance
 		}
 		if a.Depth != b.Depth {
 			return a.Depth < b.Depth

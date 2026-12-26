@@ -1,4 +1,6 @@
 job "noizz.hu" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["noizz.hu"]
   start_urls = ["https://noizz.hu/"]
 

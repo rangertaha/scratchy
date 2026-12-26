@@ -1,4 +1,6 @@
 job "sumtercountytimes.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Sumter County Times"
   domains    = ["sumtercountytimes.com"]
   start_urls = ["https://sumtercountytimes.com/"]

@@ -1,4 +1,6 @@
 job "fbicgroup.com" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["fbicgroup.com"]
   start_urls = ["https://www.fbicgroup.com/"]
 

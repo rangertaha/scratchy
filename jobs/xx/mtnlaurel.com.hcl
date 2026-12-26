@@ -4,12 +4,18 @@ job "mtnlaurel.com" {
   start_urls = ["https://mtnlaurel.com/", "https://mtnlaurel.com/?format=feed&type=rss"]
 
   rule {
-    id = "articles"
+    id     = "articles"
+    chance = 0.9
+    allow  = ["/\\d{2,}-[^/?]+\\.html"]
     deny = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractors    = ["article", "comment"]
+  }
+
+  rule {
+    id = "links"
   }
 
   rule {
@@ -28,11 +34,11 @@ job "mtnlaurel.com" {
     content_types = ["xml"]
   }
 
-  # Any page is read, so only what states that it is an article is kept.
+  # The site does not state what its pages are, so its articles are told by their address.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "body" {
       required = true
     }
   }

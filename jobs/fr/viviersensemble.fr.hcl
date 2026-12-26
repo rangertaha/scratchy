@@ -1,4 +1,6 @@
 job "viviersensemble.fr" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["viviersensemble.fr"]
   start_urls = ["https://viviersensemble.fr/"]
 

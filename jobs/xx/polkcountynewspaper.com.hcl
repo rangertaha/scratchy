@@ -1,4 +1,6 @@
 job "polkcountynewspaper.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Polk County News"
   domains    = ["polkcountynewspaper.com"]
   start_urls = ["https://polkcountynewspaper.com/"]

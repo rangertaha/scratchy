@@ -1,4 +1,6 @@
 job "yallpolitics.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["yallpolitics.com"]
   start_urls = ["https://yallpolitics.com/"]
 

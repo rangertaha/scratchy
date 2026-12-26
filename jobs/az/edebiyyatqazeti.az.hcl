@@ -34,7 +34,8 @@ job "edebiyyatqazeti.az" {
 
   rule {
     id            = "articles"
-    allow         = ["^/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/?$"]
+    chance        = 0.9
+    allow         = ["^/news/[a-z]+/\\d+-"]
     content_types = ["html"]
     extractors    = ["article", "comment"]
   }
@@ -47,6 +48,23 @@ job "edebiyyatqazeti.az" {
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  # The site does not state what its pages are, so its articles are told by their address.
+  extractor "article" {
+    extends = "article"
+
+    # Every page of the site says it is the front page.
+    root {
+      selector {
+        kind  = "css"
+        value = "html"
+      }
+    }
+
+    prop "body" {
+      required = true
+    }
   }
 
   settings {

@@ -1,4 +1,6 @@
 job "morrissuntribune.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Record"
   domains    = ["morrissuntribune.com"]
   start_urls = ["https://morrissuntribune.com/"]

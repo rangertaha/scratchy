@@ -3,18 +3,24 @@ job "concrete-herald.com" {
   description = "The Concrete Herald, from Wikidata Q28126770"
   lang        = "en"
   domains     = ["concrete-herald.com"]
-  start_urls  = [
+  start_urls = [
     "http://www.concrete-herald.com/",
     "https://concrete-herald.com/feed/",
   ]
 
   rule {
-    id = "articles"
+    id     = "articles"
+    chance = 0.9
+    allow  = ["^/[^/?]+-[^/?]+-[^/?]+-[^/?]+/?([?]|$)"]
     deny = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractors    = ["article", "comment"]
+  }
+
+  rule {
+    id = "links"
   }
 
   rule {
@@ -33,11 +39,11 @@ job "concrete-herald.com" {
     content_types = ["xml"]
   }
 
-  # Any page is read, so only what states that it is an article is kept.
+  # The site does not state what its pages are, so its articles are told by their address.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "body" {
       required = true
     }
   }

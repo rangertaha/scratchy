@@ -42,12 +42,38 @@ and says what happens then:
 | `extractor` | Take records with this extractor. |
 | `extractors` | The same with several, as in `["article", "person"]`. |
 | `id` | A name for error messages. |
+| `chance` | How likely one of its pages is to hold an item, from 0 to 1. See below. |
 | `status` | `active` unless set. A `proposed` or `rejected` rule is kept but not used. |
 
 Every rule that applies is used, and every extractor they name runs, once each. So
 one page can give an article and its author, say, as separate items. A link is queued only if some rule could apply
 to it. Links marked `nofollow`, and links to images, archives, documents and
 other files no spider reads, are not followed.
+
+The pages with the best `chance` are crawled first, which matters when a job has a
+`page_limit`:
+
+```hcl
+rule {
+  id        = "stories"
+  allow     = ["^/story/"]
+  extractor = "article"
+  chance    = 0.9
+}
+
+rule {
+  id     = "sections"
+  allow  = ["^/(tag|people)/"]
+  chance = 0.1
+}
+```
+
+It is only what a run starts from. After ten pages of a rule what they gave counts as much
+as the number does, and more from then on. `scratchy check` says when another number
+would fit better. A rule with an `allow` goes before one for all pages. Where no rule has
+a chance the address decides: a title of four words, a long number or a date is 0.9, a
+menu, tag or page about the site 0.1, and the rest 0.5. These are rules too, in
+`internal/model/builtin.hcl`.
 
 Without rules every page of the domains is crawled, by each extractor the job
 defines. Without those either, the built-in `page` extractor takes everything:
@@ -97,8 +123,26 @@ extractor "article" {
 - A prop's own `transform` blocks run on its text whichever selector found it, after
   those of the selector.
 
-A prop's selectors are tried from the highest `priority` down, and the first
-that yields a value of the prop's type is used.
+The first selector that yields a value of the prop's type is used. Give each a `chance`
+from 0 to 1, of how likely it is to be right, and the best is tried first; one without
+has 0.5. `priority` comes before it: higher ones are tried first whatever their chance.
+`scratchy check` says when a selector of the job is right less or more often than that,
+by what the others find on the same pages.
+
+```hcl
+prop "title" {
+  selector {
+    kind   = "css"
+    value  = "h1.headline"
+    chance = 0.9
+  }
+  selector {
+    kind   = "css"
+    value  = "title"
+    chance = 0.2
+  }
+}
+```
 
 | `kind` | `value` |
 |--------|---------|
@@ -301,7 +345,8 @@ the standard before them: `html:description`, `schema:Product.brand.name`,
 `microformats:h-recipe.p-name`. The first with a value is taken.
 
 Rather than take the first, `merge = true` on a property reads all of them and makes
-one value. Each counts 0.8 times as much as the one before it, and times the `weight` of its selector where a job sets one. The value
+one value. Each counts 0.8 times as much as the one before it, and
+times twice the `chance` of its selector, or its `weight` where a job sets one. The value
 with the most behind it wins; "Lamp | The Shop" counts half for "Lamp" as well, texts
 are the same when their words are, and dates when their day is. A list gets what any
 of them found, each thing once. It takes a little longer, and helps where sites are

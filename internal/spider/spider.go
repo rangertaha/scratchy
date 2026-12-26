@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -151,7 +152,7 @@ func (s *spider) page(ctx context.Context, p Page) error {
 	// Last, so that a job is not drained before its items are queued.
 	o := schedulerclient.For(p.Fetch, schedulerclient.Done, "")
 	o.CrawlDelay, o.Pace, o.Cached = p.CrawlDelay, p.Pace, p.Cached
-	o.Links = found.Links
+	o.Links, o.Items = found.Links, whole(&job.Spec, found.Records)
 	err = s.scheduler.Report(ctx, p.Fetch, o)
 	for errors.Is(err, bus.ErrTooLarge) && len(o.Links) > 0 {
 		o.Links = o.Links[:len(o.Links)/2]
@@ -159,6 +160,17 @@ func (s *spider) page(ctx context.Context, p Page) error {
 		err = s.scheduler.Report(ctx, p.Fetch, o)
 	}
 	return err
+}
+
+// whole counts the records that have all that their extractor requires.
+func whole(s *model.Spec, records []extract.Record) (n int) {
+	for _, r := range records {
+		i := slices.IndexFunc(s.Extractors, func(e model.Extractor) bool { return e.Name == r.Extractor })
+		if i < 0 || !slices.ContainsFunc(s.Extractors[i].Props, func(p model.Prop) bool { return p.Required && r.Values[p.Name] == nil }) {
+			n++
+		}
+	}
+	return n
 }
 
 // note says that a page was read, for the report. The crawl does not depend on it, so it

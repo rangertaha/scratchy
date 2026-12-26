@@ -1,4 +1,6 @@
 job "linkvermont.com" {
+  # It is a gambling site now.
+  enabled    = false
   domains    = ["linkvermont.com"]
   start_urls = ["https://linkvermont.com/"]
 

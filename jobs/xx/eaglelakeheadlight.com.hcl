@@ -1,4 +1,6 @@
 job "eaglelakeheadlight.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Eagle Lake Headlight"
   domains    = ["eaglelakeheadlight.com"]
   start_urls = ["https://eaglelakeheadlight.com/"]

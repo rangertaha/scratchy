@@ -1,4 +1,6 @@
 job "mindhacks.cn" {
+  # Its domain has no address anymore.
+  enabled    = false
   domains    = ["mindhacks.cn"]
   start_urls = ["https://mindhacks.cn/"]
 

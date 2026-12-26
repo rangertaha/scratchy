@@ -1,4 +1,6 @@
 job "starvalleyindependent.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Star Valley Independent"
   domains    = ["starvalleyindependent.com"]
   start_urls = ["https://starvalleyindependent.com/"]

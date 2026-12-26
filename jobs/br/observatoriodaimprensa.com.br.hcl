@@ -5,12 +5,18 @@ job "observatoriodaimprensa.com.br" {
   start_urls = ["https://www.observatoriodaimprensa.com.br/"]
 
   rule {
-    id = "articles"
+    id     = "articles"
+    chance = 0.9
+    allow  = ["^/[^?]+/[^/?]*-[^/?]*-[^/?]*-[^/?]*/?([?]|$)"]
     deny = [
       "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractors    = ["article", "comment"]
+  }
+
+  rule {
+    id = "links"
   }
 
   rule {
@@ -23,11 +29,11 @@ job "observatoriodaimprensa.com.br" {
     extractor     = "person"
   }
 
-  # Any page is read, so only what states that it is an article is kept.
+  # The site does not state what its pages are, so its articles are told by their address.
   extractor "article" {
     extends = "article"
 
-    prop "type" {
+    prop "body" {
       required = true
     }
   }

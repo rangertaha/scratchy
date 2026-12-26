@@ -2,7 +2,7 @@ job "nhk.or.jp" {
   title      = "NHK"
   lang       = "ja"
   domains    = ["nhk.or.jp"]
-  start_urls = ["https://nhk.or.jp/"]
+  start_urls = ["https://www.nhk.or.jp/"]
 
   rule {
     id = "articles"

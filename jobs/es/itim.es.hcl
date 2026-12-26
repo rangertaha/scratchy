@@ -1,4 +1,6 @@
 job "itim.es" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "itimes"
   domains    = ["itim.es"]
   start_urls = ["https://itim.es/"]

@@ -1,4 +1,6 @@
 job "senego.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Senego"
   lang       = "fr"
   domains    = ["senego.net"]

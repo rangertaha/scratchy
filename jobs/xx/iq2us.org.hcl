@@ -1,4 +1,6 @@
 job "iq2us.org" {
+  # The site is empty.
+  enabled    = false
   domains    = ["iq2us.org"]
   start_urls = ["https://iq2us.org/"]
 

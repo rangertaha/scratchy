@@ -1,4 +1,6 @@
 job "mytv9web.com" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "WCTX"
   domains    = ["mytv9web.com"]
   start_urls = ["https://mytv9web.com/"]

@@ -1,4 +1,6 @@
 job "shemsfm.net" {
+  # Its domain has no address anymore.
+  enabled    = false
   title      = "Shems FM (page officielle)"
   domains    = ["shemsfm.net"]
   start_urls = ["https://shemsfm.net/"]

@@ -1,4 +1,6 @@
 job "ici-londres.com" {
+  # Its domain is parked.
+  enabled    = false
   domains    = ["ici-londres.com"]
   start_urls = ["https://ici-londres.com/"]
 

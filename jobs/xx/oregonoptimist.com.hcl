@@ -1,4 +1,6 @@
 job "oregonoptimist.com" {
+  # It belongs to a casino now.
+  enabled    = false
   domains    = ["oregonoptimist.com"]
   start_urls = ["https://oregonoptimist.com/"]
 

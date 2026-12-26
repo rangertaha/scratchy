@@ -33,6 +33,7 @@ type Rules struct {
 	domains    weburl.Domains
 	rules      []rule
 	extractors map[string]*extractor
+	feeds      bool
 }
 
 type rule struct {
@@ -81,7 +82,7 @@ type selector struct {
 // Compile checks and prepares a normalized spec.
 func Compile(s *model.Spec) (*Rules, error) {
 	extractors := map[string]*extractor{Everything: {name: Everything, all: true}}
-	out := &Rules{domains: weburl.NewDomains(s.Domains), extractors: extractors}
+	out := &Rules{domains: weburl.NewDomains(s.Domains), extractors: extractors, feeds: s.Settings.Feeds}
 	active := false
 	for _, e := range s.Extractors {
 		c, err := compileExtractor(e)

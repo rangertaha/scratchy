@@ -33,7 +33,8 @@ func (k *kinds) all(ctx context.Context) ([]model.ItemType, error) {
 	l, err := k.db.Types(ctx)
 	if err != nil {
 		if k.list != nil {
-			return k.list, nil // the ones from before do until the store is back
+			k.read = time.Now() // the ones from before do until the store is back
+			return k.list, nil
 		}
 		return nil, err
 	}

@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -76,13 +77,20 @@ func Run(ctx context.Context, env *micro.Env, ready func()) error {
 		took:      env.Metrics.Seconds("fetch_seconds", "Time taken to download a page."),
 		waited:    env.Metrics.Seconds("throttle_seconds", "Time a download was held back by the throttle."),
 	}
-	if s.next, err = Middleware.Wrap(env.Config.Middleware, s.get); err != nil {
+	get := Handler(s.get)
+	if !slices.ContainsFunc(env.Config.Middleware, func(m *config.Middleware) bool { return m.Stage == "downloader" && m.Name == "throttle" }) {
+		get = heed(get)
+	}
+	if s.next, err = Middleware.Wrap(env.Config.Middleware, get); err != nil {
 		return err
 	}
 	if s.reader, err = spider.NewReader(env.Config); err != nil {
 		return err
 	}
 	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodTry, s.try); err != nil {
+		return err
+	}
+	if err := bus.ServeSlow(ctx, env.Bus, env.Meter, downloaderclient.Service, downloaderclient.MethodProbe, s.probe); err != nil {
 		return err
 	}
 	swept := make(chan struct{})
@@ -281,7 +289,7 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 	var res Response
 	settings := r.Job.Spec.Settings
 	if *settings.ObeyRobots {
-		allowed, delay, err := s.robots.allowed(ctx, r.URL)
+		allowed, delay, err := s.robots.allowed(ctx, r.URL, r.turn)
 		if err != nil {
 			return res, err
 		}
@@ -297,6 +305,9 @@ func (s *downloader) get(ctx context.Context, r *Request) (Response, error) {
 // cached looks a page up in the cache, and counts it if it is there.
 func (s *downloader) cached(ctx context.Context, r *Request, key string, ttl time.Duration) (res Response, ok bool, err error) {
 	p, ok := s.cache.get(ctx, key, ttl)
+	if most := r.Job.Spec.Settings.PageBytes(); p.Cut && (most == 0 || most > int64(p.Size)) {
+		ok = false // this job wants more of the page
+	}
 	if !ok {
 		return res, false, nil
 	}
@@ -355,7 +366,7 @@ func (s *downloader) plain(ctx context.Context, r *Request) (Response, error) {
 			return res, ownError{err}
 		}
 		res.same = res.Body
-		p := downloaderclient.Cached{URL: r.URL, ContentType: res.ContentType, FetchedAt: res.fetched, Size: len(res.Body), Body: res.packed}
+		p := downloaderclient.Cached{URL: r.URL, ContentType: res.ContentType, FetchedAt: res.fetched, Size: len(res.Body), Cut: res.Cut, Body: res.packed}
 		if err := s.cache.put(ctx, key, p, ttl); err != nil {
 			s.Log.Warn("cache a page", "url", r.URL, "error", err)
 		}

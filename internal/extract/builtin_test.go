@@ -141,7 +141,7 @@ func TestBuiltinFallbacks(t *testing.T) {
 	s, err := model.ParseSpec("t", []byte(`job "news" {
   start_urls = ["https://a.test/"]
   rule {
-    allow     = ["^/author/"]
+    allow     = ["^/auth?ore?/"]
     extractor = "person"
   }
   rule {
@@ -159,6 +159,8 @@ func TestBuiltinFallbacks(t *testing.T) {
 	for _, x := range []struct{ name, url, body, prop, want string }{
 		{"the address says author", "/author/ann", `<link rel="canonical" href="https://a.test/author/ann"><h1> Ann Lee </h1>`, "name", "Ann Lee"},
 		{"og:type says profile", "/author/7", `<meta property="og:type" content="profile"><h1>Articles by Ann Lee</h1>`, "name", "Ann Lee"},
+		{"only the class says author", "/author/8", `<body class="archive author author-8"><h1><span>Ann Lee</span></h1></body>`, "name", "Ann Lee"},
+		{"an address in Italian", "/autore/ann", `<link rel="canonical" href="https://a.test/autore/ann"><h1>Ann Lee</h1>`, "name", "Ann Lee"},
 		{"no heading", "/author/7", `<meta property="og:type" content="profile"><meta property="og:title" content="Ann Lee, Author at A Test">`, "name", "Ann Lee"},
 		{"the title of a page about something else", "/author/list", `<link rel="canonical" href="https://a.test/staff-picks"><h1>Our picks</h1>`, "name", "<nil>"},
 		{"parsely's author", "/news/1", `<meta name="parsely-author" content="Ann Lee">`, "authors", "[Ann Lee]"},

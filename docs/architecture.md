@@ -447,9 +447,15 @@ The throttle follows Scrapy's AutoThrottle: a host that needs 400 ms to answer
 is asked every 400 ms, or every 200 ms with `concurrency = 2`. For a fixed pace
 make `min_delay` and `max_delay` the same. The time between two requests varies
 from half the delay to one and a half times that, unless `randomize = false`. It slows down on a 429 or 503 and
-waits as long as `Retry-After` says. A job's own `delay` and the `Crawl-delay` of
+waits as long as `Retry-After` says. Without a throttle in the settings, a site is asked as fast as the job allows until
+it answers 429, and from then on with pauses that grow and shrink again. A 429 also slows down the other hosts of the same
+platform, such as those under `blogspot.com`, until they have answered for a while: each
+job sees only its own requests, and the platform sees them all. A site that is too busy to
+send its robots.txt is asked again after 30 seconds, then a minute, and so on, and its pages
+wait. A job's own `delay` and the `Crawl-delay` of
 robots.txt still hold, the latter now for all jobs together. Pages from the
-cache do not wait. The pace is kept in NATS and goes by the time of day, so the
+cache do not wait. No more than 32 names are looked up at once, as resolvers drop what
+they cannot answer when thousands of jobs start together. The pace is kept in NATS and goes by the time of day, so the
 servers' clocks should agree.
 
 `random_user_agent` changes what the pages of a site see. robots.txt is still read

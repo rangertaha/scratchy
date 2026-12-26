@@ -99,7 +99,7 @@ const fromType = "type"
 // type changes. One that somebody has changed is left as it is.
 func extractorOf(tx *gorm.DB, t model.ItemType) error {
 	e, ok, err := standards.All().For(t)
-	if err != nil || !ok {
+	if err != nil {
 		return err
 	}
 	var old Extractor
@@ -108,6 +108,15 @@ func extractorOf(tx *gorm.DB, t model.ItemType) error {
 	}
 	if old.ID > 0 && text(old.By) != fromType {
 		return nil
+	}
+	if !ok { // there is a built-in one, which that of an earlier version would hide
+		if old.ID == 0 {
+			return nil
+		}
+		if err := tx.Where("extractor_id = ?", old.ID).Delete(&Extractors{}).Error; err != nil {
+			return err
+		}
+		return tx.Delete(&Extractor{}, old.ID).Error
 	}
 	return saveShared(tx, t.Name, e, fromType)
 }

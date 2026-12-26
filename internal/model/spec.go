@@ -195,7 +195,10 @@ type Settings struct {
 	DepthLimit *int `json:"depth_limit" hcl:"depth_limit,optional"`
 	// ByteLimit ends downloading for a run after this much, such as "500MB";
 	// empty or 0 is no limit.
-	ByteLimit   string `json:"byte_limit,omitempty" hcl:"byte_limit,optional"`
+	ByteLimit string `json:"byte_limit,omitempty" hcl:"byte_limit,optional"`
+	// PageSize is how much of a web page is read at most, such as "256KB";
+	// empty is as much as the server allows.
+	PageSize    string `json:"page_size,omitempty" hcl:"page_size,optional"`
 	Concurrency int    `json:"concurrency" hcl:"concurrency,optional"`
 	PerHost     int    `json:"per_host" hcl:"per_host,optional"`
 	// ConcurrentDomains is how many of the job's domains are crawled at once;
@@ -207,8 +210,11 @@ type Settings struct {
 	CacheTTL          string `json:"cache_ttl,omitempty" hcl:"cache_ttl,optional"`
 	// Render says which pages are opened in a browser, to run their scripts:
 	// those that are empty without, all, or none.
-	Render     string `json:"render,omitempty" hcl:"render,optional"`
-	ExportFile bool   `json:"export_file,omitempty" hcl:"export_file,optional"`
+	Render string `json:"render,omitempty" hcl:"render,optional"`
+	// Feeds follows the RSS and Atom feeds that the start pages announce, and
+	// their links, without a rule for them.
+	Feeds      bool `json:"feeds,omitempty" hcl:"feeds,optional"`
+	ExportFile bool `json:"export_file,omitempty" hcl:"export_file,optional"`
 }
 
 // Values of Render.
@@ -220,6 +226,9 @@ const (
 
 // Bytes is ByteLimit parsed; Normalize has checked it.
 func (s *Settings) Bytes() int64 { n, _ := ParseSize(s.ByteLimit); return n }
+
+// PageBytes is PageSize parsed; Normalize has checked it.
+func (s *Settings) PageBytes() int64 { n, _ := ParseSize(s.PageSize); return n }
 
 // ParseSize reads a number of bytes, such as 1048576, 500MB or 1.5 GiB.
 func ParseSize(text string) (int64, error) {
@@ -515,6 +524,9 @@ func (s *Settings) normalize() error {
 	}
 	if _, err := ParseSize(s.ByteLimit); err != nil {
 		return Invalid("settings: byte_limit: %s", AsError(err).Message)
+	}
+	if _, err := ParseSize(s.PageSize); err != nil {
+		return Invalid("settings: page_size: %s", AsError(err).Message)
 	}
 	if s.ObeyRobots == nil {
 		s.ObeyRobots = new(true)

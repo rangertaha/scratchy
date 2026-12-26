@@ -1,5 +1,5 @@
-// Package service is the exporter service: it stores items in the database
-// and, for the jobs that ask, writes them to the file store.
+// Package service is the exporter service: it publishes items to their
+// stream and, for the jobs that ask, writes them to the file store.
 package service
 
 import (

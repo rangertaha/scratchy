@@ -375,7 +375,7 @@ extractor "person" {
     # Many pages about an author say so only in their address or og:type.
     selector {
       kind     = "css"
-      value    = "html:has(meta[property='og:type'][content='profile'], link[rel=canonical][href*='/author/'], meta[property='og:url'][content*='/author/'], link[rel=canonical][href*='/authors/'], meta[property='og:url'][content*='/authors/'], link[rel=canonical][href*='/autor/'], meta[property='og:url'][content*='/autor/'], link[rel=canonical][href*='/autores/'], meta[property='og:url'][content*='/autores/'], link[rel=canonical][href*='/auteur/'], meta[property='og:url'][content*='/auteur/'], link[rel=canonical][href*='/auteurs/'], meta[property='og:url'][content*='/auteurs/'], link[rel=canonical][href*='/staff/'], meta[property='og:url'][content*='/staff/'], link[rel=canonical][href*='/profile/'], meta[property='og:url'][content*='/profile/'], link[rel=canonical][href*='/profiles/'], meta[property='og:url'][content*='/profiles/'], link[rel=canonical][href*='/journalist/'], meta[property='og:url'][content*='/journalist/'], link[rel=canonical][href*='/journalists/'], meta[property='og:url'][content*='/journalists/'], link[rel=canonical][href*='/reporter/'], meta[property='og:url'][content*='/reporter/'], link[rel=canonical][href*='/reporters/'], meta[property='og:url'][content*='/reporters/'], link[rel=canonical][href*='/columnist/'], meta[property='og:url'][content*='/columnist/'], link[rel=canonical][href*='/columnists/'], meta[property='og:url'][content*='/columnists/']) h1"
+      value    = "html:has(meta[property='og:type'][content='profile'], link[rel=canonical][href*='/author/'], meta[property='og:url'][content*='/author/'], link[rel=canonical][href*='/authors/'], meta[property='og:url'][content*='/authors/'], link[rel=canonical][href*='/autor/'], meta[property='og:url'][content*='/autor/'], link[rel=canonical][href*='/autores/'], meta[property='og:url'][content*='/autores/'], link[rel=canonical][href*='/auteur/'], meta[property='og:url'][content*='/auteur/'], link[rel=canonical][href*='/auteurs/'], meta[property='og:url'][content*='/auteurs/'], link[rel=canonical][href*='/staff/'], meta[property='og:url'][content*='/staff/'], link[rel=canonical][href*='/profile/'], meta[property='og:url'][content*='/profile/'], link[rel=canonical][href*='/profiles/'], meta[property='og:url'][content*='/profiles/'], link[rel=canonical][href*='/journalist/'], meta[property='og:url'][content*='/journalist/'], link[rel=canonical][href*='/journalists/'], meta[property='og:url'][content*='/journalists/'], link[rel=canonical][href*='/reporter/'], meta[property='og:url'][content*='/reporter/'], link[rel=canonical][href*='/reporters/'], meta[property='og:url'][content*='/reporters/'], link[rel=canonical][href*='/columnist/'], meta[property='og:url'][content*='/columnist/'], link[rel=canonical][href*='/columnists/'], meta[property='og:url'][content*='/columnists/'], link[rel=canonical][href*='/autore/'], meta[property='og:url'][content*='/autore/'], link[rel=canonical][href*='/yazar/'], meta[property='og:url'][content*='/yazar/'], link[rel=canonical][href*='/yazarlar/'], meta[property='og:url'][content*='/yazarlar/'], link[rel=canonical][href*='/penulis/'], meta[property='og:url'][content*='/penulis/']) h1, body.archive.author h1"
       priority = -1
       transform "trim" {}
       transform "replace" {
@@ -496,6 +496,242 @@ extractor "person" {
     selector {
       kind  = "jsonld"
       value = "$[?(@['@type']=='ProfilePage' || @['@type'][?@=='ProfilePage'])].dateModified"
+    }
+  }
+}
+
+# What readers wrote under a page, an item for each. It knows WordPress and wpDiscuz, SPIP,
+# themes that only number their comments, microdata, JSON-LD and the feeds of comments.
+extractor "comment" {
+  root {
+    many = true
+    selector {
+      kind     = "css"
+      value    = ".wpd-comment-right"
+      priority = 7
+    }
+    selector {
+      kind     = "css"
+      value    = ".comment-body"
+      priority = 6
+    }
+    selector {
+      kind     = "css"
+      value    = ".comment-item > .comment"
+      priority = 5
+    }
+    selector {
+      kind     = "css"
+      value    = "[itemprop='comment']"
+      priority = 4
+    }
+    selector {
+      kind     = "css"
+      value    = "li[id^='comment-'] > :first-child, div[id^='comment-']:has(.comment-content, .comment-text)"
+      priority = 3
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$..[?(@['@type']=='Comment' || @['@type'][?@=='Comment'])]"
+      priority = 2
+    }
+    selector {
+      kind     = "xpath"
+      value    = "//item[contains(link, '#comment') or contains(guid, '#comment')]"
+      priority = 1
+    }
+  }
+
+  prop "body" {
+    required = true
+    selector {
+      kind     = "css"
+      value    = ".wpd-comment-text, .comment-content, .comment-texte, .comment-text, .comment_content, [itemprop='text']"
+      priority = 5
+      transform "sanitize" {}
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./p"
+      priority = 4
+      transform "join" {
+        with    = " "
+      }
+      transform "sanitize" {}
+    }
+    selector {
+      kind     = "xpath"
+      value    = ".//p"
+      priority = 3
+      transform "join" {
+        with    = " "
+      }
+      transform "sanitize" {}
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.text"
+      priority = 2
+      transform "sanitize" {}
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./*[name()='content:encoded']"
+      priority = 1
+      transform "sanitize" {}
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./description"
+      priority = 0
+      transform "sanitize" {}
+    }
+  }
+
+  prop "author" {
+    selector {
+      kind     = "css"
+      value    = ".wpd-comment-author, .comment-author .fn, .comment-author-name, [itemprop='author'] [itemprop='name']"
+      priority = 5
+      transform "trim" {}
+    }
+    selector {
+      kind     = "css"
+      value    = ".fn, .comment-meta > strong, .comment-author, .comment_author, [itemprop='author']"
+      priority = 4
+      transform "trim" {}
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.author.name"
+      priority = 3
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.author[0].name"
+      priority = 2
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./*[name()='dc:creator']"
+      priority = 1
+      transform "trim" {}
+    }
+  }
+
+  prop "published" {
+    type = "date"
+    selector {
+      kind     = "attr"
+      value    = "time@datetime"
+      priority = 6
+    }
+    selector {
+      kind     = "attr"
+      value    = "[itemprop='dateCreated'], [itemprop='datePublished']@content"
+      priority = 5
+    }
+    selector {
+      kind     = "attr"
+      value    = ".wpd-comment-date@title"
+      priority = 4
+    }
+    selector {
+      kind     = "css"
+      value    = ".comment-metadata a, .comment-meta a, .comment-date, .comment-time"
+      priority = 3
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.dateCreated"
+      priority = 2
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.datePublished"
+      priority = 1
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./pubDate"
+      priority = 0
+    }
+  }
+
+  prop "votes" {
+    type = "number"
+    selector {
+      kind     = "xpath"
+      value    = ".//*[contains(@class, 'wpd-vote-result')]"
+      priority = 2
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.upvoteCount"
+      priority = 1
+    }
+  }
+
+  prop "parent" {
+    selector {
+      kind     = "xpath"
+      value    = "ancestor::li[starts-with(@id, 'comment-')][2]/@id"
+      priority = 2
+      transform "replace" {
+        pattern = "^div-"
+        with    = ""
+      }
+      transform "anchor" {}
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.parentItem.url"
+      priority = 1
+    }
+  }
+
+  prop "url" {
+    selector {
+      kind     = "attr"
+      value    = ".comment-metadata a[href*='/'][href*='#comment'], .comment-meta a[href*='/'][href*='#comment']@href"
+      priority = 6
+      transform "absolute_url" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = ".comment-meta a[rel~='bookmark'][href^='#']@href"
+      priority = 5
+      transform "anchor" {}
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./@id[contains(., 'comment-')]"
+      priority = 5
+      transform "replace" {
+        pattern = "^div-"
+        with    = ""
+      }
+      transform "anchor" {}
+    }
+    selector {
+      kind     = "xpath"
+      value    = "ancestor::li[starts-with(@id, 'comment-')][1]/@id"
+      priority = 4
+      transform "replace" {
+        pattern = "^div-"
+        with    = ""
+      }
+      transform "anchor" {}
+    }
+    selector {
+      kind     = "jsonld"
+      value    = "$.url"
+      priority = 3
+    }
+    selector {
+      kind     = "xpath"
+      value    = "./link"
+      priority = 2
     }
   }
 }

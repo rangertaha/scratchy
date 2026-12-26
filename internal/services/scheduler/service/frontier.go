@@ -122,6 +122,7 @@ func (f *frontier) admit(link string, depth, hops int) *entry {
 	if *s.PageLimit > 0 && hops == 0 && f.pages >= *s.PageLimit && !f.makeRoom(e) {
 		return nil
 	}
+	f.gone = slices.DeleteFunc(f.gone, func(fp string) bool { return fp == e.FP }) // it is back
 	e.Seq = f.turn()
 	f.see(e)
 	return e

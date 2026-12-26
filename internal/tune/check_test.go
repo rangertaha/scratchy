@@ -80,3 +80,19 @@ func TestDiagnose(t *testing.T) {
 		t.Errorf("%+v, %v", found, err)
 	}
 }
+
+func TestAlso(t *testing.T) {
+	it := &model.ItemReport{Accepted: 10, Rejected: 10, Filled: map[string]int{"name": 20, "price": 14, "sku": 18, "brand": 10}}
+	if got := strings.Join(also(it, 10, "price"), " "); got != "name sku" {
+		t.Errorf("what records without a price have: %q", got)
+	}
+}
+
+func TestTypedList(t *testing.T) {
+	if v, err := typed(model.Prop{Name: "tags", Type: "list(string)"}, "a"); err == nil {
+		t.Errorf("a list was corrected to %v", v)
+	}
+	if v, err := typed(model.Prop{Name: "price", Type: "number"}, "4.5"); err != nil || v != 4.5 {
+		t.Errorf("a number: %v, %v", v, err)
+	}
+}

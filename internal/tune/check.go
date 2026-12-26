@@ -122,8 +122,13 @@ func (d *diagnosis) extractor(name string, own *model.Spec, types []model.ItemTy
 		if 10*n < total {
 			continue
 		}
-		d.add(model.Finding{Severity: severity, Extractor: name, Prop: strings.TrimPrefix(why, "no "), Problem: fmt.Sprintf("%d of %d records were dropped: %s", n, total, why),
-			Examples: d.without(name), Fix: "If the pages are such items, add a selector that finds the property. If they are not, narrow the rule's allow, or deny them."})
+		prop := strings.TrimPrefix(why, "no ")
+		fix := "If the pages are such items, add a selector that finds the property. If they are not, narrow the rule's allow, or deny them."
+		if has := also(it, n, prop); len(has) > 0 {
+			fix += fmt.Sprintf(" Most of the dropped have %s: if that is enough to tell such an item, require it in place of %s.", strings.Join(has, ", "), prop)
+		}
+		d.add(model.Finding{Severity: severity, Extractor: name, Prop: prop, Problem: fmt.Sprintf("%d of %d records were dropped: %s", n, total, why),
+			Examples: d.without(name), Fix: fix})
 	}
 	named := map[string]bool{} // what the job itself has selectors for
 	for _, x := range own.Extractors {
@@ -145,6 +150,17 @@ func (d *diagnosis) extractor(name string, own *model.Spec, types []model.ItemTy
 	}
 	d.absent(name, e, it.Filled, total, types)
 	d.values(name, e, types)
+}
+
+// also lists what at least four of five of the n records that lack a prop do have.
+func also(it *model.ItemReport, n int, prop string) (out []string) {
+	for _, p := range slices.Sorted(maps.Keys(it.Filled)) {
+		// The most that can be among the other records is all of these.
+		if with := it.Filled[p] - (it.Accepted + it.Rejected - n); p != prop && 5*with >= 4*n {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // absent is about props of the item's type that are hardly ever found, although the job

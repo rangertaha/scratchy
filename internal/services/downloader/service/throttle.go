@@ -24,6 +24,8 @@ const (
 	longestWait = 5 * time.Second
 	// patience is the same for what no scheduler can bring back.
 	patience = 20 * time.Second
+	// least is the shortest delay between the hosts of a platform.
+	least = 50 * time.Millisecond
 )
 
 // throttle spaces out the requests to each host, over all jobs and all
@@ -78,24 +80,67 @@ func newThrottle(b *config.Middleware) (func(Handler) Handler, error) {
 	return t.wrap, nil
 }
 
+// heed keeps to what sites ask for when there is no throttle in the settings: it
+// spaces out the requests to a site only after it had too many.
+func heed(next Handler) Handler {
+	t := &throttle{most: time.Minute, start: time.Second, randomize: true, seed: maphash.MakeSeed()}
+	return func(ctx context.Context, r *Request) (Response, error) {
+		name := weburl.Platform(weburl.Host(r.URL))
+		r.turn = func(ctx context.Context) error { return t.wait(ctx, r, name, true) }
+		r.Before(r.turn)
+		res, err := next(ctx, r)
+		seen := res
+		if l := new(later); errors.As(err, l) && l.busy {
+			seen = Response{Status: http.StatusTooManyRequests, RetryAfter: l.wait}
+		} else if err != nil || res.Cached {
+			return res, err
+		}
+		if err := t.share(ctx, r.svc.Bus, name, seen); err != nil {
+			r.svc.Log.Warn("adjust the pace of a site", "site", name, "error", err)
+		}
+		return res, err
+	}
+}
+
 func (t *throttle) wrap(next Handler) Handler {
 	return func(ctx context.Context, r *Request) (Response, error) {
 		if r.svc == nil { // a preview, without a server to share with
 			return next(ctx, r)
 		}
 		var host string
+		platform := weburl.Platform(weburl.Host(r.URL))
+		alone := platform == weburl.Host(r.URL)
+		r.turn = func(ctx context.Context) error {
+			if alone {
+				return nil
+			}
+			return t.wait(ctx, r, platform, true)
+		}
 		r.Before(func(ctx context.Context) error {
 			host = weburl.Host(r.URL)
 			start := time.Now()
-			err := t.wait(ctx, r, host)
+			err := r.turn(ctx)
+			if err == nil {
+				err = t.wait(ctx, r, host, false)
+			}
 			r.svc.waited.WithLabelValues().Observe(time.Since(start).Seconds())
 			return err
 		})
 		res, err := next(ctx, r)
+		if l := new(later); errors.As(err, l) && l.busy && !alone {
+			if err := t.share(ctx, r.svc.Bus, platform, Response{Status: http.StatusTooManyRequests, RetryAfter: l.wait}); err != nil {
+				r.svc.Log.Warn("adjust the pace of a platform", "platform", platform, "error", err)
+			}
+		}
 		if err != nil || res.Cached || host == "" {
 			return res, err
 		}
-		p, err := t.change(ctx, r.svc.Bus, host, func(p *pace) bool {
+		if !alone {
+			if err := t.share(ctx, r.svc.Bus, platform, res); err != nil {
+				r.svc.Log.Warn("adjust the pace of a platform", "platform", platform, "error", err)
+			}
+		}
+		p, err := t.change(ctx, r.svc.Bus, host, false, func(p *pace) bool {
 			was := *p
 			p.Delay = t.adjust(p.Delay, res, r.crawlDelay)
 			if res.Status == http.StatusTooManyRequests || res.Status == http.StatusServiceUnavailable {
@@ -113,6 +158,33 @@ func (t *throttle) wrap(next Handler) Handler {
 		res.pace = p.Delay
 		return res, nil
 	}
+}
+
+// share slows all hosts of a platform down once one of them had too many
+// requests, as each job sees only its own. It wears off with every answer.
+func (t *throttle) share(ctx context.Context, b *bus.Bus, name string, res Response) error {
+	_, err := t.change(ctx, b, name, true, func(p *pace) bool {
+		if res.Status != http.StatusTooManyRequests {
+			if p.Delay == 0 {
+				return false
+			}
+			if p.Delay = p.Delay * 9 / 10; p.Delay < least {
+				p.Delay = 0
+			}
+			return true
+		}
+		// Requests that were under way together count as one.
+		if time.Now().After(p.Until) {
+			p.Delay = min(max(2*p.Delay, t.start, least), t.most)
+		}
+		until := time.Now().Add(max(res.RetryAfter, p.Delay))
+		if !until.After(p.Until) {
+			return false
+		}
+		p.Until = until
+		return true
+	})
+	return err
 }
 
 // adjust works out the delay that suits a host which answered as res says.
@@ -142,7 +214,8 @@ func (t *throttle) gap(d, crawlDelay time.Duration) time.Duration {
 }
 
 // wait returns when the host may be asked. Each caller takes a turn of its own.
-func (t *throttle) wait(ctx context.Context, r *Request, host string) error {
+// A platform makes callers wait only after it had too many requests.
+func (t *throttle) wait(ctx context.Context, r *Request, host string, platform bool) error {
 	limit := longestWait
 	if r.fetch.Job == "" || r.fetch.Redrive != 0 {
 		limit = patience
@@ -151,9 +224,17 @@ func (t *throttle) wait(ctx context.Context, r *Request, host string) error {
 		var turn time.Time
 		var late time.Duration
 		now := time.Now()
-		p, err := t.change(ctx, r.svc.Bus, host, func(p *pace) bool {
-			p.Delay = t.clamp(p.Delay, r.crawlDelay)
+		p, err := t.change(ctx, r.svc.Bus, host, platform, func(p *pace) bool {
 			turn, late = now, 0
+			crawlDelay := r.crawlDelay
+			if platform {
+				if p.Delay == 0 {
+					return false
+				}
+				crawlDelay = 0
+			} else {
+				p.Delay = t.clamp(p.Delay, crawlDelay)
+			}
 			for _, at := range []time.Time{p.Next, p.Until} {
 				if at.After(turn) {
 					turn = at
@@ -162,7 +243,7 @@ func (t *throttle) wait(ctx context.Context, r *Request, host string) error {
 			if late = turn.Sub(now); late > limit {
 				return false
 			}
-			p.Next = turn.Add(t.gap(p.Delay, r.crawlDelay))
+			p.Next = turn.Add(t.gap(p.Delay, crawlDelay))
 			return true
 		})
 		if err != nil {
@@ -180,7 +261,7 @@ func (t *throttle) wait(ctx context.Context, r *Request, host string) error {
 		case <-time.After(late):
 		}
 		// The host may have asked for a break in the meantime.
-		if ok, err := r.svc.Bus.GetJSON(ctx, bus.PaceBucket, weburl.Fingerprint(host), &p); err != nil {
+		if ok, err := r.svc.Bus.GetJSON(ctx, bus.PaceBucket, paceKey(host, platform), &p); err != nil {
 			return ownError{err}
 		} else if !ok || !p.Until.After(time.Now()) {
 			return nil
@@ -188,17 +269,28 @@ func (t *throttle) wait(ctx context.Context, r *Request, host string) error {
 	}
 }
 
+// paceKey tells a platform from the host of the same name.
+func paceKey(host string, platform bool) string {
+	if platform {
+		host = "*." + host
+	}
+	return weburl.Fingerprint(host)
+}
+
 // change applies fn to a host's pace, again when another downloader was
 // first. Nothing is stored when fn returns false.
-func (t *throttle) change(ctx context.Context, b *bus.Bus, host string, fn func(*pace) bool) (pace, error) {
-	key := weburl.Fingerprint(host)
+func (t *throttle) change(ctx context.Context, b *bus.Bus, host string, platform bool, fn func(*pace) bool) (pace, error) {
+	key := paceKey(host, platform)
 	// The workers here queue up, so only other processes get in the way.
 	l := &t.locks[maphash.String(t.seed, host)%uint64(len(t.locks))]
 	l.Lock()
 	defer l.Unlock()
 	kv := b.KV(bus.PaceBucket)
 	for {
-		p, rev := pace{Delay: t.start}, uint64(0)
+		p, rev := pace{}, uint64(0)
+		if !platform {
+			p.Delay = t.start
+		}
 		e, err := kv.Get(ctx, key)
 		switch {
 		case err == nil:
@@ -233,7 +325,11 @@ func (t *throttle) change(ctx context.Context, b *bus.Bus, host string, fn func(
 }
 
 // later puts a page off without counting it as a failed try.
-type later struct{ wait, pace time.Duration }
+type later struct {
+	wait, pace time.Duration
+	// busy is set when it was the site that asked for a break.
+	busy bool
+}
 
 func (l later) Error() string {
 	return "the site has too many requests waiting; try again in " + l.wait.Round(time.Second).String()

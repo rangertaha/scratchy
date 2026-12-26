@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/rangertaha/scratchy/internal/config"
+	"github.com/rangertaha/scratchy/internal/extract"
 	"github.com/rangertaha/scratchy/internal/guard"
 )
 
@@ -23,6 +24,10 @@ type Response struct {
 	RetryAfter  time.Duration
 	Header      http.Header
 	Body        []byte
+	// Cut is set when the page goes on after Body, and Size is its length if
+	// the site gave it.
+	Cut  bool
+	Size int64
 	// Cached is set when the site was not asked.
 	Cached bool
 	// Took is how long the site needed.
@@ -77,7 +82,7 @@ type HTTPDownloader struct {
 
 // NewHTTP returns an HTTP downloader.
 func NewHTTP(cfg *config.Downloader) *HTTPDownloader {
-	d := guard.Dialer(cfg.AllowPrivate)
+	d := guard.NewDialer(cfg.AllowPrivate)
 	return &HTTPDownloader{
 		agent: cfg.UserAgent, max: cfg.MaxBody,
 		client: &http.Client{
@@ -106,7 +111,7 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 		req.Header[k] = v
 	}
 	resp, err := h.client.Do(req)
-	if errors.Is(err, guard.ErrPrivate) {
+	if errors.Is(err, guard.ErrPrivate) || guard.Missing(err) {
 		return r, permanent{err}
 	}
 	if err != nil {
@@ -120,7 +125,20 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 	if resp.StatusCode/100 != 2 {
 		return r, nil
 	}
-	if r.Body, err = readMax(resp.Body, h.max); err != nil {
+	r.Size = max(resp.ContentLength, 0)
+	want, asked := Wanted(ctx)
+	if asked && !want.Any && !text(r.ContentType) {
+		return r, nil // nothing reads it, so it is left where it is
+	}
+	if want.Bytes > 0 && want.Bytes < h.max && (want.Any || extract.Readable(r.ContentType) == "html") {
+		r.Body, err = io.ReadAll(io.LimitReader(resp.Body, want.Bytes+1))
+		if r.Cut = int64(len(r.Body)) > want.Bytes; r.Cut {
+			r.Body = r.Body[:want.Bytes]
+		}
+	} else {
+		r.Body, err = readMax(resp.Body, h.max)
+	}
+	if err != nil {
 		return r, err
 	}
 	if bytes.HasPrefix(r.Body, []byte{0x1f, 0x8b}) { // sitemap.xml.gz
@@ -128,7 +146,10 @@ func (h *HTTPDownloader) Download(ctx context.Context, url string, header http.H
 		if err != nil {
 			return r, permanent{err}
 		}
-		if r.Body, err = readMax(zr, h.max); err != nil {
+		if r.Body, err = readMax(zr, h.max); r.Cut {
+			err = nil // what there is of it
+		}
+		if err != nil {
 			return r, permanent{err}
 		}
 		r.ContentType = ""

@@ -91,7 +91,7 @@ func typed(p model.Prop, v any) (any, error) {
 	if v == nil {
 		return nil, model.Invalid("a selector cannot be made for a %s that is not on the page; change the selectors of the job", p.Name)
 	}
-	kind, list := strings.CutPrefix(p.Type, "[]")
+	kind, list := strings.CutPrefix(p.Type, "list(")
 	if list || p.Records != nil || strings.Contains(kind, "object") || strings.Contains(kind, "dict") {
 		return nil, model.Invalid("%s is a list or has parts, so its selectors have to be changed by hand", p.Name)
 	}

@@ -28,6 +28,13 @@ func (a *api) review(r *http.Request) (any, error) {
 	return a.correct(r.Context(), in)
 }
 
+func renderOf(s model.Spec) string {
+	if s.Settings == nil {
+		return ""
+	}
+	return s.Settings.Render
+}
+
 // alike is how many other pages of a job a review is tried on.
 const alike = 30
 
@@ -48,7 +55,8 @@ func (a *api) correct(ctx context.Context, in model.Review) (out model.Fixed, er
 		}
 		in.Item = j.Spec.Extractors[0].Name
 	}
-	pages := downloaderclient.AddCached(ctx, a.Cache, nil, []string{in.URL}, 1)
+	render := renderOf(j.Spec)
+	pages := downloaderclient.FromCache(ctx, a.Cache, render, []string{in.URL}, 1)
 	if len(pages) == 0 {
 		return out, model.Errorf(model.KindConflict, "%s is not in the cache, so no selector can be looked for; run job %q again first", in.URL, j.Name)
 	}
@@ -63,7 +71,7 @@ func (a *api) correct(ctx context.Context, in model.Review) (out model.Fixed, er
 		}
 	}
 	shared := func(s *model.Spec) (model.Library, error) { return a.db.Library(ctx, s) }
-	res, err := tune.Correct(j.Spec, shared, in.Item, pages[0], in.Values, downloaderclient.AddCached(ctx, a.Cache, nil, urls, alike))
+	res, err := tune.Correct(j.Spec, shared, in.Item, pages[0], in.Values, downloaderclient.FromCache(ctx, a.Cache, render, urls, alike))
 	if err != nil || len(res.Changes) == 0 {
 		return out, err
 	}

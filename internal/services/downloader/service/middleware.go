@@ -34,6 +34,10 @@ type Request struct {
 	// crawlDelay is what robots.txt asks for, once that is known.
 	crawlDelay time.Duration
 	before     []func(context.Context) error
+	// turn waits until the platform that the site is on takes requests.
+	turn func(context.Context) error
+	// probe is how much is read of a page that is only looked at.
+	probe int64
 }
 
 // Before has fn called right before the site is asked, which it is not for a
@@ -48,7 +52,11 @@ func (r *Request) ask(ctx context.Context, d Downloader) (Response, error) {
 		}
 	}
 	start := time.Now()
-	res, err := d.Download(ctx, r.URL, r.Header)
+	want := Want{Bytes: r.Job.Spec.Settings.PageBytes()}
+	if r.probe > 0 {
+		want = Want{Bytes: r.probe, Any: true}
+	}
+	res, err := d.Download(want.in(ctx), r.URL, r.Header)
 	res.Took = time.Since(start)
 	return res, err
 }

@@ -726,7 +726,8 @@ func TestAPI(t *testing.T) {
 	if err != nil || len(j.Spec.StartURLs) != 3 || j.Spec.StartURLs[0] != "https://one.example/" {
 		t.Errorf("job from a list = %+v, %v", j.Spec, err)
 	}
-	if _, err := d.Control(ctx, j.ID, "cancel"); err != nil {
+	// It may be over by now, as there are no such sites.
+	if _, err := d.Control(ctx, j.ID, "cancel"); err != nil && model.AsError(err).Kind != model.KindConflict {
 		t.Error(err)
 	}
 	if _, err := d.Submit(ctx, "l.hcl", "job \"lists\" {\n  domain_lists = [\"none\"]\n}"); err == nil || !strings.Contains(err.Error(), "none") {

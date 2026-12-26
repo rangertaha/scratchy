@@ -94,6 +94,14 @@ func compileTransform(t model.Transform) (transform, error) {
 				return u.String(), true
 			})(base, in)
 		}, nil
+	case "anchor":
+		return func(base *url.URL, in []string) []string {
+			return each(func(s string) (string, bool) {
+				u := *base
+				u.Fragment = strings.TrimPrefix(strings.TrimSpace(s), "#")
+				return u.String(), u.Fragment != ""
+			})(base, in)
+		}, nil
 	case "replace":
 		if t.Pattern == "" {
 			return nil, errors.New("pattern is required")
@@ -348,6 +356,11 @@ func date(s string, layouts []string, loc *time.Location) (string, bool) {
 			if name, off := t.Zone(); strings.Contains(l, "MST") && off == 0 && name != "GMT" && name != "UTC" {
 				continue
 			}
+			return t.UTC().Format(time.RFC3339Nano), true
+		}
+	}
+	if len(layouts) > 1 { // no format was given
+		if t, ok := spoken(s, loc); ok {
 			return t.UTC().Format(time.RFC3339Nano), true
 		}
 	}

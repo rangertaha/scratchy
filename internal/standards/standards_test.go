@@ -75,3 +75,23 @@ func TestStandards(t *testing.T) {
 		t.Errorf("a key there is not: %v", err)
 	}
 }
+
+// The types that a built-in extractor is named after are read by it.
+func TestBuiltinNames(t *testing.T) {
+	for name, want := range map[string]string{"schema:Article": "article", "schema:Person": "person", "schema:Comment": "comment"} {
+		if e, err := All().Extractor(name); err != nil || e.Name != name || e.Extends != want {
+			t.Errorf("%s: %+v, %v", name, e, err)
+		}
+	}
+	job, err := model.DecodeSpec("t", []byte("job \"t\" {\n start_urls = [\"https://a.test/\"]\n rule {\n extractor = \"schema:Article\"\n }\n}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := Library(&job)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := job.Resolve(l); err != nil {
+		t.Fatal(err)
+	}
+}

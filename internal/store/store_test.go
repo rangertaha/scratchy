@@ -564,6 +564,12 @@ func testFirstTypes(t *testing.T, s *Store) {
 	if _, ok := shared("book"); ok {
 		t.Error("a deleted extractor came back")
 	}
+	// Until comment was built in, there was an extractor made from its type.
+	fail(saveShared(s.db, "comment", model.Extractor{Name: "comment", ItemType: "comment", Props: []model.Prop{{Name: "body", Selectors: []model.Step{{Kind: "jsonld", Value: "$[0].text"}}}}}, fromType))
+	fail(firstExtractors(s.db))
+	if _, ok := shared("comment"); ok {
+		t.Error("the extractor of an earlier version hides the built-in one")
+	}
 	hotel := func(props string) {
 		t.Helper()
 		l, err := model.DecodeTypes("t", []byte("type \"hotel\" {\n standard = \"schema:Hotel\"\n prop \"name\" {\n keys = [\"name\"]\n required = true\n }\n"+props+"}"))

@@ -80,7 +80,7 @@ job "books" {
 [docs/jobs.md](docs/jobs.md) describes everything a job can hold, and
 [examples](examples) has more. `scratchy validate` checks a file, and
 `scratchy try job.hcl <url>` shows what it finds on one page; neither needs a
-server.
+server. `scratchy probe <url>` reads just the start of a page and tells what it is.
 
 A job can be submitted in several ways:
 
@@ -98,7 +98,7 @@ To run a job again and again, give it a `schedule` and save it:
 scratchy saved import job.hcl
 ```
 
-[jobs](jobs) holds some 17,000 jobs for news sites, by country. None runs until
+[jobs](jobs) holds some 21,000 jobs for news sites, by country, 4,000 of them about finance. None runs until
 it is saved, and then only by hand or on its schedule.
 
 Jobs live in the database. A file in `jobs.d` is imported there and queued once,

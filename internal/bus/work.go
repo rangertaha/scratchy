@@ -60,7 +60,7 @@ func durable(kind, job string) string {
 // just finding each other.
 func (b *Bus) consumer(ctx context.Context, stream string, cfg jetstream.ConsumerConfig) (jetstream.Consumer, error) {
 	for end := time.Now().Add(patience); ; {
-		c, err := b.js.CreateOrUpdateConsumer(ctx, stream, cfg)
+		c, err := b.create(ctx, stream, cfg)
 		var api *jetstream.APIError
 		if !errors.As(err, &api) || api.Code != 503 || time.Now().After(end) || ctx.Err() != nil {
 			return c, err
@@ -387,4 +387,18 @@ func (b *Bus) DropLetter(ctx context.Context, seq uint64) error {
 		return nil
 	}
 	return s.DeleteMsg(ctx, seq)
+}
+
+// create makes a consumer, a few at a time. Each run has its own, and the server makes
+// them one by one, so those of a thousand runs that start together would time out.
+func (b *Bus) create(ctx context.Context, stream string, cfg jetstream.ConsumerConfig) (jetstream.Consumer, error) {
+	select {
+	case b.creating <- struct{}{}:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	defer func() { <-b.creating }()
+	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	return b.js.CreateOrUpdateConsumer(cctx, stream, cfg)
 }

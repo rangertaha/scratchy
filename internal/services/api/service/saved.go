@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"encoding/json"
 	"math"
 	"net/http"
@@ -213,6 +214,20 @@ const (
 	cachedPages = 60
 )
 
+// shapes are the kinds of URL of a job's latest run that has some.
+func (a *api) shapes(ctx context.Context, job string) ([]model.Shape, error) {
+	runs, err := a.db.Runs(ctx, job, 5)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range runs {
+		if v.Report != nil && len(v.Report.Shapes) > 0 {
+			return v.Report.Shapes, nil
+		}
+	}
+	return []model.Shape{}, nil
+}
+
 // evidence is what a person or an agent needs to improve a job.
 func (a *api) evidence(r *http.Request) (any, error) {
 	ctx, name := r.Context(), r.PathValue("name")
@@ -220,16 +235,9 @@ func (a *api) evidence(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := model.Evidence{Revision: j.Revision, Shapes: []model.Shape{}, Items: []model.Found{}}
-	runs, err := a.db.Runs(ctx, j.ID, 5)
-	if err != nil {
+	out := model.Evidence{Revision: j.Revision, Items: []model.Found{}}
+	if out.Shapes, err = a.shapes(ctx, j.ID); err != nil {
 		return nil, err
-	}
-	for _, v := range runs {
-		if v.Report != nil && len(v.Report.Shapes) > 0 {
-			out.Shapes = v.Report.Shapes
-			break
-		}
 	}
 	past, err := a.items.Latest(ctx, items.Filter{Job: name}, 0, shownItems)
 	if err != nil {
@@ -262,11 +270,19 @@ func (a *api) compare(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	urls := make([]string, len(past))
-	for i, x := range past {
-		urls[i] = x.URL
+	// Pages that gave nothing are there as well: the new rules may be about them.
+	kinds, err := a.shapes(ctx, j.ID)
+	if err != nil {
+		return nil, err
 	}
-	return tune.Compare(j.Spec, now, a.shared(r), tune.Past(past), downloaderclient.AddCached(ctx, a.Cache, nil, urls, cachedPages))
+	var urls []string
+	for _, k := range kinds {
+		urls = append(urls, k.Example)
+	}
+	for _, x := range past {
+		urls = append(urls, x.URL)
+	}
+	return tune.Compare(j.Spec, now, a.shared(r), tune.Past(past), downloaderclient.FromCache(ctx, a.Cache, renderOf(j.Spec), urls, cachedPages))
 }
 
 // author is who makes a change: "agent", or empty for a person.

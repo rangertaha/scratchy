@@ -81,7 +81,7 @@ func (s *sites) write(ctx context.Context, counts map[string]model.SiteCounts, n
 		return
 	}
 	s.last = time.Now()
-	if err := storeclient.New(s.env.Bus).Measure(ctx, counts); err != nil {
+	if err := storeclient.New(s.env.Bus).Measure(ctx, counts); err != nil && ctx.Err() == nil {
 		s.env.Log.Warn("write the numbers of sites", "error", err)
 		return
 	}

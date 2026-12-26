@@ -118,6 +118,7 @@ change its text:
 | `sanitize` | Decode entities and drop tags, invisible characters and extra space. |
 | `absolute_url` | Resolve a link against the page. |
 | `clean_url` | The same without the fragment and tracking parameters such as `utm_source`. |
+| `anchor` | The address of a place on the page, from the `id` of an element or a `#` link. |
 | `replace` | `pattern`, `with` (`$1` is a group). |
 | `split`, `join` | `on`; `with`. |
 | `first`, `last` | One of the values. |
@@ -125,7 +126,7 @@ change its text:
 | `default` | `value`, when nothing was found. Make another prop `required`, or every page gives a record. |
 | `number` | `decimal`, `thousands`, for numbers such as `1.234,50`. |
 | `bool` | `yes`, `on` and `1` are true. |
-| `date` | `format` (`%d/%m/%Y`), `timezone`. Without a format, common unambiguous ones are read. |
+| `date` | `format` (`%d/%m/%Y`), `timezone`. Without a format, common unambiguous ones are read, with the names of the months in some twenty languages. |
 
 ### Item types
 
@@ -179,6 +180,17 @@ doing on standard error. Ctrl-C leaves the job running, and `--detach` does so a
 `--save` keeps it as a saved job that can be changed and scheduled.
 `--depth` says how many links to follow, `--bytes 500MB` how much to download, `--data` leaves out all but the values. `get`
 works without a server too, with the types that come with scratchy.
+
+To see what a page is before writing a job for its site, read only the start of it:
+
+```sh
+scratchy probe news.example
+scratchy probe --bytes 16KB https://news.example/feed/
+```
+
+It tells the status, where redirects lead, the type, size, title and language, the feeds that
+the page announces, and how many entries a feed or sitemap has as far as it was read. The
+API has it at `/v1/probe?url=`, and AI agents as `probe_url`.
 
 A job can be written from types, for a person or an AI agent to start from:
 
@@ -383,6 +395,7 @@ These need no definition; `extractor = "article"` in a rule is enough:
 |-----------|-------|
 | `article` | url, type, title, description, body, published, modified, authors, image, language, section, topics. From JSON-LD, microdata and meta tags. |
 | `person` | url, name, description, job_title, affiliation, image, same_as, published, modified. |
+| `comment` | body, author, published, votes, parent, url. An item for each comment on a page, or in the feed of comments that WordPress has at `/comments/feed/`. |
 | `metadata` | url, type, title, description, image, site_name, language, authors, published, modified, section, tags. For pages of any kind: each from the first of the Open Graph, Twitter, standard and other tags that has it. |
 | `opengraph` | url, type, title, description, site_name, locale, images, image_alt, video, audio, published, modified, authors, section, tags, price, currency, availability. |
 | `twitter` | card, site, creator, url, title, description, image, image_alt, player. |
@@ -446,6 +459,8 @@ extractor "article" {
 | `retries` | 2 | After a timeout, a 408, a 429 or a 5xx. |
 | `obey_robots` | true | |
 | `byte_limit` | none | Stop downloading after this much in one run, such as `"500MB"` or `"2GiB"`. Pages from the cache do not count. |
+| `page_size` | none | Read at most this much of a web page, such as `"256KB"`, and then hang up. What counts is mostly in the head, so this saves traffic on sites with heavy pages; text and links after it are lost. Feeds and sitemaps are read whole. |
+| `feeds` | false | Follow the RSS and Atom feeds that the start pages announce, and their links, without a rule for them. At most five, of the job's domains. |
 | `cache_ttl` | `"1h"` | Serve pages fetched this recently, by any job, from the cache. `"0s"` turns it off. |
 | `render` | `"auto"` | Pages to open in a browser, to run their scripts: those that are empty without, `"always"` or `"never"`. |
 | `export_file` | false | Write the records to `exports/<job>.jsonl` in the file store. |
@@ -454,6 +469,9 @@ Downloads under way when `byte_limit` is reached still finish, so a run can go o
 it by a few pages. The pages left are skipped with the reason `byte limit`,
 and the run completes with the items it has. Sizes are of what a page holds, not of its
 compressed form.
+
+Of images, videos, PDFs and anything else that no spider reads, only the headers are
+downloaded, whatever the settings.
 
 The scheduler keeps every URL of a running job in memory. Set a `page_limit`
 for sites that never end, such as calendars.

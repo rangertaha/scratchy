@@ -29,6 +29,7 @@ import (
 	"github.com/rangertaha/scratchy/internal/model"
 	"github.com/rangertaha/scratchy/internal/natsctl"
 	apiclient "github.com/rangertaha/scratchy/internal/services/api/client"
+	downloaderclient "github.com/rangertaha/scratchy/internal/services/downloader/client"
 	downloader "github.com/rangertaha/scratchy/internal/services/downloader/service"
 	"github.com/rangertaha/scratchy/internal/standards"
 	"github.com/rangertaha/scratchy/internal/version"
@@ -100,6 +101,11 @@ func Execute(args []string, out, errOut io.Writer) int {
 				Name: "try", Usage: "fetch one page and show what a spec makes of it, without a server", ArgsUsage: "<job.hcl> [url]",
 				Flags:  []cli.Flag{configFlag},
 				Action: func(ctx context.Context, c *cli.Command) error { return try(ctx, c, out) },
+			},
+			{
+				Name: "probe", Usage: "read the start of a page and show what it is, without a server", ArgsUsage: "<url>",
+				Flags:  []cli.Flag{configFlag, &cli.StringFlag{Name: "bytes", Usage: "how much to read at most", Value: "64KB"}},
+				Action: func(ctx context.Context, c *cli.Command) error { return probe(ctx, c, out) },
 			},
 			{
 				Name: "jobs", Usage: "list jobs, newest first",
@@ -415,6 +421,29 @@ func try(ctx context.Context, c *cli.Command, out io.Writer) error {
 		return err
 	}
 	return printJSON(out, tried)
+}
+
+func probe(ctx context.Context, c *cli.Command, out io.Writer) error {
+	n, err := model.ParseSize(c.String("bytes"))
+	if err != nil {
+		return fmt.Errorf("bytes: %w", err)
+	}
+	page := c.Args().First()
+	if page == "" {
+		return errors.New("give a URL")
+	}
+	if !strings.Contains(page, "://") {
+		page = "https://" + page + "/"
+	}
+	cfg, err := config.Load(c.String("config"), userAgent())
+	if err != nil {
+		return err
+	}
+	p, err := downloader.Probe(ctx, cfg, downloaderclient.Probe{URL: page, Bytes: n})
+	if err != nil {
+		return err
+	}
+	return printJSON(out, p)
 }
 
 func printJSON(out io.Writer, v any) error {

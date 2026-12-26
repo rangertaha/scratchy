@@ -39,7 +39,7 @@ func (s *downloader) page(ctx context.Context, r *Request) (Response, error) {
 	}
 	f, ttl, key := r.fetch, settings.CacheTime(), ""
 	if f.Job != "" && ttl > 0 {
-		key = weburl.Fingerprint("rendered\n" + r.key())
+		key = downloaderclient.Rendered(r.key())
 		if res, ok, err := s.cached(ctx, r, key, ttl); ok || err != nil {
 			return res, err
 		}

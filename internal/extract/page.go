@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -23,6 +24,8 @@ type Found struct {
 	// Matched is false for a page no rule applies to.
 	Matched bool
 	Links   []string
+	// Feeds are those that a page announces, for a job that follows them.
+	Feeds   []string
 	Records []Record
 }
 
@@ -137,6 +140,9 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 			matched = append(matched, x)
 		}
 	}
+	if len(matched) == 0 && r.feeds && Readable(ct) == "xml" {
+		matched = []rule{{Rule: model.Rule{Follow: new(true)}}} // a feed is read for its links
+	}
 	if f.Matched = len(matched) > 0; !f.Matched {
 		return f, nil
 	}
@@ -178,8 +184,23 @@ func (r *Rules) read(pageURL, contentType string, parse func(*page) (func(func(s
 	}
 	if follow {
 		f.Links = queue
+		if r.feeds {
+			f.Feeds = r.announced(p)
+		}
 	}
 	return f, nil
+}
+
+// most is how many of the feeds that a page announces are followed.
+const most = 5
+
+// announced lists the feeds of the job's domains that a web page announces.
+func (r *Rules) announced(p *page) []string {
+	if p.doc.html == nil {
+		return nil
+	}
+	out := slices.DeleteFunc(feeds(p.doc.html, p.base), func(l string) bool { return !r.domains.HasURL(l) })
+	return out[:min(len(out), most)]
 }
 
 // Extract runs one extractor on a web page, whatever the rules say.

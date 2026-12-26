@@ -84,3 +84,23 @@ func TestLanes(t *testing.T) {
 		t.Errorf("with rules that overlap: %v", got)
 	}
 }
+
+// A page that made room for another and is found again keeps its key.
+func TestBack(t *testing.T) {
+	spec := model.Spec{Name: "t", Domains: []string{"a.example"}, StartURLs: []string{"http://a.example/"},
+		Settings: &model.Settings{PageLimit: new(2)}}
+	if err := spec.Normalize(); err != nil {
+		t.Fatal(err)
+	}
+	f := newFrontier(model.Job{ID: "j", Spec: spec}, queues[ByPriority], true)
+	f.push(f.admit("http://a.example/", 0, 0))
+	weak := f.admit("http://a.example/about", 1, 0)
+	f.push(weak)
+	if f.push(f.admit("http://a.example/2026/12/a-long-title-of-a-story", 1, 0)); len(f.gone) != 1 {
+		t.Fatalf("gone: %v", f.gone)
+	}
+	*f.job.Spec.Settings.PageLimit = 3
+	if f.admit(weak.URL, 1, 0) == nil || len(f.gone) != 0 {
+		t.Errorf("still gone: %v", f.gone)
+	}
+}

@@ -670,7 +670,7 @@ type "comment" {
   }
   prop "published" {
     type = "date"
-    keys = ["dateCreated"]
+    keys = ["dateCreated", "datePublished"]
   }
   prop "votes" {
     type = "number"
@@ -680,6 +680,7 @@ type "comment" {
     keys = ["parentItem.url"]
   }
   prop "url" {
+    unique = true
     title = "URL"
     keys = ["url"]
   }

@@ -146,8 +146,6 @@ func (s *Store) PutJob(ctx context.Context, j model.Job) error {
 		} else if j.State.Terminal() && run.EndTime == nil {
 			run.EndTime = new(time.Now().UnixNano())
 		}
-		if first {
-		}
 		run.State.Job, run.State.JobRev = &j, j.Revision
 		if err := tx.Save(&run).Error; err != nil {
 			return err

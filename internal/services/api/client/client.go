@@ -84,6 +84,11 @@ func (c *Client) Submit(ctx context.Context, file, source string) (j model.Job, 
 	return j, c.do(ctx, http.MethodPost, "/v1/jobs?file="+url.QueryEscape(file), HCL, strings.NewReader(source), &j)
 }
 
+// Probe looks at the start of a page, as much as bytes says, such as "16KB".
+func (c *Client) Probe(ctx context.Context, page, bytes string) (p downloaderclient.Probed, err error) {
+	return p, c.do(ctx, http.MethodGet, "/v1/probe?"+url.Values{"url": {page}, "bytes": {bytes}}.Encode(), "", nil, &p)
+}
+
 // Try applies a spec to one page, its first start URL when page is empty.
 func (c *Client) Try(ctx context.Context, file, source, page string) (t downloaderclient.Tried, err error) {
 	q := url.Values{"file": {file}, "url": {page}}

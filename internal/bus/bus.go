@@ -112,13 +112,15 @@ type Bus struct {
 	js  jetstream.JetStream
 	srv *server.Server
 	kv  map[string]jetstream.KeyValue
+	// creating holds the consumers being made.
+	creating chan struct{}
 }
 
 // Open connects to the NATS server in cfg, or starts one in this process, and
 // makes sure the streams and buckets exist.
 func Open(ctx context.Context, cfg *config.NATS, dataDir string, log *slog.Logger) (*Bus, error) {
 	host, _ := os.Hostname()
-	b := &Bus{Instance: host + "-" + model.NewID()[8:], Log: log, kv: map[string]jetstream.KeyValue{}}
+	b := &Bus{creating: make(chan struct{}, 16), Instance: host + "-" + model.NewID()[8:], Log: log, kv: map[string]jetstream.KeyValue{}}
 	opts := []nats.Option{
 		nats.Name("scratchy " + b.Instance),
 		nats.MaxReconnects(-1),
@@ -203,6 +205,11 @@ func (b *Bus) startServer(cfg *config.NATS, dir string) error {
 		if o.Host, o.Port, err = hostPort(cfg.Listen); err != nil {
 			return fmt.Errorf("nats listen: %w", err)
 		}
+		l, err := Listen(cfg.Listen)
+		if err != nil {
+			return fmt.Errorf("nats listen: %w; is another scratchy running?", err)
+		}
+		_ = l.Close()
 	}
 	if c := cfg.Cluster; c != nil {
 		o.Cluster.Name = c.Name

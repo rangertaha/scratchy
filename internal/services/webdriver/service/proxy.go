@@ -18,7 +18,7 @@ const maxPage = 100 << 20
 type proxy struct {
 	l     net.Listener
 	srv   *http.Server
-	dial  *net.Dialer
+	dial  *guard.Dialer
 	out   *http.Transport
 	bytes atomic.Int64
 }
@@ -28,7 +28,7 @@ func newProxy(allowPrivate bool) (*proxy, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &proxy{l: l, dial: guard.Dialer(allowPrivate)}
+	p := &proxy{l: l, dial: guard.NewDialer(allowPrivate)}
 	p.out = &http.Transport{DialContext: p.dial.DialContext, DisableCompression: true, IdleConnTimeout: 30 * time.Second, ResponseHeaderTimeout: 30 * time.Second}
 	p.srv = &http.Server{Handler: p, ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = p.srv.Serve(l) }()

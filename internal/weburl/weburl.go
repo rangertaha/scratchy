@@ -174,6 +174,16 @@ func Site(host string) string {
 	return host
 }
 
+// Platform is what a host shares with others that one company serves: the
+// site it is part of, or the service that gives each user a name under its
+// own, such as blogspot.com.
+func Platform(host string) string {
+	if s, icann := publicsuffix.PublicSuffix(host); !icann && strings.Contains(s, ".") {
+		return s
+	}
+	return Site(host)
+}
+
 // ParseDomain reads a domain as people list them, a URL included, and
 // returns it in lower-case ASCII.
 func ParseDomain(s string) (string, bool) {

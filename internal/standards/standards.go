@@ -267,9 +267,12 @@ func (s *Set) Extractor(name string) (model.Extractor, error) {
 	if err != nil {
 		return model.Extractor{}, err
 	}
-	e, _, err := s.For(t)
+	e, ok, err := s.For(t)
 	if err != nil {
 		return e, err
+	}
+	if !ok { // a built-in one knows better
+		return model.Extractor{Name: name, Extends: t.Name}, nil
 	}
 	e.Name, e.ItemType = name, ""
 	for i := range e.Props {

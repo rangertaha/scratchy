@@ -119,7 +119,6 @@ func (s *Store) SaveJobs(ctx context.Context, specs []model.Spec) error {
 	})
 }
 
-// save writes a spec; by is empty for a person.
 // verify checks a job against the item types and what else the database has, so
 // that none is saved whose selectors fill no property.
 func verify(tx *gorm.DB, spec model.Spec) error {

@@ -130,6 +130,9 @@ func (s *spider) page(ctx context.Context, p Page) error {
 		return s.scheduler.Report(ctx, p.Fetch, schedulerclient.For(p.Fetch, schedulerclient.Skipped, "no rule applies"))
 	}
 	s.pages.WithLabelValues("ok").Inc()
+	if p.Depth == 0 {
+		found.Links = append(found.Links, found.Feeds...)
+	}
 	s.links.WithLabelValues().Add(float64(len(found.Links)))
 	s.records.WithLabelValues().Add(float64(len(found.Records)))
 	for i, it := range found.Records {

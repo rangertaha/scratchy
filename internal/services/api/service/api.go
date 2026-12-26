@@ -56,7 +56,7 @@ type api struct {
 // Run runs the service.
 func Run(ctx context.Context, env *micro.Env, ready func()) error {
 	a := &api{ctx.Done(), env, jobclient.New(env.Bus), managerclient.New(env.Bus), instrumentationclient.New(env.Bus), operatorclient.New(env.Bus), downloaderclient.New(env.Bus), storeclient.New(env.Bus), items.New(env.Bus)}
-	ln, err := net.Listen("tcp", env.Config.API.Listen)
+	ln, err := bus.Listen(env.Config.API.Listen)
 	if err != nil {
 		return err
 	}
@@ -95,6 +95,7 @@ func (a *api) handler(addr net.Addr) http.Handler {
 	took := a.Metrics.Seconds("request_seconds", "Time taken to answer an HTTP request.", "route")
 	for pattern, h := range map[string]handler{
 		"POST /v1/try":    a.try,
+		"GET /v1/probe":   a.probe,
 		"GET /v1/domains": func(r *http.Request) (any, error) { return a.jobs.Lists(r.Context(), "") },
 		"GET /v1/domains/{list}": func(r *http.Request) (any, error) {
 			l, err := a.jobs.Lists(r.Context(), r.PathValue("list"))
@@ -362,6 +363,15 @@ func (a *api) try(r *http.Request) (any, error) {
 		return nil, err
 	}
 	return a.pages.Try(r.Context(), downloaderclient.Try{File: q.Get("file"), Source: string(model.EncodeSpec(full)), URL: q.Get("url")})
+}
+
+func (a *api) probe(r *http.Request) (any, error) {
+	q := r.URL.Query()
+	n, err := model.ParseSize(q.Get("bytes"))
+	if err != nil {
+		return nil, model.Invalid("bytes: %s", model.AsError(err).Message)
+	}
+	return a.pages.Probe(r.Context(), downloaderclient.Probe{URL: q.Get("url"), Bytes: n})
 }
 
 func (a *api) importDomains(replace bool) handler {

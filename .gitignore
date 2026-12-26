@@ -1,6 +1,7 @@
 /target
 
 # Local notes and plans
+/docs/notes.md
 plans/
 PLAN.md
 *.plan.md
@@ -12,3 +13,6 @@ PLAN.md
 
 # Reference sources
 /upstream/
+
+# Editor backups
+*~

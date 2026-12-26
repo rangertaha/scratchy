@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -228,6 +229,12 @@ func (e *extractor) records(p *page) []Record {
 		}
 		if !e.many && len(roots) > 1 {
 			roots = roots[:1]
+		}
+		for i, v := range roots {
+			// The html element is the page, so its JSON-LD is at hand as well.
+			if v.html != nil && v.html.Data == "html" && v.html.Parent != nil && v.html.Parent.Type == html.DocumentNode {
+				roots[i].page = p
+			}
 		}
 	}
 	shared := map[string]any{}
@@ -515,11 +522,31 @@ func (p *page) jsonLD() []any {
 		}
 		var v any
 		if json.Unmarshal([]byte(strings.TrimSpace(n.FirstChild.Data)), &v) == nil {
-			add(v)
+			add(decoded(v))
 		}
 	})
 	return p.ld
 }
+
+// decoded is v without the HTML entities that many programs leave in the texts of JSON-LD.
+func decoded(v any) any {
+	switch v := v.(type) {
+	case string:
+		return entity.ReplaceAllStringFunc(v, html.UnescapeString)
+	case []any:
+		for i := range v {
+			v[i] = decoded(v[i])
+		}
+	case map[string]any:
+		for k := range v {
+			v[k] = decoded(v[k])
+		}
+	}
+	return v
+}
+
+// entity has to end in a semicolon, as "&copy=2" may be a part of an address.
+var entity = regexp.MustCompile(`&(#\d+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);`)
 
 // microdata is the page's top-level microdata items as one list, in the
 // shape JSON-LD has.

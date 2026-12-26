@@ -314,7 +314,11 @@ func (s scheduler) outcome(ctx context.Context, f *frontier, o schedulerclient.O
 	event := jobclient.Event{Host: e.host, Error: o.Error}
 	switch o.Result {
 	case schedulerclient.Done:
-		next.State = done
+		next.State, next.Moved = done, o.Redirect
+		if o.Redirect && len(o.Links) == 1 && !f.domains.HasURL(o.Links[0]) {
+			next.State, next.Moved = skipped, false
+			event.Kind, event.Error = jobclient.PageSkipped, "redirects to "+weburl.Host(o.Links[0])
+		}
 	case schedulerclient.Skipped:
 		next.State, event.Kind = skipped, jobclient.PageSkipped
 	case schedulerclient.Deferred:

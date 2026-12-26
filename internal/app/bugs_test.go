@@ -239,3 +239,39 @@ func TestRedrivePage(t *testing.T) {
 		t.Error("the letter of a cancelled run is gone")
 	}
 }
+
+// TestNothingRead has crawls that end without a page, and say why.
+func TestNothingRead(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/robots.txt":
+			fmt.Fprint(w, "User-agent: *\nDisallow: /private\n")
+		case "/away":
+			http.Redirect(w, r, "https://login.example/", http.StatusFound)
+		case "/moved":
+			http.Redirect(w, r, "/page", http.StatusMovedPermanently)
+		default:
+			w.Header().Set("Content-Type", "text/html")
+			fmt.Fprint(w, "<title>page</title>")
+		}
+	}))
+	defer srv.Close()
+	d := start(t, settings(t))
+	d.healthy(t)
+	for path, want := range map[string]struct {
+		state model.State
+		skip  string
+	}{
+		"/away":    {model.Failed, "redirects to login.example"},
+		"/private": {model.Failed, "robots.txt"},
+		"/moved":   {model.Completed, ""},
+	} {
+		id := d.submit(t, strings.Replace(spec("start", fmt.Sprintf("%q", srv.URL+path), ""), "obey_robots = false", "", 1))
+		d.until(t, id, want.state)
+		eventually(t, path+" to say why", func() bool {
+			j, err := d.Job(t.Context(), id)
+			return err == nil && (want.skip == "" || j.Report != nil && j.Report.Skips[want.skip] == 1)
+		})
+	}
+}

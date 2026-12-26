@@ -126,7 +126,7 @@ change its text:
 | `default` | `value`, when nothing was found. Make another prop `required`, or every page gives a record. |
 | `number` | `decimal`, `thousands`, for numbers such as `1.234,50`. |
 | `bool` | `yes`, `on` and `1` are true. |
-| `date` | `format` (`%d/%m/%Y`), `timezone`. Without a format, common unambiguous ones are read, with the names of the months in some twenty languages. |
+| `date` | `format` (`%d/%m/%Y`), `timezone`. Without a format, common unambiguous ones are read, with the names of the months in some twenty languages. Years of the Iranian and Thai calendars are converted when a time of day follows. |
 
 ### Item types
 
@@ -393,7 +393,7 @@ These need no definition; `extractor = "article"` in a rule is enough:
 
 | Extractor | Props |
 |-----------|-------|
-| `article` | url, type, title, description, body, published, modified, authors, image, language, section, topics. From JSON-LD, microdata and meta tags. |
+| `article` | url, type, title, description, body, published, modified, authors, image, language, section, topics. From JSON-LD, microdata and meta tags. The front page of a site is not one. |
 | `person` | url, name, description, job_title, affiliation, image, same_as, published, modified. |
 | `comment` | body, author, published, votes, parent, url. An item for each comment on a page, or in the feed of comments that WordPress has at `/comments/feed/`. |
 | `metadata` | url, type, title, description, image, site_name, language, authors, published, modified, section, tags. For pages of any kind: each from the first of the Open Graph, Twitter, standard and other tags that has it. |

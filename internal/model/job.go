@@ -108,6 +108,8 @@ type Stats struct {
 	Counts
 	Queued   int `json:"queued"`
 	InFlight int `json:"in_flight"`
+	// Moved is how many of those done only redirect to another page.
+	Moved int `json:"moved,omitempty"`
 }
 
 // Report is what a run's events add up to.

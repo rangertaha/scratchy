@@ -2,6 +2,14 @@
 
 # A news article or a blog post.
 extractor "article" {
+  # A front page is no article, though many programs call it one.
+  root {
+    selector {
+      kind  = "xpath"
+      value = "/html[not(body[contains(concat(' ', normalize-space(@class), ' '), ' home ') and (contains(@class, 'wp-') or contains(@class, 'page-id-'))]) and not(//link[@rel='canonical'][@href='/']) and not(//link[@rel='canonical'][string-length(translate(substring-after(@href, '//'), '/', '')) > 0][substring-after(substring-after(@href, '//'), '/') = ''])]"
+    }
+  }
+
   prop "url" {
     selector {
       kind     = "attr"
@@ -76,6 +84,11 @@ extractor "article" {
       kind     = "attr"
       value    = "meta[property='twitter:title'], meta[name='twitter:title']@content"
       priority = 1
+    }
+    selector {
+      kind  = "css"
+      value = "h1.entry-title, h1.post-title, h1[itemprop='headline'], article h1"
+      transform "trim" {}
     }
     selector {
       kind  = "css"
@@ -228,6 +241,18 @@ extractor "article" {
       value    = "a[rel=author]"
       priority = -2
       transform "trim" {}
+    }
+    transform "replace" {
+      pattern = "^https?://.*"
+      with    = ""
+    }
+    transform "replace" {
+      pattern = "^(?i:written by|by):? +(\\p{Lu})"
+      with    = "$1"
+    }
+    transform "replace" {
+      pattern = "^(.*\\pL.*?)[ ,(<]+[^ ]+@[^ ]+$"
+      with    = "$1"
     }
   }
 

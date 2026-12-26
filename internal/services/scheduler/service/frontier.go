@@ -33,6 +33,8 @@ type entry struct {
 	// Deferred is how many of the attempts were only put off.
 	Deferred int    `json:"deferred,omitempty"`
 	State    string `json:"state"`
+	// Moved is set when all that the page gave was the address of another.
+	Moved bool `json:"moved,omitempty"`
 
 	// Seq is the page's place in the order in which pages joined the queue.
 	Seq int `json:"seq,omitempty"`
@@ -81,6 +83,7 @@ type frontier struct {
 	now      time.Time // when next was last asked
 	waiting  int
 	finished model.Counts
+	moved    int
 	seq      int
 }
 
@@ -230,12 +233,15 @@ func (f *frontier) restore(e *entry) {
 		f.push(e)
 		return
 	}
-	f.count(e.State)
+	f.count(e)
 }
 
-func (f *frontier) count(state string) {
-	switch state {
+func (f *frontier) count(e *entry) {
+	switch e.State {
 	case done:
+		if e.Moved {
+			f.moved++
+		}
 		f.finished.Done++
 	case failed:
 		f.finished.Failed++
@@ -327,7 +333,7 @@ func (f *frontier) settle(e *entry, next entry) {
 		f.push(e)
 		return
 	}
-	f.count(e.State)
+	f.count(e)
 	f.place(h)
 	f.leave(h.domain)
 }
@@ -350,7 +356,7 @@ func (f *frontier) lost(now time.Time) (out []*entry) {
 }
 
 func (f *frontier) stats() model.Stats {
-	return model.Stats{Job: f.job.ID, Counts: f.finished, Queued: f.waiting, InFlight: len(f.away)}
+	return model.Stats{Job: f.job.ID, Counts: f.finished, Moved: f.moved, Queued: f.waiting, InFlight: len(f.away)}
 }
 
 // pause is how long to leave the host alone after a request. It varies, as

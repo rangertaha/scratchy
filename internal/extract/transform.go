@@ -343,7 +343,7 @@ var (
 )
 
 func date(s string, layouts []string, loc *time.Location) (string, bool) {
-	s = clean(s)
+	s = gregorian(clean(s))
 	words := strings.NewReplacer(",", "", ".", "").Replace(ordinal.ReplaceAllString(s, "$1"))
 	words = sept.ReplaceAllString(clean(words), "Sep")
 	for _, l := range layouts {

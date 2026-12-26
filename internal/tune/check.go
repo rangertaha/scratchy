@@ -67,6 +67,11 @@ func (d *diagnosis) site() {
 	if n := r.Skips["robots.txt"]; n > 0 && 5*n >= r.Fetches+n {
 		d.add(model.Finding{Severity: model.Warning, Problem: fmt.Sprintf("robots.txt forbids %d pages", n), Fix: "Deny these URLs, or start from pages that are allowed. Leave obey_robots on."})
 	}
+	for _, why := range slices.Sorted(maps.Keys(r.Skips)) {
+		if to, ok := strings.CutPrefix(why, "redirects to "); ok && share(r.Skips[why]) {
+			d.add(model.Finding{Severity: model.Warning, Problem: fmt.Sprintf("%d pages redirect to %s, which is not one of the job's domains", r.Skips[why], to), Fix: "If the site has moved there, change domains and start_urls. If it is a login page, the site cannot be crawled."})
+		}
+	}
 	if n := r.Skips["no rule applies"]; n >= toJudge && 5*n >= r.Fetches {
 		d.add(model.Finding{Severity: model.Warning, Problem: fmt.Sprintf("no rule applies to %d pages that were fetched", n), Fix: "Check the rules' content_types and the patterns for the start URLs."})
 	}

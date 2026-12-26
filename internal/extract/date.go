@@ -148,3 +148,36 @@ func spoken(s string, loc *time.Location) (t time.Time, ok bool) {
 	t = time.Date(year, time.Month(month), day, hour, minute, second, 0, loc)
 	return t, t.Day() == day
 }
+
+// timed is a date with a time of day in numbers, year first.
+var timed = regexp.MustCompile(`^(\d{4})([/-])(\d{1,2})[/-](\d{1,2})([T ,-]+\d{1,2}:\d{2}.*)$`)
+
+// gregorian converts a date by the calendar of Iran or Thailand, where it is 1405 or 2569
+// in 2026. Only one with a time of day counts: it is of our time, whatever the year says.
+func gregorian(s string) string {
+	m := timed.FindStringSubmatch(s)
+	if m == nil {
+		return s
+	}
+	year, _ := strconv.Atoi(m[1])
+	month, _ := strconv.Atoi(m[3])
+	day, _ := strconv.Atoi(m[4])
+	switch {
+	case year >= 1350 && year < 1500 && month >= 1 && month <= 12 && day >= 1 && day <= 31:
+		// Six months of 31 days are followed by those of 30, and one more day in leap
+		// years. The year 1350 started on March 21, 1971.
+		days := (month-1)*30 + min(month-1, 6) + day - 1
+		for y := 1350; y < year; y++ {
+			days += 365
+			switch y % 33 {
+			case 1, 5, 9, 13, 17, 22, 26, 30:
+				days++
+			}
+		}
+		t := time.Date(1971, time.March, 21+days, 0, 0, 0, 0, time.UTC)
+		return t.Format("2006-01-02") + m[5]
+	case year >= 2500 && year < 2600:
+		return strconv.Itoa(year-543) + m[2] + m[3] + m[2] + m[4] + m[5]
+	}
+	return s
+}

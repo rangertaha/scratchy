@@ -304,7 +304,7 @@ func (s jobs) drained(ctx context.Context, st model.Stats) error {
 		if j.State.Terminal() {
 			return errDone
 		}
-		if st.Done == 0 && st.Failed > 0 {
+		if st.Done == st.Moved && st.Moved+st.Failed+st.Skipped > 0 {
 			finish(j, model.Failed, "no page could be crawled")
 		} else {
 			finish(j, model.Completed, "")

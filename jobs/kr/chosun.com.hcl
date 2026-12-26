@@ -10,7 +10,7 @@ job "chosun.com" {
     allow         = ["^/[a-z_-]+/[a-z0-9_-]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/$"]
     deny          = ["^/(jp|cn|english)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -11,7 +11,7 @@ job "web.nhk" {
     hosts         = ["news.web.nhk"]
     allow         = ["^/newsweb/na/nd-[0-9a-z]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

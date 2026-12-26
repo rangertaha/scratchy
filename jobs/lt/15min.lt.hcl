@@ -10,7 +10,7 @@ job "15min.lt" {
     allow         = ["^/(?:[a-z0-9-]+/)?naujiena/[a-z0-9-]+(?:/[a-z0-9-]+)?/[a-z0-9-]+-\\d+-\\d{6,}$"]
     deny          = ["/naujiena/pranesimai/", "/naujiena/[a-z0-9-]+/pranesimai/", "/projektas/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

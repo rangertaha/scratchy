@@ -24,7 +24,7 @@ job "spiegel.de" {
       "^/[a-z0-9-]+(/[a-z0-9-]+)*/[a-z0-9-]+-a-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -6,7 +6,7 @@ job "mein-meppen.de" {
     id            = "articles"
     allow         = ["^/aktuelles/c/\\d+/i/\\d+/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

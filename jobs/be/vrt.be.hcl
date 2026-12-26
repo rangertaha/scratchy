@@ -14,7 +14,7 @@ job "vrt.be" {
     id            = "articles"
     allow         = ["^/vrtnws/nl/\\d{4}/\\d{2}/\\d{2}/[a-z0-9-]+/$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

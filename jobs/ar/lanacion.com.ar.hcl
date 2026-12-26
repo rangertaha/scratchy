@@ -17,7 +17,7 @@ job "lanacion.com.ar" {
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/[a-z0-9-]+-nid\\d{8}/$"]
     deny          = ["^/(sinbarreras|preview|herramientas|agencias|buscador)/", "/amp/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

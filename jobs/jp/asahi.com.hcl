@@ -15,7 +15,7 @@ job "asahi.com" {
     id            = "articles"
     allow         = ["^/articles/[A-Z0-9]+\\.html(\\?i?ref=[a-z_0-9]+)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

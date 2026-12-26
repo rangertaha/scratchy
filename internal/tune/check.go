@@ -105,6 +105,9 @@ func (d *diagnosis) extractor(name string, own *model.Spec, types []model.ItemTy
 				f.Examples = append(f.Examples, s.Example)
 			}
 		}
+		if d.extra(name, own) {
+			f.Severity, f.Fix = model.Warning, "The site may have none. If a page shows one, open it with try_job and add selectors; if not, take the extractor out of the rule."
+		}
 		d.add(f)
 		return
 	}
@@ -150,6 +153,21 @@ func (d *diagnosis) extractor(name string, own *model.Spec, types []model.ItemTy
 	}
 	d.absent(name, e, it.Filled, total, types)
 	d.values(name, e, types)
+}
+
+// extra reports whether a shared extractor that the job takes as it is only goes along with
+// others, which did find something on the pages of the same rules.
+func (d *diagnosis) extra(name string, own *model.Spec) bool {
+	if slices.ContainsFunc(own.Extractors, func(e model.Extractor) bool { return e.Name == name }) {
+		return false
+	}
+	for _, r := range d.full.Rules {
+		takes := r.Takes()
+		if slices.Contains(takes, name) && !slices.ContainsFunc(takes, func(e string) bool { it := d.report.Items[e]; return it != nil && it.Accepted > 0 }) {
+			return false
+		}
+	}
+	return true
 }
 
 // also lists what at least four of five of the n records that lack a prop do have.

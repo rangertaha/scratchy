@@ -11,7 +11,7 @@ job "kompas.com" {
     hosts         = ["nasional.kompas.com", "megapolitan.kompas.com", "regional.kompas.com", "internasional.kompas.com"]
     allow         = ["^/read/\\d{4}/\\d{2}/\\d{2}/\\d+/[a-z0-9-]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

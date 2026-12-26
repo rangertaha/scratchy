@@ -10,7 +10,7 @@ job "lessentiel.lu" {
     id            = "articles"
     allow         = ["^/fr/story/[a-z0-9-]+-\\d{6,}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

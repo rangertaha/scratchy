@@ -14,7 +14,7 @@ job "lrt.lt" {
     id            = "articles"
     allow         = ["^/naujienos/[a-z0-9-]+/\\d+/\\d+/[^/?#]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

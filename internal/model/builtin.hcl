@@ -507,6 +507,11 @@ extractor "comment" {
     many = true
     selector {
       kind     = "css"
+      value    = ".comment-content:has(.comment-author-name)"
+      priority = 8
+    }
+    selector {
+      kind     = "css"
       value    = ".wpd-comment-right"
       priority = 7
     }
@@ -544,6 +549,12 @@ extractor "comment" {
 
   prop "body" {
     required = true
+    selector {
+      kind     = "css"
+      value    = ".comment-content:has(.comment-author-name) .comment-body"
+      priority = 6
+      transform "sanitize" {}
+    }
     selector {
       kind     = "css"
       value    = ".wpd-comment-text, .comment-content, .comment-texte, .comment-text, .comment_content, [itemprop='text']"
@@ -602,6 +613,12 @@ extractor "comment" {
       transform "trim" {}
     }
     selector {
+      kind     = "css"
+      value    = ".comment-author-link, footer cite"
+      priority = 3
+      transform "trim" {}
+    }
+    selector {
       kind     = "jsonld"
       value    = "$.author.name"
       priority = 3
@@ -639,6 +656,16 @@ extractor "comment" {
     selector {
       kind     = "css"
       value    = ".comment-metadata a, .comment-meta a, .comment-date, .comment-time"
+      priority = 3
+    }
+    selector {
+      kind     = "attr"
+      value    = "a[href*='/comment/'][title]@title"
+      priority = 3
+    }
+    selector {
+      kind     = "css"
+      value    = "footer time"
       priority = 3
     }
     selector {
@@ -722,6 +749,12 @@ extractor "comment" {
         with    = ""
       }
       transform "anchor" {}
+    }
+    selector {
+      kind     = "attr"
+      value    = "a[href*='/comment/'][title]@href"
+      priority = 3
+      transform "absolute_url" {}
     }
     selector {
       kind     = "jsonld"

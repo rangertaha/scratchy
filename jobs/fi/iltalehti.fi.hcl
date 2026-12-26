@@ -16,7 +16,7 @@ job "iltalehti.fi" {
     id            = "articles"
     allow         = ["^/[a-z0-9-]+/a/[0-9a-f-]{36}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

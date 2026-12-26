@@ -7,7 +7,7 @@ job "cand.com.vn" {
     id            = "articles"
     allow         = ["-post\\d+\\.html"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

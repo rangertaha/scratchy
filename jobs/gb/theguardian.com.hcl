@@ -11,7 +11,7 @@ job "theguardian.com" {
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)?/\\d{4}/[a-z]{3}/\\d{2}/[a-z0-9-]+$"]
     deny          = ["/live/", "/gallery/", "/video/", "/audio/", "/picture/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

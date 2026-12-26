@@ -21,7 +21,7 @@ job "vetogate.com" {
     id            = "articles"
     allow         = ["^/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

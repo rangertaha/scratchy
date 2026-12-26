@@ -96,3 +96,26 @@ func TestTypedList(t *testing.T) {
 		t.Errorf("a number: %v, %v", v, err)
 	}
 }
+
+func TestExtra(t *testing.T) {
+	own := &model.Spec{Extractors: []model.Extractor{{Name: "offer"}}}
+	d := diagnosis{report: &model.Report{Items: map[string]*model.ItemReport{"recipe": {Accepted: 3}}}}
+	for _, c := range []struct {
+		name  string
+		rules [][]string
+		want  bool
+	}{
+		{"comment", [][]string{{"recipe", "comment"}}, true},
+		{"offer", [][]string{{"recipe", "offer"}}, false}, // the job has it for a reason
+		{"comment", [][]string{{"comment"}}, false},
+		{"comment", [][]string{{"recipe", "comment"}, {"comment"}}, false},
+	} {
+		d.full.Rules = nil
+		for _, r := range c.rules {
+			d.full.Rules = append(d.full.Rules, model.Rule{Extractors: r})
+		}
+		if got := d.extra(c.name, own); got != c.want {
+			t.Errorf("%s in %v: %t", c.name, c.rules, got)
+		}
+	}
+}

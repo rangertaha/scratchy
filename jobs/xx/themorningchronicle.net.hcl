@@ -10,7 +10,7 @@ job "themorningchronicle.net" {
     id            = "articles"
     allow         = ["^/\\d{4}/\\d{2}/[^/]+\\.html"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

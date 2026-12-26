@@ -10,7 +10,7 @@ job "france24.com" {
       "^/[a-z]{2}/(author|auteur|autor)/[^/?#]+/?$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

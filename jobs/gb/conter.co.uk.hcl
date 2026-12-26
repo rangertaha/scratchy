@@ -6,7 +6,7 @@ job "conter.co.uk" {
     id            = "articles"
     allow         = ["^/\\d{4}/\\d+/\\d+/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

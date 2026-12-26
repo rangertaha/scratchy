@@ -17,7 +17,7 @@ job "news.cn" {
     hosts         = ["english.news.cn"]
     allow         = ["^/\\d{8}/[0-9a-f]{32}/c\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

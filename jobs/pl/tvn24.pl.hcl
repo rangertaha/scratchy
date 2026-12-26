@@ -20,7 +20,7 @@ job "tvn24.pl" {
     allow         = ["^/([a-z0-9-]+/){1,2}[a-z0-9-]+-st\\d+(\\?source=rss)?$"]
     deny          = ["^/plus/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

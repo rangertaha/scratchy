@@ -22,7 +22,7 @@ job "vecernji.hr" {
       "^/(vijesti|sport|showbiz|lifestyle|kultura|biznis|premium|techsci|auti|zagreb|svijet|hrvatska)/[a-z0-9-]+-\\d{5,}$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -6,7 +6,7 @@ job "diygod.me" {
     id            = "articles"
     allow         = ["^/(en/)?([a-z0-9]+(-[a-z0-9]+)+|\\d{3,4})/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

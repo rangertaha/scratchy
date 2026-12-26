@@ -7,7 +7,7 @@ job "marlboro.edu" {
     id            = "articles"
     allow         = ["^/[^/]+(-[^/-]+){3,}/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -13,7 +13,7 @@ job "logoysk.by" {
     id            = "articles"
     allow         = ["^/web/index\\.php/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

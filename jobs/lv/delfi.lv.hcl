@@ -10,7 +10,7 @@ job "delfi.lv" {
     allow         = ["^/(?:[a-z]+/)?\\d+/[a-z_-]+/\\d{8,}/[^/?#]+$"]
     deny          = ["/(?:zimolu-stasti|komercials-saturs|showroom)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

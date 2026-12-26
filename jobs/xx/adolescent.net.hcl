@@ -6,7 +6,7 @@ job "adolescent.net" {
     id            = "articles"
     allow         = ["^/a/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

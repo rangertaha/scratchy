@@ -23,7 +23,7 @@ job "idnes.cz" {
     allow         = ["^/[a-z0-9/-]+/[a-z0-9-]+\\.A\\d{6}_\\d{6}_[a-z0-9_-]+$"]
     deny          = ["^/premium/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

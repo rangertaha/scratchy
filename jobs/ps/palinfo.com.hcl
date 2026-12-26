@@ -35,7 +35,7 @@ job "palinfo.com" {
     id            = "articles"
     allow         = ["^/news/\\d+/\\d+/\\d+/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

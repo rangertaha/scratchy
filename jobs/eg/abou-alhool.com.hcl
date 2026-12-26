@@ -13,7 +13,7 @@ job "abou-alhool.com" {
     id            = "articles"
     allow         = ["^/arabic1/details\\.php/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

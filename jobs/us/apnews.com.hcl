@@ -16,7 +16,7 @@ job "apnews.com" {
     id            = "articles"
     allow         = ["^/article/[a-z0-9-]+-[0-9a-f]{32}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

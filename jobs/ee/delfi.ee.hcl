@@ -11,7 +11,7 @@ job "delfi.ee" {
     allow         = ["^/artikkel/\\d+/[a-z0-9-]+(\\?dsrc=[^&]*)?$"]
     deny          = ["/kommentaarid"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

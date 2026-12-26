@@ -16,7 +16,7 @@ job "npr.org" {
       "^/people/\\d+/[^/?#]+/?$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

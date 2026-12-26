@@ -24,7 +24,7 @@ job "zamanalwsl.net" {
     id            = "articles"
     allow         = ["^/news/[a-z0-9-]+/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

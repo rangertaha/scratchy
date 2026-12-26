@@ -18,7 +18,7 @@ job "detik.com" {
     allow         = ["^/[a-z-]+/d-\\d+/[a-z0-9-]+$"]
     deny          = ["^/(foto-news|video|infografis|x)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

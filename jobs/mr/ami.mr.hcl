@@ -20,7 +20,7 @@ job "ami.mr" {
     id            = "articles"
     allow         = ["^/archives/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

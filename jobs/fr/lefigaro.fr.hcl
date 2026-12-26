@@ -22,7 +22,7 @@ job "lefigaro.fr" {
     id            = "articles"
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/[a-z0-9-]+-\\d{8}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

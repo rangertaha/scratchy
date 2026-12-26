@@ -6,7 +6,7 @@ job "africafocus.org" {
     id            = "articles"
     allow         = ["^/docs\\d+/[a-z]+-?\\d+[a-z]*\\.php"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

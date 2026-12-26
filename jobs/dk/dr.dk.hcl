@@ -17,7 +17,7 @@ job "dr.dk" {
     allow         = ["^/nyheder/[a-z-]+(/[a-z0-9-]+)?/[a-z0-9]+(-[a-z0-9]+){3,}$"]
     deny          = ["/live-", "/reels/", "/seneste-"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

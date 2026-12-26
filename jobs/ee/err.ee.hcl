@@ -12,7 +12,7 @@ job "err.ee" {
     allow         = ["^/\\d{9,}/[a-z0-9-]+$"]
     deny          = ["/\\d+/(otse-|err-i-teleuudised|raadiouudised|aktuaalne-kaamera)"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -10,7 +10,7 @@ job "rtve.es" {
     id            = "articles"
     allow         = ["^/noticias/\\d{8}/[a-z0-9-]+/\\d+\\.shtml$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

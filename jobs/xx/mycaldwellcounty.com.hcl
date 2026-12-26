@@ -7,7 +7,7 @@ job "mycaldwellcounty.com" {
     id            = "articles"
     allow         = ["^/(news|opinions|sports|community)/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

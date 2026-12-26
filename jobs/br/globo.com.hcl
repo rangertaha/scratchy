@@ -18,7 +18,7 @@ job "globo.com" {
     hosts         = ["g1.globo.com"]
     allow         = ["^/([a-z0-9-]+/)*noticia/\\d{4}/\\d{2}/\\d{2}/[a-z0-9-]+\\.ghtml$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

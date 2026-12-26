@@ -11,7 +11,7 @@ job "orf.at" {
     hosts         = ["orf.at"]
     allow         = ["^/stories/\\d+/$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

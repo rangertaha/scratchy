@@ -7,7 +7,7 @@ job "salem-news.com" {
     id            = "articles"
     allow         = ["^/articles/[a-z]+\\d+/[^/]+\\.php"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

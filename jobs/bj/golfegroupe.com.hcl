@@ -13,7 +13,7 @@ job "golfegroupe.com" {
     id            = "articles"
     allow         = ["^/porno\\-video/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

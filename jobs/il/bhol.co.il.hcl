@@ -30,7 +30,7 @@ job "bhol.co.il" {
     id            = "articles"
     allow         = ["^/categories/\\d+/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

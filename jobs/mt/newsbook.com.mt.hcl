@@ -28,7 +28,7 @@ job "newsbook.com.mt" {
       "^/(kuntatt|privacy-policy|cookies|terms-and-conditions|about-us|advertise)/$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -6,7 +6,7 @@ job "jeffersoncountycorruption.com" {
     id            = "articles"
     allow         = ["^/[^/]+(-[^/-]+){4,}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

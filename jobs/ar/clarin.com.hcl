@@ -23,7 +23,7 @@ job "clarin.com" {
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/[^/?#]+_0_[A-Za-z0-9]+\\.html$"]
     deny          = ["^/brandstudio/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

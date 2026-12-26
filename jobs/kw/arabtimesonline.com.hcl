@@ -18,7 +18,7 @@ job "arabtimesonline.com" {
     id            = "articles"
     allow         = ["^/news/category/[a-z0-9-]+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

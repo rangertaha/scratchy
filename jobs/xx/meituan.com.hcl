@@ -6,7 +6,7 @@ job "meituan.com" {
     id            = "articles"
     allow         = ["^/news/N[A-Z]\\d+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

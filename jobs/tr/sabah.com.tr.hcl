@@ -20,7 +20,7 @@ job "sabah.com.tr" {
     ]
     deny          = ["^/(video|galeri|webtv|advertorial|[a-z0-9-]+/galeri)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

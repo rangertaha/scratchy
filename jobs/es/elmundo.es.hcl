@@ -10,7 +10,7 @@ job "elmundo.es" {
     id            = "articles"
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)?/\\d{4}/\\d{2}/\\d{2}/[0-9a-f]{24}(-[a-z]+)?\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

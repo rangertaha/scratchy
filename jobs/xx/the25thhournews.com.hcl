@@ -6,7 +6,7 @@ job "the25thhournews.com" {
     id            = "articles"
     allow         = ["^/\\d+/episodes/\\d+-[^/?]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -17,7 +17,7 @@ job "rtp.pt" {
     id            = "articles"
     allow         = ["^/noticias/[a-z0-9-]+/[a-z0-9-]+_[nd]\\d+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

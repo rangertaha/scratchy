@@ -6,7 +6,7 @@ job "open.com.hk" {
     id            = "articles"
     allow         = ["^/content\\.php\\?id=\\d+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

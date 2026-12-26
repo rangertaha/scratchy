@@ -12,7 +12,7 @@ job "excelsior.com.mx" {
       "^/(nacional|global|dinero|comunidad|edomex|opinion|adrenalina|funcion|hacker|expresiones|trending|salud)/[a-z0-9]+(-[a-z0-9]+){3,}$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

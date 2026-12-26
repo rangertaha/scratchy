@@ -14,7 +14,7 @@ job "lsm.lv" {
     id            = "articles"
     allow         = ["^/raksts/[a-z0-9-]+/[a-z0-9-]+/\\d{2}\\.\\d{2}\\.\\d{4}-[^/?#]+\\.a\\d+/$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

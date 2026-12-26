@@ -16,7 +16,7 @@ job "smh.com.au" {
     id            = "articles"
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/[a-z0-9-]+-\\d{8}-p[a-z0-9]+\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

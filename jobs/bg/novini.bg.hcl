@@ -11,7 +11,7 @@ job "novini.bg" {
     hosts         = ["novini.bg"]
     allow         = ["^/article/\\d+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

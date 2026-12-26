@@ -16,7 +16,7 @@ job "index.hr" {
     id            = "articles"
     allow         = ["^/[a-z]+/clanak/[a-z0-9-]+/\\d+(\\.aspx)?(\\?index_ref=[a-z0-9_]+)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -24,7 +24,7 @@ job "lapresse.tn" {
     id            = "articles"
     allow         = ["^/\\d+/\\d+/\\d+/[a-z0-9-]+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

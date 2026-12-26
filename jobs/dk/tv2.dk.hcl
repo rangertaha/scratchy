@@ -19,7 +19,7 @@ job "tv2.dk" {
     allow         = ["^/[a-z-]+/\\d{4}-\\d{2}-\\d{2}-[a-z0-9-]+$"]
     deny          = ["^/live/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

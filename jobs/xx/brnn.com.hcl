@@ -6,7 +6,7 @@ job "brnn.com" {
     id            = "articles"
     allow         = ["^/n3/\\d{4}/\\d{4}/c\\d+-\\d+\\.html"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

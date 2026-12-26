@@ -12,7 +12,7 @@ job "yle.fi" {
     hosts         = ["yle.fi"]
     allow         = ["^/a/\\d+-\\d+(\\?origin=rss)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

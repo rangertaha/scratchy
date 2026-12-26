@@ -12,7 +12,7 @@ job "hvg.hu" {
     allow         = ["^/[a-z0-9]+/\\d{8}_[^/?#]+$"]
     deny          = ["^/(?:brandchannel|brandcontent|360|hetilap)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

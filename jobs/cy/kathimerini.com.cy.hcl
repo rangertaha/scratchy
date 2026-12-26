@@ -37,7 +37,7 @@ job "kathimerini.com.cy" {
     id            = "articles"
     allow         = ["^/gr/[a-z0-9-]+/[a-z0-9-]+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

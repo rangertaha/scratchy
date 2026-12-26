@@ -23,7 +23,7 @@ job "wp.pl" {
     hosts         = ["wiadomosci.wp.pl"]
     allow         = ["^/[a-z0-9-]+-\\d{12,}a$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

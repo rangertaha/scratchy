@@ -11,7 +11,7 @@ job "tass.com" {
     hosts         = ["tass.com"]
     allow         = ["^/[a-z-]+/\\d+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

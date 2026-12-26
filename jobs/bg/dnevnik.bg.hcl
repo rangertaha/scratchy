@@ -21,7 +21,7 @@ job "dnevnik.bg" {
     id            = "articles"
     allow         = ["^/[a-z0-9_/-]+/\\d{4}/\\d{2}/\\d{2}/\\d+_[^/?]+/(\\?ref=rss)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

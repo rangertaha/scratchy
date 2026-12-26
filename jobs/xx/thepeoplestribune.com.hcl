@@ -8,7 +8,7 @@ job "thepeoplestribune.com" {
     allow         = ["^/\\d{4}/\\d{2}/\\d{2}/[^/]+/?$"]
     deny          = ["edition/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

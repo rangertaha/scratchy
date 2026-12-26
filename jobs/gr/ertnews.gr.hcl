@@ -12,7 +12,7 @@ job "ertnews.gr" {
     allow         = ["^/(eidiseis|roi-idiseon|ert3)(/[a-z0-9_-]+)?/[a-z0-9-]{20,}/$"]
     deny          = ["/live-"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -18,7 +18,7 @@ job "yomiuri.co.jp" {
       "^/(national|politics|world|economy|science|culture|sports|local|election|medical|life|kyoiku)(/[a-z0-9_-]+)*/\\d{8}-[A-Z0-9]+/$",
     ]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

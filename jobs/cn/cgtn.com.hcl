@@ -22,7 +22,7 @@ job "cgtn.com" {
     hosts         = ["news.cgtn.com"]
     allow         = ["^/news/\\d{4}-\\d{2}-\\d{2}/[^/]+/(p|index)\\.html(\\?.*)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

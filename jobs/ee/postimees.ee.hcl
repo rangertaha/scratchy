@@ -12,7 +12,7 @@ job "postimees.ee" {
     hosts         = ["www.postimees.ee", "maailm.postimees.ee", "majandus.postimees.ee", "arvamus.postimees.ee"]
     allow         = ["^/\\d{6,}/[a-z0-9-]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

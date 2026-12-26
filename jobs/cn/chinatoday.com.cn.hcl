@@ -6,7 +6,7 @@ job "chinatoday.com.cn" {
     id            = "articles"
     allow         = ["/\\d{6}/t\\d{8}_\\d+\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

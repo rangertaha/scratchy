@@ -13,7 +13,7 @@ job "politiken.dk" {
     allow         = ["^/[a-z_]+(/[a-z_]+)*/art\\d+/[^/?#]+$"]
     deny          = ["^/(shorts|podcast|live|tag|shop|om_politiken)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

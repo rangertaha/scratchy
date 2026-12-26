@@ -10,7 +10,7 @@ job "tvnet.lv" {
     id            = "articles"
     allow         = ["^/\\d{7,}/[^/?#]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

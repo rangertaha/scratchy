@@ -8,7 +8,7 @@ job "scripting.com" {
     id            = "articles"
     allow         = ["^/(scripting/)?\\d{4}/\\d{2}/\\d{2}/\\w+\\.html"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

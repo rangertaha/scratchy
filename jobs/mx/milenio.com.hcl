@@ -11,7 +11,7 @@ job "milenio.com" {
     allow         = ["^/[a-z-]+(/[a-z-]+)?/[a-z0-9]+(-[a-z0-9]+){3,}$"]
     deny          = ["^/(mileniotv|milenio-tv|videos|fotos|suscripciones)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

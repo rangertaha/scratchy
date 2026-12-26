@@ -7,7 +7,7 @@ job "shobannews.com" {
     id            = "articles"
     allow         = ["^/[a-z]+_sb\\w+\\.html"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

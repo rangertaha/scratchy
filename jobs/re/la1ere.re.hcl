@@ -6,7 +6,7 @@ job "la1ere.re" {
     id            = "articles"
     allow         = ["-\\d{6,}\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

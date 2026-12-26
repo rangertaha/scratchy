@@ -7,7 +7,7 @@ job "staplesworld.com" {
     id            = "articles"
     allow         = ["^/(news|sports|opinion|community)/[^/]+(-[^/-]+){2,}"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

@@ -12,7 +12,7 @@ job "dmag.co.il" {
     id            = "articles"
     allow         = ["^/pub/shvii/[a-z0-9-]+/index\\.html/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

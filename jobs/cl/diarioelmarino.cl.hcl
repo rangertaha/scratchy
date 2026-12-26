@@ -24,7 +24,7 @@ job "diarioelmarino.cl" {
     id            = "articles"
     allow         = ["^/categoria/[a-z0-9-]+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

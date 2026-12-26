@@ -12,7 +12,7 @@ job "ria.ru" {
     allow         = ["^/\\d{8}/[^/?#]+-\\d+\\.html$"]
     deny          = ["-print\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

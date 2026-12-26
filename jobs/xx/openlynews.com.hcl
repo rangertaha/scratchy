@@ -6,7 +6,7 @@ job "openlynews.com" {
     id            = "articles"
     allow         = ["^/i/\\?id=[0-9a-f-]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

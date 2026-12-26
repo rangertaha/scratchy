@@ -17,7 +17,7 @@ job "svt.se" {
     allow         = ["^/(nyheter|sport|kultur)(/[a-z0-9-]+){1,3}$"]
     deny          = ["^/nyheter/om/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

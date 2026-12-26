@@ -6,7 +6,7 @@ job "weiwuhui.com" {
     id            = "articles"
     allow         = ["^/\\d+\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

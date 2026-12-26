@@ -11,7 +11,7 @@ job "alarabiya.net" {
     hosts         = ["english.alarabiya.net"]
     allow         = ["^/[A-Za-z-]+/[a-z-]+/\\d{4}/\\d{2}/\\d{2}/[^/?#]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

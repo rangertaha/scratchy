@@ -22,7 +22,7 @@ job "thehindu.com" {
     id            = "articles"
     allow         = ["^/[A-Za-z0-9-]+(/[A-Za-z0-9-]+)*/[^/]+/article\\d+\\.ece$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

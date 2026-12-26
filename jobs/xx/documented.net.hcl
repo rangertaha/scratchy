@@ -6,7 +6,7 @@ job "documented.net" {
     id            = "articles"
     allow         = ["^/(investigations|reporting)/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

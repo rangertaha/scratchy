@@ -18,7 +18,7 @@ job "cnn.com" {
     allow         = ["^/\\d{4}/\\d{2}/\\d{2}/[a-z-]+/[a-z0-9-]+(/index\\.html)?$"]
     deny          = ["/live-news/", "/video/", "/gallery/", "-vis(/index\\.html)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

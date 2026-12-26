@@ -7,7 +7,7 @@ job "cumberland-advocate.com" {
     id            = "articles"
     allow         = ["^/content/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

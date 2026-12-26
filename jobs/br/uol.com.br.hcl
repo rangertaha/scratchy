@@ -17,7 +17,7 @@ job "uol.com.br" {
     hosts         = ["www1.folha.uol.com.br"]
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/\\d{4}/\\d{2}/[a-z0-9-]+\\.shtml$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

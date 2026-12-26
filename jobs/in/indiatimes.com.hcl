@@ -24,7 +24,7 @@ job "indiatimes.com" {
     hosts         = ["timesofindia.indiatimes.com"]
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)*/articleshow/\\d+\\.cms$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

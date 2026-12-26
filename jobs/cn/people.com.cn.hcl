@@ -6,7 +6,7 @@ job "people.com.cn" {
     id            = "articles"
     allow         = ["^/n\\d?/\\d{4}/\\d{4}/c\\d+-\\d+\\.html"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

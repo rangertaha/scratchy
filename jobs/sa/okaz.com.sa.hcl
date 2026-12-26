@@ -10,7 +10,7 @@ job "okaz.com.sa" {
     id            = "articles"
     allow         = ["^/[a-z-]+/[a-z-]+/\\d+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

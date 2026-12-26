@@ -7,7 +7,7 @@ job "fillmoregazette.com" {
     id            = "articles"
     allow         = ["^/[a-z-]+/[^/?]+(-[^/?-]+){2,}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

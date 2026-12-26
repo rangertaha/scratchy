@@ -7,7 +7,7 @@ job "hbnews.us" {
     id            = "articles"
     allow         = ["^/(communit|feature)\\w*\\.html$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

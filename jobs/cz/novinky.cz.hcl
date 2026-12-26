@@ -16,7 +16,7 @@ job "novinky.cz" {
     id            = "articles"
     allow         = ["^/clanek/[a-z0-9-]+-\\d{6,}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

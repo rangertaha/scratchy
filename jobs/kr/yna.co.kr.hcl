@@ -11,7 +11,7 @@ job "yna.co.kr" {
     hosts         = ["en.yna.co.kr"]
     allow         = ["^/view/AEN\\d+(\\?.*)?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

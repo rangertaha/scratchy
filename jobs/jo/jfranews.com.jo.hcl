@@ -19,7 +19,7 @@ job "jfranews.com.jo" {
     id            = "articles"
     allow         = ["^/article/\\d+/?$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

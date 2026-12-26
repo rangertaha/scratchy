@@ -24,7 +24,7 @@ job "rtvslo.si" {
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+){1,3}/\\d{5,}$"]
     deny          = ["^/(tv|radio|uporaba|rtv)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

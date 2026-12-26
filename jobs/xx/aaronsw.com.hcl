@@ -6,7 +6,7 @@ job "aaronsw.com" {
     id            = "articles"
     allow         = ["^/weblog/[a-z0-9]{4,}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

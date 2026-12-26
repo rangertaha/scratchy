@@ -14,7 +14,7 @@ job "delfi.lt" {
     allow         = ["^/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+-\\d{8,}$"]
     deny          = ["^/(?:tv|partnerio-turinys|projektai)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

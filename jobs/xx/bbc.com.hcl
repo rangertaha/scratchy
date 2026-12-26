@@ -22,7 +22,7 @@ job "bbc.com" {
     id            = "articles"
     allow         = ["^/(news|sport)(/[a-z0-9-]+)*/articles/c[a-z0-9]{9,}$", "^/[a-z-]+/article/\\d{8}-[a-z0-9-]+$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

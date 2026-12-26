@@ -6,7 +6,7 @@ job "oneillinois.com" {
     id            = "articles"
     allow         = ["^/blog/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

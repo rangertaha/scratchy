@@ -11,7 +11,7 @@ job "hurriyet.com.tr" {
     allow         = ["^/[a-z0-9-]+(/[a-z0-9-]+)?/[a-z0-9-]+-\\d{7,}/?$"]
     deny          = ["^/(video|galeri|advertorial|resmi-ilanlar)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

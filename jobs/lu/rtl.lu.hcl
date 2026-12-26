@@ -10,7 +10,7 @@ job "rtl.lu" {
     id            = "articles"
     allow         = ["^/(?:news|sport|kultur|lifestyle)/[a-z0-9-]+/[a-z0-9-]+-\\d{6,}$"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

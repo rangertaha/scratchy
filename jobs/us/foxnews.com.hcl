@@ -17,7 +17,7 @@ job "foxnews.com" {
     allow         = ["^/[a-z-]+/[a-z0-9-]+$"]
     deny          = ["^/(video|category|shows|person)/"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

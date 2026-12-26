@@ -6,7 +6,7 @@ job "kyhealthnews.org" {
     id            = "articles"
     allow         = ["^/\\d{4}/\\d{2}/\\d{2}/[^/]+"]
     content_types = ["html"]
-    extractor     = "article"
+    extractors    = ["article", "comment"]
   }
 
   rule {

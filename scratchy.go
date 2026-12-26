@@ -8,7 +8,7 @@
 //
 // The result has all the commands of scratchy, and its settings name what was
 // registered. A program with a command line of its own calls Run instead. See
-// docs/architecture.md.
+// docs/extending.md.
 package scratchy
 
 import (

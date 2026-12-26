@@ -84,7 +84,7 @@
       <tspan x="178" y="-131.2">frontier in memory and KV scratchy_frontier</tspan>
       <tspan x="178" y="-118.8">rules that take items share page_limit</tspan>
       <tspan x="178" y="-106.4">hosts in heaps: ready, asleep, parked</tspan>
-      <tspan x="178" y="-94">stories before menus, by the address</tspan>
+      <tspan x="178" y="-94">pages with the best chance first</tspan>
       <tspan x="178" y="-81.6">queue: priority, fifo or lifo</tspan>
       <tspan x="178" y="-69.2">middleware: url_length, strip_params, priority</tspan>
     </text>

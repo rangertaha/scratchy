@@ -113,16 +113,16 @@ scratchy domains crawl news
 ```
 
 You or an AI agent can check a job, correct what it finds and undo a change, and jobs can
-share patterns, selectors and extractors. [docs/jobs.md](docs/jobs.md#improving-a-job) says how.
+share patterns, selectors and extractors. [docs/running.md](docs/running.md#improving-a-job) says how.
 
-[docs/jobs.md](docs/jobs.md#many-domains) says how to tune them one by one, or to
+[docs/running.md](docs/running.md#many-domains) says how to tune them one by one, or to
 crawl a whole list as one job.
 
 `scratchy stream --type article` prints new items as they come in. Jobs can also
-[open pages in a browser](docs/architecture.md#the-browser) that are empty without JavaScript,
-and be sorted by [IPTC topics](docs/jobs.md#topics). There are item types for most things found
+[open pages in a browser](docs/deploy.md#the-browser) that are empty without JavaScript,
+and be sorted by [IPTC topics](docs/types.md#topics). There are item types for most things found
 online, and others can be made from [schema.org, Open Graph, Twitter Cards and
-more](docs/jobs.md#metadata-standards).
+more](docs/types.md#metadata-standards).
 
 ## Agents
 
@@ -135,7 +135,7 @@ Point an MCP client at `http://127.0.0.1:7410/mcp`, or have it run
   (`list_topics`, `find_sites`), and manage the server
   (`list_services`, `get_metrics`, `nats_status`). Each has a schema for what it
   takes and returns. A job can be given in HCL or as an object.
-- **Resources** to read for context: the [job guide](docs/jobs.md), the schema of a
+- **Resources** to read for context: [these guides](docs/README.md), the schema of a
   job, the item types, any saved job (`scratchy://jobs/{name}`) and site
   (`scratchy://sites/{name}`).
 - **Prompts** to start it on a task: `create_job`, `fix_job`, `improve_job`, `review_items`,
@@ -145,7 +145,7 @@ Point an MCP client at `http://127.0.0.1:7410/mcp`, or have it run
 
 A Go program can import `github.com/rangertaha/scratchy` and add services, middlewares,
 storage and databases of its own. A service can also run elsewhere, in any language, and
-join over NATS. [docs/architecture.md](docs/architecture.md#adding-to-it)
+join over NATS. [docs/extending.md](docs/extending.md)
 has examples.
 
 ## Managing NATS
@@ -187,7 +187,7 @@ Run by a user, scratchy reads `~/.config/scratchy` first and keeps its data in
 `~/.local/share/scratchy`.
 
 The API listens on `127.0.0.1:7410`. It refuses to listen anywhere else without
-a token. Prometheus finds [the metrics](docs/architecture.md#metrics) of all services at `/metrics`.
+a token. Prometheus finds [the metrics](docs/deploy.md#metrics) of all services at `/metrics`.
 
 ### Containers and Kubernetes
 
@@ -202,11 +202,29 @@ helm install scratchy charts/scratchy --set image.repository=registry.example.co
 
 ## Architecture
 
-![Architecture](docs/crawler.svg)
+```mermaid
+flowchart TB
+  you([you or an AI agent]) -- job --> api --> job --> scheduler
+  scheduler -- page to fetch --> downloader -- page --> spiders
+  spiders -- links --> scheduler
+  spiders -- records --> pipeline --> exporter --> items[["items"]]
+  downloader <--> web((sites))
+```
 
-[docs/architecture.md](docs/architecture.md) explains the services, how
-instances share work, how to run more than one server, and how to add a
-storage backend, a database or a downloader.
+Each box is a service of its own that talks to the others over NATS.
+[docs/architecture.md](docs/architecture.md) explains them.
+
+## Documentation
+
+| Page | About |
+|------|-------|
+| [jobs.md](docs/jobs.md) | Writing a job: rules, extractors, selectors, settings |
+| [types.md](docs/types.md) | Item types, metadata standards, topics |
+| [running.md](docs/running.md) | Trying, running, checking and improving jobs |
+| [deploy.md](docs/deploy.md) | One server, several, containers and Kubernetes, metrics |
+| [extending.md](docs/extending.md) | Services, middlewares and backends of your own |
+| [architecture.md](docs/architecture.md) | The services, and what is kept where |
+| [implementation.md](docs/implementation.md) | A walk through the code |
 
 ## Development
 

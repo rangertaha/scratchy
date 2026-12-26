@@ -115,7 +115,7 @@ scheduler {
 
 # Pages that are empty without JavaScript are opened in a browser. That needs
 # chromium with chromedriver, or firefox with geckodriver. Under systemd it also needs
-# /usr/share/doc/scratchy/browser.conf, see docs/architecture.md.
+# /usr/share/doc/scratchy/browser.conf, see docs/deploy.md.
 webdriver {
   # browser = "chrome" # or "firefox"; the first that is installed
   # pages   = 4        # open at once
@@ -136,7 +136,7 @@ operator {
   # min_pages      = 20
 }
 
-# Middlewares run around what the services do; docs/architecture.md lists them.
+# Middlewares run around what the services do; docs/extending.md lists them.
 # middleware "job" "limits" {
 #   page_limit  = 10000
 #   byte_limit  = "2GB"

@@ -3,6 +3,18 @@
 A walk through the code, for whoever wants to change it. [architecture.md](architecture.md)
 says what each service is for, and [jobs.md](jobs.md) what a job can say.
 
+```mermaid
+flowchart TB
+  main["cmd/scratchy"] --> cli["internal/cli<br/>commands"]
+  cli --> app["internal/app<br/>starts services"]
+  cli --> mcp["internal/mcpserver"] --> apic["services/api/client"]
+  app --> svc["internal/services/*/service"]
+  svc --> cl["internal/services/*/client"] --> bus["internal/bus<br/>NATS"]
+  svc --> pure["internal/extract, internal/tune<br/>pages and rules, no NATS or database"]
+  svc -- "store only" --> store["internal/store<br/>GORM"]
+  pure --> model["internal/model<br/>jobs, items, types"]
+```
+
 - [Where things are](#where-things-are)
 - [Starting up](#starting-up)
 - [How services talk](#how-services-talk)
@@ -64,6 +76,14 @@ service returns an error, all stop and the process ends, for systemd to restart.
 
 ## How services talk
 
+```mermaid
+flowchart LR
+  a([service]) -- "Work: waits up to a week" --> w[["SCRATCHY_WORK"]] --> b([one instance])
+  a -- "Event: waits up to a day" --> e[["SCRATCHY_EVENTS"]] --> j([job service])
+  a <-- "Request: answered or unavailable" --> c([one instance])
+  a -. "Signal: may be lost" .-> d([whoever listens])
+```
+
 `internal/bus` has four ways, each with its own subjects:
 
 | | For | If nobody listens | Code |
@@ -88,6 +108,12 @@ right without locks:
   five, it stops working on the run, before anyone else can take it over.
 
 ## What a job goes through before it runs
+
+```mermaid
+flowchart TB
+  in(["HCL or JSON"]) --> dec["DecodeSpec<br/>one form"] --> res["Resolve<br/>put in what is shared"] --> norm["Normalize<br/>defaults, limits"] --> comp["Compile<br/>every selector"] --> ok(["saved as given"])
+  dec & res & norm & comp -- mistake --> no(["refused"])
+```
 
 However a job arrives, it ends as a `model.Spec`:
 
@@ -137,6 +163,16 @@ A run's first page, `https://news.example/`:
    up after it.
 
 ## The frontier
+
+```mermaid
+stateDiagram-v2
+  [*] --> parked: too many domains at once
+  [*] --> ready: first page of a host
+  parked --> ready: another domain finished
+  ready --> asleep: page sent, delay begins
+  asleep --> ready: delay is over
+  ready --> [*]: no page left
+```
 
 `internal/services/scheduler/service/frontier.go` holds one run in memory, and one goroutine
 owns it, so it has no locks. The bucket has a copy of every entry for the next owner.
@@ -237,6 +273,14 @@ way to the network.
 
 ## Which pages go first
 
+```mermaid
+flowchart TB
+  link([link]) --> own{"rule of the job<br/>with a chance?"}
+  own -- yes --> c["its chance"]
+  own -- no --> com["builtin.hcl:<br/>by the address"] --> c
+  c --> q["queue: best first"] --> page([page read]) -- "items it gave" --> learn["chance of the rule moves"] --> q
+```
+
 Those with the best chance of an item. `chance.go` in the scheduler takes it from the first
 rule that has one: of the job, or else of `builtin.hcl`, which goes by the address. The
 spider reports how many whole records a page gave, and after 10, 20, 40 pages of a rule and
@@ -284,6 +328,17 @@ settings chooses another.
 
 ## The database
 
+```mermaid
+erDiagram
+  job }o--o{ domain : domains
+  job }o--o{ pattern : patterns
+  job }o--o{ selector : selectors
+  job }o--o{ extractor : extractors
+  job ||--o{ run : has
+  domain ||--o{ url_pattern : has
+  topic |o--o{ topic : "is above"
+```
+
 `internal/store` is the only package that uses GORM, and `internal/services/store` the only
 service that uses `internal/store`. All tables are in `internal/store/tables.go`,
 and `migrate.go` brings those of an older version up to date.
@@ -318,14 +373,7 @@ and `migrate.go` brings those of an older version up to date.
 | `url_pattern` | A kind of URL on a site, such as `/news/*`: how many pages and items it gave, and its vector |
 | `topic` | A topic under its parent: those of IPTC, and those of `topics.d` with codes that start with `own:`. With a vector |
 
-```
-job >──< domain                         domains
-job >──< pattern, selector, extractor   patterns, selectors, extractors
-domain ──< url_pattern
-job ──< run
-```
-
-These are foreign keys. A link goes with either end. What is below a site goes when the
+The lines in the diagram are foreign keys, but for the topics. A link goes with either end. What is below a site goes when the
 site does, and a site goes with its last job. The number of rows does not grow with what
 is crawled, but for runs.
 
@@ -376,13 +424,13 @@ its `json` and `hcl` names, its default in `Normalize`, and a line in
 
 **A new transform:** add a case to `compileTransform` in `internal/extract/transform.go`.
 
-**A new service** of a program of your own: see [A service](architecture.md#a-service). One
+**A new service** of a program of your own: see [A service](extending.md#a-service). One
 that comes with scratchy: make `internal/services/<name>/client` with its subjects and messages, and
 `internal/services/<name>/service` with a `Run`. Add it to `services` in `internal/app/app.go` and
 to `config.Services`. Metrics added to `env.Metrics` are collected without more.
 
 **A new kind of middleware, storage or database:** see
-[Adding to it](architecture.md#adding-to-it).
+[extending.md](extending.md).
 
 Tests: `make check` runs all with the race detector. `internal/app` starts whole servers
 against local sites and is the place to test what several services do together.

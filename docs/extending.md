@@ -173,7 +173,7 @@ These come with scratchy:
 
 | Block | Does | Settings |
 |-------|------|----------|
-| `"job" "limits"` | Holds every job to the server's limits, whatever its spec says | `page_limit`, `depth_limit`, `delay`, `obey_robots` |
+| `"job" "limits"` | Holds every job to the server's limits, whatever its spec says | `page_limit`, `depth_limit`, `byte_limit`, `delay`, `obey_robots` |
 | `"scheduler" "url_length"` | Drops long URLs | `max` (2083) |
 | `"scheduler" "strip_params"` | Removes query parameters that do not change the page | `params` (`utm_*`, `fbclid`, `gclid`) |
 | `"scheduler" "priority"` | Crawls some pages of a host before others | `match "regex" { priority = 10 }` |

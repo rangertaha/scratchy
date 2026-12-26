@@ -98,8 +98,8 @@ rule {
 ```
 
 It is only what a run starts from. After ten pages of a rule what they gave counts as much
-as the number does, and more from then on. `scratchy check` says when another number
-would fit better. A rule with an `allow` goes before one for all pages. Where no rule has
+as the number does, and more from then on. `scratchy saved check` says when
+another number would fit better. A rule with an `allow` goes before one for all pages. Where no rule has
 a chance the address decides: a title of four words, a long number or a date is 0.9, a
 menu, tag or page about the site 0.1, and the rest 0.5. These are rules too, in
 `internal/model/builtin.hcl`.
@@ -167,7 +167,7 @@ extractor "article" {
 The first selector that yields a value of the prop's type is used. Give each a `chance`
 from 0 to 1, of how likely it is to be right, and the best is tried first; one without
 has 0.5. `priority` comes before it: higher ones are tried first whatever their chance.
-`scratchy check` says when a selector of the job is right less or more often than that,
+`scratchy saved check` says when a selector of the job is right less or more often than that,
 by what the others find on the same pages.
 
 ```hcl

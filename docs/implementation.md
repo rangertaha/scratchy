@@ -210,7 +210,7 @@ values, narrows them with `then` blocks, and passes them through its transforms.
 The prop's own transforms follow, and `typed` turns the text into a number, date or
 bool. Text that cannot be one counts as not found, so the next selector is tried.
 
-`records` blocks and `fields` make nested objects (`nested.go`) in the same way,
+`records` blocks and selectors with a `field` make nested objects (`nested.go`) in the same way,
 with a limit on how deep they go.
 
 Regular expressions are Go's, which take time in proportion to the text whatever

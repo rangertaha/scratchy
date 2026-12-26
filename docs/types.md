@@ -107,7 +107,7 @@ they are about,
 | Knowledge | `paper`, `report`, `dataset`, `course`, `law`, `statement`, `term`, `how_to`, `recipe` |
 | Talk | `question`, `discussion`, `comment` |
 | Software | `software`, `repository` |
-| Anything else | `page` |
+| Anything else | `web_page` |
 
 All but the first four are `declared`: an item is one only when its extractor says
 so with `item_type` or by its name, as many of them have much the same properties.

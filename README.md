@@ -1,5 +1,8 @@
 # scratchy
 
+[![Go version](https://img.shields.io/github/go-mod/go-version/rangertaha/scratchy)](go.mod)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+
 ![Scratchy](docs/scratchy.jpeg)
 
 A web crawler made of microservices that talk over NATS. You, or an AI agent,

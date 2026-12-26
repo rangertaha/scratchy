@@ -84,7 +84,7 @@ The scheduler starts a job when its cron time comes, as long as fewer than
 `concurrent_jobs` (100, in `scratchy.hcl`) are under way. The rest wait their turn.
 
 `jobs/dev` has small jobs to develop with:
-`articles` and `profiles` (ProPublica's stories and journalists), `assets` (companies,
+`articles` and `profiles` (ProPublica's stories and journalists), `comments`, `assets` (companies,
 metals and coins by market value), `rates` (the euro's reference rates) and `yields`
 (US Treasury bonds). `scratchy try jobs/dev/assets.hcl` needs no server.
 

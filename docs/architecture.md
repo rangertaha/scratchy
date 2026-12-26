@@ -213,7 +213,8 @@ flowchart LR
 
 | Store | Holds |
 |-------|-------|
-| Database | Jobs, runs and their reports, and records |
+| Database | Jobs, runs and their reports, item types, sites and topics |
+| NATS stream | Items, for 30 days unless set |
 | NATS key/value | What the services share about runs: state, frontiers, leases, the pace of each host, robots.txt; domain lists |
 | Cache | Downloaded pages, in the folder `<data_dir>/cache` unless set |
 | File store | `exports/<job>.jsonl` |

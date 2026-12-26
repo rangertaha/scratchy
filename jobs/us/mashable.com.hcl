@@ -2,12 +2,12 @@ job "mashable.com" {
   title      = "Mashable"
   lang       = "en"
   domains    = ["mashable.com"]
-  start_urls = ["https://mashable.com/"]
+  start_urls = ["https://mashable.com/", "https://mashable.com/feeds/rss/all"]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +16,17 @@ job "mashable.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feeds/rss/all$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

@@ -1,5 +1,6 @@
 job "e15.cz" {
   schedule = "49 4 * * *"
+  topics   = ["economy, business and finance"]
   domains  = ["www.e15.cz"]
   start_urls = [
     "http://www.e15.cz/",
@@ -48,7 +49,7 @@ job "e15.cz" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false

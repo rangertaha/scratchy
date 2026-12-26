@@ -2,12 +2,12 @@ job "vg.no" {
   title      = "VG"
   lang       = "no"
   domains    = ["vg.no"]
-  start_urls = ["https://vg.no/"]
+  start_urls = ["https://vg.no/", "https://www.vg.no/rss/feed?format=rss"]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +16,17 @@ job "vg.no" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/feed\\?format=rss$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

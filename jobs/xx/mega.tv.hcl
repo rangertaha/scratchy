@@ -1,12 +1,12 @@
 job "mega.tv" {
   title      = "WSBS"
   domains    = ["mega.tv"]
-  start_urls = ["https://mega.tv/"]
+  start_urls = ["https://mega.tv/", "https://mega.tv/feed"]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -15,11 +15,17 @@ job "mega.tv" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feed$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

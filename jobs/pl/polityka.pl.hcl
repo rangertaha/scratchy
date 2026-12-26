@@ -1,11 +1,11 @@
 job "polityka.pl" {
   domains    = ["polityka.pl"]
-  start_urls = ["https://polityka.pl/"]
+  start_urls = ["https://polityka.pl/", "https://www.polityka.pl/rss/articles.xml?list=517"]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -14,11 +14,17 @@ job "polityka.pl" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/articles\\.xml\\?list=517$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

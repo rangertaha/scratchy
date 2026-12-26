@@ -2,12 +2,17 @@ job "derechadiario.com.ar" {
   title      = "La Derecha Diario"
   lang       = "es"
   domains    = ["derechadiario.com.ar"]
-  start_urls = ["https://derechadiario.com.ar/"]
+  start_urls = [
+    "https://derechadiario.com.ar/",
+    "https://derechadiario.com.ar/rss",
+    "https://derechadiario.com.ar/rss/cat/politica",
+    "https://derechadiario.com.ar/rss/cat/economia",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +21,17 @@ job "derechadiario.com.ar" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss$", "^/rss/cat/politica$", "^/rss/cat/economia$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

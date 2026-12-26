@@ -3,12 +3,16 @@ job "donkr.dn.ua" {
   description = "Q12102026, from Wikidata Q12102026"
   lang        = "ru"
   domains     = ["donkr.dn.ua"]
-  start_urls  = ["http://www.donkr.dn.ua/"]
+  start_urls  = [
+    "http://www.donkr.dn.ua/",
+    "http://donkr.dn.ua/feed",
+    "http://donkr.dn.ua/rsslatest.xml",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -17,11 +21,17 @@ job "donkr.dn.ua" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feed$", "^/rsslatest\\.xml$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

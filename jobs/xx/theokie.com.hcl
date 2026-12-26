@@ -1,6 +1,6 @@
 job "theokie.com" {
   domains    = ["theokie.com"]
-  start_urls = ["https://www.theokie.com/"]
+  start_urls = ["https://www.theokie.com/", "https://www.theokie.com/feed/"]
 
   rule {
     id            = "articles"
@@ -17,11 +17,17 @@ job "theokie.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feed/$"]
+    content_types = ["xml"]
   }
 
   extractor "article" {

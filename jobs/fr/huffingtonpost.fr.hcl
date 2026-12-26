@@ -2,12 +2,12 @@ job "huffingtonpost.fr" {
   title      = "Le Huffington Post"
   lang       = "fr"
   domains    = ["huffingtonpost.fr"]
-  start_urls = ["https://www.huffingtonpost.fr/"]
+  start_urls = ["https://www.huffingtonpost.fr/", "https://www.huffingtonpost.fr/rss/all_headline.xml"]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +16,17 @@ job "huffingtonpost.fr" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/all_headline\\.xml$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

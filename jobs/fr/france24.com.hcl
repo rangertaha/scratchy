@@ -2,7 +2,7 @@ job "france24.com" {
   title      = "FRANCE 24"
   lang       = "fr"
   domains    = ["france24.com"]
-  start_urls = ["https://www.france24.com/"]
+  start_urls = ["https://www.france24.com/", "https://www.france24.com/en/rss"]
 
   rule {
     id = "articles"
@@ -21,6 +21,12 @@ job "france24.com" {
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/en/rss$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

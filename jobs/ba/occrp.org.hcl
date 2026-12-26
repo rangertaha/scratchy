@@ -2,12 +2,17 @@ job "occrp.org" {
   title      = "Organized Crime and Corruption Reporting Project"
   lang       = "en"
   domains    = ["occrp.org"]
-  start_urls = ["https://occrp.org/"]
+  start_urls = [
+    "https://occrp.org/",
+    "https://www.occrp.org/en/feed",
+    "https://www.occrp.org/en/investigations/feed",
+    "https://www.occrp.org/en/scoops/feed",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +21,17 @@ job "occrp.org" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/en/feed$", "^/en/investigations/feed$", "^/en/scoops/feed$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

@@ -1,7 +1,7 @@
 job "cand.com.vn" {
   title      = "Báo Công an nhân dân"
   domains    = ["cand.vn"]
-  start_urls = ["https://cand.vn/"]
+  start_urls = ["https://cand.vn/", "https://cand.vn/rss/home.rss"]
 
   rule {
     id            = "articles"
@@ -18,11 +18,17 @@ job "cand.com.vn" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/home\\.rss$"]
+    content_types = ["xml"]
   }
 
   extractor "article" {

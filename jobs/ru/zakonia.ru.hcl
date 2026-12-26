@@ -1,11 +1,15 @@
 job "zakonia.ru" {
   domains    = ["zakonia.ru"]
-  start_urls = ["https://zakonia.ru/"]
+  start_urls = [
+    "https://zakonia.ru/",
+    "https://www.zakonia.ru/rss/1",
+    "https://www.zakonia.ru/rss/2",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -14,11 +18,17 @@ job "zakonia.ru" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/1$", "^/rss/2$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

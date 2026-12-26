@@ -1,11 +1,15 @@
 job "tinyprojects.dev" {
   domains    = ["tinyprojects.dev"]
-  start_urls = ["https://tinyprojects.dev/"]
+  start_urls = [
+    "https://tinyprojects.dev/",
+    "https://tinyprojects.dev/feed.xml",
+    "https://daily.tinyprojects.dev/daily-blog.xml",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -14,11 +18,17 @@ job "tinyprojects.dev" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feed\\.xml$", "^/daily-blog\\.xml$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

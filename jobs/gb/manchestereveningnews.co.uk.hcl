@@ -2,12 +2,12 @@ job "manchestereveningnews.co.uk" {
   title      = "Manchester Evening News"
   lang       = "en"
   domains    = ["manchestereveningnews.co.uk"]
-  start_urls = ["https://www.manchestereveningnews.co.uk/"]
+  start_urls = ["https://www.manchestereveningnews.co.uk/", "https://www.manchestereveningnews.co.uk/?service=rss"]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +16,17 @@ job "manchestereveningnews.co.uk" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/\\?service=rss$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

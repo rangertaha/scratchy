@@ -1,11 +1,15 @@
 job "marie-javelle.fr" {
   domains    = ["marie-javelle.fr"]
-  start_urls = ["https://marie-javelle.fr/"]
+  start_urls = [
+    "https://marie-javelle.fr/",
+    "https://marie-javelle.fr/feed/",
+    "https://marie-javelle.fr/feed/?post_type=jm_breaking_news",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -14,11 +18,17 @@ job "marie-javelle.fr" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feed/$", "^/feed/\\?post_type=jm_breaking_news$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

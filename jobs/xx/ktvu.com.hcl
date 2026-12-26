@@ -1,12 +1,17 @@
 job "ktvu.com" {
   title      = "KTVU Fox 2"
   domains    = ["ktvu.com"]
-  start_urls = ["https://ktvu.com/"]
+  start_urls = [
+    "https://ktvu.com/",
+    "https://www.ktvu.com/rss.xml",
+    "https://www.ktvu.com/rss/category/local-news",
+    "https://www.ktvu.com/rss/category/national-news",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -15,11 +20,17 @@ job "ktvu.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss\\.xml$", "^/rss/category/local-news$", "^/rss/category/national-news$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

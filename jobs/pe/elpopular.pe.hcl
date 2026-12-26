@@ -1,12 +1,17 @@
 job "elpopular.pe" {
   title      = "Diario El Popular"
   domains    = ["elpopular.pe"]
-  start_urls = ["https://elpopular.pe/"]
+  start_urls = [
+    "https://elpopular.pe/",
+    "https://elpopular.pe/rss/home.xml",
+    "https://elpopular.pe/rss/espectaculos.xml",
+    "https://elpopular.pe/rss/virales.xml",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -15,11 +20,17 @@ job "elpopular.pe" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/home\\.xml$", "^/rss/espectaculos\\.xml$", "^/rss/virales\\.xml$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

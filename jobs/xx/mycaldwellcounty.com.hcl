@@ -1,7 +1,7 @@
 job "mycaldwellcounty.com" {
   title      = "Caldwell County News"
   domains    = ["mycaldwellcounty.com"]
-  start_urls = ["http://mycaldwellcounty.com/"]
+  start_urls = ["http://mycaldwellcounty.com/", "http://mycaldwellcounty.com/rss.xml"]
 
   rule {
     id            = "articles"
@@ -18,11 +18,17 @@ job "mycaldwellcounty.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss\\.xml$"]
+    content_types = ["xml"]
   }
 
   extractor "article" {

@@ -2,12 +2,17 @@ job "fox5atlanta.com" {
   title      = "Fox 5 Atlanta"
   lang       = "en"
   domains    = ["fox5atlanta.com"]
-  start_urls = ["https://www.fox5atlanta.com/"]
+  start_urls = [
+    "https://www.fox5atlanta.com/",
+    "https://www.fox5atlanta.com/rss.xml",
+    "https://www.fox5atlanta.com/rss/category/news",
+    "https://www.fox5atlanta.com/rss/category/local-news",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +21,17 @@ job "fox5atlanta.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss\\.xml$", "^/rss/category/news$", "^/rss/category/local-news$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

@@ -1,12 +1,17 @@
 job "liputan6.com" {
   title      = "Liputan6"
   domains    = ["liputan6.com"]
-  start_urls = ["https://liputan6.com/"]
+  start_urls = [
+    "https://liputan6.com/",
+    "https://feed.liputan6.com/rss/news",
+    "https://feed.liputan6.com/rss/bisnis",
+    "https://feed.liputan6.com/rss/showbiz",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -15,11 +20,17 @@ job "liputan6.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/news$", "^/rss/bisnis$", "^/rss/showbiz$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

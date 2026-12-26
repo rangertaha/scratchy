@@ -2,12 +2,15 @@ job "egcitizen.com" {
   title       = "Elk Grove Citizen"
   description = "Elk Grove Citizen, from Wikidata Q55665516"
   domains     = ["egcitizen.com"]
-  start_urls  = ["https://www.egcitizen.com/"]
+  start_urls  = [
+    "https://www.egcitizen.com/",
+    "https://www.egcitizen.com/?format=atom",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -16,11 +19,17 @@ job "egcitizen.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/\\?format=atom$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

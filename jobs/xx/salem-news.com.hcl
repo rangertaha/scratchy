@@ -1,7 +1,7 @@
 job "salem-news.com" {
   title      = "Salem News"
   domains    = ["salem-news.com"]
-  start_urls = ["http://salem-news.com/"]
+  start_urls = ["http://salem-news.com/", "http://salem-news.com/rss/rss.xml"]
 
   rule {
     id            = "articles"
@@ -18,11 +18,17 @@ job "salem-news.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/rss\\.xml$"]
+    content_types = ["xml"]
   }
 
   extractor "article" {

@@ -1,11 +1,16 @@
 job "catalunyadiari.com" {
   domains    = ["catalunyadiari.com"]
-  start_urls = ["https://catalunyadiari.com/"]
+  start_urls = [
+    "https://catalunyadiari.com/",
+    "https://catalunyadiari.com/rss/last-posts",
+    "https://catalunyadiari.com/rss/cat/societat",
+    "https://catalunyadiari.com/rss/cat/famosos",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -14,11 +19,17 @@ job "catalunyadiari.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss/last-posts$", "^/rss/cat/societat$", "^/rss/cat/famosos$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

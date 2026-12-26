@@ -3,7 +3,12 @@ job "npr.org" {
   lang       = "en"
   priority   = 10
   domains    = ["npr.org"]
-  start_urls = ["https://npr.org/"]
+  start_urls = [
+    "https://npr.org/",
+    "https://feeds.npr.org/1002/rss.xml",
+    "https://feeds.npr.org/1001/rss.xml",
+    "https://feeds.npr.org/1039/rss.xml",
+  ]
 
   rule {
     id = "articles"
@@ -22,6 +27,12 @@ job "npr.org" {
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/1002/rss\\.xml$", "^/1001/rss\\.xml$", "^/1039/rss\\.xml$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

@@ -1,7 +1,7 @@
 job "newsouthernview.com" {
   title      = "The New Southern View"
   domains    = ["newsouthernview.com"]
-  start_urls = ["http://newsouthernview.com/"]
+  start_urls = ["http://newsouthernview.com/", "http://www.newsouthernview.com/nsvfeed.xml"]
 
   rule {
     id            = "articles"
@@ -18,11 +18,17 @@ job "newsouthernview.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/nsvfeed\\.xml$"]
+    content_types = ["xml"]
   }
 
   extractor "article" {

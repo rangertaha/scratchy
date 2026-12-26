@@ -1,6 +1,10 @@
 job "themorningchronicle.net" {
   domains    = ["themorningchronicle.net"]
-  start_urls = ["https://www.themorningchronicle.net/"]
+  start_urls = [
+    "https://www.themorningchronicle.net/",
+    "https://www.themorningchronicle.net/feeds/posts/default",
+    "https://www.themorningchronicle.net/feeds/posts/default?alt=rss",
+  ]
 
   rule {
     id            = "articles"
@@ -17,11 +21,17 @@ job "themorningchronicle.net" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/feeds/posts/default$", "^/feeds/posts/default\\?alt=rss$"]
+    content_types = ["xml"]
   }
 
   extractor "article" {

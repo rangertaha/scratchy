@@ -1,11 +1,16 @@
 job "factinate.com" {
   domains    = ["factinate.com"]
-  start_urls = ["https://factinate.com/"]
+  start_urls = [
+    "https://factinate.com/",
+    "https://www.factinate.com/rss-feed?pub=editorial&follow=1",
+    "https://www.factinate.com/rss-feed?pub=people&follow=1",
+    "https://www.factinate.com/rss-feed?pub=places&follow=1",
+  ]
 
   rule {
     id = "articles"
     deny = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     extractor     = "article"
@@ -14,11 +19,17 @@ job "factinate.com" {
   rule {
     id = "profile"
     allow = [
-      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team)/[^/?#]+/?$",
+      "^/(author|authors|people|staff|profile|profiles|journalist|journalists|reporter|reporters|columnist|columnists|team|autor|autora|autores|auteur|auteurs|autore|autori|autoren|yazar|yazarlar|penulis|skribent|forfatter)/[^/?#]+/?$",
     ]
     content_types = ["html"]
     follow        = false
     extractor     = "person"
+  }
+
+  rule {
+    id            = "feeds"
+    allow         = ["^/rss-feed\\?pub=editorial&follow=1$", "^/rss-feed\\?pub=people&follow=1$", "^/rss-feed\\?pub=places&follow=1$"]
+    content_types = ["xml"]
   }
 
   # Any page is read, so only what states that it is an article is kept.

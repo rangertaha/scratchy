@@ -268,11 +268,13 @@ func (b *Bus) DropConsumer(ctx context.Context, kind, job string) error {
 }
 
 func (b *Bus) drop(ctx context.Context, stream, name string) error {
+	ctx, cancel := context.WithTimeout(ctx, slow)
+	defer cancel()
 	err := b.js.DeleteConsumer(ctx, stream, name)
-	if errors.Is(err, jetstream.ErrConsumerNotFound) {
-		return nil
+	if err != nil && !errors.Is(err, jetstream.ErrConsumerNotFound) {
+		return fmt.Errorf("drop consumer %s: %w", name, err)
 	}
-	return err
+	return nil
 }
 
 // Events reads one job's events in order. apply gets a batch with the
@@ -389,6 +391,10 @@ func (b *Bus) DropLetter(ctx context.Context, seq uint64) error {
 	return s.DeleteMsg(ctx, seq)
 }
 
+// slow is how long a change to a stream or its consumers may take. The server makes them
+// one by one, so they wait for each other when many runs start or end together.
+const slow = 30 * time.Second
+
 // create makes a consumer, a few at a time. Each run has its own, and the server makes
 // them one by one, so those of a thousand runs that start together would time out.
 func (b *Bus) create(ctx context.Context, stream string, cfg jetstream.ConsumerConfig) (jetstream.Consumer, error) {
@@ -398,7 +404,7 @@ func (b *Bus) create(ctx context.Context, stream string, cfg jetstream.ConsumerC
 		return nil, ctx.Err()
 	}
 	defer func() { <-b.creating }()
-	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	cctx, cancel := context.WithTimeout(ctx, slow)
 	defer cancel()
 	return b.js.CreateOrUpdateConsumer(cctx, stream, cfg)
 }

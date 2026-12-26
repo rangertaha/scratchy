@@ -450,11 +450,16 @@ func (b *Bus) PurgeWork(ctx context.Context, job string) error {
 
 // Purge drops what a stream has under a subject.
 func (b *Bus) Purge(ctx context.Context, stream, subject string) error {
+	ctx, cancel := context.WithTimeout(ctx, slow)
+	defer cancel()
 	s, err := b.js.Stream(ctx, stream)
-	if err != nil {
-		return err
+	if err == nil {
+		err = s.Purge(ctx, jetstream.WithPurgeSubject(subject))
 	}
-	return s.Purge(ctx, jetstream.WithPurgeSubject(subject))
+	if err != nil {
+		return fmt.Errorf("purge %s: %w", stream, err)
+	}
+	return nil
 }
 
 // PendingWork counts a job's messages of one kind that are not finished.

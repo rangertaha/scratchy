@@ -73,8 +73,8 @@ func find(cfg *config.WebDriver) (kind, error) {
 type browser struct {
 	kind    kind
 	cfg     *config.WebDriver
-	cmd     *exec.Cmd
-	exited  chan struct{}
+	leash   *leash
+	exited  chan struct{} // closed when the driver has ended
 	dir     string
 	base    string
 	session string
@@ -113,11 +113,14 @@ func open(ctx context.Context, k kind, cfg *config.WebDriver, allowPrivate bool,
 	// The server's own environment has tokens in it.
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "LANG=C.UTF-8", "HOME=" + b.dir, "TMPDIR=" + b.dir, "XDG_CONFIG_HOME=" + b.dir, "XDG_CACHE_HOME=" + b.dir, "XDG_RUNTIME_DIR=" + b.dir}
 	cmd.Dir = b.dir
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	if err = cmd.Start(); err != nil {
+	if b.leash, err = newLeash(b.dir, cmd.Env); err != nil {
 		return b, err
 	}
-	b.cmd = cmd
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pgid: b.leash.cmd.Process.Pid}
+	if err = cmd.Start(); err != nil {
+		close(b.exited)
+		return b, err
+	}
 	go func() { _ = cmd.Wait(); close(b.exited) }()
 	b.base = "http://127.0.0.1:" + strconv.Itoa(port)
 	for {
@@ -182,8 +185,8 @@ func (b *browser) close() {
 		_ = b.call(ctx, http.MethodDelete, b.session, nil, nil)
 		cancel()
 	}
-	if b.cmd != nil {
-		_ = syscall.Kill(-b.cmd.Process.Pid, syscall.SIGKILL)
+	if b.leash != nil {
+		b.leash.kill()
 		<-b.exited
 	}
 	if b.proxy != nil {

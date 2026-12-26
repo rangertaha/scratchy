@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bufio"
 	"bytes"
 	"compress/gzip"
 	"context"
@@ -10,6 +11,8 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -175,4 +178,70 @@ fetch("%[1]s/fetch", {mode: "no-cors"}).catch(() => 0); navigator.sendBeacon("%[
 			t.Errorf("reached %v", reached)
 		}
 	})
+}
+
+// TestKilled kills a process that has a browser open, which must not outlive it.
+func TestKilled(t *testing.T) {
+	if name := os.Getenv("TEST_BROWSER"); name != "" { // the process to be killed
+		cfg := &config.WebDriver{Browser: name, Timeout: "20s"}
+		k, err := find(cfg)
+		if err == nil {
+			_, err = open(t.Context(), k, cfg, true, os.Getenv("TEST_DIR"), "")
+		}
+		fmt.Println("open:", err)
+		select {}
+	}
+	t.Parallel()
+	each(t, true, func(t *testing.T, _ *pool, _ string) {
+		_, name := filepath.Split(t.Name())
+		dir := filepath.Join(t.TempDir(), "browsers")
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command(os.Args[0], "-test.run=^TestKilled$", "-test.timeout=60s")
+		cmd.Env = append(os.Environ(), "TEST_BROWSER="+name, "TEST_DIR="+dir)
+		out, err := cmd.StdoutPipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		line, _ := bufio.NewReader(out).ReadString('\n')
+		before := using(t, dir)
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		if line != "open: <nil>\n" || before == 0 {
+			t.Fatalf("no browser was open: %q, %d processes", line, before)
+		}
+		for end := time.Now().Add(15 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+			left := using(t, dir)
+			_, err := os.Stat(dir)
+			if left == 0 && os.IsNotExist(err) {
+				return
+			}
+			if time.Now().After(end) {
+				t.Fatalf("%d of %d processes are left, and the folder: %v", left, before, err)
+			}
+		}
+	})
+}
+
+// using counts the processes that name a folder in their arguments.
+func using(t *testing.T, dir string) int {
+	t.Helper()
+	l, err := filepath.Glob("/proc/[0-9]*/cmdline")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(l) == 0 {
+		t.Skip("there is no /proc here")
+	}
+	n := 0
+	for _, f := range l {
+		if b, err := os.ReadFile(f); err == nil && bytes.Contains(b, []byte(dir)) {
+			n++
+		}
+	}
+	return n
 }

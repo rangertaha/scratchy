@@ -269,7 +269,8 @@ password from `http_auth` is not rendered, as the browser would need the passwor
 
 In the webdriver service `service.go` keeps a pool of browsers, `browser.go` starts one
 and waits until a page stops changing, for ten seconds at most, and `proxy.go` is its only
-way to the network.
+way to the network. `leash.go` ends a browser and deletes its folder when scratchy
+is killed and cannot do so itself.
 
 ## Which pages go first
 
